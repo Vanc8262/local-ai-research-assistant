@@ -1,4 +1,4 @@
-"""chat.db: the only place prompts and answers are kept.
+"""chat.db: the only place prompts and answers are kept, and the projects they belong to.
 
 Messages form a tree (a retry or an edit adds a sibling), so nothing said is overwritten. While a
 reply runs, its text is in `events`; finish() joins it into the message and drops the events.
@@ -18,19 +18,20 @@ from contextlib import contextmanager, suppress
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-VERSION = 2
+VERSION = 3
 DESKTOP, REMOTE = "desktop", "remote"       # a browser on this PC, and a phone or laptop that was paired
 NEW_TITLE = "New chat"
 TITLE_LENGTH = 60
 SEEN_S = 60         # how old `last_seen` gets before it is written again
 
-COPY_DAYS = 7       # how long the copy from before version 2 is kept
+COPY_DAYS = 7       # how long the copy from before an upgrade is kept
 
-RUNNING = ("waiting", "loading", "reading", "writing")
+RUNNING = ("waiting", "searching", "loading", "reading", "writing")
 FINISHED = ("done", "stopped", "error", "interrupted")
 REPLY_COLUMNS = {"model", "thinking", "settings", "preset", "source_label", "mark"}
 FINISH_COLUMNS = {"prompt_tokens", "completion_tokens", "load_s", "read_s", "total_s", "finish_reason",
-                  "error", "source_label"}
+                  "error", "source_label", "sources", "searched"}
+JSON_COLUMNS = ("sources", "searched")      # given to finish() as Python values
 
 # Version 1. A new file gets it too, and is then changed like an old one, so the two cannot differ.
 SCHEMA = """
@@ -64,6 +65,18 @@ TO_VERSION_2 = (
     "CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
     "PRAGMA user_version = 2",
 )
+# chats.project_id is from version 1 and has no foreign key, so delete_project() lets its chats go itself.
+TO_VERSION_3 = (
+    "CREATE TABLE projects (id TEXT PRIMARY KEY, name TEXT NOT NULL, topic TEXT NOT NULL,"
+    " instructions TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL)",
+    "CREATE TABLE places (id TEXT PRIMARY KEY,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " kind TEXT NOT NULL CHECK (kind IN ('folder', 'repo')), name TEXT NOT NULL, path TEXT NOT NULL,"
+    " data_files INTEGER NOT NULL CHECK (data_files IN (0, 1)), position INTEGER NOT NULL)",
+    "ALTER TABLE messages ADD COLUMN sources TEXT NOT NULL DEFAULT '[]'",
+    "ALTER TABLE messages ADD COLUMN searched TEXT NOT NULL DEFAULT '{}'",
+    "PRAGMA user_version = 3",
+)
 
 
 class StoreError(RuntimeError):
@@ -85,8 +98,9 @@ class Store:
         if version > VERSION:           # checked before any write, so the newer app finds it as it left it
             self._db.close()
             raise StoreError(f"{path} was made by a newer version of the app. Update the app to open it.")
-        copy = path.with_name(path.name + ".v1-backup")
-        if version == 1 and not copy.exists():
+        copies = {old: path.with_name(f"{path.name}.v{old}-backup") for old in range(1, VERSION)}
+        copy = copies.get(version)
+        if copy and not copy.exists():
             try:
                 self._keep_copy(copy)
             except (sqlite3.Error, OSError) as exc:
@@ -100,31 +114,87 @@ class Store:
             self._db.execute(f"PRAGMA {pragma}")
         if version == 0:
             self._db.executescript(SCHEMA)
-        if version < 2:
+        if version < VERSION:
             with self._transaction():
-                for change in TO_VERSION_2:
+                for change in (TO_VERSION_2 if version < 2 else ()) + TO_VERSION_3:
                     self._db.execute(change)
-        else:
-            _delete_when_old(copy)
+        for old, kept in copies.items():
+            if old != version:              # the one just made, or used again, stays for this start
+                _delete_when_old(kept)
         self._recover()
         self._checkpoint()          # a delete cut short may have left text in the log; busy here can wait
 
     def close(self) -> None:
         self._db.close()
 
+    # Projects
+
+    def create_project(self, name: str, topic: str, instructions: str, places: list[dict]) -> dict:
+        project_id, now = uuid.uuid4().hex, self._now()
+        with self._transaction():
+            self._db.execute("INSERT INTO projects (id, name, topic, instructions, created_at, updated_at)"
+                             " VALUES (?, ?, ?, ?, ?, ?)", (project_id, name, topic, instructions, now, now))
+            self._set_places(project_id, places)
+        self.revision += 1
+        return self.project(project_id)
+
+    def change_project(self, project_id: str, *, name: str, topic: str, instructions: str,
+                       places: list[dict]) -> dict:
+        self._check_project(project_id)
+        with self._transaction():
+            self._db.execute("UPDATE projects SET name = ?, topic = ?, instructions = ?, updated_at = ?"
+                             " WHERE id = ?", (name, topic, instructions, self._now(), project_id))
+            self._set_places(project_id, places)
+        self.revision += 1
+        return self.project(project_id)
+
+    def delete_project(self, project_id: str) -> None:
+        """Its chats stay, outside any project."""
+        with self._transaction():
+            self._db.execute("UPDATE chats SET project_id = NULL WHERE project_id = ?", (project_id,))
+            self._db.execute("DELETE FROM projects WHERE id = ?", (project_id,))
+        self.revision += 1
+        self._clear_deleted("project")
+
+    def list_projects(self) -> list[dict]:
+        rows = self._db.execute(
+            "SELECT id, name, topic, created_at, updated_at,"
+            " (SELECT COUNT(*) FROM chats c WHERE c.project_id = p.id) AS chats"
+            " FROM projects p ORDER BY updated_at DESC")
+        return [dict(row) for row in rows]
+
+    def project(self, project_id: str) -> dict | None:
+        row = self._db.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
+        if row is None:
+            return None
+        places = self._db.execute("SELECT * FROM places WHERE project_id = ? ORDER BY position", (project_id,))
+        return {**dict(row), "places": [{**dict(place), "data_files": bool(place["data_files"])}
+                                        for place in places]}
+
     # Chats
 
-    def create_chat(self) -> dict:
+    def create_chat(self, project_id: str | None = None) -> dict:
+        if project_id is not None:
+            self._check_project(project_id)
         chat_id, now = uuid.uuid4().hex, self._now()
-        self._db.execute("INSERT INTO chats (id, title, privacy, created_at, updated_at)"
-                         " VALUES (?, ?, ?, ?, ?)", (chat_id, NEW_TITLE, "private", now, now))
+        with self._transaction():
+            self._db.execute("INSERT INTO chats (id, title, project_id, privacy, created_at, updated_at)"
+                             " VALUES (?, ?, ?, ?, ?, ?)", (chat_id, NEW_TITLE, project_id, "private", now, now))
+            self._used(chat_id, now)
         self.revision += 1
         return self.chat_row(chat_id)
+
+    def move_chat(self, chat_id: str, project_id: str | None) -> None:
+        if project_id is not None:
+            self._check_project(project_id)
+        self._db.execute("UPDATE chats SET project_id = ? WHERE id = ?", (project_id, chat_id))
+        self.revision += 1
 
     def list_chats(self) -> list[dict]:
         marks = ", ".join("?" * len(RUNNING))
         rows = self._db.execute(
-            "SELECT id, title, created_at, updated_at, EXISTS (SELECT 1 FROM messages m WHERE m.chat_id = c.id"
+            "SELECT id, title, project_id, created_at, updated_at,"
+            " EXISTS (SELECT 1 FROM messages m WHERE m.chat_id = c.id"
             f" AND m.state IN ({marks})) AS running FROM chats c ORDER BY updated_at DESC", RUNNING)
         return [{**dict(row), "running": bool(row["running"])} for row in rows]
 
@@ -157,13 +227,7 @@ class Store:
     def delete_chat(self, chat_id: str) -> None:
         self._db.execute("DELETE FROM chats WHERE id = ?", (chat_id,))
         self.revision += 1
-        # The write-ahead log still holds the text: rebuild the file, then empty the log.
-        try:
-            self._db.execute("VACUUM")
-        finally:
-            if not self._checkpoint():
-                raise StoreError("The chat is deleted, but its text could not yet be cleared from disk"
-                                 " because the database is in use. Restart the app to finish.")
+        self._clear_deleted("chat")
 
     # Messages
 
@@ -253,6 +317,7 @@ class Store:
         if message["state"] in FINISHED:
             return message
         values = {"state": state, "content": message["content"], "reasoning": message["reasoning"], **fields}
+        values.update({column: json.dumps(fields[column]) for column in JSON_COLUMNS if column in fields})
         sets = ", ".join(f"{column} = ?" for column in values)      # names from the checked set above
         with self._transaction():
             self._db.execute(f"UPDATE messages SET {sets} WHERE id = ?", (*values.values(), message_id))
@@ -351,6 +416,40 @@ class Store:
                 part.unlink(missing_ok=True)
             raise
 
+    def _clear_deleted(self, what: str) -> None:
+        """The write-ahead log still holds the text: rebuild the file, then empty the log."""
+        try:
+            self._db.execute("VACUUM")
+        finally:
+            if not self._checkpoint():
+                raise StoreError(f"The {what} is deleted, but its text could not yet be cleared from disk"
+                                 " because the database is in use. Restart the app to finish.")
+
+    def _set_places(self, project_id: str, places: list[dict]) -> None:
+        """Replaces the project's places, in the order given. One of its own ids is kept."""
+        own = {row["id"] for row in
+               self._db.execute("SELECT id FROM places WHERE project_id = ?", (project_id,))}
+        self._db.execute("DELETE FROM places WHERE project_id = ?", (project_id,))
+        for position, place in enumerate(places):
+            place_id = place.get("id")
+            if place_id in own:
+                own.remove(place_id)        # given twice, it is kept once
+            else:
+                place_id = uuid.uuid4().hex
+            self._db.execute("INSERT INTO places (id, project_id, kind, name, path, data_files, position)"
+                             " VALUES (?, ?, ?, ?, ?, ?, ?)",
+                             (place_id, project_id, place["kind"], place["name"], place["path"],
+                              bool(place["data_files"]), position))
+
+    def _used(self, chat_id: str, at: str) -> None:
+        """A chat's activity is its project's too."""
+        self._db.execute("UPDATE projects SET updated_at = ? WHERE id ="
+                         " (SELECT project_id FROM chats WHERE id = ?)", (at, chat_id))
+
+    def _check_project(self, project_id: str) -> None:
+        if not self._db.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone():
+            raise ValueError("there is no such project")
+
     def _checkpoint(self) -> bool:
         """Copy the write-ahead log into the file and empty it. False if another connection is in the way."""
         return not self._db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
@@ -384,6 +483,7 @@ class Store:
 
     def _message(self, row: sqlite3.Row) -> dict:
         message = {**dict(row), "thinking": bool(row["thinking"]), "settings": json.loads(row["settings"]),
+                   **{column: json.loads(row[column]) for column in JSON_COLUMNS},
                    "mark": "cloud" if row["mark"] == "cloud" else "local"}
         if row["state"] in RUNNING:         # so a page that opens mid-reply shows the text so far
             events = self.events_after(row["id"], 0)
@@ -429,6 +529,7 @@ class Store:
         self._db.execute(f"INSERT INTO messages ({', '.join(row)}) VALUES ({marks})", tuple(row.values()))
         self._db.execute("UPDATE chats SET active_leaf = ?, updated_at = ? WHERE id = ?",
                          (message_id, now, chat_id))
+        self._used(chat_id, now)
         self.revision += 1
         return message_id
 

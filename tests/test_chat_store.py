@@ -42,6 +42,15 @@ PRAGMA user_version = 1;
 """
 
 
+# What version 2 added, before projects.
+VERSION_2 = VERSION_1 + """
+ALTER TABLE devices ADD COLUMN kind TEXT NOT NULL DEFAULT 'desktop' CHECK (kind IN ('desktop', 'remote'));
+CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL);
+INSERT INTO settings VALUES ('remote', 'on');
+PRAGMA user_version = 2;
+"""
+
+
 @pytest.fixture
 def path(tmp_path):
     return tmp_path / "data" / "chat.db"
@@ -205,7 +214,7 @@ def test_chats_are_listed_by_latest_activity(store):
     _, reply = turn(store, older["id"])
     rows = store.list_chats()
     assert [c["id"] for c in rows] == [older["id"], newer["id"]]
-    assert set(rows[0]) == {"id", "title", "created_at", "updated_at", "running"}
+    assert set(rows[0]) == {"id", "title", "project_id", "created_at", "updated_at", "running"}
     assert [c["running"] for c in rows] == [True, False]
     store.finish(reply["id"], "done")
     assert [c["running"] for c in store.list_chats()] == [False, False]
@@ -535,7 +544,7 @@ def test_a_version_1_file_is_changed_and_keeps_everything(version_1):
         assert store.load_estimate("gemma-4-e4b") == 14.0
         device = store.device_for("old token")
         assert (device["id"], device["kind"]) == ("d1", "desktop") and store.is_page_key("d1", "old key")
-        assert store._db.execute("PRAGMA user_version").fetchone()[0] == 2
+        assert store._db.execute("PRAGMA user_version").fetchone()[0] == 3
         store.set_setting("remote", "on")
         store.close()
 
@@ -551,9 +560,10 @@ def test_a_changed_file_has_the_tables_of_a_new_one(version_1, tmp_path):
     changed.close(), new.close()
 
 
-def test_a_change_of_version_that_fails_leaves_the_file_as_it_was(version_1):
+@pytest.mark.parametrize("in_the_way", ["settings", "places"])     # a table of version 2, and one of version 3
+def test_a_change_of_version_that_fails_leaves_the_file_as_it_was(version_1, in_the_way):
     other = sqlite3.connect(version_1)
-    other.execute("CREATE TABLE settings (in_the_way TEXT)")
+    other.execute(f"CREATE TABLE {in_the_way} (in_the_way TEXT)")
     other.close()
     with pytest.raises(sqlite3.Error):
         Store(version_1)
@@ -591,8 +601,8 @@ def test_a_copy_of_version_1_is_kept_beside_the_changed_file(version_1, monkeypa
         older.setattr(chat_store, "VERSION", 1)
         older.setattr(chat_store, "TO_VERSION_2", ())
         older.setattr(Store, "_keep_copy", lambda *args: None)
-        opened = Store(version_1)
-        assert opened.get_chat("c1")["messages"][1]["content"] == "hello"
+        opened = Store(version_1)       # read as that app would: it knows no column of a later version
+        assert opened._db.execute("SELECT content FROM messages WHERE id = 'm2'").fetchone()[0] == "hello"
         opened.close()
 
 
@@ -678,3 +688,198 @@ def test_settings_are_kept(path):
 @pytest.mark.skipif(os.name != "posix", reason="POSIX file modes")
 def test_new_data_folder_is_private(store, path):
     assert stat.S_IMODE(path.parent.stat().st_mode) == 0o700
+
+
+def place(name, kind="folder", **extra):
+    return {"kind": kind, "name": name, "path": f"/somewhere/{name}", "data_files": False, **extra}
+
+
+@pytest.fixture
+def version_2(path):
+    path.parent.mkdir(parents=True)
+    old = sqlite3.connect(path)
+    old.executescript(VERSION_2)
+    old.close()
+    return path
+
+
+def rows_of(path, table, columns="*"):
+    other = sqlite3.connect(path)
+    rows = other.execute(f"SELECT {columns} FROM {table} ORDER BY rowid").fetchall()
+    other.close()
+    return rows
+
+
+def version_of(path):
+    return rows_of(path, "pragma_user_version")[0][0]
+
+
+def test_version_2_becomes_3_and_keeps_every_chat(version_2):
+    old_columns = [row[1] for row in rows_of(version_2, "pragma_table_info('messages')")]
+    chats, messages = rows_of(version_2, "chats"), rows_of(version_2, "messages")
+    store = Store(version_2)
+    saved = store.get_chat("c1")["messages"]
+    assert [(m["content"], m["sources"], m["searched"]) for m in saved] == [("hi", [], {}), ("hello", [], {})]
+    assert store.get_setting("remote") == "on" and store.list_projects() == []
+    store.close()
+    assert version_of(version_2) == 3
+    assert rows_of(version_2, "chats") == chats
+    assert rows_of(version_2, "messages", ", ".join(old_columns)) == messages
+    copy = version_2.with_name("chat.db.v2-backup")
+    assert version_of(copy) == 2 and rows_of(copy, "chats") == chats and rows_of(copy, "messages") == messages
+    assert not backup_of(version_2).exists()
+
+
+def test_version_1_goes_to_3_in_one_start(version_1):
+    Store(version_1).close()
+    assert version_of(version_1) == 3 and version_of(backup_of(version_1)) == 1
+    assert not version_1.with_name("chat.db.v2-backup").exists()
+
+
+def test_a_failed_copy_changes_nothing(version_2):
+    was = version_2.read_bytes()
+    version_2.with_name("chat.db.v2-backup.part").mkdir()       # so that it cannot be written
+    with pytest.raises(StoreError, match="could not be copied.*Nothing was changed"):
+        Store(version_2)
+    assert version_2.read_bytes() == was and not version_2.with_name("chat.db.v2-backup").exists()
+
+
+def test_each_copy_goes_after_a_week(version_2):
+    first = backup_of(version_2)                    # left by the change to version 2
+    first.write_bytes(b"x")
+    Store(version_2).close()
+    second = version_2.with_name("chat.db.v2-backup")
+    assert first.exists() and second.exists()
+    for copy in (first, second):
+        os.utime(copy, (time.time() - 7.1 * 24 * 3600,) * 2)
+    Store(version_2).close()
+    assert not first.exists() and not second.exists()
+
+
+def test_deleting_a_project_keeps_its_chats(path):
+    marker = "zebrafinch-marker"
+    store = Store(path)
+    project = store.create_project(marker, marker, marker * 500, [place(marker)])["id"]
+    other = store.create_project("Other", "", "", [place("other")])["id"]
+    chat = store.create_chat(project)["id"]
+    turn(store, chat, "kept-question")
+    assert marker.encode() in file_bytes(path)
+    before = store.revision
+
+    store.delete_project(project)
+    assert store.revision != before
+    assert store.project(project) is None and [p["id"] for p in store.list_projects()] == [other]
+    saved = store.get_chat(chat)
+    assert saved["project_id"] is None and saved["messages"][0]["content"] == "kept-question"
+    assert len(store.project(other)["places"]) == 1
+    assert store._db.execute("SELECT COUNT(*) FROM places").fetchone()[0] == 1
+    assert marker.encode() not in file_bytes(path)
+    store.close()
+
+
+def test_delete_project_says_when_the_text_could_not_be_cleared(store, path):
+    project = store.create_project("P", "", "", [])["id"]
+    store._db.execute("PRAGMA busy_timeout = 0")
+    reader = sqlite3.connect(path, isolation_level=None)
+    reader.execute("BEGIN")
+    reader.execute("SELECT * FROM projects").fetchall()
+    with pytest.raises(StoreError, match="The project is deleted"):
+        store.delete_project(project)
+    reader.close()
+
+
+def test_places_keep_their_ids_and_order(store):
+    made = store.create_project("Thesis", "birds", "Be brief.", [
+        place("notes"), place("code", "repo", data_files=True)])
+    assert (made["name"], made["topic"], made["instructions"]) == ("Thesis", "birds", "Be brief.")
+    assert made == store.project(made["id"])
+    notes, code = made["places"]
+    assert [(p["name"], p["kind"], p["path"], p["data_files"]) for p in made["places"]] == [
+        ("notes", "folder", "/somewhere/notes", False), ("code", "repo", "/somewhere/code", True)]
+
+    other = store.create_project("Other", "", "", [place("theirs")])["places"][0]
+    changed = store.change_project(made["id"], name="Thesis 2", topic="finches", instructions="", places=[
+        code, place("tool", "repo"), {**notes, "name": "old notes"}, place("borrowed", id=other["id"])])
+    assert (changed["name"], changed["topic"], changed["instructions"]) == ("Thesis 2", "finches", "")
+    assert [p["name"] for p in changed["places"]] == ["code", "tool", "old notes", "borrowed"]
+    ids = [p["id"] for p in changed["places"]]
+    assert (ids[0], ids[2]) == (code["id"], notes["id"])
+    assert len({*ids, other["id"]}) == 5        # new places, and another project's id, get an id of their own
+    assert changed["created_at"] == made["created_at"] and changed["updated_at"] > made["updated_at"]
+    assert store.project(made["id"]) == changed
+
+
+def test_a_project_is_saved_whole_or_not_at_all(store):
+    with pytest.raises(sqlite3.Error):
+        store.create_project("P", "", "", [place("a"), place("b", "website")])
+    assert store.list_projects() == []
+    made = store.create_project("P", "", "", [place("a")])
+    with pytest.raises(sqlite3.Error):
+        store.change_project(made["id"], name="Q", topic="", instructions="", places=[place("b", "website")])
+    assert store.project(made["id"]) == made
+    with pytest.raises(ValueError):
+        store.change_project("missing", name="Q", topic="", instructions="", places=[])
+
+
+def test_projects_are_listed_by_newest_use(store):
+    first = store.create_project("First", "one", "", [])["id"]
+    second = store.create_project("Second", "two", "", [])["id"]
+    assert [p["id"] for p in store.list_projects()] == [second, first]
+    chat = store.create_chat(first)["id"]
+    assert [p["id"] for p in store.list_projects()] == [first, second]
+    store.create_chat(second)
+    turn(store, chat)
+    listed = store.list_projects()
+    assert [p["id"] for p in listed] == [first, second]
+    assert set(listed[0]) == {"id", "name", "topic", "created_at", "updated_at", "chats"}
+    assert [p["chats"] for p in listed] == [1, 1]
+
+
+def test_a_chat_moves_between_projects(store):
+    project = store.create_project("P", "", "", [])["id"]
+    chat = store.create_chat()["id"]
+    assert store.chat_row(chat)["project_id"] is None
+    for target in (project, None):
+        before = store.revision
+        store.move_chat(chat, target)
+        assert store.revision != before
+        assert store.chat_row(chat)["project_id"] == target == store.list_chats()[0]["project_id"]
+
+
+def test_a_chat_cannot_join_a_project_that_does_not_exist(store):
+    with pytest.raises(ValueError):
+        store.create_chat("missing")
+    assert store.list_chats() == []
+    chat = store.create_chat()["id"]
+    with pytest.raises(ValueError):
+        store.move_chat(chat, "missing")
+    assert store.chat_row(chat)["project_id"] is None
+
+
+def test_sources_come_back_as_they_were_saved(path):
+    sources = [{"n": 1, "place": "code", "path": "a/b.py", "lines": [3, 9]}]
+    searched = {"files": 12, "unread": ["notes"]}
+    store = Store(path)
+    chat = store.create_chat()["id"]
+    _, reply = turn(store, chat)
+    assert (reply["sources"], reply["searched"]) == ([], {})
+    done = store.finish(reply["id"], "done", sources=sources, searched=searched)
+    assert (done["sources"], done["searched"]) == (sources, searched)
+    store.close()
+    again = Store(path)
+    saved = again.get_chat(chat)["messages"][1]
+    assert (saved["sources"], saved["searched"]) == (sources, searched)
+    again.close()
+
+
+def test_a_searching_reply_is_interrupted_at_the_next_start(path):
+    first = Store(path)
+    chat = first.create_chat()["id"]
+    _, reply = turn(first, chat)
+    first.add_event(reply["id"], "state", {"state": "searching"})
+    assert first.list_chats()[0]["running"]
+    first.close()
+    second = Store(path)
+    assert second.get_chat(chat)["messages"][1]["state"] == "interrupted"
+    assert not second.list_chats()[0]["running"]
+    second.close()
