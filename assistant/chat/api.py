@@ -7,7 +7,9 @@ from __future__ import annotations
 
 import asyncio
 import json
+import re
 import sqlite3
+import unicodedata
 from collections.abc import AsyncIterator, Iterator
 from contextlib import contextmanager
 from pathlib import Path
@@ -27,6 +29,7 @@ from .remote import Remote
 from .server import ServerError
 from .store import DESKTOP, REMOTE, RUNNING, Store, StoreError
 
+MAX_NAME = 60               # characters in a device's name
 MAX_TEXT = 400_000          # characters in one message
 BEAT_S = 15.0               # a quiet stream says something this often, so a dead connection is noticed
 DEVICE_NAME = "Browser on this PC"
@@ -54,7 +57,16 @@ class _Body(BaseModel):
 
 class Pairing(_Body):
     code: str
-    name: str = Field(max_length=60, pattern=r"\S")
+    name: str
+
+    @field_validator("name")
+    @classmethod
+    def can_be_read(cls, name: str) -> str:
+        """The desktop's list shows it, and what cannot be seen there could pass for another device."""
+        name = " ".join(name.split())
+        if len(name) > MAX_NAME or not _is_readable(name):
+            raise ValueError("not a name")
+        return name
 
 
 class Startup(_Body):
@@ -130,7 +142,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
 
     @app.post(PAIR_PATH)
     async def pair(ask: Pairing, request: Request) -> Response:
-        token, page_key = locks.pair(ask.code, " ".join(ask.name.split()))
+        token, page_key = locks.pair(ask.code, ask.name)
         # A browser that lost its page key pairs again. What it was before must not stay in the list.
         if before := store.device_for(request.cookies.get(OUTSIDE_COOKIE, ""), REMOTE):
             locks.end_device(before["id"])
@@ -343,6 +355,17 @@ def _add_error_replies(app: FastAPI) -> None:
     @app.exception_handler(ServerError)
     async def model_server(request: Request, exc: ServerError) -> Response:
         return problem(409, exc.code, str(exc))
+
+
+def _is_readable(name: str) -> bool:
+    """Something to see and nothing hidden. Some hidden characters belong to ordinary text: the two joiners, in
+    emoji and in Persian or Hindi, and the tags that make a black flag that of England, Scotland or Wales."""
+    name = re.sub("\U0001f3f4[\U000e0020-\U000e007e]+\U000e007f", "\U0001f3f4", name)
+    kinds = {letter: unicodedata.category(letter) for letter in name if letter not in "\u200c\u200d"}
+    if any(kind in ("Cc", "Cf", "Co") for kind in kinds.values()):
+        return False
+    # Marks only change the letter before them, and these five are letters or signs that are blank.
+    return any(kind[0] not in "MZ" and letter not in "\u115f\u1160\u2800\u3164\uffa0" for letter, kind in kinds.items())
 
 
 @contextmanager

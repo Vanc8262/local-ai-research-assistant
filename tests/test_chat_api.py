@@ -22,6 +22,7 @@ import pytest
 
 pytest.importorskip("fastapi")
 pytest.importorskip("uvicorn")
+from starlette.routing import Route
 
 import fake_model
 from assistant.cards import load_cards
@@ -228,6 +229,9 @@ async def until(condition, within=10.0):
 
 def all_routes(app):
     """Every (method, address) the app has, with x for each part that varies."""
+    grouped = [type(route).__name__ for route in app.routes if not isinstance(route, Route)]
+    assert not grouped, (f"{grouped}: the locks know single routes only. Add each with @app.get and so on, not with "
+                         "include_router or mount, and decide in test_chat_remote_door.py who may use it.")
     found = []
     for route in app.routes:
         path = route.path.replace("{path:path}", "x")

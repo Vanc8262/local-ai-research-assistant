@@ -10,6 +10,8 @@ import pytest
 pytest.importorskip("fastapi")
 pytest.importorskip("uvicorn")
 
+from fastapi import APIRouter
+
 from assistant.chat import api, locks as chat_locks
 from assistant.chat.engine import Refused
 from assistant.chat.locks import OUTSIDE, Locks
@@ -94,6 +96,30 @@ async def test_the_page_is_served_and_the_api_asks_for_pairing(chat, away):
     reply = await phone.get("/api/me")
     assert reply.status_code == 401 and reply.json() == {
         "code": "not_paired", "message": "Pair this device with a code from your desktop."}
+
+
+async def test_exactly_what_serve_sends(chat, away):
+    """The headers seen on a Windows desktop with Tailscale 1.106.6, with another account and name."""
+    async def send(method, path, content=None, **more):
+        request = httpx.Request(method, AWAY + path, content=content, headers=[
+            ("Host", DESK), ("User-Agent", "Mozilla/5.0 (Linux; Android 16)"), ("Accept", "*/*"),
+            ("Accept-Encoding", "gzip"), ("Sec-Fetch-Site", "same-origin"), *more.items(),
+            ("Tailscale-Headers-Info", "https://tailscale.com/s/serve-headers"), ("Tailscale-User-Login", LOGIN),
+            ("Tailscale-User-Name", "Van Example"), ("Tailscale-User-Profile-Pic", "https://example.com/van.png"),
+            ("X-Forwarded-For", "100.64.0.2"), ("X-Forwarded-Host", DESK), ("X-Forwarded-Proto", "https")])
+        async with httpx.AsyncClient(transport=httpx.ASGITransport(chat.app)) as client:
+            return await client.send(request)
+    assert (await send("GET", "/")).status_code == 200
+    assert problem(await send("GET", "/api/me")) == (401, "not_paired")
+    body = json.dumps({"code": chat.locks.new_code().code, "name": "Galaxy A17"}).encode()
+    paired = await send("POST", "/api/pair", body, **AWAY_CHANGE)
+    assert paired.status_code == 201
+    signed_in = {"Cookie": paired.headers["set-cookie"].partition(";")[0], PAGE: paired.json()["page_key"]}
+    assert (await send("GET", "/api/me", **signed_in)).json() == {"kind": "remote", "name": "Galaxy A17"}
+    assert (await send("POST", "/api/chats", b"", **AWAY_CHANGE, **signed_in)).status_code == 201
+    assert problem(await send("GET", "/api/devices", **signed_in)) == (403, "desktop_only")
+    chat.locks.close_door()
+    assert problem(await send("GET", "/api/me", **signed_in)) == (403, "refused")
 
 
 @pytest.mark.parametrize("change", [
@@ -187,14 +213,14 @@ async def test_another_account_or_name_closes_the_door_before(chat, away):
 
 async def test_every_route_is_decided(chat, away, browser):
     """Walks the app's own routes: one that is added must be put in one of the lists above, on purpose."""
+    walk = all_routes(chat.app)
     routes = {(method, route.path) for route in chat.app.routes for method in route.methods}
     assert not FROM_OUTSIDE & DESKTOP_ONLY and routes == FROM_OUTSIDE | DESKTOP_ONLY
     assert OUTSIDE == FROM_OUTSIDE
 
     stranger, phone, removed = away(), await away.paired(), await away.paired("lost phone")
     chat.locks.end_device(device_id(chat, "lost phone"))
-    addresses = dict(zip(all_routes(chat.app),
-                         [(method, route.path) for route in chat.app.routes for method in route.methods]))
+    addresses = dict(zip(walk, [(method, route.path) for route in chat.app.routes for method in route.methods]))
     for (method, path), route in addresses.items():
         got = [problem_or_status(await client.change(method, path)) for client in (stranger, removed, phone)]
         if route in DESKTOP_ONLY:
@@ -228,6 +254,23 @@ async def test_a_route_that_is_not_named_is_for_the_desktop(chat, away, browser)
     chat.app.router.routes.insert(0, chat.app.router.routes.pop())       # before the page, which takes every path
     assert problem(await (await away.paired()).get("/later")) == (403, "desktop_only")
     assert (await browser.get("/later")).status_code == 200
+
+
+async def test_a_group_of_routes_is_for_the_desktop_and_fails_the_walk(chat, away, browser):
+    """The lock cannot name what is in the group, also when an address in it is one of those on the list."""
+    group = APIRouter(prefix="/api")
+    for path in ("/later", "/me"):
+        group.add_api_route(path, lambda: {"from": "the group"})
+    chat.app.include_router(group)
+    chat.app.router.routes.insert(0, chat.app.router.routes.pop())
+    phone = await away.paired()
+    for path in ("/api/later", "/api/me"):
+        for client in (phone, away()):
+            assert problem(await client.get(path)) == (403, "desktop_only")
+        assert (await browser.get(path)).json() == {"from": "the group"}
+    assert (await phone.get("/api/chats")).status_code == 200
+    with pytest.raises(AssertionError, match="not with include_router"):
+        all_routes(chat.app)
 
 
 @pytest.mark.parametrize("path, status", [
@@ -377,12 +420,28 @@ async def test_no_code_without_the_door(chat, away):
 
 @pytest.mark.parametrize("body", [
     {"name": ""}, {"name": " \n"}, {"name": "x" * 61}, {"name": None}, {"code": 1}, {"kind": "desktop"},
-    {"name": "\ud800"}])
+    {"name": "\ud800"}, {"name": "\u001f"}, {"name": "\u0000"}, {"name": "a\u0000b"}, {"name": "\u200b"},
+    {"name": "a\u200bb"}, {"name": "\u202eenohPi"}, {"name": "a\u2066b"}, {"name": "\ufeffa"}, {"name": "a\u007f"},
+    {"name": "\u200d"}, {"name": "\u200d \ufe0f"}, {"name": "\u3164"}, {"name": "\u2800"}, {"name": "\ue000"},
+    {"name": "a\U000e0061"}])
 async def test_a_bad_name_does_not_use_the_code(chat, away, body):
     code = chat.locks.new_code().code
     reply = await away().change("POST", "/api/pair", {"code": code, "name": "iPhone", **body})
     assert problem(reply) == (422, "bad_request") and code not in reply.text
     assert chat.locks.code.tries_left == 5 and chat.store.list_devices() == []
+
+
+@pytest.mark.parametrize("name, kept", [
+    ("Van\u2019s  phone (2)", "Van\u2019s phone (2)"), (" " * 70 + "x" * 60 + "\n", "x" * 60), ("7", "7"),
+    *[(name, name) for name in (
+        "T\u00e9l\u00e9phone", "\u624b\u6a5f", "\u0647\u0627\u062a\u0641", "\u05d8\u05dc\u05e4\u05d5\u05df",
+        "\u06af\u0648\u0634\u06cc\u200c\u0647\u0627",                   # Persian, with a zero-width non-joiner
+        "\u0939\u093f\u0928\u094d\u0926\u0940", "\U0001f4f1", "\u2764\ufe0f",
+        "\U0001f469\u200d\U0001f4bb",                                 # a woman at a laptop: two joined
+        "\U0001f3f4\U000e0067\U000e0062\U000e0065\U000e006e\U000e0067\U000e007f")]])     # the flag of England
+async def test_ordinary_names_in_any_language_are_kept(chat, away, name, kept):
+    assert (await pair(away(), chat.locks.new_code().code, name)).status_code == 201
+    assert [device["name"] for device in chat.store.list_devices()] == [kept]
 
 
 async def test_a_browser_that_pairs_again_stays_one_device(chat, away):
@@ -536,6 +595,45 @@ async def test_an_answer_the_network_holds_up_is_cut_and_not_left_half_done(chat
         await asyncio.wait_for(answer, 1)
 
 
+@pytest.mark.parametrize("ending", [remove_phone, close_door])
+async def test_a_large_answer_is_cut_between_its_parts(chat, away, browser, monkeypatch, ending):
+    large = [{"title": "x" * 1_000_000}]
+    monkeypatch.setattr(chat.store, "list_chats", lambda: large)
+    phone, held, go_on = await away.paired(), asyncio.Event(), asyncio.Event()
+
+    async def get(client, cookie, hold, **more):
+        got = []
+
+        async def send(message):
+            got.append(message)
+            if hold and len(got) == 4:
+                held.set()
+                await go_on.wait()
+        headers = {"Cookie": f"{cookie}={client.cookies[cookie]}", PAGE: client.headers[PAGE], **more}
+        scope = {"type": "http", "method": "GET", "path": "/api/chats", "query_string": b"",
+                 "headers": [(name.lower().encode(), value.encode()) for name, value in headers.items()]}
+        try:
+            await chat.app(scope, None, send)
+        except ConnectionAbortedError:
+            got.append("cut")
+        return got
+
+    def whole(got):
+        assert [message["more_body"] for message in got[1:]] == [True] * (len(got) - 2) + [False]
+        assert int(dict(got[0]["headers"])[b"content-length"]) == sum(len(message["body"]) for message in got[1:])
+        return json.loads(b"".join(message["body"] for message in got[1:]))
+    outside = "__Host-local_chat"
+    complete = await get(phone, outside, False, Host=DESK, **SERVE)
+    assert whole(complete) == large and max(len(message["body"]) for message in complete[1:]) <= 65_536
+    cut = asyncio.create_task(get(phone, outside, True, Host=DESK, **SERVE))
+    await asyncio.wait_for(held.wait(), 1)
+    ending(chat)
+    got = await asyncio.wait_for(cut, 1)
+    assert len(got) == 5 and got[-1] == "cut"
+    at_home = await get(browser, "local_chat", False, Host=HOST)
+    assert len(at_home) == 2 and json.loads(at_home[1]["body"]) == large        # in one piece, as before
+
+
 async def test_the_desktop_removes_devices_and_itself(chat, away, browser):
     phone = await away.paired()
     devices = (await browser.get("/api/devices")).json()
@@ -565,7 +663,9 @@ async def test_a_closing_app_opens_no_door(chat):
 # -- the whole app -------------------------------------------------------------------------
 
 
-async def test_on_a_real_port_a_stream_is_cut_and_the_terminal_stays_quiet(started, monkeypatch, caplog, capfd):
+@pytest.fixture
+def made(monkeypatch):
+    """The Locks of the app that `started` starts."""
     made = []
 
     class Kept(Locks):
@@ -573,14 +673,38 @@ async def test_on_a_real_port_a_stream_is_cut_and_the_terminal_stays_quiet(start
             super().__init__(*args)
             made.append(self)
     monkeypatch.setattr(chat_locks, "Locks", Kept)
+    return made
+
+
+async def pair_at(app, locks):
+    """What a paired device sends to the app on its port."""
+    locks.open_door(DESK, LOGIN)
+    headers = {**SERVE, "Host": DESK, **AWAY_CHANGE}
+    reply = await app.client.post("/api/pair", headers=headers, json={"code": locks.new_code().code, "name": "iPhone"})
+    assert reply.status_code == 201
+    return {**headers, PAGE: reply.json()["page_key"], "Cookie": reply.headers["set-cookie"].partition(";")[0]}
+
+
+async def test_on_a_real_port_a_large_answer_is_cut(started, made, monkeypatch, capfd):
     async with started() as app:
         locks = made[0]
-        locks.open_door(DESK, LOGIN)
-        phone = SimpleNamespace(headers={**SERVE, "Host": DESK, **AWAY_CHANGE})
-        reply = await app.client.post("/api/pair", headers=phone.headers,
-                                      json={"code": locks.new_code().code, "name": "iPhone"})
-        assert reply.status_code == 201
-        phone.headers |= {PAGE: reply.json()["page_key"], "Cookie": reply.headers["set-cookie"].partition(";")[0]}
+        headers = await pair_at(app, locks)
+        monkeypatch.setattr(locks.store, "list_chats", lambda: [{"title": "x" * 30_000_000}])
+        arrived = 0
+        with pytest.raises(httpx.RemoteProtocolError):
+            async with app.client.stream("GET", "/api/chats", headers=headers) as stream:
+                await asyncio.sleep(0.1)        # it takes nothing for a moment, as a slow phone
+                locks.close_door()
+                async for part in stream.aiter_bytes():
+                    arrived += len(part)
+        assert arrived < 15_000_000
+    assert capfd.readouterr().err == ""
+
+
+async def test_on_a_real_port_a_stream_is_cut_and_the_terminal_stays_quiet(started, made, caplog, capfd):
+    async with started() as app:
+        locks = made[0]
+        phone = SimpleNamespace(headers=await pair_at(app, locks))
         chat_id = (await app.client.post("/api/chats", headers=phone.headers)).json()["id"]
         sent = await app.client.post(f"/api/chats/{chat_id}/messages", headers=phone.headers,
                                      json=question("slow one " + SECRET))

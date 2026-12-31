@@ -17,7 +17,7 @@ import hmac
 import logging
 import secrets
 import time
-from collections.abc import AsyncIterator, Callable
+from collections.abc import AsyncIterator, Callable, Iterator
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
@@ -25,7 +25,7 @@ from datetime import datetime, timedelta, timezone
 from starlette.datastructures import Headers, MutableHeaders
 from starlette.requests import ClientDisconnect, HTTPConnection
 from starlette.responses import HTMLResponse, JSONResponse, Response
-from starlette.routing import Match
+from starlette.routing import Match, Route
 from starlette.types import ASGIApp, Message, Receive, Scope, Send
 
 from .engine import WENT_WRONG, Refused
@@ -37,6 +37,7 @@ COOKIE_S = 400 * 24 * 3600      # the longest a browser keeps one
 LINK_S = 600
 PAGE_KEY = "x-local-chat-page"  # the header with the page key
 MAX_BODY = 2_000_000            # bytes
+PART = 65_536                   # bytes of an answer that are sent outside at a time
 START_PATH = "/start"           # needs an unused link instead of the cookie
 LINK_PATH = "/local/link"       # needs the control token instead: for a second `python -m assistant app`
 PAIR_PATH = "/api/pair"         # needs a code instead of the cookie, and is for the outside door only
@@ -322,17 +323,18 @@ class Lock:
 
         async def send_guarded(message: Message) -> None:
             nonlocal started, finished
-            if visit and visit.ended:
-                raise ClientDisconnect
             if message["type"] == "http.response.start":
-                started = True
                 headers = MutableHeaders(scope=message)
                 headers["Content-Security-Policy"] = CSP
                 headers["X-Content-Type-Options"] = "nosniff"
                 headers["Referrer-Policy"] = "no-referrer"
                 headers["Cross-Origin-Resource-Policy"] = "same-origin"
                 headers.setdefault("Cache-Control", "no-store")
-            await send(message)
+            for part in _parts(message) if visit and visit.outside else (message,):
+                if visit and visit.ended:
+                    raise ClientDisconnect
+                started = True
+                await send(part)
             finished = message["type"] == "http.response.body" and not message.get("more_body", False)
 
         try:
@@ -401,6 +403,18 @@ def _replay(body: bytes, receive: Receive) -> Receive:
     return again
 
 
+def _parts(message: Message) -> Iterator[Message]:
+    """A long body in parts. The web server takes all it is given at once, however slowly it leaves, and what it
+    has taken cannot be held back when the device is removed."""
+    body = message.get("body", b"")
+    if len(body) <= PART:
+        yield message
+        return
+    for start in range(0, len(body), PART):
+        more = start + PART < len(body) or message.get("more_body", False)
+        yield {**message, "body": body[start:start + PART], "more_body": more}
+
+
 def _from_proxy(headers: Headers) -> list[str]:
     """The headers that say the request was passed on. With "_" for "-" too, which some servers read alike."""
     return [name for name in map(str.lower, headers.keys())
@@ -409,8 +423,10 @@ def _from_proxy(headers: Headers) -> list[str]:
 
 def _route_path(scope: Scope) -> str | None:
     """The address, as api.py writes it, of the route that will answer. Asked of the routes themselves, so that
-    the lock and the app cannot read an address in two ways. None if the address or the method fits none."""
-    return next((route.path for route in scope["app"].routes if route.matches(scope)[0] == Match.FULL), None)
+    the lock and the app cannot read an address in two ways. None if the address or the method fits none, or fits a
+    group of routes (include_router, mount), whose own addresses are not known here."""
+    route = next((route for route in scope["app"].routes if route.matches(scope)[0] == Match.FULL), None)
+    return route.path if isinstance(route, Route) else None
 
 
 def _changes(method: str) -> bool:
