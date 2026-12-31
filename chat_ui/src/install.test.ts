@@ -15,7 +15,7 @@ function size(address: string): string {
 test("the manifest makes the page installable", () => {
   const manifest = JSON.parse(manifestText);
   expect(manifest).toMatchObject({ name: "Local chat", id: "/", start_url: "/", display: "standalone",
-    background_color: "#1C2440", theme_color: "#1C2440" });
+    background_color: "#FFFFFF", theme_color: "#EDF2F7" });
   const icons = manifest.icons.map((icon: { src: string; sizes: string }) => [icon.src, icon.sizes]);
   expect(icons).toEqual([["/icon-192.png", size(icon192)], ["/icon-512.png", size(icon512)]]);
   expect(icons.map((icon: string[]) => icon[1])).toEqual(["192x192", "512x512"]);

@@ -39,11 +39,11 @@ export function Question({ text, at, of, busy, blocked, draft, onStep, onDraft, 
   }
   return (
     <article className="question" aria-label="Your question">
-      <div className="question-line">
-        <p className="question-text">{text}</p>
+      <p className="question-text">{text}</p>
+      <div className="actions">
         <button type="button" className="button" ref={editButton} disabled={busy} onClick={edit}>Edit</button>
+        <Steps kind="Question" at={at} of={of} onStep={onStep} />
       </div>
-      <Steps kind="Question" at={at} of={of} onStep={onStep} />
     </article>
   );
 }
@@ -64,9 +64,9 @@ function EditBox({ draft, busy, blocked, takesKeyboard, onDraft, onCancel, onSen
   useEffect(() => field.current?.setSelectionRange(draft.length, draft.length), []); // a browser starts at the front
   const { sending, ready, submit, onKeyDown } = useDraft(draft, !busy && blocked === null, (changed) => onSend(changed, setProblem));
   return (
-    <div className="question" role="group" aria-label="Edit your question"
+    <div className="question is-edited" role="group" aria-label="Edit your question"
       onKeyDown={(event) => { if (event.key === "Escape" && !event.nativeEvent.isComposing) onCancel(); }}>
-      <textarea className="field box" aria-label="Your question" ref={field} value={draft} readOnly={sending} autoFocus={takesKeyboard}
+      <textarea className="field writing" aria-label="Your question" ref={field} value={draft} readOnly={sending} autoFocus={takesKeyboard}
         onChange={(event) => { onDraft(event.target.value); setProblem(null); }} onKeyDown={onKeyDown} />
       {problem && <p className="problem" role="alert">{problem}</p>}
       {blocked && <p className="muted">{blocked}</p>}

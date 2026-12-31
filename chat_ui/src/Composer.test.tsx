@@ -11,14 +11,22 @@ afterEach(() => {
 type Props = ComponentProps<typeof Composer>;
 
 /** Keeps the text, as the page does, which also clears it once it is sent. */
-function Kept(props: Omit<Props, "draft" | "onDraft">) {
+function Kept(props: Omit<Props, "draft" | "onDraft" | "words" | "actions">) {
   const [draft, setDraft] = useState("");
   const field = useRef<HTMLTextAreaElement>(null);
-  return <Composer {...props} box={field} draft={draft} onDraft={setDraft}
-    onSend={async (text) => { if (await props.onSend(text)) setDraft(""); }} />;
+  const [words, setWords] = useState<HTMLElement | null>(null);
+  const [actions, setActions] = useState<HTMLElement | null>(null);
+  return (
+    <>
+      <div ref={setWords} />
+      <div ref={setActions} />
+      <Composer {...props} words={words} actions={actions} box={field} draft={draft} onDraft={setDraft}
+        onSend={async (text) => { if (await props.onSend(text)) setDraft(""); }} />
+    </>
+  );
 }
 
-function composer(changes: Partial<Props> = {}) {
+function composer(changes: Partial<ComponentProps<typeof Kept>> = {}) {
   const calls = { onThink: vi.fn(), onSend: vi.fn(async (_text: string) => true), onStop: vi.fn() };
   const props = { label: "Qwen3.5 9B", blocked: null, think: false, answering: false, problem: null, ...calls, ...changes };
   const { rerender } = render(<Kept {...props} />);
@@ -125,7 +133,6 @@ test("Think is a switch, and hidden for a model without it", () => {
   expect(onThink.mock.calls).toEqual([[true]]);
   again({ think: null });
   expect(screen.queryByRole("button", { name: "Think" })).toBeNull();
-  screen.getByText("Private, stays on this PC");
 });
 
 test("with nothing to ask it says why, keeps what is typed and sends nothing", async () => {

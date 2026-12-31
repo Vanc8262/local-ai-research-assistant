@@ -273,6 +273,96 @@ test("in a narrow window the chat list comes after the conversation, for the key
   vi.unstubAllGlobals();
 });
 
+/** The parts of the page in the order of the document, which is also the keyboard's. */
+function order() {
+  const parts = { title: screen.getByRole("heading", { level: 1 }), conversation: document.querySelector(".log")!,
+    text: screen.getByRole("textbox"), model: select(), add: screen.getByRole("button", { name: "Add model" }),
+    think: screen.getByRole("button", { name: "Think" }), send: screen.getByRole("button", { name: "Send" }),
+    memory: screen.getByRole("button", { name: "Free the graphics card" }),
+    made: screen.getByRole("complementary", { name: "How this answer was made" }),
+    chats: screen.getByRole("navigation", { name: "Chats" }), look: screen.getByRole("combobox", { name: "Look" }) };
+  return Object.entries(parts).sort(([, one], [, other]) =>
+    (one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)).map(([name]) => name).join(" ");
+}
+
+test("the order of the parts, in a wide and in a narrow window", async () => {
+  window.localLook = { choice: () => "light", choose() {}, follow: () => () => {} };
+  await open();
+  expect(order()).toBe("chats look title conversation text model add think send memory made");
+  cleanup();
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  await open();
+  expect(order()).toBe("title conversation text model add think send memory made chats look");
+  vi.unstubAllGlobals();
+  delete window.localLook;
+});
+
+test("the dropdown is in the message box, and the private line beside the title", async () => {
+  await open();
+  const box = screen.getByRole("textbox").closest(".ask-box")!;
+  for (const part of [select(), ...["Add model", "Think", "Send"].map((name) => screen.getByRole("button", { name }))]) {
+    expect(box.contains(part)).toBe(true);
+  }
+  expect(screen.getByText("Private, stays on this PC").previousElementSibling).toBe(screen.getByRole("heading", { level: 1 }));
+});
+
+test("a click on an empty part of the message box goes to the text", async () => {
+  await open();
+  const text = screen.getByRole("textbox");
+  const parts = [".ask-box", ".ask-words", ".ask-controls", ".ask-actions"].map((name) => document.querySelector(name)!);
+  for (const part of parts) {
+    text.blur();
+    fireEvent.click(part);
+    expect(document.activeElement).toBe(text);
+  }
+  text.blur();
+  for (const other of [select(), screen.getByRole("button", { name: "Think" }), document.querySelector(".ask-words label")!]) {
+    fireEvent.click(other);
+    expect(document.activeElement).not.toBe(text);
+  }
+  window.getSelection()!.selectAllChildren(document.querySelector(".ask-words label")!);
+  fireEvent.click(parts[0]);
+  expect(document.activeElement).not.toBe(text);
+  window.getSelection()!.removeAllRanges();
+});
+
+test("the dropdown, its line and the keyboard's place in it stay when another chat opens", async () => {
+  now = status({ models: [gemma, { ...qwen, state: "loading" }], loading: "qwen", loading_for_s: 5 });
+  location.hash = "#/chat/1";
+  await open();
+  const line = screen.getByRole("progressbar", { name: "Loading Qwen3.5 9B" });
+  await press("Second");
+  expect(line.isConnected).toBe(true);
+  now = status(idle);
+  await wait(1_000);
+  const before = select();
+  before.focus();
+  vi.mocked(api.getChat).mockRejectedValue(new api.ApiError("not_found", "That is not here any more.", 404));
+  now = status({ ...idle, revision: 2 }); // deleted in another window, so the start screen takes its place
+  await wait(10_000);
+  screen.getByText("Ask something, or pick a chat.");
+  expect(select()).toBe(before);
+  expect(document.activeElement).toBe(before);
+});
+
+test("the dropdown is there for a chat that could not be opened, and while the app cannot be reached", async () => {
+  location.hash = "#/chat/2";
+  vi.mocked(api.getChat).mockRejectedValue(new api.ApiError("failed", "Something went wrong in the app. Try again.", 500));
+  await open();
+  expect(screen.queryByRole("textbox")).toBeNull();
+  expect([select().value, select().disabled]).toEqual(["qwen", false]);
+  vi.mocked(api.getStatus).mockRejectedValue(new api.ApiError("offline", "The app is not running.", 0));
+  await wait(10_000);
+  expect([select().value, select().disabled]).toEqual(["qwen", true]);
+});
+
+test("before the first status the page says what it waits for", async () => {
+  vi.mocked(api.getStatus).mockReturnValue(new Promise(() => {}));
+  await open();
+  screen.getByText("Checking which models are ready.");
+  expect(select().disabled).toBe(true);
+});
+
 test("opening a chat from the list moves the keyboard to it", async () => {
   await open();
   vi.mocked(api.getChat).mockReturnValue(new Promise(() => {}));

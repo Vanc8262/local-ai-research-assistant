@@ -1,7 +1,8 @@
 import { type RefObject, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { AnswerActions } from "./AnswerActions";
 import { SideBySide } from "./Compare";
-import { Composer } from "./Composer";
+import { Composer, type Places } from "./Composer";
 import { labelOf } from "./format";
 import { HowMade } from "./HowMade";
 import { Question } from "./Question";
@@ -22,7 +23,9 @@ type Props = {
   offline: boolean;
   model: string | null; // the one picked for the next question
   think: boolean;
+  places: Places & { howMade: HTMLElement | null }; // in the page around it
   main: RefObject<HTMLElement | null>;
+  frame: RefObject<HTMLDivElement | null>; // of the message box
   box: RefObject<HTMLTextAreaElement | null>;
   unsent: Unsent;
   onThink: (on: boolean) => void;
@@ -32,8 +35,8 @@ type Props = {
   onGone: (message: string) => void;
 };
 
-/** The open chat: the shown branch, the box under it, and how the last answer was made. */
-export function Conversation({ chatId, title, status, offline, model, think, main, box, unsent, onThink,
+/** The open chat: its title, the shown branch, what it puts in the message box, and how the last answer was made. */
+export function Conversation({ chatId, title, status, offline, model, think, places, main, frame, box, unsent, onThink,
   ...outside }: Props) {
   const open = useChat(chatId, {
     status, offline, tried: unsent.tried, ...outside,
@@ -53,7 +56,6 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
   const busy = answering !== null;
   const [compared, setCompared] = useState<string[] | null>(null);
   const log = useRef<HTMLDivElement>(null);
-  const frame = useRef<HTMLDivElement>(null);
   const toFocus = useRef<string | null>(null); // the answer that takes the keyboard's place, because the pressed button goes
   useEffect(() => {
     const answer = toFocus.current && document.getElementById(`answer-${toFocus.current}`);
@@ -137,59 +139,67 @@ export function Conversation({ chatId, title, status, offline, model, think, mai
 
   return (
     <>
-      <main className="app-main" ref={main} tabIndex={-1}>
-        <h1 className="app-title">
+      <div className="app-title">
+        <h1 className="app-title-text">
           {chatId === null ? "Ask something, or pick a chat." : title ?? chat?.title ?? "Opening the chat"}
         </h1>
-        <div className="log" ref={log}>
-          <div className="log-inside">
-            {!chat && !offline && open.loadProblem && (
-              <div className="confirm">
-                <p role="alert">{open.loadProblem}</p>
-                <div className="actions"><button type="button" className="button" onClick={open.reload}>Try again</button></div>
-              </div>
-            )}
-            {chat?.messages.length === 0 && <p className="muted">No messages yet.</p>}
-            {branch.map((message) => (message.role === "user" ? (
-              // The key is the place in the tree, so moving to another version keeps the keyboard's place.
-              <Question key={`${message.parent_id} question`} text={message.content} busy={busy} {...place(message)}
-                blocked={blocked} draft={unsent.of(placeOf(message.chat_id, message.id))}
-                onDraft={(text) => unsent.write(placeOf(message.chat_id, message.id), text)}
-                onCancel={() => unsent.drop(placeOf(message.chat_id, message.id))}
-                onEdit={(text, say) => edit(message, text, say)} />
-            ) : (
-              <Reply key={`${message.parent_id} answer`} message={message} label={label(message.model)} estimate={estimate}>
-                {isRunning(message) ? <Steps kind="Answer" {...place(message)} /> : (
-                  <AnswerActions message={message} others={models.filter(({ id }) => id !== message.model)} busy={busy}
-                    {...place(message)} hasAnswerFrom={(other) => answerFrom(message, other) !== undefined}
-                    onRetry={(other) => retry(message, other)} onCompare={(other) => compare(message, other)} />
-                )}
-              </Reply>
-            )))}
-            {comparing && (
-              <SideBySide answers={comparing} labelOf={label} estimate={estimate} busy={busy} below={frame}
-                onContinue={continueFrom} onRetry={retrySide} />
-            )}
-            <p className="for-screen-readers" role="status">
-              {answering ? stateText(answering, label(answering.model), estimate) : ended && (endNote(ended) ?? "The answer is ready")}
-            </p>
-          </div>
+        <span className="private"><Lock /> Private, stays on this PC</span>
+      </div>
+      <div className="log" ref={log}>
+        <div className="log-inside">
+          {!chat && !offline && open.loadProblem && (
+            <div className="confirm load-problem">
+              <p role="alert">{open.loadProblem}</p>
+              <div className="actions"><button type="button" className="button" onClick={open.reload}>Try again</button></div>
+            </div>
+          )}
+          {chat?.messages.length === 0 && <p className="muted">No messages yet.</p>}
+          {branch.map((message) => (message.role === "user" ? (
+            // The key is the place in the tree, so moving to another version keeps the keyboard's place.
+            <Question key={`${message.parent_id} question`} text={message.content} busy={busy} {...place(message)}
+              blocked={blocked} draft={unsent.of(placeOf(message.chat_id, message.id))}
+              onDraft={(text) => unsent.write(placeOf(message.chat_id, message.id), text)}
+              onCancel={() => unsent.drop(placeOf(message.chat_id, message.id))}
+              onEdit={(text, say) => edit(message, text, say)} />
+          ) : (
+            <Reply key={`${message.parent_id} answer`} message={message} label={label(message.model)} estimate={estimate}>
+              {isRunning(message) ? <Steps kind="Answer" {...place(message)} /> : (
+                <AnswerActions message={message} others={models.filter(({ id }) => id !== message.model)} busy={busy}
+                  {...place(message)} hasAnswerFrom={(other) => answerFrom(message, other) !== undefined}
+                  onRetry={(other) => retry(message, other)} onCompare={(other) => compare(message, other)} />
+              )}
+            </Reply>
+          )))}
+          {comparing && (
+            <SideBySide answers={comparing} labelOf={label} estimate={estimate} busy={busy} below={frame}
+              onContinue={continueFrom} onRetry={retrySide} />
+          )}
+          <p className="for-screen-readers" role="status">
+            {answering ? stateText(answering, label(answering.model), estimate) : ended && (endNote(ended) ?? "The answer is ready")}
+          </p>
         </div>
-        {(chat || chatId === null) && (
-          <Composer frame={frame} box={box} draft={unsent.of(chatId) ?? ""} label={picked?.label ?? null} blocked={blocked}
-            think={picked?.can_think ? think : null} answering={busy} problem={open.problem}
-            waitingFor={comparing && !busy ? "Pick which answer to continue from." : null}
-            focusFirst={chat?.messages.length === 0} onThink={onThink} onSend={send} onStop={open.stop}
-            onDraft={(text) => { unsent.write(chatId, text); open.forgetProblem(); }} />
-        )}
-      </main>
-      <aside className="app-side" aria-labelledby="how-made">
-        <h2 id="how-made" className="app-side-heading">
-          {comparing ? "How these answers were made" : "How this answer was made"}
-        </h2>
-        {explained.map((message) => <HowMade key={message.id} message={message} label={label(message.model)} />)}
-        {explained.length === 0 && <p className="muted">Nothing to show yet.</p>}
-      </aside>
+      </div>
+      {(chat || chatId === null) && (
+        <Composer {...places} box={box} draft={unsent.of(chatId) ?? ""} label={picked?.label ?? null} blocked={blocked}
+          think={picked?.can_think ? think : null} answering={busy} problem={open.problem}
+          waitingFor={comparing && !busy ? "Pick which answer to continue from." : null}
+          focusFirst={chat?.messages.length === 0} onThink={onThink} onSend={send} onStop={open.stop}
+          onDraft={(text) => { unsent.write(chatId, text); open.forgetProblem(); }} />
+      )}
+      {places.howMade && createPortal(
+        <aside className="app-side-part" aria-labelledby="how-made">
+          <h2 id="how-made" className="app-side-heading">
+            {comparing ? "How these answers were made" : "How this answer was made"}
+          </h2>
+          {explained.map((message) => <HowMade key={message.id} message={message} label={label(message.model)} />)}
+          {explained.length === 0 && <p className="muted">Nothing to show yet.</p>}
+        </aside>, places.howMade)}
     </>
   );
 }
+
+const Lock = () => (
+  <svg aria-hidden="true" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.6">
+    <rect x="3" y="7" width="10" height="7" rx="1.5" /><path d="M5 7V5a3 3 0 0 1 6 0v2" />
+  </svg>
+);

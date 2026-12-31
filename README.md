@@ -415,6 +415,8 @@ The page is at http://127.0.0.1:8770, but only for a browser that this command o
 
 The page turns off the browser's spell checker and writing suggestions, because those can send typed text to Microsoft or Google; browser extensions that read pages are outside its control.
 
+**On the page:** the model is chosen in the message box, and none loads until you choose one. At the side are what is known about that model, the graphics memory and how the last answer was made. Under the chats, "Look" sets the page to light, dark or the same as your device. It starts light, and the choice stays in this browser.
+
 **Add a model:** press "Add model" and choose a GGUF that is already under `D:\models`, or paste a model's name or address from [huggingface.co](https://huggingface.co). The page shows the file, its size and its license first, and "Add to vault" is your yes. It then stores the file in the [vault](#model-vault) with the vault's own checks, writes a card in `model_cards/` and the pick in `vault.toml`, and starts the model server again with the new model. A copy leaves the original where it is. An add that you cancel or that fails is taken back. The new name, "untested" label and sampling are a starting point: edit the card to change them, then start the chat again.
 
 - The app contacts Hugging Face only when you look a model up or add one from there, and sends the model's name, never chat text. Everything else stays on this PC.

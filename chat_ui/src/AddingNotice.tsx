@@ -12,11 +12,11 @@ export function AddingNotice({ adding, onCancel, onDismiss }: Props) {
   const text = says(adding);
   const measured = running && state !== "starting" && total_bytes > 0;
   return (
-    <div className={measured ? "adding" : "adding is-wide"}>
+    <div className="adding">
       <div className="adding-about">
         <p>
           {/* Without the numbers, which a screen reader would read out each second. */}
-          <span role="status" className={running ? "amber" : undefined}>{text}</span>
+          <span role="status" className={running ? "working" : undefined}>{text}</span>
           {measured && <>{" "}<span className="adding-size muted">{progress(done_bytes, total_bytes)}</span></>}
         </p>
         {measured && <Meter label={text} percent={Math.min(100, Math.floor((100 * done_bytes) / total_bytes))} />}

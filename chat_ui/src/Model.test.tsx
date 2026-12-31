@@ -1,23 +1,38 @@
+/* What the page says about the models: the dropdown in the message box, the line under it, a model that is being
+   added, and the panel at the side. */
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createRef } from "react";
 import { afterEach, expect, test, vi } from "vitest";
+import { AddingNotice } from "./AddingNotice";
 import { adding, choose, gemma, qwen, status } from "./fixtures";
-import { ModelBar } from "./ModelBar";
+import { ModelPanel } from "./ModelPanel";
+import { ModelPicker } from "./ModelPicker";
+import { ModelState } from "./ModelState";
 import type { Status } from "./types";
 
 afterEach(cleanup);
 
 function show(changes: Partial<Status> = {}, selected: string | null = "qwen") {
   const calls = { onPick: vi.fn(), onFree: vi.fn(), onAdd: vi.fn(), onCancelAdding: vi.fn(), onDismissAdding: vi.fn() };
-  const bar = (more: Partial<Status>) => (
-    <ModelBar status={status(more)} selected={selected} addButton={createRef()} {...calls} />
-  );
-  const { rerender } = render(bar(changes));
-  return { ...calls, again: (more: Partial<Status>) => rerender(bar(more)) };
+  const parts = (more: Partial<Status>, offline = false) => {
+    const known = status(more);
+    const now = offline ? null : known;
+    return (
+      <>
+        {now?.adding && <AddingNotice adding={now.adding} onCancel={calls.onCancelAdding} onDismiss={calls.onDismissAdding} />}
+        <ModelPicker status={known} offline={offline} selected={selected} addButton={createRef()} onPick={calls.onPick} onAdd={calls.onAdd} />
+        <ModelState status={now} offline={offline} selected={selected} />
+        <ModelPanel model={known.models.find(({ id }) => id === selected)} status={now} onFree={calls.onFree} />
+      </>
+    );
+  };
+  const { rerender } = render(parts(changes));
+  return { ...calls, again: (more: Partial<Status>, offline?: boolean) => rerender(parts(more, offline)) };
 }
 
 const select = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Model" });
-const about = () => document.getElementById(select().getAttribute("aria-describedby")!)!.textContent;
+const about = () => select().getAttribute("aria-describedby")!.split(" ").map((id) => document.getElementById(id)?.textContent)
+  .filter(Boolean).join(". ");
 const off = { models: [gemma, { ...qwen, state: "off" as const }] };
 const loading = (seconds: number | null, estimate_s: number | null = 16.6): Partial<Status> => ({
   models: [gemma, { ...qwen, state: "loading", estimate_s }], loading: "qwen", loading_for_s: seconds });
@@ -44,6 +59,21 @@ test("the chosen model's role, state and note", () => {
   screen.getByText("Leans research, coding");
   screen.getByText("Loaded and ready");
   screen.getByText("About Qwen3.5 9B");
+  expect(about()).toBe("Leans research, coding. Loaded and ready");
+});
+
+test("while the app cannot be reached the choice stays, off, and nothing is said that may not be true any more", () => {
+  const { again, onPick } = show();
+  select().focus();
+  choose("gemma");
+  again({}, true);
+  expect([select().disabled, select().value]).toEqual([true, "qwen"]);
+  expect(about()).toBe("Leans research, coding");
+  expect(screen.queryByText(/Graphics memory/)).toBeNull();
+  select().blur(); // as a browser does when it is switched off
+  again({});
+  expect(document.activeElement).toBe(select());
+  expect(onPick).toHaveBeenCalledTimes(1);
 });
 
 test("an untested role says so", () => {

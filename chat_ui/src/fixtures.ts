@@ -25,7 +25,7 @@ export function adding(changes: Partial<Adding> = {}): Adding {
     model_id: null, can_cancel: true, stored: false, ...changes };
 }
 
-/** Chooses in the header's dropdown, as Van does. */
+/** Chooses in the message box's dropdown, as Van does. */
 export function choose(id: string) {
   fireEvent.change(screen.getByRole("combobox", { name: "Model" }), { target: { value: id } });
 }

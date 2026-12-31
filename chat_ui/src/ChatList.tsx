@@ -71,7 +71,7 @@ function ChatRow({ chat, isCurrent, onOpen, onRename, onDelete }: RowProps) {
         <button type="button" className="chat-row-open" aria-current={isCurrent ? "page" : undefined}
           title={chat.title} onClick={onOpen}>
           <span className="chat-row-title">{chat.title}</span>
-          {chat.running && <>{" "}<span className="amber">Answering</span></>}
+          {chat.running && <>{" "}<span className="working">Answering</span></>}
         </button>
         <button type="button" className="chat-row-options" ref={optionsButton} aria-label={`Options for ${chat.title}`}
           aria-expanded={panel !== null} onClick={() => setPanel(panel ? null : "options")}>

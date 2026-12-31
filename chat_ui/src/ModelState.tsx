@@ -1,0 +1,56 @@
+import { count } from "./format";
+import { Meter } from "./Meter";
+import type { Model, Status } from "./types";
+
+/* What the dropdown is described by. The role is in the panel at the side (ModelPanel). */
+export const ROLE_ID = "model-role";
+export const STATE_ID = "model-state";
+
+type Props = { status: Status | null; offline: boolean; selected: string | null };
+
+/** The line under the message box: what the chosen model is doing, or why another one cannot be chosen now. */
+export function ModelState({ status, offline, selected }: Props) {
+  const model = status?.models.find(({ id }) => id === selected);
+  const filled = model?.state === "loading" && model.estimate_s
+    ? Math.min(95, Math.round((100 * (status!.loading_for_s ?? 0)) / model.estimate_s)) : null;
+  return ( // there also while it says nothing, so the box above it stays where it is
+    <div className="model-state">
+      <p id={STATE_ID}>{status ? <State status={status} model={model} />
+        : !offline && <span className="muted">Checking which models are ready.</span>}</p>
+      {filled !== null && <Meter label={`Loading ${model!.label}`} percent={filled} />}
+    </div>
+  );
+}
+
+function State({ status, model }: { status: Status; model: Model | undefined }) {
+  const off = whyOff(status, model);
+  if (!model) {
+    const nothing = status.models.length > 0 ? "No model loads until you choose one." : "No models are installed. Add one to start.";
+    return <span className="muted">{off ?? nothing}</span>;
+  }
+  const kind = model.state === "off" ? "next" : model.state === "ready" && off === null ? "good" : "working";
+  return <span className={kind}>{off ?? stateText(model, status)}</span>;
+}
+
+/** The app does one load or reply at a time, so a choice that would be refused cannot be made. */
+export function whyOff(status: Status, model: Model | undefined): string | null {
+  const atWork = status.models.find(({ state }) => state !== "off");
+  if (status.loading || atWork?.state === "loading") {
+    if (model && model.state === "loading") {
+      return model.estimate_s === null ? "Loading, not timed yet" : `Loading, usually about ${count(model.estimate_s, "second")}`;
+    }
+    return `Off until ${atWork?.label ?? "the other model"} has loaded`;
+  }
+  if (status.running) {
+    return `${atWork && atWork !== model ? `${atWork.label} is answering` : "Answering"}. You can switch when it ends`;
+  }
+  return status.adding?.state === "starting" ? `Off until ${status.adding.label} is in the list` : null;
+}
+
+function stateText(model: Model, status: Status): string {
+  if (model.state === "ready") return "Loaded and ready";
+  const loaded = status.models.find(({ state }) => state !== "off");
+  if (!loaded) return "Loads when you send";
+  return `${loaded.label} is loaded. Switching ${model.estimate_s === null ? "is not timed yet"
+    : `takes about ${count(model.estimate_s, "second")}`}`;
+}

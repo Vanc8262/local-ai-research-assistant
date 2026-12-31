@@ -1,10 +1,14 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react";
+import { AddingNotice } from "./AddingNotice";
 import { AddModel } from "./AddModel";
 import { addModel, type AddRequest, ApiError, cancelAdding, createChat, deleteChat, dismissAdding, freeModel, loadModel,
   updateChat } from "./api";
 import { ChatList } from "./ChatList";
 import { Conversation } from "./Conversation";
-import { ModelBar } from "./ModelBar";
+import { LookSetting } from "./LookSetting";
+import { ModelPanel } from "./ModelPanel";
+import { ModelPicker } from "./ModelPicker";
+import { ModelState } from "./ModelState";
 import { isAdding, isIdle, type Passing, passing } from "./states";
 import type { OpenChat, Status } from "./types";
 import { useChatList } from "./useChatList";
@@ -30,7 +34,11 @@ export function App() {
   const removing = useRef<string | null>(null); // the chat that is being deleted here
   const making = useRef<Promise<OpenChat> | null>(null);
   const main = useRef<HTMLElement>(null);
+  const frame = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
+  const [words, setWords] = useState<HTMLElement | null>(null); // where the open chat puts its parts, see Composer
+  const [actions, setActions] = useState<HTMLElement | null>(null);
+  const [howMade, setHowMade] = useState<HTMLElement | null>(null);
   const toFocus = useRef<typeof main | typeof box | null>(null);
   const narrow = useNarrow();
 
@@ -66,10 +74,16 @@ export function App() {
     if (status?.adding?.model_id === id) dismissAdding().then(refresh, () => {}); // "ready to choose" is old now
   }
 
+  /** The message box looks like one field, so a click on an empty part of it goes to the text. */
+  function clickBox({ target }: MouseEvent) {
+    const empty = (target as Element).matches(".ask-box, .ask-words, .ask-controls, .ask-actions");
+    if (empty && (window.getSelection()?.isCollapsed ?? true)) box.current?.focus();
+  }
+
   function showDialog(open: boolean) {
     opened.current = open ? {} : null;
     setDialog(open);
-    // The dialog gives the keyboard back to its button, unless the header was away in between.
+    // The dialog gives the keyboard back to its button, unless a click there had not given it one, as in Safari.
     if (!open && document.activeElement === document.body) addButton.current?.focus();
   }
 
@@ -163,34 +177,53 @@ export function App() {
     : [...new Set([listProblem, status?.last_error?.message])].filter((text) => text !== null && text !== undefined);
 
   const list = (
-    <ChatList key="chats" chats={chats} current={openId} onOpen={show} onNew={startNew} onDelete={remove}
-      onRename={(id, title) => attempt(async () => { await updateChat(id, { title }); await reloadChats(); })} />
+    <div key="chats" className="app-chats">
+      <ChatList chats={chats} current={openId} onOpen={show} onNew={startNew} onDelete={remove}
+        onRename={(id, title) => attempt(async () => { await updateChat(id, { title }); await reloadChats(); })} />
+      <LookSetting />
+    </div>
   );
   return (
     <div className="app">
-      <header className="app-header">
-        {status && (
-          <ModelBar status={status} selected={selected} addButton={addButton} onPick={pick} onAdd={() => showDialog(true)}
-            onCancelAdding={() => attempt(async () => { await cancelAdding(); refresh(); })} onDismissAdding={dismissAdded}
-            onFree={() => attempt(async () => { await freeModel(); refresh(); })} />
-        )}
-        {!status && !problem && <p className="app-waiting muted">Checking which models are ready.</p>}
-        {problems.map((text) => <p key={text} className="problem" role="alert">{text}</p>)}
-        {note && !(note.passing === "lost" && offline) && ( // the status says it already
-          <div className="problem app-note">
-            <p role={note.failed ? "alert" : "status"}>{note.text}</p>
-            <button type="button" className="button" onClick={() => setNote(null)}>Dismiss</button>
+      {!narrow && list}
+      <div key="chat" className="app-middle">
+        <header className="app-header">
+          {problems.map((text) => <p key={text} className="problem" role="alert">{text}</p>)}
+          {note && !(note.passing === "lost" && offline) && ( // the status says it already
+            <div className="problem app-note">
+              <p role={note.failed ? "alert" : "status"}>{note.text}</p>
+              <button type="button" className="button" onClick={() => setNote(null)}>Dismiss</button>
+            </div>
+          )}
+        </header>
+        <main className="app-main" ref={main} tabIndex={-1}>
+          <Conversation key={view} chatId={openId} made={made} title={chats?.find((chat) => chat.id === openId)?.title}
+            status={known} offline={offline} model={selected} think={think} places={{ words, actions, howMade }} main={main}
+            frame={frame} box={box} unsent={unsent}
+            onThink={setThink} onMake={makeChat} onMade={openMade} onChanged={changed} onGone={gone} />
+          <div className="ask" ref={frame}>
+            {status?.adding && (
+              <AddingNotice adding={status.adding} onDismiss={dismissAdded}
+                onCancel={() => attempt(async () => { await cancelAdding(); refresh(); })} />
+            )}
+            <div className="ask-box" onClick={clickBox}>
+              <div className="ask-words" ref={setWords} />
+              <div className="ask-controls">
+                <ModelPicker status={known} offline={offline} selected={selected} addButton={addButton} onPick={pick}
+                  onAdd={() => showDialog(true)} />
+                <div className="ask-actions" ref={setActions} />
+              </div>
+            </div>
+            <ModelState status={status} offline={offline} selected={selected} />
           </div>
-        )}
-      </header>
-      <div className="app-columns">
-        {!narrow && list}
-        <Conversation key={view} chatId={openId} made={made} title={chats?.find((chat) => chat.id === openId)?.title}
-          status={known} offline={offline} model={selected} think={think} main={main} box={box}
-          unsent={unsent}
-          onThink={setThink} onMake={makeChat} onMade={openMade} onChanged={changed} onGone={gone} />
-        {narrow && list}
+        </main>
       </div>
+      <div key="side" className="app-side">
+        <ModelPanel model={known?.models.find(({ id }) => id === selected)} status={status}
+          onFree={() => attempt(async () => { await freeModel(); refresh(); })} />
+        <div ref={setHowMade} />
+      </div>
+      {narrow && list}
       {dialog && <AddModel status={known} onAdd={add} onClosed={() => showDialog(false)} />}
     </div>
   );
