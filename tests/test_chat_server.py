@@ -737,3 +737,87 @@ def test_closing_the_job_ends_the_child():
     child = subprocess.Popen([PYTHON, "-c", "import time; time.sleep(60)"])
     chat_server._close_job(chat_server._end_with_this_process(child))
     child.wait(5)
+
+
+# -- other models -----------------------------------------------------------------------
+
+
+async def test_change_models_starts_again_with_the_same_key(make, models):
+    server = make()
+    server.models = {GEMMA: models[GEMMA]}
+    await server.start()
+    await server.ensure(GEMMA)
+    key, before = server.key, my_children()
+    await server.change_models(models)
+    assert server.key == key and await server.loaded() is None
+    assert not {child.pid for child in before} & {child.pid for child in my_children()}
+    other = next(model_id for model_id in models if model_id != GEMMA)
+    await server.ensure(other)
+    assert await server.loaded() == other
+
+
+async def test_change_models_that_fails_goes_back_to_the_ones_before(make, models, monkeypatch):
+    server = make()
+    await server.start()
+    launch = server._launch
+
+    def fail_with_the_new_ones():
+        if server.models is not models:
+            raise OSError("no")
+        return launch()
+    monkeypatch.setattr(server, "_launch", fail_with_the_new_ones)
+    with pytest.raises(ServerError) as error:
+        await server.change_models({})
+    assert error.value.code == "server_down" and server.models is models
+    await server.ensure(GEMMA)
+
+
+@pytest.mark.parametrize("works", [True, False])
+async def test_a_change_that_fails_keeps_its_log(make, models, monkeypatch, works):
+    server = make()
+    await server.start()
+    good, launch = server._command, server._launch
+
+    def bad_with_the_new_ones():
+        text = "old models" if server.models is models else "bad model"
+        bad = [PYTHON, "-c", f"print('{text}'); raise SystemExit(1)"]
+        server._command = good if works and server.models is models else bad
+        return launch()
+    monkeypatch.setattr(server, "_launch", bad_with_the_new_ones)
+    with pytest.raises(chat_server.ModelsNotChanged) as error:
+        await server.change_models({})
+    assert (error.value.code, error.value.works, error.value.log) == ("server_down", works, "llama-swap-failed.log")
+    folder = server.chat.data_dir
+    assert "bad model" in (folder / "llama-swap-failed.log").read_text()
+    assert "bad model" not in (folder / "llama-swap.log").read_text()
+
+
+async def test_a_change_that_fails_before_the_server_ran_names_no_log(make, models, monkeypatch):
+    server = make()
+    await server.start()
+    launch = server._launch
+
+    def fail():
+        if server.models is not models:
+            raise ServerError("not_installed")
+        return launch()
+    monkeypatch.setattr(server, "_launch", fail)
+    with pytest.raises(chat_server.ModelsNotChanged) as error:
+        await server.change_models({})
+    assert (error.value.code, error.value.works, error.value.log) == ("not_installed", True, "")
+
+
+async def test_change_models_can_be_cancelled(make, models, monkeypatch):
+    server = make()
+    await server.start()
+    waiting = asyncio.Event()
+
+    async def never(child):
+        waiting.set()
+        await asyncio.sleep(60)
+    monkeypatch.setattr(server, "_wait_until_up", never)
+    changing = asyncio.create_task(server.change_models({}))
+    await waiting.wait()
+    changing.cancel()
+    await asyncio.wait({changing}, timeout=5)
+    assert changing.cancelled() and server.models is models and my_children() == []

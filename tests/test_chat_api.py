@@ -27,6 +27,7 @@ import fake_model
 from assistant.cards import load_cards
 from assistant.chat import api, locks as chat_locks, run
 from assistant.chat import engine as chat_engine
+from assistant.chat.add_model import Adder, Places
 from assistant.chat.engine import Engine
 from assistant.chat.locks import Locks
 from assistant.chat.models import find_models
@@ -92,6 +93,12 @@ def page(tmp_path):
     return folder
 
 
+def no_adder(engine):
+    """Adding models is tested in test_chat_add_model.py."""
+    nowhere = Path("/nowhere")
+    return Adder(engine, Places(nowhere, nowhere, nowhere, nowhere, nowhere), lambda: pytest.fail("read the cards"))
+
+
 async def sign_in(client, link):
     """What a browser and the page do with the link: keep the cookie, and send the page key from then on."""
     reply = await client.get(link)
@@ -138,7 +145,7 @@ async def chat(store, catalog, page, anyio_backend):
 
     def build(page_dir=page):
         locks = Locks(store, frozenset({HOST}), frozenset({HOME}))
-        return SimpleNamespace(app=api.create_app(engine, store, locks, page_dir), locks=locks)
+        return SimpleNamespace(app=api.create_app(engine, store, locks, no_adder(engine), page_dir), locks=locks)
 
     async def open_browser(built, signed_in=True):
         client = httpx.AsyncClient(transport=httpx.ASGITransport(built.app), base_url=HOME)
@@ -295,7 +302,7 @@ async def test_no_cookie_no_answer(chat):
     """Walks the routes, so one that is added later cannot be forgotten."""
     client = await chat.open(signed_in=False)
     routes = all_routes(chat.app)
-    assert len(routes) >= 17 and ("GET", "/x") in routes and ("GET", "/api/messages/x/events") in routes
+    assert len(routes) >= 22 and ("GET", "/x") in routes and ("GET", "/api/messages/x/events") in routes
     keyless = {("GET", "/start"), ("POST", "/local/link")}      # these need a secret of their own
     for method, path in [*routes, ("GET", "/manifest.webmanifest"), ("GET", "/assets/index-abc.js")]:
         reply = await client.request(method, path, headers=CHANGE)
@@ -577,6 +584,18 @@ async def test_a_chat_from_start_to_end(chat, browser):
     assert (gone.status_code, gone.text) == (204, "") and chat.store.list_chats() == []
 
 
+async def test_delete_if_empty_keeps_a_chat_with_a_question(chat, browser):
+    chat.hold.clear()
+    empty, used = await new_chat(browser), await new_chat(browser)
+    reply = (await ask(browser, used))["reply"]
+    kept = await browser.change("DELETE", f"/api/chats/{used}?if_empty=1")
+    assert problem(kept) == (409, "not_empty")
+    assert (await chat.engine.status())["running"]["message_id"] == reply["id"]      # nor is its answer stopped
+    assert (await browser.change("DELETE", f"/api/chats/{empty}?if_empty=1")).status_code == 204
+    assert [row["id"] for row in chat.store.list_chats()] == [used]
+    assert problem(await browser.change("DELETE", f"/api/chats/{empty}?if_empty=1")) == (404, "not_found")
+
+
 async def test_events_resume_with_last_event_id(chat, browser):
     chat.hold.clear()
     reply = (await ask(browser, await new_chat(browser)))["reply"]
@@ -688,7 +707,7 @@ async def started(tmp_path, catalog, page, monkeypatch):
         app_file = settings.data_dir / "app.json"
         opened.clear()
         with run._listen(settings.port) as sock:
-            task = asyncio.create_task(run._run(settings, catalog, sock))
+            task = asyncio.create_task(run._run(settings, catalog, sock, no_adder))
             await until(lambda: opened or task.done())
             if task.done():
                 task.result()
@@ -789,7 +808,7 @@ async def test_a_model_server_left_behind_is_named_at_start(tmp_path, catalog, m
         taken = left.getsockname()[1]
         settings = ChatSettings(port=free_port(), server_port=taken, data_dir=tmp_path / "data")
         with run._listen(settings.port) as sock, pytest.raises(ServerError) as refused:
-            await run._run(settings, catalog, sock)
+            await run._run(settings, catalog, sock, no_adder)
     assert f"port {taken}" in str(refused.value)
     assert "End llama-swap, then start the chat again." in str(refused.value)
 
@@ -811,7 +830,7 @@ async def test_ctrl_c_while_the_model_server_starts(tmp_path, catalog, page, mon
     monkeypatch.setattr(run.webbrowser, "open", lambda url: pytest.fail("opened"))
     settings = ChatSettings(port=free_port(), data_dir=tmp_path / "data")
     with run._listen(settings.port) as sock:
-        task = asyncio.create_task(run._run(settings, catalog, sock))
+        task = asyncio.create_task(run._run(settings, catalog, sock, no_adder))
         await begun.wait()
         signal.raise_signal(signal.SIGINT)
         await asyncio.wait_for(task, 5)
@@ -877,6 +896,7 @@ from types import SimpleNamespace
 from functools import partial
 from pathlib import Path
 from assistant.chat import run
+async def nothing(): pass
 from assistant.chat.models import Catalog
 from assistant.chat.server import ModelServer
 from assistant.config import ChatSettings
@@ -884,6 +904,7 @@ run.ModelServer = partial(ModelServer, command={FAKE!r})
 run._catalog = lambda settings: Catalog({{}}, {{}}, {{}})
 run.webbrowser.open = lambda url: print("opening", flush=True) or time.sleep(60)
 chat = ChatSettings(port={free_port()}, server_port={free_port()}, data_dir=Path({str(tmp_path / "data")!r}))
+run._adder = lambda settings, engine: SimpleNamespace(close=nothing)
 sys.exit(run.cmd_app(SimpleNamespace(chat=chat), None))
 """
     # Windows can send Ctrl+Break to another process, but not Ctrl+C, and only to a group of its own.
@@ -941,7 +962,7 @@ async def test_second_start_while_the_first_is_starting(tmp_path, catalog, page,
     monkeypatch.setattr(run.webbrowser, "open", lambda url: opened.append(url) or True)
     settings = ChatSettings(port=free_port(), data_dir=tmp_path / "data")
     with run._listen(settings.port) as sock:
-        first = asyncio.create_task(run._run(settings, catalog, sock))
+        first = asyncio.create_task(run._run(settings, catalog, sock, no_adder))
         await begun.wait()
         second = asyncio.create_task(asyncio.to_thread(run.cmd_app, SimpleNamespace(chat=settings), None))
         await asyncio.sleep(0.2)

@@ -21,6 +21,7 @@ from urllib.parse import quote
 import httpx
 import psutil
 
+from .. import vault
 from ..config import ChatSettings
 from .models import ChatModel, server_config
 
@@ -33,6 +34,7 @@ PORT_WAIT_S = 10.0      # an app that is closing frees its page's port before it
 START_S = 30.0          # for llama-swap itself; it loads no model at start
 LOAD_S = 300.0          # as healthCheckTimeout in its config
 STOP_S = 10.0
+LOG, FAILED_LOG = "llama-swap.log", "llama-swap-failed.log"
 GIVE_UP_S = 1.0         # how long a cancelled load waits to hear that it was given up
 MESSAGES = {
     "bench_busy": "The benchmark's server has a model loaded. Close it, then try again.",
@@ -57,6 +59,15 @@ class ServerError(RuntimeError):
     def __init__(self, code: str, text: str | None = None, **names: object) -> None:
         super().__init__((text or MESSAGES[code]).format(**names))
         self.code = code
+
+
+class ModelsNotChanged(ServerError):
+    """change_models() failed: the first error's code and text, and what that leaves."""
+
+    def __init__(self, error: ServerError, works: bool, log: str) -> None:
+        super().__init__(error.code, "{error}", error=error)
+        self.works = works          # the models before are offered again
+        self.log = log              # the file that says why, "" when there is none
 
 
 class ModelServer:
@@ -115,6 +126,36 @@ class ModelServer:
         During start(), that one then fails."""
         await self._stop()
 
+    async def change_models(self, models: dict[str, ChatModel]) -> None:
+        """Starts again with other models, which takes the loaded one off the graphics card. When that fails, it
+        starts again with the ones before, and raises ModelsNotChanged."""
+        before = self.models
+        await self.stop()
+        self.models = models
+        try:
+            await self.start()
+        except Exception as exc:
+            error = exc if isinstance(exc, ServerError) else ServerError("server_down")
+            self.models = before
+            log = await asyncio.to_thread(self._keep_log) if error.code == "server_down" else ""
+            works = False
+            with suppress(ServerError):
+                await self.start()
+                works = True
+            raise ModelsNotChanged(error, works, log) from exc
+        except BaseException:           # the app closes
+            self.models = before
+            raise
+
+    def _keep_log(self) -> str:
+        """Puts the log of a failed start aside, because the next start empties it. Returns the file it is in."""
+        folder = self.chat.data_dir
+        try:
+            vault.patiently(lambda: (folder / LOG).replace(folder / FAILED_LOG))
+        except OSError:
+            return ""
+        return FAILED_LOG
+
     async def _stop(self, only: subprocess.Popen | None = None) -> None:
         """Ends the child, or nothing if it is no longer `only`. Cancelling this does not stop the work, and
         the next call waits for it."""
@@ -134,7 +175,7 @@ class ModelServer:
         config_path = self.chat.data_dir / "llama-swap.yaml"
         config_path.write_text(config, encoding="utf-8")
         command += ["-config", str(config_path), "-listen", f"127.0.0.1:{self.chat.server_port}"]
-        with open(self.chat.data_dir / "llama-swap.log", "wb") as log:
+        with open(self.chat.data_dir / LOG, "wb") as log:
             # A console of its own (hidden), so Ctrl+C in the app's window reaches only the app, which
             # then stops this child in order.
             return subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL, stdout=log,

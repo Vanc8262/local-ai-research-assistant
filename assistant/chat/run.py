@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import asyncio
+import ctypes
 import importlib.util
 import json
 import logging
@@ -10,11 +11,13 @@ import re
 import signal
 import socket
 import sqlite3
+import sys
 import threading
 import time
 import webbrowser
-from collections.abc import Coroutine, Iterator
+from collections.abc import Callable, Coroutine, Iterator
 from contextlib import AsyncExitStack, contextmanager, suppress
+from functools import partial
 from pathlib import Path
 
 import httpx
@@ -24,6 +27,7 @@ from .. import vault
 from ..cards import load_cards
 from ..config import ChatSettings
 from ..manifest import REPO_ROOT
+from .add_model import Adder, Places
 from .engine import Engine
 from .models import Catalog, find_models
 from .server import ModelServer, ServerError
@@ -34,46 +38,72 @@ PACKAGES = ("fastapi", "uvicorn")
 CLOSE_S = 5         # how long open connections get to end
 STARTING_S = 10     # how long a second start waits for the first one's answer
 PORT_WAIT_S = 10    # for a taken port: how long a first start gets to write app.json, or an ending app to free it
+STILL_STARTING = "The chat is still starting. Its page opens by itself when it is ready."
 NO_BROWSER = "Your browser did not open. To sign in, run the same command again in another window."
 
 log = logging.getLogger(__name__)
 
 
 def cmd_app(settings, args) -> int:
+    from_shortcut = getattr(args, "from_shortcut", False)
+    try:
+        problem = _start_and_run(settings, from_shortcut)
+    except Exception as exc:
+        if from_shortcut:       # the type only: the text can quote a chat
+            message_box(f"The chat stopped with an unexpected error ({type(exc).__name__}).")
+        raise
+    if problem is None:
+        return 0
+    print(problem)
+    if from_shortcut:           # its window closes at once, taking the text with it
+        text = problem.removeprefix("app: ")
+        if re.match(r"[a-z]+ ", text):      # a sentence, not a file's name
+            text = text[0].upper() + text[1:]
+        message_box(text, information=problem == STILL_STARTING)
+    return 1
+
+
+def message_box(text: str, information: bool = False) -> None:
+    """Returns once the box is closed. Nothing outside Windows."""
+    if sys.platform == "win32":
+        icon = 0x40 if information else 0x10        # MB_ICONINFORMATION or MB_ICONERROR
+        flags = icon | 0x10000                      # MB_SETFOREGROUND: our own window is minimised
+        ctypes.windll.user32.MessageBoxW(None, text, "Local chat", flags)
+
+
+def _start_and_run(settings, from_shortcut: bool) -> str | None:
+    """Runs until Ctrl+C. Returns why it could not, or None."""
     if any(importlib.util.find_spec(name) is None for name in PACKAGES):
-        print('app: two packages are missing. Run: pip install -e ".[app]"')
-        return 1
+        return 'app: two packages are missing. Run: pip install -e ".[app]"'
     chat = settings.chat
     try:
         if link := _link_from_running_app(_app_file(chat)):
             return _open_running_app(link)
+        if from_shortcut and not (PAGE_DIR / "index.html").is_file():     # nothing to open
+            from .api import BUILD
+            return f"app: the page is not built yet. In the project folder, run: {BUILD}"
         taken = _take_port(chat)            # before the store: opening that ends another app's replies
         if isinstance(taken, str):
             return _open_running_app(taken)
         with taken as sock:
-            asyncio.run(_run(chat, _catalog(settings), sock))
+            asyncio.run(_run(chat, _catalog(settings), sock, partial(_adder, settings)))
     except _StillStarting:
-        print("The chat is still starting. Its page opens by itself when it is ready.")
-        return 1
+        return STILL_STARTING
     except (ServerError, StoreError, _BadModels) as exc:
-        print(f"app: {exc}")
-        return 1
+        return f"app: {exc}"
     except sqlite3.Error as exc:            # SQLite's own words, such as "file is not a database"
-        print(f"app: the chats in {chat.data_dir} could not be opened: {exc}.")
-        return 1
+        return f"app: the chats in {chat.data_dir} could not be opened: {exc}."
     except OSError as exc:
         reason = exc.strerror or "the system gave no reason"
-        print(f"app: {exc.filename or chat.data_dir} could not be opened or written: {reason}. "
-              "If it is on an encrypted drive, open that drive first.")
-        return 1
-    return 0
+        return (f"app: {exc.filename or chat.data_dir} could not be opened or written: {reason}. "
+                "If it is on an encrypted drive, open that drive first.")
+    return None
 
 
-def _open_running_app(link: str) -> int:
+def _open_running_app(link: str) -> None:
     print("Chat is already running. Opening it in your browser.")
     if not _browser_opens(link):
         print(NO_BROWSER)
-    return 0
 
 
 def _browser_opens(link: str) -> bool:
@@ -85,7 +115,7 @@ def _browser_opens(link: str) -> bool:
 
 
 class _BadModels(Exception):
-    """A model card or the vault's manifest cannot be read."""
+    """The vault's manifest or the model cards' folder cannot be read."""
 
 
 class _StillStarting(Exception):
@@ -93,14 +123,27 @@ class _StillStarting(Exception):
 
 
 def _catalog(settings) -> Catalog:
+    broken: dict[str, str] = {}
     try:
-        return find_models(load_cards(REPO_ROOT / "model_cards"), settings.vault_dir,
-                           vault.read_manifest(settings.vault_dir), settings.chat.models_dir)
+        catalog = find_models(load_cards(REPO_ROOT / "model_cards", broken), settings.vault_dir,
+                              vault.read_manifest(settings.vault_dir), settings.chat.models_dir)
     except (OSError, ValueError, KeyError) as exc:
         raise _BadModels(vault.printable(exc)) from None
+    for name, problem in broken.items():        # one broken card must not stop the other models
+        name = vault.printable(name)
+        catalog.missing[name] = f"its card cannot be used: {vault.printable(problem)}"
+        catalog.labels[name] = name
+    return catalog
 
 
-async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket) -> None:
+def _adder(settings, engine: Engine) -> Adder:
+    places = Places(settings.vault_dir, REPO_ROOT / "vault.toml", REPO_ROOT / "model_cards",
+                    settings.chat.models_dir, settings.runs_dir)
+    return Adder(engine, places, partial(_catalog, settings))
+
+
+async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
+               make_adder: Callable[[Engine], Adder]) -> None:
     """Runs until Ctrl+C."""
     from .api import BUILD, create_app      # here, because they need the optional packages
     from .locks import Locks
@@ -115,7 +158,8 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket) -> Non
             server = ModelServer(catalog.models, chat)
             engine = Engine(store, server, catalog, chat)
             locks = Locks(store, frozenset({address}), frozenset({f"http://{address}"}))
-            web = _web_server(create_app(engine, store, locks, PAGE_DIR))
+            adder = make_adder(engine)
+            web = _web_server(create_app(engine, store, locks, adder, PAGE_DIR))
             serving: asyncio.Task | None = None
 
             async def web_ended() -> None:
@@ -125,6 +169,7 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket) -> Non
             ending.push_async_callback(web_ended)
             ending.push_async_callback(server.stop)
             ending.push_async_callback(engine.close)    # ends the replies, and with them the open streams
+            ending.push_async_callback(adder.close)     # first: it can be starting the model server again
             ending.callback(locks.end_uploads)
             ending.callback(setattr, web, "should_exit", True)
 

@@ -1,9 +1,11 @@
 import hashlib
 import io
 import json
+import os
 import pickle
 import stat
 import struct
+from pathlib import Path
 
 import httpx
 import pytest
@@ -388,3 +390,121 @@ def test_confirm_pick_end_of_input_is_no():
 ])
 def test_card_slug(repo, slug):
     assert vault.card_slug(repo) == slug
+
+
+# ---------- one model out of a folder, and work that is stopped ----------
+
+def model_folder(tmp_path):
+    source = tmp_path / "models" / "acme" / "Foo-GGUF"
+    (source / "sub").mkdir(parents=True)
+    for name in ("foo-Q4_K_M.gguf", "foo-Q8_0.gguf", "sub/foo-Q2_K.gguf"):
+        (source / name).write_bytes(gguf())
+    for name in ("README.md", "sub/config.json"):
+        (source / name).write_bytes(b"{}")
+    return source
+
+
+def test_import_with_include_takes_one_model_and_the_side_files_next_to_it(tmp_path):
+    source, root = model_folder(tmp_path), tmp_path / "v"
+    wanted = ["README.md", "foo-Q4_K_M.gguf"]
+    # sorted, because Windows orders paths without regard to case
+    assert sorted(name for name, _ in vault.preview_folder(source, ["*Q4_K_M.gguf"])) == wanted
+    assert len(vault.preview_folder(source)) == 5
+    pick = vault.Pick("acme/Foo-GGUF", "w", "import", include=["*Q4_K_M.gguf"], path=source.as_posix(), license="mit")
+    (result,) = vault.sync(root, [pick], RunLog(tmp_path / "runs"))
+    assert result.ok and sorted(vault.read_manifest(root)["models"]["acme/Foo-GGUF"]["files"]) == wanted
+    assert {c.outcome for c in vault.verify(root)["acme/Foo-GGUF"]} == {"ok"}
+    with pytest.raises(vault.NoWeights, match="check include"):
+        vault.preview_folder(source, ["*nope*"])
+
+
+@pytest.mark.parametrize("step", ["copying", "checking", "downloading"])
+def test_a_stopped_job_leaves_no_half_file(tmp_path, step):
+    root, log = tmp_path / "v", RunLog(tmp_path / "runs")
+
+    def watch(name, count):
+        if name == step and count:
+            raise vault.Stopped
+    with pytest.raises(vault.Stopped):
+        if step == "downloading":
+            vault.add(root, "a/b", log, transport=hub({"m.gguf": gguf()}), watch=watch)
+        else:
+            vault.import_local(root, model_folder(tmp_path), "a/b", log, include=["*Q4*"], watch=watch)
+    assert [path for path in root.rglob("*") if path.is_file() and path.name != "README.md"] == []
+
+
+def test_watch_gets_every_byte(tmp_path):
+    seen = {}
+
+    def watch(name, count):
+        seen[name] = seen.get(name, 0) + count
+    data = gguf()
+    vault.add(tmp_path / "v", "a/b", RunLog(tmp_path / "runs"), transport=hub({"m.gguf": data}), watch=watch)
+    assert seen == {"downloading": len(data), "checking": len(data)}
+
+
+@pytest.mark.parametrize("name", ["..\\..\\x.json", "C:x.json", "a.gguf:x.json"])
+def test_names_that_windows_reads_as_another_place_are_not_downloaded(tmp_path, name):
+    seen = []
+    result = vault.add(tmp_path / "v", "a/b", RunLog(tmp_path / "runs"),
+                       transport=hub({"m.gguf": gguf(), name: b"{}"}, seen=seen))
+    assert result.ok and {c.path: c.outcome for c in result.files}[name] == "not_allowed"
+    assert len(seen) == 2
+
+
+def test_a_pick_is_taken_back_only_from_the_file_it_was_added_to(tmp_path):
+    path = tmp_path / "vault.toml"
+    path.write_bytes(b"# mine\n")      # as bytes, because Windows writes text with its own line ends
+    before, after = vault.append_pick(path, vault.Pick("a/b", "w", revision=COMMIT))
+    assert vault.take_back_pick(path, before, after) and path.read_bytes() == b"# mine\n"
+    before, after = vault.append_pick(path, vault.Pick("a/b", "w", revision=COMMIT))
+    path.write_bytes(after + b"# more\n")
+    assert not vault.take_back_pick(path, before, after) and path.read_bytes() == after + b"# more\n"
+    assert [p.name for p in tmp_path.iterdir()] == ["vault.toml"]
+
+
+ODD = ["CON.json", "NUL.txt", "sub/aux", "com1.md", "nul .txt", "x?.txt", "a<b.json", "a.txt.", "sub /a.txt", "sub./a.txt",
+       'a"b.txt', "a|b.txt", "a*.txt"]
+
+
+@pytest.mark.parametrize("name", ODD)
+def test_names_windows_cannot_store_are_not_downloaded(tmp_path, name):
+    seen = []
+    name = name if "." in name.rpartition("/")[2].strip(".") else name + ".json"
+    result = vault.add(tmp_path / "v", "a/b", RunLog(tmp_path / "runs"),
+                       transport=hub({"m.gguf": gguf(), "console.txt": b"ok", name: b"{}"}, seen=seen))
+    assert result.ok and {c.path: c.outcome for c in result.files} == {
+        "m.gguf": "downloaded", "console.txt": "downloaded", name: "not_allowed"}
+    assert len(seen) == 3
+
+
+@pytest.mark.skipif(os.name == "nt", reason="Windows cannot hold these files")
+@pytest.mark.parametrize("name", ["CON.json", "x?.txt", "a\\b.txt", "sub./a.txt"])
+def test_names_windows_cannot_store_are_not_imported(tmp_path, name):
+    source = tmp_path / "from"
+    (source / name).parent.mkdir(parents=True)
+    (source / name).write_bytes(b"{}")
+    (source / "m.gguf").write_bytes(gguf())
+    result = vault.import_local(tmp_path / "v", source, "a/b", RunLog(tmp_path / "runs"))
+    assert result.ok and {c.path: c.outcome for c in result.files} == {"m.gguf": "imported", name: "not_allowed"}
+
+
+def test_a_refused_rename_or_delete_is_tried_again(tmp_path, monkeypatch):
+    """As Windows does while a virus scanner holds the file."""
+    refusals = {"replace": 2, "unlink": 2}
+    monkeypatch.setattr(vault, "RETRY_S", (0, 0, 0))
+    for name in refusals:
+        def held(path, *args, _name=name, _real=getattr(Path, name), **kwargs):
+            if refusals[_name]:
+                refusals[_name] -= 1
+                raise PermissionError(13, "held")
+            return _real(path, *args, **kwargs)
+        monkeypatch.setattr(Path, name, held)
+    assert vault.add(tmp_path / "v", "a/b", RunLog(tmp_path / "runs"), transport=hub({"m.gguf": gguf()})).ok
+    assert refusals["replace"] == 0
+    refusals["unlink"] = 2
+    vault.remove_file(tmp_path / "v" / "a" / "b" / "m.gguf")
+    assert [p.name for p in (tmp_path / "v").rglob("*") if p.is_file()] == ["manifest.json"]
+    refusals["replace"] = 100
+    with pytest.raises(PermissionError):
+        vault.write_manifest(tmp_path / "v", {"models": {}})

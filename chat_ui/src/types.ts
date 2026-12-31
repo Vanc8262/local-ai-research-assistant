@@ -17,6 +17,30 @@ export type MissingModel = { id: string; label: string; reason: string };
 
 export type Problem = { code: string; message: string };
 
+/** A model on its way into the vault, or how that ended. */
+export type Adding = {
+  label: string;
+  state: "copying" | "downloading" | "checking" | "starting" | "done" | "failed" | "cancelled";
+  done_bytes: number;
+  total_bytes: number;
+  message: string;
+  model_id: string | null; // once it is done
+  can_cancel: boolean; // false once the model server starts again with it
+  stored: boolean; // it is in the vault, also when what came after that failed
+};
+
+/** A model file that could be added. */
+export type HubFile = {
+  file: string;
+  bytes: number;
+  label: string; // a suggested name
+  fits: boolean | null; // in the graphics card's memory; null when that is not known
+  problem: string; // why it cannot be added, or ""
+};
+export type FoundFile = HubFile & { id: string; folder: string; license: string };
+export type Found = { models_dir: string; files: FoundFile[] };
+export type Looked = { repo: string; revision: string; license: string; files: HubFile[] };
+
 export type Status = {
   models: Model[];
   missing: MissingModel[];
@@ -27,6 +51,7 @@ export type Status = {
   last_error: Problem | null;
   gpu: { used_mb: number; total_mb: number } | null;
   idle_s: number;
+  adding: Adding | null;
   revision: number; // another one after each change to a chat, in whatever window
 };
 

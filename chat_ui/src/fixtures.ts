@@ -1,5 +1,6 @@
-/* Example data for the tests. */
-import type { Chat, Message, Model, OpenChat, Status } from "./types";
+/* Example data and small helpers for the tests. */
+import { fireEvent, screen } from "@testing-library/react";
+import type { Adding, Chat, Message, Model, OpenChat, Status } from "./types";
 
 export function model(id: string, label: string, changes: Partial<Model> = {}): Model {
   return {
@@ -14,7 +15,32 @@ export const gemma = model("gemma", "Gemma 4 E4B", { leans: ["Quick chat", "Coor
 export function status(changes: Partial<Status> = {}): Status {
   return {
     models: [gemma, qwen], missing: [], default_model: "gemma", running: null, loading: null,
-    loading_for_s: null, last_error: null, gpu: { used_mb: 7987, total_mb: 12288 }, idle_s: 900, revision: 1, ...changes,
+    loading_for_s: null, last_error: null, gpu: { used_mb: 7987, total_mb: 12288 }, idle_s: 900, revision: 1,
+    adding: null, ...changes,
+  };
+}
+
+export function adding(changes: Partial<Adding> = {}): Adding {
+  return { label: "Gemma 3 12B", state: "downloading", done_bytes: 3.2 * 1024 ** 3, total_bytes: 7.3 * 1024 ** 3, message: "",
+    model_id: null, can_cancel: true, stored: false, ...changes };
+}
+
+/** Chooses in the message box's dropdown, as Van does. */
+export function choose(id: string) {
+  fireEvent.change(screen.getByRole("combobox", { name: "Model" }), { target: { value: id } });
+}
+
+/** jsdom has `<dialog>` but cannot open or close one. */
+export function fakeDialogs() {
+  let before: Element | null = null;
+  HTMLDialogElement.prototype.showModal = function () {
+    before = document.activeElement;
+    this.open = true;
+  };
+  HTMLDialogElement.prototype.close = function () {
+    this.open = false;
+    (before as HTMLElement | null)?.focus();
+    this.dispatchEvent(new Event("close"));
   };
 }
 

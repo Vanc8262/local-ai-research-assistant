@@ -2,13 +2,14 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { chat, gemma, openChat, qwen, status } from "./fixtures";
+import { adding, chat, choose, fakeDialogs, gemma, openChat, qwen, status } from "./fixtures";
 import type { Chat, Status } from "./types";
 
 vi.mock("./api", async (original) => {
   const real = await original<typeof api>();
   return { ApiError: real.ApiError, isConnection: real.isConnection, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(),
-    updateChat: vi.fn(), deleteChat: vi.fn(), loadModel: vi.fn(), freeModel: vi.fn() };
+    updateChat: vi.fn(), deleteChat: vi.fn(), loadModel: vi.fn(), freeModel: vi.fn(), sendMessage: vi.fn(),
+    findModels: vi.fn(), lookForModels: vi.fn(), addModel: vi.fn(), cancelAdding: vi.fn(), dismissAdding: vi.fn() };
 });
 
 let now: Status;
@@ -20,6 +21,7 @@ beforeEach(() => {
   vi.mocked(api.getStatus).mockImplementation(async () => ({ ...now })); // a new object each time, as from the API
   vi.mocked(api.listChats).mockResolvedValue([chat("1", "First"), chat("2", "Second")]);
   vi.mocked(api.createChat).mockResolvedValue({ ...openChat([]), id: "3" });
+  vi.mocked(api.dismissAdding).mockResolvedValue(null);
   vi.mocked(api.getChat).mockImplementation(async (id) => ({ ...openChat([]), id }));
 });
 
@@ -34,41 +36,63 @@ const press = async (name: string | RegExp, inside: HTMLElement = document.body)
   fireEvent.click(within(inside).getByRole("button", { name }));
   await wait();
 };
-const pressed = () => screen.getByRole("button", { pressed: true }).textContent;
+const select = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Model" });
+const pick = async (id: string) => { choose(id); await wait(); };
+const idle = { models: [gemma, { ...qwen, state: "off" as const }] };
 
 async function open() {
   render(<App />);
   await wait();
 }
 
-test("starts on the loaded model, else the default one", async () => {
+test("nothing is chosen or loaded when the page opens, not even the default", async () => {
+  now = status(idle);
   await open();
-  expect(pressed()).toContain("Qwen3.5 9B");
-  cleanup();
-  now = status({ models: [gemma, { ...qwen, state: "off" }] });
-  await open();
-  expect(pressed()).toContain("Gemma 4 E4B");
-});
-
-test("the selection stays when the model is unloaded", async () => {
-  await open();
-  now = status({ models: [gemma, { ...qwen, state: "off" }] });
+  expect(select().value).toBe("");
+  expect(select().selectedOptions[0].text).toBe("Choose a model");
+  expect(screen.getByRole("textbox", { name: "Choose a model first." })).toBeTruthy();
   await wait(10_000);
-  screen.getAllByText("Loads when you send");
-  expect(pressed()).toContain("Qwen3.5 9B");
-});
-
-test("picking a model selects it and starts loading it once", async () => {
-  await open();
-  await press(/^Gemma/);
-  expect(vi.mocked(api.loadModel).mock.calls).toEqual([["gemma"]]);
-  expect(pressed()).toContain("Gemma 4 E4B");
-});
-
-test("picking the loaded model loads nothing", async () => {
-  await open();
-  await press(/^Qwen/);
+  expect(select().value).toBe("");
   expect(api.loadModel).not.toHaveBeenCalled();
+});
+
+test.each(["ready", "loading"] as const)("a model that is %s already is the chosen one", async (state) => {
+  now = status({ models: [gemma, { ...qwen, state }], loading: state === "loading" ? "qwen" : null });
+  await open();
+  expect(select().value).toBe("qwen");
+  cleanup();
+  now = status(idle);
+  await open();
+  now = status({ models: [gemma, { ...qwen, state }] }); // another window loads it
+  await wait(10_000);
+  expect(select().value).toBe("qwen");
+  expect(api.loadModel).not.toHaveBeenCalled();
+});
+
+test("the choice stays when the model is unloaded", async () => {
+  await open();
+  now = status(idle);
+  await wait(10_000);
+  screen.getByText("Loads when you send");
+  expect(select().value).toBe("qwen");
+});
+
+test("a chosen model that is not installed any more leaves the choice empty", async () => {
+  now = status(idle);
+  await open();
+  await pick("gemma");
+  now = status({ models: [{ ...qwen, state: "off" }] });
+  await wait(10_000);
+  expect(select().value).toBe("");
+});
+
+test("choosing a model starts loading it once, and choosing the loaded one loads nothing", async () => {
+  await open();
+  await pick("gemma");
+  expect(vi.mocked(api.loadModel).mock.calls).toEqual([["gemma"]]);
+  expect(select().value).toBe("gemma");
+  await pick("qwen");
+  expect(api.loadModel).toHaveBeenCalledTimes(1);
 });
 
 test("asks every 10 seconds when idle and every second while loading", async () => {
@@ -87,7 +111,7 @@ test("asks every 10 seconds when idle and every second while loading", async () 
 test("shows a refusal, and why a load failed", async () => {
   await open();
   vi.mocked(api.loadModel).mockRejectedValueOnce(new api.ApiError("unknown_model", "That model is not installed.", 409));
-  await press(/^Gemma/);
+  await pick("gemma");
   expect(screen.getByRole("alert").textContent).toBe("That model is not installed.");
   cleanup();
   now = status({ last_error: { code: "load", message: "Gemma did not start." } });
@@ -107,7 +131,7 @@ test("a stopped app is one message, not a model shown as ready", async () => {
 
 test("the open chat is in the address and comes back after a refresh", async () => {
   await open();
-  screen.getByText("Pick a chat, or start a new one.");
+  screen.getByText("Ask something, or pick a chat.");
   await press("Second");
   expect(location.hash).toBe("#/chat/2");
   cleanup();
@@ -120,15 +144,7 @@ test("a chat that is gone says so on the empty page", async () => {
   vi.mocked(api.getChat).mockRejectedValue(new api.ApiError("not_found", "That is not here any more.", 404));
   await open();
   screen.getByText("That is not here any more.");
-  screen.getByText("Pick a chat, or start a new one.");
-});
-
-test("a new chat opens", async () => {
-  await open();
-  vi.mocked(api.listChats).mockResolvedValue([chat("3", "New chat")]);
-  await press("New chat", screen.getByRole("main"));
-  expect(api.createChat).toHaveBeenCalledTimes(1);
-  expect(location.hash).toBe("#/chat/3");
+  screen.getByText("Ask something, or pick a chat.");
 });
 
 test("deleting the open chat closes it", async () => {
@@ -140,7 +156,7 @@ test("deleting the open chat closes it", async () => {
   await press("Delete");
   expect(vi.mocked(api.deleteChat).mock.calls).toEqual([["2"]]);
   expect(location.hash).toBe("");
-  screen.getByText("Pick a chat, or start a new one.");
+  screen.getByText("Ask something, or pick a chat.");
 });
 
 const refused = () => new api.ApiError("bench_busy", "The benchmark is using the card.", 409);
@@ -149,16 +165,18 @@ test("a refusal goes away with Dismiss or the next thing that works, and never h
   now = status({ last_error: { code: "load", message: "Gemma did not start." } });
   await open();
   vi.mocked(api.loadModel).mockRejectedValueOnce(refused());
-  await press(/^Gemma/);
+  await pick("gemma");
   expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual(
     ["Gemma did not start.", "The benchmark is using the card."]);
   await press("Dismiss");
   expect(screen.queryByText("The benchmark is using the card.")).toBeNull();
   screen.getByText("Gemma did not start.");
+  await pick("qwen");
   vi.mocked(api.loadModel).mockRejectedValueOnce(refused());
-  await press(/^Gemma/);
+  await pick("gemma");
   screen.getByText("The benchmark is using the card.");
-  await press(/^Gemma/);
+  await pick("qwen");
+  await pick("gemma");
   expect(screen.queryByText("The benchmark is using the card.")).toBeNull();
 });
 
@@ -205,7 +223,7 @@ test("a refusal because of an answer goes away once that has ended", async () =>
   now = status({ running: { message_id: "m", chat_id: "1" } }); // asked in another window, not known here yet
   const busy = 'Qwen3.5 9B is still answering in "First". Wait for it, or stop it.';
   vi.mocked(api.loadModel).mockRejectedValueOnce(new api.ApiError("busy", busy, 409));
-  await press(/^Gemma/);
+  await pick("gemma");
   await wait(5_000);
   screen.getByText(busy);
   now = status();
@@ -226,17 +244,8 @@ test("a chat deleted here is not called deleted in another window, also when tha
   await wait(10_000);
   await act(async () => deleted(null));
   await wait();
-  screen.getByText("Pick a chat, or start a new one.");
+  screen.getByText("Ask something, or pick a chat.");
   expect(screen.queryByRole("alert")).toBeNull();
-});
-
-test("New chat works again after it failed", async () => {
-  await open();
-  vi.mocked(api.createChat).mockRejectedValueOnce(refused());
-  await press("New chat", screen.getByRole("main"));
-  await press("New chat", screen.getByRole("main"));
-  expect(api.createChat).toHaveBeenCalledTimes(2);
-  expect(location.hash).toBe("#/chat/3");
 });
 
 test("a delete that could not clear the disk says so until it is dismissed", async () => {
@@ -264,6 +273,96 @@ test("in a narrow window the chat list comes after the conversation, for the key
   vi.unstubAllGlobals();
 });
 
+/** The parts of the page in the order of the document, which is also the keyboard's. */
+function order() {
+  const parts = { title: screen.getByRole("heading", { level: 1 }), conversation: document.querySelector(".log")!,
+    text: screen.getByRole("textbox"), model: select(), add: screen.getByRole("button", { name: "Add model" }),
+    think: screen.getByRole("button", { name: "Think" }), send: screen.getByRole("button", { name: "Send" }),
+    memory: screen.getByRole("button", { name: "Free the graphics card" }),
+    made: screen.getByRole("complementary", { name: "How this answer was made" }),
+    chats: screen.getByRole("navigation", { name: "Chats" }), look: screen.getByRole("combobox", { name: "Look" }) };
+  return Object.entries(parts).sort(([, one], [, other]) =>
+    (one.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING ? -1 : 1)).map(([name]) => name).join(" ");
+}
+
+test("the order of the parts, in a wide and in a narrow window", async () => {
+  window.localLook = { choice: () => "light", choose() {}, follow: () => () => {} };
+  await open();
+  expect(order()).toBe("chats look title conversation text model add think send memory made");
+  cleanup();
+  vi.stubGlobal("matchMedia", () => ({ matches: true, addEventListener() {}, removeEventListener() {} }));
+  await open();
+  expect(order()).toBe("title conversation text model add think send memory made chats look");
+  vi.unstubAllGlobals();
+  delete window.localLook;
+});
+
+test("the dropdown is in the message box, and the private line beside the title", async () => {
+  await open();
+  const box = screen.getByRole("textbox").closest(".ask-box")!;
+  for (const part of [select(), ...["Add model", "Think", "Send"].map((name) => screen.getByRole("button", { name }))]) {
+    expect(box.contains(part)).toBe(true);
+  }
+  expect(screen.getByText("Private, stays on this PC").previousElementSibling).toBe(screen.getByRole("heading", { level: 1 }));
+});
+
+test("a click on an empty part of the message box goes to the text", async () => {
+  await open();
+  const text = screen.getByRole("textbox");
+  const parts = [".ask-box", ".ask-words", ".ask-controls", ".ask-actions"].map((name) => document.querySelector(name)!);
+  for (const part of parts) {
+    text.blur();
+    fireEvent.click(part);
+    expect(document.activeElement).toBe(text);
+  }
+  text.blur();
+  for (const other of [select(), screen.getByRole("button", { name: "Think" }), document.querySelector(".ask-words label")!]) {
+    fireEvent.click(other);
+    expect(document.activeElement).not.toBe(text);
+  }
+  window.getSelection()!.selectAllChildren(document.querySelector(".ask-words label")!);
+  fireEvent.click(parts[0]);
+  expect(document.activeElement).not.toBe(text);
+  window.getSelection()!.removeAllRanges();
+});
+
+test("the dropdown, its line and the keyboard's place in it stay when another chat opens", async () => {
+  now = status({ models: [gemma, { ...qwen, state: "loading" }], loading: "qwen", loading_for_s: 5 });
+  location.hash = "#/chat/1";
+  await open();
+  const line = screen.getByRole("progressbar", { name: "Loading Qwen3.5 9B" });
+  await press("Second");
+  expect(line.isConnected).toBe(true);
+  now = status(idle);
+  await wait(1_000);
+  const before = select();
+  before.focus();
+  vi.mocked(api.getChat).mockRejectedValue(new api.ApiError("not_found", "That is not here any more.", 404));
+  now = status({ ...idle, revision: 2 }); // deleted in another window, so the start screen takes its place
+  await wait(10_000);
+  screen.getByText("Ask something, or pick a chat.");
+  expect(select()).toBe(before);
+  expect(document.activeElement).toBe(before);
+});
+
+test("the dropdown is there for a chat that could not be opened, and while the app cannot be reached", async () => {
+  location.hash = "#/chat/2";
+  vi.mocked(api.getChat).mockRejectedValue(new api.ApiError("failed", "Something went wrong in the app. Try again.", 500));
+  await open();
+  expect(screen.queryByRole("textbox")).toBeNull();
+  expect([select().value, select().disabled]).toEqual(["qwen", false]);
+  vi.mocked(api.getStatus).mockRejectedValue(new api.ApiError("offline", "The app is not running.", 0));
+  await wait(10_000);
+  expect([select().value, select().disabled]).toEqual(["qwen", true]);
+});
+
+test("before the first status the page says what it waits for", async () => {
+  vi.mocked(api.getStatus).mockReturnValue(new Promise(() => {}));
+  await open();
+  screen.getByText("Checking which models are ready.");
+  expect(select().disabled).toBe(true);
+});
+
 test("opening a chat from the list moves the keyboard to it", async () => {
   await open();
   vi.mocked(api.getChat).mockReturnValue(new Promise(() => {}));
@@ -271,26 +370,11 @@ test("opening a chat from the list moves the keyboard to it", async () => {
   expect(document.activeElement).toBe(screen.getByRole("main"));
 });
 
-test("a new chat that fails late leaves the chat opened meanwhile, with what is typed there", async () => {
-  await open();
-  let fail = (_error: Error) => {};
-  vi.mocked(api.createChat).mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
-  await press("New chat", screen.getByRole("main"));
-  await press("Second");
-  const box = screen.getByRole<HTMLTextAreaElement>("textbox", { name: /^Ask / });
-  fireEvent.change(box, { target: { value: "For the second" } });
-  await act(async () => fail(refused()));
-  await wait();
-  screen.getByRole("heading", { name: "Second" });
-  expect(location.hash).toBe("#/chat/2");
-  expect(box.value).toBe("For the second");
-});
-
 test("an action in the header or the list that found no app says so until an outage is over", async () => {
   await open();
   const offline = new api.ApiError("offline", "The app is not running.", 0);
   vi.mocked(api.loadModel).mockRejectedValueOnce(offline);
-  await press(/^Gemma/);
+  await pick("gemma");
   await wait(10_000); // the status works all the time
   expect(screen.getByRole("alert").textContent).toBe("The app is not running.");
   vi.mocked(api.getStatus).mockRejectedValueOnce(offline);
@@ -298,4 +382,133 @@ test("an action in the header or the list that found no app says so until an out
   expect(screen.getAllByText("The app is not running.")).toHaveLength(1);
   await wait(10_000);
   expect(screen.queryByText("The app is not running.")).toBeNull();
+});
+
+// -- the "+" button
+
+test("+ opens the start screen with the keyboard in its box, and makes no chat", async () => {
+  location.hash = "#/chat/2";
+  await open();
+  expect(within(screen.getByRole("main")).queryByRole("button", { name: "New chat" })).toBeNull();
+  await press("New chat");
+  screen.getByRole("heading", { name: "Ask something, or pick a chat." });
+  expect(location.hash).toBe("");
+  expect(document.activeElement).toBe(screen.getByRole("textbox"));
+  expect(api.createChat).not.toHaveBeenCalled();
+});
+
+test("+ on the start screen keeps what is typed there, also with nothing chosen", async () => {
+  now = status(idle);
+  await open();
+  const box = screen.getByRole<HTMLTextAreaElement>("textbox");
+  fireEvent.change(box, { target: { value: "Half a thought" } });
+  await press("Second");
+  await press("New chat");
+  expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe("Half a thought");
+  screen.getByRole<HTMLTextAreaElement>("textbox").blur();
+  await press("New chat");
+  expect(document.activeElement).toBe(screen.getByRole("textbox"));
+  expect(api.createChat).not.toHaveBeenCalled();
+});
+
+test("Back after + returns to the chat", async () => {
+  location.hash = "#/chat/2";
+  await open();
+  const before = history.length;
+  await press("New chat");
+  expect(history.length).toBe(before + 1);
+});
+
+// -- adding a model
+
+const file = { id: "f1", file: "gemma-3-12b-Q4_K_M.gguf", folder: "gemma", bytes: 7.3 * 1024 ** 3, label: "Gemma 3 12B",
+  license: "gemma", fits: true, problem: "" };
+
+async function openDialog() {
+  fakeDialogs();
+  vi.mocked(api.findModels).mockResolvedValue({ models_dir: "D:\\models", files: [file] });
+  await open();
+  screen.getByRole("button", { name: "Add model" }).focus();
+  await press("Add model");
+}
+
+test("a model is added from the dialog, which closes and gives the keyboard back", async () => {
+  await openDialog();
+  await press(/^Gemma 3 12B/);
+  now = status({ adding: adding({ state: "copying" }) });
+  await press("Add to vault");
+  expect(vi.mocked(api.addModel).mock.calls).toEqual([
+    [{ source: "pc", id: "f1", label: "Gemma 3 12B", why: "Added from the chat", license: "gemma" }]]);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add model" }));
+  screen.getByText("Copying Gemma 3 12B");
+  now = status({ models: [gemma, qwen, { ...gemma, id: "new", label: "Gemma 3 12B" }], adding: adding({ state: "done", model_id: "new" }) });
+  await wait(1_000);
+  screen.getByText("Gemma 3 12B is ready to choose.");
+  expect(select().value).toBe("qwen");
+  expect(api.loadModel).not.toHaveBeenCalled();
+  await pick("new"); // which makes the notice old
+  expect(api.dismissAdding).toHaveBeenCalledTimes(1);
+});
+
+test("a refused add is said in the dialog, or in the header once the dialog is closed", async () => {
+  await openDialog();
+  await press(/^Gemma 3 12B/);
+  const full = new api.ApiError("no_space", "There is not enough free space.", 409);
+  vi.mocked(api.addModel).mockRejectedValueOnce(full);
+  await press("Add to vault");
+  expect(within(screen.getByRole("dialog")).getByRole("alert").textContent).toBe("There is not enough free space.");
+  let fail = (_error: Error) => {};
+  vi.mocked(api.addModel).mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+  await press("Add to vault");
+  await press("Close");
+  await press("Add model"); // another dialog, which did not ask this
+  await act(async () => fail(full));
+  expect(within(screen.getByRole("banner")).getByRole("alert").textContent).toBe("There is not enough free space.");
+});
+
+test("an add refused because of one in another window asks for the status at once", async () => {
+  await openDialog();
+  await press(/^Gemma 3 12B/);
+  vi.mocked(api.addModel).mockRejectedValueOnce(new api.ApiError("adding", "Phi 5 is still being added.", 409));
+  now = status({ adding: adding({ label: "Phi 5" }) });
+  await press("Add to vault");
+  screen.getByText("Phi 5 is being added. You can add another one after that.");
+  now = status({ adding: adding({ label: "Phi 5", state: "cancelled", message: "Phi 5 was cancelled." }) });
+  await wait(1_000);
+  expect(screen.queryByText("Phi 5 is still being added.")).toBeNull();
+});
+
+test("the dialog stays with what is typed while the app cannot be reached", async () => {
+  await openDialog();
+  await press(/^Gemma 3 12B/);
+  fireEvent.change(screen.getByLabelText("Name"), { target: { value: "Mine" } });
+  vi.mocked(api.getStatus).mockRejectedValue(new api.ApiError("offline", "The app is not running.", 0));
+  await wait(10_000);
+  expect(screen.getByLabelText<HTMLInputElement>("Name").value).toBe("Mine");
+});
+
+test("Cancel and Dismiss are asked for, and the keyboard goes to Add model when the notice is gone", async () => {
+  now = status({ adding: adding() });
+  await open();
+  now = status({ adding: adding({ state: "cancelled" }) });
+  await press("Cancel");
+  expect(api.cancelAdding).toHaveBeenCalledTimes(1);
+  now = status();
+  await press("Dismiss");
+  expect(api.dismissAdding).toHaveBeenCalledTimes(1);
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "Add model" }));
+});
+
+test.each(["adding", "restarting"])("a refusal because a model is being added goes away once that has ended: %s", async (code) => {
+  now = status({ adding: adding({ state: "starting" }) });
+  await open();
+  const refusal = "Wait until Gemma 3 12B has been added.";
+  vi.mocked(api.freeModel).mockRejectedValueOnce(new api.ApiError(code, refusal, 409));
+  await press("Free the graphics card");
+  await wait(3_000);
+  screen.getByText(refusal);
+  now = status({ adding: adding({ state: "done", model_id: "new" }) });
+  await wait(1_000);
+  expect(screen.queryByText(refusal)).toBeNull();
 });

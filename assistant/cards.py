@@ -7,7 +7,9 @@ line, so a typo should stop here with the card's name, not show up as odd model 
 from __future__ import annotations
 
 import json
+import os
 import re
+import struct
 import sys
 import tomllib
 from collections.abc import Callable
@@ -43,6 +45,8 @@ REFUSED_FLAGS = {
 }
 # llama.cpp's presets download a model of their own and set a port.
 PRESET_PREFIXES = ("--gpt-oss-", "--fim-qwen-", "--vision-gemma-", "--embd-gemma-")
+MAX_LABEL = 60             # characters in a name the chat suggests or takes
+QUANT_RE = re.compile(r"[-_. ]((i1-|UD-)?(IQ|TQ|Q)\d\w*|BF16|F16|F32|FP16)$", re.IGNORECASE)
 DRAFT_CONTEXT = 32768      # what fits this PC's GPU for the models measured so far
 
 
@@ -88,18 +92,27 @@ def served_id(card_id: str, mode: str) -> str:
     return f"vault/{card_id}@{mode}"
 
 
-def load_cards(folder: Path) -> dict[str, ModelCard]:
-    """Every card in `folder`, by id. One bad card raises CardError naming it."""
+def load_cards(folder: Path, broken: dict[str, str] | None = None) -> dict[str, ModelCard]:
+    """Every card in `folder`, by id. One bad card raises CardError naming it, or goes into `broken`, when that
+    is given, with what is wrong under its file's name."""
     cards = {}
     for path in sorted(Path(folder).glob("*.toml")):
         try:
-            # utf-8-sig: some Windows editors add a byte-order mark, which tomllib rejects.
-            raw = tomllib.loads(path.read_text(encoding="utf-8-sig"))
-        except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
-            raise CardError(f"{path.name}: not valid TOML ({exc})") from None
-        card = _parse(raw, path)
-        cards[card.id] = card
+            cards[path.stem] = _load(path)
+        except (CardError, OSError) as exc:
+            if broken is None:
+                raise
+            broken[path.stem] = str(exc)
     return cards
+
+
+def _load(path: Path) -> ModelCard:
+    try:
+        # utf-8-sig: some Windows editors add a byte-order mark, which tomllib rejects.
+        raw = tomllib.loads(path.read_text(encoding="utf-8-sig"))
+    except (tomllib.TOMLDecodeError, UnicodeDecodeError) as exc:
+        raise CardError(f"{path.name}: not valid TOML ({exc})") from None
+    return _parse(raw, path)            # which checks that the id is the file's name
 
 
 def _parse(raw: dict, path: Path) -> ModelCard:
@@ -122,14 +135,14 @@ def _parse(raw: dict, path: Path) -> ModelCard:
         raise CardError(f"{path.name}: {exc}") from None
     require(bool(VAULT_RE.fullmatch(name)),
             f"vault must be <publisher>/<repo> in letters, digits, '.', '_' and '-', not {name!r}")
-    require(_is_gguf_name(file),
+    require(is_gguf_name(file),
             f"file must be a .gguf file name with no folder, quote or '$', not {file!r}")
 
     context = raw.get("context")
     require(type(context) is int and MIN_CONTEXT <= context <= MAX_CONTEXT,
             f"context must be a whole number from {MIN_CONTEXT} to {MAX_CONTEXT}, not {context!r}")
     draft, extra_flags = raw.get("draft", ""), raw.get("extra_flags", "")
-    require(draft == "" or (isinstance(draft, str) and _is_gguf_name(draft)),
+    require(draft == "" or (isinstance(draft, str) and is_gguf_name(draft)),
             f"draft must be empty or a .gguf file name with no folder, quote or '$', not {draft!r}")
     require(isinstance(extra_flags, str) and extra_flags.isprintable()
             and '"' not in extra_flags and "${" not in extra_flags,
@@ -182,19 +195,19 @@ def _parse_chat(table: object, modes: dict[str, Mode], require: Callable[[bool, 
     require(isinstance(leans, list) and all(isinstance(job, str) for job in leans),
             "chat.leans must be a list of text")
     require(isinstance(note, str), "chat.note must be text")
-    require(draft == "" or (isinstance(draft, str) and _is_gguf_name(draft)),
+    require(draft == "" or (isinstance(draft, str) and is_gguf_name(draft)),
             f"chat.draft must be empty or a .gguf file name with no folder, quote or '$', not {draft!r}")
     require(load_s is None or (type(load_s) in (int, float) and 0 < load_s <= sys.float_info.max),
             f"chat.load_s must be a number of seconds above 0, not {load_s!r}")
     return ChatCard(table["label"], tuple(leans), basis, note, plain, think, draft, load_s)
 
 
-def _is_gguf_name(name: str) -> bool:
+def is_gguf_name(name: str) -> bool:
     """A bare GGUF file name, safe to put inside a quoted argument."""
     return name.endswith(".gguf") and name.isprintable() and not set('/\\"$') & set(name)
 
 
-def draft_card(card_id: str, vault_name: str, gguf: Path) -> str:
+def draft_card(card_id: str, vault_name: str, gguf: Path, label: str = "") -> str:
     """A starting card for a newly added model, for Van to adjust from the vendor's model page.
 
     Metadata comes from a downloaded file, so it is untrusted: it only reaches comments,
@@ -206,8 +219,10 @@ def draft_card(card_id: str, vault_name: str, gguf: Path) -> str:
     trained = _trained_context(gguf, meta.get("general.architecture"))
     if trained:
         context = max(MIN_CONTEXT, min(trained, DRAFT_CONTEXT))
-    template = "has one" if meta.get("tokenizer.chat_template") else "none found, so chat and tool calls may fail"
-    text = "\n".join([
+    found = meta.get("tokenizer.chat_template")
+    template = "has one" if found else "none found, so chat and tool calls may fail"
+    thinks = isinstance(found, str) and "enable_thinking" in found
+    lines = [
         "# Draft: written from the GGUF's metadata. Check it against the vendor's model page.",
         f"# Model name in the file: {_comment(meta.get('general.name'))}",
         f"# Trained context: {trained or 'not stated'}. Chat template: {template}.",
@@ -219,13 +234,108 @@ def draft_card(card_id: str, vault_name: str, gguf: Path) -> str:
         'draft = ""',
         'extra_flags = ""',
         "",
+        "# How the chat shows it. leans (jobs it is good at) and note can be added here.",
+        "[chat]",
+        f"label = {_toml_string(label or suggest_label(vault_name.partition('/')[2]))}",
+        'basis = "untested"',
+        'plain = "general"',
+        *(['think = "think-general"'] if thinks else []),
+        "",
         "[modes.general]",
         "thinking = false",
         "temperature = 0.7",
         "",
-    ])
+        *(["[modes.think-general]", "thinking = true", "temperature = 0.7", ""] if thinks else []),
+    ]
+    text = "\n".join(lines)
     _parse(tomllib.loads(text), Path(f"{card_id}.toml"))     # never hand back a card that would not load
     return text
+
+
+def suggest_label(name: str) -> str:
+    """A readable name from a GGUF's file name or a repo's: "gemma-3-12b-it-Q4_K_M.gguf" is "Gemma 3 12B it"."""
+    stem = re.sub(r"[-_. ]?gguf$", "", name, flags=re.IGNORECASE)
+    words = QUANT_RE.sub("", stem).replace("-", " ").replace("_", " ").split()
+    words = [word.upper() if re.fullmatch(r"[a-z]?\d+(\.\d+)?[bm]", word) else
+             word.capitalize() if word.islower() and len(word) > 2 else word for word in words]
+    return vault.printable(" ".join(words))[:MAX_LABEL].rstrip() or "New model"
+
+
+@dataclass(frozen=True)
+class Drafted:
+    """What write_draft did. `text` is what it wrote, "" when it wrote nothing."""
+    message: str
+    path: Path | None = None    # the model's card, also one that was there already
+    text: str = ""
+    served: bool = False        # the card at `path` names a stored file
+
+
+def read_raw(path: Path) -> dict:
+    """A card's keys, or {} if it cannot be read, so one broken card stops nothing."""
+    try:
+        return tomllib.loads(path.read_text(encoding="utf-8-sig"))
+    except (ValueError, OSError):
+        return {}
+
+
+def cards_for(folder: Path, name: str) -> list[tuple[Path, str]]:
+    """(card, the file it names) for the cards of a vault model. By the model a card names, not its file
+    name: a hand-written card can have any id."""
+    found = []
+    for path in sorted(Path(folder).glob("*.toml")):
+        card = read_raw(path)
+        if str(card.get("vault", "")).casefold() == name.casefold():
+            found.append((path, str(card.get("file", ""))))
+    return found
+
+
+def is_side_model(name: str) -> bool:
+    """Whether a GGUF only helps another model: a vision part (mmproj) or a draft head (mtp-only)."""
+    name = name.lower()
+    return name.startswith("mmproj") or "mtp-only" in name
+
+
+def write_draft(folder: Path, vault_dir: Path, name: str, *, file: str = "", card_id: str = "",
+                label: str = "") -> Drafted:
+    """A draft model card for a stored model, unless a card already names it. An existing card is never
+    touched. Without `file`, the card is for the first model file in the vault entry."""
+    stored = vault.read_manifest(vault_dir)["models"].get(name, {}).get("files", {})
+    if naming := cards_for(folder, name):
+        path, named = next((c for c in naming if vault.spelled(c[1], stored)), naming[0])
+        message = f"{path} is already the card for {name}, so no new card was written."
+        served = bool(vault.spelled(named, stored))
+        if not served:
+            message += (f"\nIts file, {vault.printable(named) or '(none)'}, is not among the stored files, so the "
+                        "model is not served until the card names a stored one.")
+        return Drafted(message, path, served=served)
+    gguf = file or next((f for f in sorted(stored) if f.endswith(".gguf") and "/" not in f
+                         and not is_side_model(f)), None)
+    card_id = card_id or vault.card_slug(name)
+    if not gguf or not card_id:
+        why = "no GGUF file at the top of the model folder" if not gguf else "no card id can be made from its name"
+        return Drafted(f"No model card written for {name}: {why}.")
+    path = Path(folder) / f"{card_id}.toml"
+    if path.exists():
+        other = str(read_raw(path).get("vault", ""))
+        if other:
+            return Drafted(f"{path} is the card for {vault.printable(other)}, so it was left as is. {name} has no "
+                           "model card yet; write one under another file name.")
+        return Drafted(f"{path} already exists, so it was left as is.")
+    try:
+        text = draft_card(card_id, name, vault.model_dir(vault_dir, name) / gguf, label)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        part = path.with_name(path.name + ".part")      # half a card is of no use
+        try:
+            with part.open("w", encoding="utf-8") as handle:
+                handle.write(text)
+                handle.flush()
+                os.fsync(handle.fileno())
+            vault.patiently(lambda: part.replace(path))
+        finally:
+            vault.remove_file(part)
+    except (ValueError, OSError, struct.error) as exc:
+        return Drafted(f"No model card written for {name}: {vault.printable(exc)}")
+    return Drafted(f"Draft model card: {path} (check it against the vendor's model page)", path, text, True)
 
 
 def _trained_context(gguf: Path, architecture: object) -> int:

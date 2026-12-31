@@ -3,13 +3,14 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { chat, FakeStream, gemma, message, openChat, question, qwen, status } from "./fixtures";
+import { adding, chat, choose, FakeStream, gemma, message, openChat, question, qwen, status } from "./fixtures";
 import type { Message, OpenChat, Status } from "./types";
 
 vi.mock("./api", async (original) => {
   const real = await original<typeof api>();
   return { ApiError: real.ApiError, isConnection: real.isConnection, followMessage: real.followMessage, getStatus: vi.fn(), listChats: vi.fn(),
-    createChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(), sendMessage: vi.fn(), retryMessage: vi.fn(), stopMessage: vi.fn() };
+    createChat: vi.fn(), deleteChat: vi.fn(), deleteEmptyChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(), sendMessage: vi.fn(), retryMessage: vi.fn(), stopMessage: vi.fn(),
+    loadModel: vi.fn() };
 });
 
 let now: Status;
@@ -136,10 +137,11 @@ test("with no chat open, sending makes one first, and only one when it is tried 
   history.replaceState(null, "", "/");
   stored = openChat([]);
   vi.mocked(api.createChat).mockImplementation(async () => stored);
-  vi.mocked(api.sendMessage).mockRejectedValueOnce(refusal("busy", "Busy."));
+  vi.mocked(api.sendMessage).mockRejectedValueOnce(refusal("offline", "The app is not running.", 0)); // so it may have arrived
   await open();
   await ask("Hello");
   expect(box().value).toBe("Hello");
+  expect(api.deleteEmptyChat).not.toHaveBeenCalled();
   expect(location.hash).toBe("#/chat/1");
   stored = openChat([question("q3", null, "Hello"), waiting("a3", "q3")]);
   await press("Send");
@@ -147,6 +149,59 @@ test("with no chat open, sending makes one first, and only one when it is tried 
   expect(vi.mocked(api.sendMessage).mock.calls.map(([id, { parent_id }]) => [id, parent_id])).toEqual([["1", null], ["1", null]]);
   expect(location.hash).toBe("#/chat/1");
   screen.getByText("Hello");
+});
+
+test("a refused first question leaves no empty chat, and stays at the box with why", async () => {
+  history.replaceState(null, "", "/");
+  stored = openChat([]);
+  vi.mocked(api.createChat).mockImplementation(async () => stored);
+  vi.mocked(api.sendMessage).mockRejectedValueOnce(refusal("too_long", "This is too long for Qwen3.5 9B."));
+  await open();
+  box().focus();
+  await ask("Hello");
+  expect(vi.mocked(api.deleteEmptyChat).mock.calls).toEqual([["1"]]);
+  expect(location.hash).toBe("");
+  screen.getByText("Ask something, or pick a chat.");
+  expect(within(screen.getByRole("main")).getByRole("alert").textContent).toBe("This is too long for Qwen3.5 9B.");
+  expect(box().value).toBe("Hello");
+  expect(document.activeElement).toBe(box());
+  stored = openChat([question("q3", null, "Hello"), waiting("a3", "q3")]);
+  await press("Send");
+  expect(api.createChat).toHaveBeenCalledTimes(2);
+  expect(location.hash).toBe("#/chat/1");
+  expect(box().value).toBe("");
+});
+
+test.each([
+  ["got a question elsewhere", refusal("not_empty", "This chat has a question in it.")],
+  ["cannot be deleted", refusal("failed", "Something went wrong.", 500)],
+])("a new chat that %s is kept when its first question is refused", async (_name, why) => {
+  history.replaceState(null, "", "/");
+  vi.mocked(api.createChat).mockResolvedValue(openChat([]));
+  vi.mocked(api.deleteEmptyChat).mockRejectedValue(why);
+  vi.mocked(api.sendMessage).mockRejectedValueOnce(refusal("busy", "Busy."));
+  await open();
+  await ask("Hello");
+  expect(api.deleteChat).not.toHaveBeenCalled(); // that one would take the other question along
+  expect(location.hash).toBe("#/chat/1");
+  expect(box().value).toBe("Hello");
+});
+
+test("while the model server starts again nothing can be sent, and the page says why", async () => {
+  await open();
+  await press("New chat");
+  fireEvent.change(box(), { target: { value: "Hello" } });
+  now = status({ adding: adding({ state: "starting", can_cancel: false }) });
+  await wait(10_000);
+  const blocked = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Wait until Gemma 3 12B is in the list." });
+  fireEvent.keyDown(blocked, { key: "Enter" });
+  await wait();
+  expect(button("Send").disabled).toBe(true);
+  expect(api.createChat).not.toHaveBeenCalled();
+  now = status({ adding: adding({ state: "done", model_id: "new", can_cancel: false, stored: true }) });
+  await wait(1_000);
+  expect(box().value).toBe("Hello");
+  expect(button("Send").disabled).toBe(false);
 });
 
 test("Think goes with the question, and a model without it hides the switch", async () => {
@@ -256,7 +311,7 @@ test("a stream that is refused says why, from the chat itself", async () => {
   FakeStream.last.drop();
   await wait(500);
   screen.getByText("This chat was deleted in another window.");
-  screen.getByText("Pick a chat, or start a new one.");
+  screen.getByText("Ask something, or pick a chat.");
 });
 
 test("an answer that another tab asked for shows up here", async () => {
@@ -397,7 +452,7 @@ test("a chat deleted in another window gives way to the start screen, which keep
   deletedElsewhere();
   await wait(10_000);
   expect(screen.getByRole("alert").textContent).toBe("This chat was deleted in another window.");
-  screen.getByText("Pick a chat, or start a new one.");
+  screen.getByText("Ask something, or pick a chat.");
   screen.getByText("No chats yet.");
   expect(location.hash).toBe("");
   expect(box().value).toBe("Half a thought\n\nHalf an edit");
@@ -604,48 +659,49 @@ test("text stays with its chat while another one is open, and only in memory", a
   expect(JSON.stringify({ ...localStorage, ...sessionStorage })).not.toContain("Half");
 });
 
-test("text on the start screen moves into the new chat", async () => {
+test("a question sent just before + goes into its own chat, which + then shows", async () => {
   history.replaceState(null, "", "/");
-  vi.mocked(api.createChat).mockResolvedValue(openChat([]));
-  await open();
-  fireEvent.change(box(), { target: { value: "Half a thought" } });
-  fireEvent.click(within(screen.getByRole("main")).getByRole("button", { name: "New chat" }));
-  await wait();
-  expect(location.hash).toBe("#/chat/1");
-  expect(box().value).toBe("Half a thought");
-  expect(document.activeElement).toBe(box());
-});
-
-test.each(["/", "/#/chat/9"])("a question sent before the new chat is there goes into that chat, from %s", async (address) => {
-  history.replaceState(null, "", address);
   let made = (_chat: OpenChat) => {};
   vi.mocked(api.createChat).mockImplementation(() => new Promise((resolve) => { made = resolve; }));
   await open();
-  if (address !== "/") fireEvent.change(box(), { target: { value: "For chat 9" } });
-  fireEvent.click(within(screen.getByRole("navigation")).getByRole("button", { name: "New chat" }));
-  await wait();
-  expect(document.activeElement).toBe(box());
   await ask("Hello");
-  expect(api.sendMessage).not.toHaveBeenCalled();
+  await press("New chat");
+  expect(document.activeElement).toBe(box());
   stored = openChat([]);
   await act(async () => made(stored));
   await wait();
   expect(api.createChat).toHaveBeenCalledTimes(1);
   expect(vi.mocked(api.sendMessage).mock.calls.map(([id, { text }]) => [id, text])).toEqual([["1", "Hello"]]);
   expect(location.hash).toBe("#/chat/1");
-  screen.getByText("Hello");
   expect(box().value).toBe("");
 });
 
-test("a new chat that could not be made gives back the old one and its text", async () => {
+test("a chat that could not be made says so at the box, keeps the question, and works the next time", async () => {
+  history.replaceState(null, "", "/");
+  vi.mocked(api.createChat).mockRejectedValueOnce(refusal("failed", "No room.", 500)).mockResolvedValue(openChat([]));
   await open();
-  fireEvent.change(box(), { target: { value: "Half a thought" } });
-  vi.mocked(api.createChat).mockRejectedValue(refusal("failed", "No room.", 500));
-  fireEvent.click(within(screen.getByRole("navigation")).getByRole("button", { name: "New chat" }));
+  await ask("Hello");
+  expect(within(screen.getByRole("main")).getByRole("alert").textContent).toBe("No room.");
+  expect(box().value).toBe("Hello");
+  stored = openChat([question("q3", null, "Hello"), waiting("a3", "q3")]);
+  await press("Send");
+  expect(location.hash).toBe("#/chat/1");
+  expect(api.sendMessage).toHaveBeenCalledTimes(1);
+});
+
+test("a chat made late leaves the one opened meanwhile, with what is typed there", async () => {
+  history.replaceState(null, "", "/");
+  vi.mocked(api.listChats).mockImplementation(async () => [chat("1", "First"), chat("2", "Second")]);
+  let made = (_chat: OpenChat) => {};
+  vi.mocked(api.createChat).mockImplementation(() => new Promise((resolve) => { made = resolve; }));
+  await open();
+  await ask("Hello");
+  await press("Second");
+  fireEvent.change(box(), { target: { value: "For the second" } });
+  await act(async () => made(openChat([])));
   await wait();
-  screen.getByText("No room.");
-  screen.getByText("Text of a2");
-  expect(box().value).toBe("Half a thought");
+  expect(location.hash).toBe("#/chat/2");
+  expect(box().value).toBe("For the second");
 });
 
 // -- lost connections and old ends
@@ -833,11 +889,47 @@ test("an old answer without a saved end gets it, also while a newer one runs", a
   button("Stop");
 });
 
-test("with no model, an edit cannot be sent, and says why", async () => {
+const nothingChosen = () => { now = status({ models: [gemma, { ...qwen, state: "off" }] }); };
+
+test("with nothing chosen a chat can be read, copied and stepped through, and an edit says what is missing", async () => {
+  nothingChosen();
+  stored = openChat([talk[0], message("a1", "q1"), message("b1", "q1")], "a1");
+  await open();
+  screen.getByText("Text of a1");
+  button("Copy");
+  await press("Next answer");
+  expect(api.updateChat).toHaveBeenCalledTimes(1);
+  await press("Edit");
+  const group = within(screen.getByRole("group", { name: "Edit your question" }));
+  group.getByText("Choose a model first.");
+  expect(group.getByRole<HTMLButtonElement>("button", { name: "Send" }).disabled).toBe(true);
+  choose("qwen");
+  await wait();
+  expect(group.getByRole<HTMLButtonElement>("button", { name: "Send" }).disabled).toBe(false);
+});
+
+test("with nothing chosen Retry uses the answer's model, which is then the chosen one", async () => {
+  nothingChosen();
+  await open();
+  fireEvent.click(screen.getAllByRole("button", { name: "Retry" })[1]);
+  now = status({ models: [gemma, { ...qwen, state: "loading" }], loading: "qwen" });
+  await wait();
+  expect(vi.mocked(api.retryMessage).mock.calls[0]).toMatchObject(["a2", { model: "qwen" }]);
+  await wait(1_000);
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Model" }).value).toBe("qwen");
+});
+
+test("with nothing chosen a comparison runs on the model its button names", async () => {
+  nothingChosen();
+  await open();
+  fireEvent.click(screen.getAllByRole("button", { name: "Compare both answers" })[1]);
+  await press("Run it");
+  expect(vi.mocked(api.retryMessage).mock.calls[0]).toMatchObject(["a2", { model: "gemma" }]);
+  screen.getByRole("region", { name: "Gemma 4 E4B" });
+});
+
+test("with no model installed the box says to add one", async () => {
   now = status({ models: [] });
   await open();
-  fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
-  const group = within(screen.getByRole("group", { name: "Edit your question" }));
-  expect(group.getByRole<HTMLButtonElement>("button", { name: "Send" }).disabled).toBe(true);
-  group.getByText("No model to ask");
+  screen.getByRole("textbox", { name: "Add a model first." });
 });

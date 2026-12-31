@@ -916,7 +916,7 @@ def app(project, tmp_path, monkeypatch):
     seen = SimpleNamespace(run=lambda: project.run("app"), file=data / "app.json", port=port, module=run,
                            opened=[], started=[])
 
-    async def start(chat, catalog, sock):
+    async def start(chat, catalog, sock, make_adder):
         seen.started.append((chat.port, sock.getsockname()[1], sorted(catalog.missing)))
     real = run._run
     seen.really_run = lambda: monkeypatch.setattr(run, "_run", real)
@@ -1058,9 +1058,15 @@ def test_app_that_does_not_answer_is_starting_only_if_it_runs(app, monkeypatch, 
     assert ("still starting" in capsys.readouterr().out) == bool(code)
 
 
-def test_app_with_a_broken_card_or_a_taken_port(app, project, monkeypatch, capsys):
+def test_app_with_a_broken_card_starts_and_lists_it(app, project):
     (project.root / "model_cards" / "small.toml").write_text("not = = toml", encoding="utf-8")
-    assert app.run() == 1 and capsys.readouterr().out.startswith("app: ")
+    assert app.run() == 0 and "small" in app.started[0][2]
+
+
+def test_app_with_a_broken_manifest_or_a_taken_port(app, monkeypatch, capsys):
+    with monkeypatch.context() as patch:
+        patch.setattr(app.module.vault, "read_manifest", lambda folder: json.loads("{"))
+        assert app.run() == 1 and capsys.readouterr().out.startswith("app: ")
     with socket.socket() as other:
         other.bind(("127.0.0.1", app.port))
         other.listen()

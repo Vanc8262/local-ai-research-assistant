@@ -1,7 +1,7 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
-import { status } from "./fixtures";
+import { adding, status } from "./fixtures";
 import type { Status } from "./types";
 import { useStatus } from "./useStatus";
 
@@ -45,3 +45,11 @@ test("a late answer is dropped, and starts no second round", async () => {
   await wait(10_000);
   expect(getStatus).toHaveBeenCalledTimes(3);
 });
+
+test.each([["downloading", 4], ["starting", 4], ["done", 1], ["failed", 1]] as const)(
+  "while a model is added it asks every second: %s", async (state, times) => {
+    const getStatus = vi.spyOn(api, "getStatus").mockResolvedValue(status({ adding: adding({ state }) }));
+    renderHook(useStatus);
+    await wait(3_000);
+    expect(getStatus).toHaveBeenCalledTimes(times);
+  });
