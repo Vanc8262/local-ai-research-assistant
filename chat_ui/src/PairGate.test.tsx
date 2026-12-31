@@ -17,7 +17,7 @@ const running = [question("q", null), message("a", "q", { state: "writing", cont
 let desk: { key: string | null; cookie: boolean; up: boolean; open: boolean; code: string | null; tries: number;
   asked: string[]; paired: { code: string; name: string }[] };
 
-const reply = (code: number, body: unknown) => new Response(JSON.stringify(body), { status: code });
+const reply = (code: number, body: unknown) => new Response(JSON.stringify(body), { status: code, headers: { "Content-Type": "application/json" } });
 
 async function answer(path: string, options: RequestInit = {}): Promise<Response> {
   desk.asked.push(`${options.method ?? "GET"} ${path}`);
@@ -249,6 +249,68 @@ test("a lost desktop is said once, also when Tailscale answers for it, and the p
   vi.stubGlobal("fetch", answer);
   await wait(3_000);
   expect(screen.queryByText(CANT_REACH)).toBeNull();
+});
+
+// -- the connection to Tailscale stays open when access ends, and Tailscale then answers by itself
+
+const strangers: [string, number, string, string | null][] = [
+  ["404 as text", 404, "404 page not found", "text/plain"], ["502 with nothing", 502, "", null], ["401 as text", 401, "no", "text/plain"],
+  ["404 as other JSON", 404, '{"error":"not found"}', "application/json"], ["200 as a page", 200, "<!doctype html><p>Hello", "text/html"],
+  ["200 with nothing", 200, "", null],
+];
+const stranger = ([, code, body, type]: typeof strangers[number]) => async () =>
+  new Response(type ? body : null, { status: code, headers: type ? { "Content-Type": type } : {} });
+
+test.each(strangers)("an answer that is not the app's is a lost desktop, and the chat stays and goes on: %s", async (...what) => {
+  location.hash = "#/chat/1";
+  await open("k");
+  await act(async () => { FakeStream.last.send(1, "state", { state: "writing" }); FakeStream.last.send(2, "text", { text: "Half" }); });
+  await wait(100);
+  const streams = FakeStream.all.length;
+  vi.stubGlobal("fetch", stranger(what));
+  FakeStream.last.drop();
+  await wait(30_000);
+  fireEvent.change(screen.getByRole("textbox"), { target: { value: "A thought" } });
+  fireEvent.click(screen.getByRole("button", { name: "Stop" })); // which fails too
+  await wait(1_000);
+  expect(screen.getAllByRole("alert").map((alert) => alert.textContent)).toEqual([CANT_REACH]);
+  screen.getByText("Half");
+  screen.getByText("Text of q");
+  expect([location.hash, localStorage.getItem(NAME)]).toEqual(["#/chat/1", "k"]);
+  vi.stubGlobal("fetch", answer);
+  await wait(10_000);
+  expect(FakeStream.all.length).toBe(streams + 1);
+  expect(FakeStream.last.headers.get("Last-Event-ID")).toBe("2");
+  await act(async () => FakeStream.last.send(3, "text", { text: " an answer" }));
+  await wait(100);
+  screen.getByText("Half an answer");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByRole<HTMLTextAreaElement>("textbox").value).toBe("A thought");
+});
+
+test.each(strangers)("an answer that is not the app's neither pairs nor opens anything: %s", async (...what) => {
+  vi.stubGlobal("fetch", stranger(what));
+  await open();
+  type("Code", "ABCD-2345");
+  await pair();
+  expect(screen.getByRole("alert").textContent).toBe(CANT_REACH);
+  expect(localStorage.getItem(NAME)).toBeNull();
+  cleanup();
+  await open("k");
+  expect(screen.getByRole("alert").textContent).toBe(CANT_REACH);
+  vi.stubGlobal("fetch", answer);
+  await wait(3_000);
+  screen.getByRole("button", { name: "First" });
+});
+
+test("a chat that the app itself says is gone is still said to be deleted", async () => {
+  location.hash = "#/chat/1";
+  await open("k");
+  vi.stubGlobal("fetch", async (path: string, options?: RequestInit) => (path === "/api/chats/1"
+    ? reply(404, { code: "not_found", message: "That is not here any more." })
+    : path === "/api/status" ? reply(200, status({ revision: 2 })) : answer(path, options)));
+  await wait(10_000);
+  screen.getByText("This chat was deleted in another window.");
 });
 
 test("opened while the desktop sleeps, it says so and opens the chat once it can", async () => {

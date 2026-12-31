@@ -105,7 +105,7 @@ export class FakeStream {
     this.response = new Response(new ReadableStream<Uint8Array>({
       start: (body) => { this.body = body; },
       cancel: () => { this.closed = true; },
-    }), { status: FakeStream.status });
+    }), { status: FakeStream.status, headers: { "Content-Type": "text/event-stream; charset=utf-8" } });
     signal?.addEventListener("abort", () => {
       if (!this.closed) this.body.error(signal.reason);
       this.closed = true;
