@@ -111,6 +111,37 @@ export type OpenProject = Omit<Project, "chats"> & {
   index: ProjectIndex;
 };
 
+export type ProjectFile = { place_id: string; path: string; place: string };
+
+/** Which files a question may use. "picked" has whole places, and single files as the place's id and the path in it. */
+export type Scope =
+  | { use: "all" }
+  | { use: "none" }
+  | { use: "picked"; places: string[]; files: [string, string][] };
+
+/** A passage that the model was given, with the number it was given under. */
+export type Source = {
+  n: number;
+  place_id: string;
+  place: string;
+  path: string;
+  first_line: number; // of a notebook, the cell
+  last_line: number;
+  page: number | null; // of a PDF
+  heading: string | null;
+  text: string;
+  cells: boolean;
+};
+
+export type Searched = {
+  files: number;
+  places: string[];
+  problems: { place: string; why: string }[];
+  whole: boolean; // the model was given everything there is
+  scope: Scope;
+  missing?: number; // of the picked places and files, how many are gone
+};
+
 /** A row of the chat list. */
 export type Chat = {
   id: string;
@@ -122,7 +153,7 @@ export type Chat = {
 };
 
 export type MessageState =
-  | "waiting" | "loading" | "reading" | "writing"
+  | "waiting" | "searching" | "loading" | "reading" | "writing"
   | "done" | "stopped" | "error" | "interrupted";
 
 export type Message = {
@@ -147,6 +178,8 @@ export type Message = {
   finish_reason: string | null;
   error: string | null;
   request_id: string | null;
+  sources: Source[];
+  searched: Partial<Searched>; // empty where nothing was searched
   created_at: string;
 };
 

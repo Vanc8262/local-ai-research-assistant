@@ -71,3 +71,9 @@ test("the files of a project are read again on request", async () => {
   await api.refreshProject("a");
   expect(fetch.mock.calls[0]).toMatchObject(["/api/projects/a/refresh", { method: "POST" }]);
 });
+
+test("the files of a project are asked for by its id", async () => {
+  const fetch = answer(200, [{ place_id: "r", path: "a.md", place: "app" }]);
+  expect(await api.listFiles("a/b")).toEqual([{ place_id: "r", path: "a.md", place: "app" }]);
+  expect(fetch.mock.calls[0][0]).toBe("/api/projects/a%2Fb/files");
+});

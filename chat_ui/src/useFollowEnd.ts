@@ -41,7 +41,7 @@ export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject
       else if (below() > 0) window.scrollBy(0, below());
     }
     function letGo(event: Event) { // what opens is read from its start
-      if ((event.target as Element).closest("summary")) following.current = false;
+      if ((event.target as Element).closest("summary, .source, .source-number")) following.current = false;
     }
 
     goToEnd.current = follow;

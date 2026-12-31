@@ -3,6 +3,7 @@ import { count } from "./format";
 import { Reply } from "./Reply";
 import { endNote, isRunning } from "./states";
 import type { Message, Model } from "./types";
+import type { Read } from "./useReply";
 
 type ConfirmProps = { model: Model; onRun: () => void; onCancel: () => void };
 
@@ -27,14 +28,16 @@ type Props = {
   answers: Message[]; // the first one, and the one it is compared with
   labelOf: (model: string | null) => string;
   estimate: number | null;
+  read: Read | null;
   busy: boolean;
   below: RefObject<HTMLElement | null>; // the box, which can cover the end of the page
   onContinue: (message: Message) => void;
   onRetry: (message: Message) => void;
+  onWithoutFiles: (message: Message) => void;
 };
 
 /** Two answers to one question, beside each other, or below each other in a narrow window. */
-export function SideBySide({ answers, labelOf, estimate, busy, below, onContinue, onRetry }: Props) {
+export function SideBySide({ answers, labelOf, estimate, read, busy, below, onContinue, onRetry, onWithoutFiles }: Props) {
   const sides = useRef<HTMLDivElement>(null);
   const before = useRef<string[]>([]);
   const ids = answers.map(({ id }) => id);
@@ -56,7 +59,8 @@ export function SideBySide({ answers, labelOf, estimate, busy, below, onContinue
         <section key={message.id} tabIndex={-1} className="side"
           aria-label={labelOf(message.model)}>
           <h2 className="side-heading">{labelOf(message.model)}</h2>
-          <Reply message={message} label={labelOf(message.model)} estimate={estimate}>
+          <Reply message={message} label={labelOf(message.model)} estimate={estimate} read={read} busy={busy}
+            onWithoutFiles={() => onWithoutFiles(message)}>
             <div className="actions">
               <button type="button" className="button" onClick={() => onContinue(message)}>Continue from this one</button>
               {!isRunning(message) && endNote(message) && (

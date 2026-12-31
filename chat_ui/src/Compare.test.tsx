@@ -72,7 +72,7 @@ test("an answer that ended early offers Retry, but no comparison", () => {
 
 test("a side that is tried again takes the keyboard, also the first one", () => {
   const props = { labelOf: (id: string | null) => `Model ${id}`, estimate: null, busy: false, onContinue: vi.fn(), onRetry: vi.fn(),
-    below: { current: null } };
+    onWithoutFiles: vi.fn(), read: null, below: { current: null } };
   const b = message("b", "q", { model: "gemma" });
   const { rerender } = render(<SideBySide answers={[message("a", "q"), b]} {...props} />);
   expect(document.activeElement).toBe(screen.getByRole("region", { name: "Model gemma" }));
@@ -94,7 +94,8 @@ test.each([
   const box = document.createElement("div");
   box.id = "box";
   render(<><p className="question" /><SideBySide answers={[message("a", "q"), message("b", "q", { model: "gemma" })]}
-    labelOf={(id) => `Model ${id}`} estimate={null} busy={false} onContinue={vi.fn()} onRetry={vi.fn()} below={{ current: box }} /></>);
+    labelOf={(id) => `Model ${id}`} estimate={null} busy={false} onContinue={vi.fn()} onRetry={vi.fn()}
+    onWithoutFiles={vi.fn()} read={null} below={{ current: box }} /></>);
   expect(scrolled.at(-1)).toBe(shown);
   vi.restoreAllMocks();
   delete (Element.prototype as Partial<Element>).scrollIntoView; // jsdom has none
@@ -105,7 +106,7 @@ test("each side can be continued, and one that failed can be tried again", () =>
   const onContinue = vi.fn();
   const onRetry = vi.fn();
   render(<SideBySide answers={answers} labelOf={(id) => `Model ${id}`} estimate={null} busy={false} onContinue={onContinue}
-    onRetry={onRetry} below={{ current: null }} />);
+    onRetry={onRetry} onWithoutFiles={vi.fn()} read={null} below={{ current: null }} />);
   const side = (name: string) => within(screen.getByRole("region", { name }));
   fireEvent.click(side("Model gemma").getByRole("button", { name: "Continue from this one" }));
   expect(onContinue.mock.calls).toEqual([[answers[1]]]);

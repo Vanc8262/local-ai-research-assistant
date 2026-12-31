@@ -208,9 +208,25 @@ button:disabled { cursor: not-allowed; }
 .reply:focus { outline: none; }
 .reply-state { color: var(--accent); }
 .reply-note { align-self: flex-start; padding-left: 12px; border-left: 3px solid var(--warn); color: var(--warn); overflow-wrap: anywhere; }
-.thinking summary, .project-skipped summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--muted); cursor: pointer; }
+.thinking summary, .project-skipped summary, .other-sources summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--muted); cursor: pointer; }
 .thinking p { padding-left: 14px; border-left: 1px solid var(--line); }
 .confirm { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--panel); }
+
+/* The passages from a project's files: a number in the text, the list under it, and the one that is open */
+.source-number { position: relative; padding: 0 3px; border: 0; border-radius: 5px; background: var(--panel); color: var(--accent);
+  font-size: 14px; line-height: 1.4; }
+.source-number::after { content: ""; position: absolute; inset: -5px -2px; } /* more room for a finger */
+.source-number:hover, .source-number[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); }
+.source-list { padding: 0; list-style: none; }
+.source-list li { max-width: 100%; }
+.source { max-width: 100%; padding: 8px 14px; overflow-wrap: anywhere; text-align: left; }
+.passage { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--code); scroll-margin: 14px 0; }
+.passage-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.passage-head p { min-width: 0; padding-top: 10px; overflow-wrap: anywhere; }
+.passage-head .button { flex: none; }
+.passage pre { font: 14px/1.5 ui-monospace, Consolas, Menlo, monospace; }
+.searched { overflow-wrap: anywhere; }
 
 /* What a model wrote. Wide tables and long code lines scroll inside their own frame, deep lists and quotes in the answer. */
 .answer { overflow: auto hidden; margin-bottom: -6px; padding-bottom: 6px; display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
@@ -279,12 +295,13 @@ button:disabled { cursor: not-allowed; }
   background-color: var(--panel); font-size: 15px; }
 .model-select:hover:enabled { border-color: var(--edge); }
 .ask-actions { flex: 1 0 auto; display: flex; align-items: center; gap: 8px; }
+.ask-files { flex: 0 1 auto; min-width: 0; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ask-send { min-width: 84px; margin-left: auto; }
 .model-state { min-height: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 0 18px; font-size: 15px; }
 .model-state .meter { flex: 1; min-width: 80px; max-width: 240px; }
 @container (max-width: 430px) { /* two rows: the model above, Think and Send under it */
   .model-select { max-width: none; }
-  .ask-actions { flex-basis: 100%; }
+  .ask-actions { flex: 1 1 100%; min-width: 0; }
 }
 .adding { display: flex; align-items: center; gap: 16px; padding: 10px 12px 10px 18px; border-radius: 18px; background: var(--panel); }
 .adding-about { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
@@ -331,6 +348,8 @@ button.file:hover { border-color: var(--edge); background: var(--panel); }
 .project-skipped ul { display: flex; flex-direction: column; gap: 6px; padding-left: 20px; overflow-wrap: anywhere; }
 .project-place { gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
 .check { width: fit-content; min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.pick-files .check { padding: 5px 0; line-height: 1.4; }
+.check span { min-width: 0; overflow-wrap: anywhere; }
 .check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 
 /* Phone and laptop, on the desktop */
@@ -403,6 +422,7 @@ button.file:hover { border-color: var(--edge); background: var(--panel); }
   .log-inside { padding: 20px 16px; }
   .question-text { max-width: 90%; }
   .side { scroll-margin-top: 8px; }
+  .passage { scroll-margin-bottom: 262px; } /* the box covers the end of the window */
   .ask { position: sticky; bottom: var(--keyboard); max-width: none; gap: 6px; padding: 6px 12px calc(8px + var(--home-bar)); background: var(--bg); }
   .app-side { padding: 20px 16px; border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .app-chats { padding-left: 0; }

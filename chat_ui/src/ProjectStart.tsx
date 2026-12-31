@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ApiError, refreshProject } from "./api";
+import { readSoFar } from "./format";
 import { Meter } from "./Meter";
 import { isOutside } from "./outside";
 import type { ProjectIndex, ProjectPlace } from "./types";
@@ -91,7 +92,7 @@ function FilesRead({ index: { state, done, of, files, problems } }: { index: Pro
           {reading ? "Reading the files" : `${files.toLocaleString("en-US")} ${files === 1 ? "file" : "files"} read.`}
         </span>
         {reading && of > 0 && <>{" "}<span className="project-count muted">
-          {`${done.toLocaleString("en-US")} of ${of.toLocaleString("en-US")} read`}</span></>}
+          {readSoFar(done, of)}</span></>}
       </p>
       {reading && of > 0 && <Meter label="Reading the files" percent={Math.min(100, Math.floor((100 * done) / of))} />}
     </>

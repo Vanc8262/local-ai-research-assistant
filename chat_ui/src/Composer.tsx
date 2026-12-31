@@ -1,4 +1,4 @@
-import { type MouseEvent, type RefObject, useEffect, useRef } from "react";
+import { type MouseEvent, type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { createPortal } from "react-dom";
 import { useDraft } from "./useDraft";
 
@@ -12,6 +12,7 @@ type Props = Places & {
   draft: string;
   label: string | null; // the model that will answer, or null when there is none
   blocked: string | null; // why nothing can be asked, such as no model
+  files?: ReactNode; // the button that says which files are used, in a project
   think: boolean | null; // null for a model that cannot
   answering: boolean;
   waitingFor?: string | null; // why nothing can be sent now
@@ -25,7 +26,7 @@ type Props = Places & {
 };
 
 /** What a chat puts in the message box. While an answer is under way, Stop takes the place of Send. */
-export function Composer({ words, actions, draft, label, blocked, think, answering, waitingFor = null, problem, focusFirst, box,
+export function Composer({ words, actions, draft, label, blocked, files, think, answering, waitingFor = null, problem, focusFirst, box,
   onDraft, onThink, onSend, onStop }: Props) {
   const clickedAt = useRef(-Infinity); // on Send
   const canSend = blocked === null && !answering && waitingFor === null;
@@ -59,6 +60,7 @@ export function Composer({ words, actions, draft, label, blocked, think, answeri
         </>, words)}
       {actions && createPortal(
         <>
+          {files}
           {think !== null && (
             <button type="button" className="button is-inside" aria-pressed={think} onClick={() => onThink(!think)}>Think</button>
           )}

@@ -4,8 +4,11 @@ import { otherKeyThan, pageKey } from "./pageKey";
 import type { StreamEvent } from "./stream";
 import type { Message, MessageState } from "./types";
 
+/** How many of a project's files are read, while it searches. */
+export type Read = { done: number; of: number };
+
 /** The parts of a running message that change, and how long its model usually takes to load. */
-export type Live = { id: string; state: MessageState; content: string; reasoning: string; estimate: number | null };
+export type Live = { id: string; state: MessageState; content: string; reasoning: string; estimate: number | null; read: Read | null };
 
 type Handlers = {
   onEnd: (message: Message) => void;
@@ -28,8 +31,8 @@ export function useReply(id: string | null, handlers: Handlers): Live | null {
     function take({ kind, data }: StreamEvent) {
       const sent = JSON.parse(data);
       if (kind === "state") {
-        const { state, estimate_s } = sent as { state: MessageState; estimate_s?: number | null };
-        change((old) => ({ state, estimate: estimate_s ?? old.estimate }));
+        const { state, estimate_s, done, of } = sent as { state: MessageState; estimate_s?: number | null } & Partial<Read>;
+        change((old) => ({ state, estimate: estimate_s ?? old.estimate, read: done !== undefined && of ? { done, of } : null }));
       } else if (kind === "reasoning") change((old) => ({ reasoning: old.reasoning + sent.text }));
       else if (kind === "text") change((old) => ({ content: old.content + sent.text }));
       else if (kind === "end") latest.current.onEnd(sent as Message);
@@ -38,7 +41,7 @@ export function useReply(id: string | null, handlers: Handlers): Live | null {
     async function follow(messageId: string) {
       while (!signal.aborted) {
         const key = pageKey();
-        setLive({ id: messageId, state: "waiting", content: "", reasoning: "", estimate: null });
+        setLive({ id: messageId, state: "waiting", content: "", reasoning: "", estimate: null, read: null });
         const ending = await followMessage(messageId, take, signal);
         if (ending === "end" || ending === "left") return;
         await latest.current.onLost();

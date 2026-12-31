@@ -7,6 +7,7 @@ const MISSING = "not measured";
 /** Where an answer came from and what it took. */
 export function HowMade({ message, label }: { message: Message; label: string }) {
   const measured = (text: string) => (isRunning(message) ? "Not finished yet" : text);
+  const { files } = message.searched;
   const rows: [string, string][] = [
     ["Model", label],
     ["Ran on", isOutside() ? "Your desktop" : "This PC"],
@@ -15,6 +16,7 @@ export function HowMade({ message, label }: { message: Message; label: string })
     ["Reading time", measured(seconds(message.read_s))],
     ["Total time", measured(seconds(message.total_s))],
     ["Tokens", measured(tokens(message.prompt_tokens, message.completion_tokens))],
+    ...(files === undefined ? [] : [["Files searched", files.toLocaleString("en-US")] as [string, string]]),
     ["Requests sent out", "0"],
   ];
   return (

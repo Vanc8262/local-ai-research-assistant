@@ -3,19 +3,23 @@ import { createPortal } from "react-dom";
 import { AnswerActions } from "./AnswerActions";
 import { SideBySide } from "./Compare";
 import { Composer, type Places } from "./Composer";
+import { FilePicker } from "./FilePicker";
 import { labelOf } from "./format";
 import { HowMade } from "./HowMade";
 import { isOutside } from "./outside";
 import { ProjectStart } from "./ProjectStart";
 import { Question } from "./Question";
 import { Reply } from "./Reply";
-import { endNote, isRestarting, isRunning, stateText } from "./states";
+import { endNote, isRestarting, isRunning, picksGone, stateText } from "./states";
 import { Steps } from "./Steps";
 import { branchTo, siblings } from "./tree";
-import type { Message, Model, OpenChat, Project, Status } from "./types";
+import type { Message, Model, OpenChat, Project, Scope, Status } from "./types";
 import { type Say, useChat } from "./useChat";
 import { useFollowEnd } from "./useFollowEnd";
 import { placeOf, startOf, type Unsent } from "./useUnsent";
+
+const ALL: Scope = { use: "all" };
+const NONE: Scope = { use: "none" };
 
 type Props = {
   chatId: string | null;
@@ -58,7 +62,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
       outside.onGone(message);
     },
   });
-  const { chat, messages, answering, estimate, ended } = open;
+  const { chat, messages, answering, estimate, read, ended } = open;
   const busy = answering !== null;
   const [compared, setCompared] = useState<string[] | null>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -78,6 +82,10 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   const start = startOf(startIn);
   const projectId = chatId === null ? startIn : chat?.project_id ?? null;
   const project = projects?.find(({ id }) => id === projectId);
+  const [pick, setPick] = useState<{ project: string | null; scope: Scope }>({ project: projectId, scope: ALL });
+  const scope = pick.project === projectId ? pick.scope : ALL; // a pick is of one project
+  const setScope = (next: Scope) => setPick({ project: projectId, scope: next });
+  useEffect(() => { if (ended && picksGone(ended)) setPick((old) => ({ ...old, scope: ALL })); }, [ended]);
   const pair = compared?.map((id) => messages.find((message) => message.id === id)).filter((found) => found !== undefined);
   const comparing = pair?.length === 2 ? pair : null;
   const follow = useFollowEnd(log, frame, comparing !== null); // two answers side by side are read from their start
@@ -93,7 +101,8 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
 
   async function ask(text: string, parentId: string | null, edited?: Message, say?: Say): Promise<Message | null> {
     if (!picked || blocked) return null;
-    const reply = await open.send({ text, parentId, model: picked.id, think: think && picked.can_think }, edited, say);
+    const reply = await open.send({ text, parentId, model: picked.id, think: think && picked.can_think,
+      scope: projectId === null ? undefined : scope }, edited, say);
     if (reply) showBranch();
     return reply;
   }
@@ -111,14 +120,14 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   }
 
   /** With the Think setting the answer had, so the two can be compared. */
-  async function answerAgain(message: Message, on?: Model) {
-    const reply = await open.retry(message, on?.id ?? message.model ?? "", message.thinking && (on?.can_think ?? true));
+  async function answerAgain(message: Message, on?: Model, from?: Scope) {
+    const reply = await open.retry(message, on?.id ?? message.model ?? "", message.thinking && (on?.can_think ?? true), from);
     if (reply?.model) onModel(reply.model);
     return reply;
   }
 
-  async function retry(message: Message, on?: Model) {
-    const reply = await answerAgain(message, on);
+  async function retry(message: Message, on?: Model, from?: Scope) {
+    const reply = await answerAgain(message, on, from);
     if (!reply) return;
     showBranch();
     toFocus.current = reply.id;
@@ -132,8 +141,8 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
     if (second) setCompared([message.id, second.id]);
   }
 
-  async function retrySide(message: Message) {
-    const reply = await answerAgain(message);
+  async function retrySide(message: Message, from?: Scope) {
+    const reply = await answerAgain(message, undefined, from);
     if (reply) setCompared(comparing!.map(({ id }) => (id === message.id ? reply.id : id)));
   }
 
@@ -180,7 +189,8 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
               onCancel={() => unsent.drop(placeOf(message.chat_id, message.id))}
               onEdit={(text, say) => edit(message, text, say)} />
           ) : (
-            <Reply key={`${message.parent_id} answer`} message={message} label={label(message.model)} estimate={estimate}>
+            <Reply key={`${message.parent_id} answer`} message={message} label={label(message.model)} estimate={estimate} read={read}
+              busy={busy} onWithoutFiles={() => retry(message, undefined, NONE)}>
               {isRunning(message) ? <Steps kind="Answer" {...place(message)} /> : (
                 <AnswerActions message={message} others={models.filter(({ id }) => id !== message.model)} busy={busy}
                   {...place(message)} hasAnswerFrom={(other) => answerFrom(message, other) !== undefined}
@@ -189,8 +199,8 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
             </Reply>
           )))}
           {comparing && (
-            <SideBySide answers={comparing} labelOf={label} estimate={estimate} busy={busy} below={frame}
-              onContinue={continueFrom} onRetry={retrySide} />
+            <SideBySide answers={comparing} labelOf={label} estimate={estimate} read={read} busy={busy} below={frame}
+              onContinue={continueFrom} onRetry={(message) => retrySide(message)} onWithoutFiles={(message) => retrySide(message, NONE)} />
           )}
           <p className="for-screen-readers" role="status">
             {answering ? stateText(answering, label(answering.model), estimate) : ended && (endNote(ended) ?? "The answer is ready")}
@@ -199,7 +209,10 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
       </div>
       {(chat || chatId === null) && (
         <Composer {...places} box={box} draft={unsent.of(chatId ?? start) ?? ""} label={picked?.label ?? null} blocked={blocked}
-          think={picked?.can_think ? think : null} answering={busy} problem={open.problem}
+          think={picked?.can_think ? think : null}
+          files={projectId !== null && (
+            <FilePicker key={projectId} projectId={projectId} revision={offline ? undefined : status?.revision} scope={scope} onScope={setScope} />
+          )} answering={busy} problem={open.problem}
           waitingFor={comparing && !busy ? "Pick which answer to continue from." : null}
           focusFirst={chat?.messages.length === 0} onThink={onThink} onSend={send} onStop={open.stop}
           onDraft={(text) => { unsent.write(chatId ?? start, text); open.forgetProblem(); }} />

@@ -2,8 +2,8 @@
 import { isOutside } from "./outside";
 import { forgetKey, keyAccepted, keyRefused, pageKey } from "./pageKey";
 import { type Ending, followStream, type StreamEvent } from "./stream";
-import type { Chat, Device, Found, Looked, Message, OpenChat, OpenProject, PairingCode, Project, ProjectPlace, Remote,
-  Status } from "./types";
+import type { Chat, Device, Found, Looked, Message, OpenChat, OpenProject, PairingCode, Project, ProjectFile, ProjectPlace, Remote,
+  Scope, Status } from "./types";
 
 export class ApiError extends Error {
   constructor(readonly code: string, message: string, readonly status: number,
@@ -135,6 +135,8 @@ const projectPath = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
 
 export const listProjects = () => request<Project[]>("GET", "/api/projects");
 export const getProject = (id: string, signal?: AbortSignal) => request<OpenProject>("GET", projectPath(id), undefined, signal);
+/** Waits for the first reading of the files, which can take minutes. */
+export const listFiles = (id: string) => request<ProjectFile[]>("GET", `${projectPath(id)}/files`);
 
 // On the desktop only
 /** A place with an `id` is one the project has. Sent with the path it came with, it is not checked again. */
@@ -151,8 +153,9 @@ export const refreshProject = (id: string) => request<null>("POST", `${projectPa
 /** Answers once the folder window on the desktop is closed. Null: without a choice. */
 export const pickFolder = () => request<{ path: string | null }>("POST", "/api/folders/pick");
 
-/** `request_id` is made once per press, so the same send tried twice makes one reply. */
-export type Ask = { model: string; think: boolean; request_id: string };
+/** `request_id` is made once per press, so the same send tried twice makes one reply. `scope` is for a chat in a project;
+    without it a retry uses the files of the answer before. */
+export type Ask = { model: string; think: boolean; request_id: string; scope?: Scope };
 
 /** With `follow` the app refuses it when something comes after the parent already: this page is out of date. */
 export const sendMessage = (chatId: string, ask: Ask & { text: string; parent_id: string | null; follow: boolean }) =>
