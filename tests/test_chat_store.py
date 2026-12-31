@@ -7,7 +7,39 @@ from datetime import datetime, timedelta
 
 import pytest
 
+from assistant.chat import store as chat_store
 from assistant.chat.store import Store, StoreError
+
+# What version 1 of the app made, before phone and laptop.
+VERSION_1 = """
+CREATE TABLE chats (
+    id TEXT PRIMARY KEY, title TEXT NOT NULL, project_id TEXT, privacy TEXT, role TEXT,
+    active_leaf TEXT, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE messages (
+    id TEXT PRIMARY KEY, chat_id TEXT NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
+    parent_id TEXT, role TEXT NOT NULL, preset TEXT, content TEXT NOT NULL DEFAULT '',
+    reasoning TEXT NOT NULL DEFAULT '', state TEXT NOT NULL, source_label TEXT, mark TEXT, model TEXT,
+    thinking INTEGER NOT NULL DEFAULT 0, settings TEXT NOT NULL DEFAULT '{}', prompt_tokens INTEGER,
+    completion_tokens INTEGER, load_s REAL, read_s REAL, total_s REAL, finish_reason TEXT, error TEXT,
+    request_id TEXT UNIQUE, created_at TEXT NOT NULL);
+CREATE INDEX messages_by_chat ON messages(chat_id);
+CREATE TABLE events (
+    message_id TEXT NOT NULL REFERENCES messages(id) ON DELETE CASCADE, seq INTEGER NOT NULL,
+    kind TEXT NOT NULL, data TEXT NOT NULL, PRIMARY KEY (message_id, seq));
+CREATE TABLE loads (model TEXT NOT NULL, seconds REAL NOT NULL, at TEXT NOT NULL);
+CREATE TABLE calls (
+    at TEXT NOT NULL, message_id TEXT, model TEXT, destination TEXT, outcome TEXT,
+    prompt_tokens INTEGER, completion_tokens INTEGER, seconds REAL);
+CREATE TABLE devices (
+    id TEXT PRIMARY KEY, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
+    page_hash TEXT NOT NULL, created_at TEXT NOT NULL, last_seen TEXT);
+INSERT INTO chats VALUES ('c1', 'Old chat', NULL, 'private', NULL, 'm2', '2026-12-30', '2026-12-30');
+INSERT INTO messages (id, chat_id, parent_id, role, content, state, created_at)
+    VALUES ('m1', 'c1', NULL, 'user', 'hi', 'done', '2026-12-30'),
+           ('m2', 'c1', 'm1', 'assistant', 'hello', 'done', '2026-12-30');
+INSERT INTO loads VALUES ('gemma-4-e4b', 14.0, '2026-12-30');
+PRAGMA user_version = 1;
+"""
 
 
 @pytest.fixture
@@ -398,7 +430,7 @@ def test_device_token_is_stored_hashed(store, path):
     assert store.device_for("wrong") is None
     listed = store.list_devices()
     assert [d["name"] for d in listed] == ["laptop", "phone"]
-    assert all(set(d) == {"id", "name", "created_at", "last_seen"} for d in listed + [device])
+    assert all(set(d) == {"id", "name", "kind", "created_at", "last_seen"} for d in listed + [device])
     store.remove_device(device["id"])
     assert store.device_for(token) is None
     assert not store.is_page_key(device["id"], page_key)
@@ -481,6 +513,83 @@ def test_newer_database_is_refused(path):
         Store(path)
     assert path.read_bytes() == before
     assert sorted(p.name for p in path.parent.iterdir()) == ["chat.db"]
+
+
+@pytest.fixture
+def version_1(path):
+    """A file of version 1 with a chat and a signed-in browser, whose token is "old token"."""
+    path.parent.mkdir(parents=True)
+    old = sqlite3.connect(path)
+    old.executescript(VERSION_1)
+    old.execute("INSERT INTO devices VALUES ('d1', 'Browser on this PC', ?, ?, '2026-12-30', NULL)",
+                (chat_store._hash("old token"), chat_store._hash("old key")))
+    old.commit()
+    old.close()
+    return path
+
+
+def test_a_version_1_file_is_changed_and_keeps_everything(version_1):
+    for _ in range(2):          # the second time there is nothing left to change
+        store = Store(version_1)
+        assert [m["content"] for m in store.get_chat("c1")["messages"]] == ["hi", "hello"]
+        assert store.load_estimate("gemma-4-e4b") == 14.0
+        device = store.device_for("old token")
+        assert (device["id"], device["kind"]) == ("d1", "desktop") and store.is_page_key("d1", "old key")
+        assert store._db.execute("PRAGMA user_version").fetchone()[0] == 2
+        store.set_setting("remote", "on")
+        store.close()
+
+
+def test_a_changed_file_has_the_tables_of_a_new_one(version_1, tmp_path):
+    changed, new = Store(version_1), Store(tmp_path / "new.db")
+    tables = [store._db.execute("SELECT name FROM sqlite_master WHERE type = 'table' ORDER BY name").fetchall()
+              for store in (changed, new)]
+    assert [row["name"] for row in tables[0]] == [row["name"] for row in tables[1]]
+    for (name,) in tables[0]:
+        columns = [[tuple(row) for row in store._db.execute(f"PRAGMA table_info({name})")] for store in (changed, new)]
+        assert columns[0] == columns[1], name
+    changed.close(), new.close()
+
+
+def test_a_change_of_version_that_fails_leaves_the_file_as_it_was(version_1):
+    other = sqlite3.connect(version_1)
+    other.execute("CREATE TABLE settings (in_the_way TEXT)")
+    other.close()
+    with pytest.raises(sqlite3.Error):
+        Store(version_1)
+    other = sqlite3.connect(version_1)
+    assert other.execute("PRAGMA user_version").fetchone()[0] == 1
+    assert "kind" not in [row[1] for row in other.execute("PRAGMA table_info(devices)")]
+    assert other.execute("SELECT COUNT(*) FROM messages").fetchone()[0] == 2
+    other.close()
+
+
+def test_a_version_1_app_refuses_the_changed_file(version_1, monkeypatch):
+    Store(version_1).close()
+    monkeypatch.setattr(chat_store, "VERSION", 1)
+    with pytest.raises(StoreError):
+        Store(version_1)
+
+
+def test_a_token_of_one_kind_is_no_device_of_the_other(store):
+    desktop, _ = store.add_device("Browser on this PC")
+    phone, _ = store.add_device("iPhone", "remote")
+    assert store.device_for(desktop)["kind"] == "desktop" and store.device_for(phone, "remote")["kind"] == "remote"
+    assert store.device_for(desktop, "remote") is None and store.device_for(phone) is None
+    assert [device["kind"] for device in store.list_devices()] == ["desktop", "remote"]
+    with pytest.raises(sqlite3.Error):
+        store.add_device("tablet", "other")
+
+
+def test_settings_are_kept(path):
+    store = Store(path)
+    assert store.get_setting("remote") is None
+    store.set_setting("remote", "on")
+    store.set_setting("remote", "off")
+    store.close()
+    again = Store(path)
+    assert again.get_setting("remote") == "off"
+    again.close()
 
 
 @pytest.mark.skipif(os.name != "posix", reason="POSIX file modes")

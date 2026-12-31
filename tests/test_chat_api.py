@@ -280,7 +280,7 @@ async def test_removed_device_is_refused(chat, browser):
     other = await chat.open()
     devices = (await browser.get("/api/devices")).json()
     assert [device["this_device"] for device in devices] == [True, False]
-    assert all(set(device) == {"id", "name", "created_at", "last_seen", "this_device"} for device in devices)
+    assert all(set(device) == {"id", "name", "kind", "created_at", "last_seen", "this_device"} for device in devices)
     assert (await browser.change("DELETE", f"/api/devices/{devices[1]['id']}")).status_code == 204
     assert problem(await other.get("/api/chats")) == (401, "signed_out")
     assert (await browser.get("/api/chats")).status_code == 200

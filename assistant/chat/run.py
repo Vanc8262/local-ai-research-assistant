@@ -170,7 +170,7 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
             ending.push_async_callback(server.stop)
             ending.push_async_callback(engine.close)    # ends the replies, and with them the open streams
             ending.push_async_callback(adder.close)     # first: it can be starting the model server again
-            ending.callback(locks.end_uploads)
+            ending.callback(locks.close)
             ending.callback(setattr, web, "should_exit", True)
 
             # Before the slow part, so a second start finds this one. It waits at the port, which is open already.

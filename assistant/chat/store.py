@@ -18,7 +18,8 @@ from contextlib import contextmanager
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-VERSION = 1
+VERSION = 2
+DESKTOP, REMOTE = "desktop", "remote"       # a browser on this PC, and a phone or laptop that was paired
 NEW_TITLE = "New chat"
 TITLE_LENGTH = 60
 SEEN_S = 60         # how old `last_seen` gets before it is written again
@@ -29,7 +30,8 @@ REPLY_COLUMNS = {"model", "thinking", "settings", "preset", "source_label", "mar
 FINISH_COLUMNS = {"prompt_tokens", "completion_tokens", "load_s", "read_s", "total_s", "finish_reason",
                   "error", "source_label"}
 
-SCHEMA = f"""
+# Version 1. A new file gets it too, and is then changed like an old one, so the two cannot differ.
+SCHEMA = """
 BEGIN;
 CREATE TABLE chats (
     id TEXT PRIMARY KEY, title TEXT NOT NULL, project_id TEXT, privacy TEXT, role TEXT,
@@ -38,7 +40,7 @@ CREATE TABLE messages (
     id TEXT PRIMARY KEY, chat_id TEXT NOT NULL REFERENCES chats(id) ON DELETE CASCADE,
     parent_id TEXT, role TEXT NOT NULL, preset TEXT, content TEXT NOT NULL DEFAULT '',
     reasoning TEXT NOT NULL DEFAULT '', state TEXT NOT NULL, source_label TEXT, mark TEXT, model TEXT,
-    thinking INTEGER NOT NULL DEFAULT 0, settings TEXT NOT NULL DEFAULT '{{}}', prompt_tokens INTEGER,
+    thinking INTEGER NOT NULL DEFAULT 0, settings TEXT NOT NULL DEFAULT '{}', prompt_tokens INTEGER,
     completion_tokens INTEGER, load_s REAL, read_s REAL, total_s REAL, finish_reason TEXT, error TEXT,
     request_id TEXT UNIQUE, created_at TEXT NOT NULL);
 CREATE INDEX messages_by_chat ON messages(chat_id);
@@ -52,9 +54,14 @@ CREATE TABLE calls (
 CREATE TABLE devices (
     id TEXT PRIMARY KEY, name TEXT NOT NULL, token_hash TEXT NOT NULL UNIQUE,
     page_hash TEXT NOT NULL, created_at TEXT NOT NULL, last_seen TEXT);
-PRAGMA user_version = {VERSION};
+PRAGMA user_version = 1;
 COMMIT;
 """
+TO_VERSION_2 = (
+    "ALTER TABLE devices ADD COLUMN kind TEXT NOT NULL DEFAULT 'desktop' CHECK (kind IN ('desktop', 'remote'))",
+    "CREATE TABLE settings (name TEXT PRIMARY KEY, value TEXT NOT NULL)",
+    "PRAGMA user_version = 2",
+)
 
 
 class StoreError(RuntimeError):
@@ -81,6 +88,10 @@ class Store:
             self._db.execute(f"PRAGMA {pragma}")
         if version == 0:
             self._db.executescript(SCHEMA)
+        if version < 2:
+            with self._transaction():
+                for change in TO_VERSION_2:
+                    self._db.execute(change)
         self._recover()
         self._checkpoint()          # a delete cut short may have left text in the log; busy here can wait
 
@@ -255,14 +266,23 @@ class Store:
                          (self._now(), message_id, model, destination, outcome, prompt_tokens,
                           completion_tokens, seconds))
 
+    # What the app remembers about itself
+
+    def get_setting(self, name: str) -> str | None:
+        row = self._db.execute("SELECT value FROM settings WHERE name = ?", (name,)).fetchone()
+        return row["value"] if row else None
+
+    def set_setting(self, name: str, value: str) -> None:
+        self._db.execute("INSERT OR REPLACE INTO settings (name, value) VALUES (?, ?)", (name, value))
+
     # Signed-in browsers
 
-    def add_device(self, name: str) -> tuple[str, str]:
+    def add_device(self, name: str, kind: str = DESKTOP) -> tuple[str, str]:
         """The new browser's cookie token and page key. Only their hashes are kept."""
         token, page_key = secrets.token_urlsafe(32), secrets.token_urlsafe(32)
-        self._db.execute("INSERT INTO devices (id, name, token_hash, page_hash, created_at)"
-                         " VALUES (?, ?, ?, ?, ?)",
-                         (uuid.uuid4().hex, name, _hash(token), _hash(page_key), self._now()))
+        self._db.execute("INSERT INTO devices (id, name, kind, token_hash, page_hash, created_at)"
+                         " VALUES (?, ?, ?, ?, ?, ?)",
+                         (uuid.uuid4().hex, name, kind, _hash(token), _hash(page_key), self._now()))
         return token, page_key
 
     def new_page_key(self, device_id: str) -> str:
@@ -275,18 +295,19 @@ class Store:
         row = self._db.execute("SELECT page_hash FROM devices WHERE id = ?", (device_id,)).fetchone()
         return row is not None and hmac.compare_digest(row["page_hash"], _hash(page_key))
 
-    def device_for(self, token: str) -> dict | None:
+    def device_for(self, token: str, kind: str = DESKTOP) -> dict | None:
+        """The device with this token, if it is of this kind: a token works at one door only."""
         hashed = _hash(token)
         now = self._now()
         before = (datetime.fromisoformat(now) - timedelta(seconds=SEEN_S)).isoformat(timespec="microseconds")
-        self._db.execute("UPDATE devices SET last_seen = ? WHERE token_hash = ?"
-                         " AND (last_seen IS NULL OR last_seen < ?)", (now, hashed, before))
-        row = self._db.execute("SELECT id, name, created_at, last_seen FROM devices WHERE token_hash = ?",
-                               (hashed,)).fetchone()
+        self._db.execute("UPDATE devices SET last_seen = ? WHERE token_hash = ? AND kind = ?"
+                         " AND (last_seen IS NULL OR last_seen < ?)", (now, hashed, kind, before))
+        row = self._db.execute("SELECT id, name, kind, created_at, last_seen FROM devices"
+                               " WHERE token_hash = ? AND kind = ?", (hashed, kind)).fetchone()
         return dict(row) if row else None
 
     def list_devices(self) -> list[dict]:
-        rows = self._db.execute("SELECT id, name, created_at, last_seen FROM devices ORDER BY rowid")
+        rows = self._db.execute("SELECT id, name, kind, created_at, last_seen FROM devices ORDER BY rowid")
         return [dict(row) for row in rows]
 
     def remove_device(self, device_id: str) -> None:

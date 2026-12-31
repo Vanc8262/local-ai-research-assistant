@@ -21,9 +21,10 @@ from starlette.exceptions import HTTPException
 
 from .add_model import Adder
 from .engine import WENT_WRONG, Engine, Refused
-from .locks import COOKIE, COOKIE_S, LINK_PATH, START_PATH, TOO_LONG, Lock, Locks, plain_page, problem
+from .locks import (COOKIE, COOKIE_S, LINK_PATH, OUTSIDE_COOKIE, PAIR_PATH, START_PATH, TOO_LONG, Lock, Locks,
+                    PairRefused, plain_page, problem)
 from .server import ServerError
-from .store import RUNNING, Store, StoreError
+from .store import DESKTOP, REMOTE, RUNNING, Store, StoreError
 
 MAX_TEXT = 400_000          # characters in one message
 BEAT_S = 15.0               # a quiet stream says something this often, so a dead connection is noticed
@@ -48,6 +49,11 @@ class _Body(BaseModel):
         if isinstance(value, str):
             value.encode()
         return value
+
+
+class Pairing(_Body):
+    code: str
+    name: str = Field(max_length=60, pattern=r"\S")
 
 
 class Changes(_Body):
@@ -116,6 +122,21 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, page_di
     async def link() -> Response:
         return JSONResponse({"url": locks.new_link()})
 
+    @app.post(PAIR_PATH)
+    async def pair(ask: Pairing, request: Request) -> Response:
+        token, page_key = locks.pair(ask.code, " ".join(ask.name.split()))
+        # A browser that lost its page key pairs again. What it was before must not stay in the list.
+        if before := store.device_for(request.cookies.get(OUTSIDE_COOKIE, ""), REMOTE):
+            locks.end_device(before["id"])
+        reply = JSONResponse({"page_key": page_key}, 201)
+        reply.set_cookie(OUTSIDE_COOKIE, token, max_age=COOKIE_S, path="/", secure=True, httponly=True,
+                         samesite="strict")
+        return reply
+
+    @app.get("/api/me")
+    async def me(request: Request) -> Response:
+        return JSONResponse({name: request.state.device[name] for name in ("kind", "name")})
+
     @app.get("/api/devices")
     async def devices(request: Request) -> Response:
         this = request.state.device["id"]
@@ -125,14 +146,16 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, page_di
     async def remove_device(device_id: str) -> Response:
         if device_id not in [device["id"] for device in store.list_devices()]:
             raise HTTPException(404)
-        store.remove_device(device_id)
+        locks.end_device(device_id)
         return Response(status_code=204)
 
     # Models
 
     @app.get("/api/status")
-    async def status() -> Response:
-        return JSONResponse({**await engine.status(), "adding": adder.status()})
+    async def status(request: Request) -> Response:
+        # Adding models is for the desktop only, and so is what it says about itself.
+        at_desktop = request.state.device["kind"] == DESKTOP
+        return JSONResponse({**await engine.status(), "adding": adder.status() if at_desktop else None})
 
     @app.post("/api/models/free")
     async def free_model() -> Response:
@@ -280,6 +303,10 @@ def _add_error_replies(app: FastAPI) -> None:
     @app.exception_handler(Refused)
     async def refused(request: Request, exc: Refused) -> Response:
         return problem(409, exc.code, exc.message)
+
+    @app.exception_handler(PairRefused)
+    async def not_paired(request: Request, exc: PairRefused) -> Response:
+        return problem(403, exc.code, exc.message)
 
     @app.exception_handler(ServerError)
     async def model_server(request: Request, exc: ServerError) -> Response:
