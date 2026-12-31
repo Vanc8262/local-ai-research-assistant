@@ -28,13 +28,16 @@ beforeEach(() => {
   vi.useFakeTimers();
   FakeStream.reset();
 });
-afterEach(() => vi.useRealTimers());
+afterEach(() => {
+  vi.useRealTimers();
+  vi.restoreAllMocks();
+});
 
 const wait = (ms = 0) => vi.advanceTimersByTimeAsync(ms);
 
-async function follow(connect?: (last: number | null) => Promise<Response>) {
+async function follow(connect?: (last: number | null, signal?: AbortSignal) => Promise<Response>) {
   const leaving = new AbortController();
-  connect ??= (last) => FakeStream.fetch(`after ${last}`, { signal: leaving.signal });
+  connect ??= (last, signal = leaving.signal) => FakeStream.fetch(`after ${last}`, { signal });
   const taken: StreamEvent[] = [];
   const state = { ending: null as string | null };
   followStream(connect, (event) => taken.push(event), leaving.signal).then((ending) => { state.ending = ending; });
@@ -123,4 +126,56 @@ test.each(["while it reads", "during the pause"])("stops for good when the calle
   expect(state.ending).toBe("left");
   await wait(60_000);
   expect(FakeStream.all).toHaveLength(1);
+});
+
+// -- a connection that died without a word, as after a phone has slept
+
+const show = async (state: "visible" | "hidden") => {
+  vi.spyOn(document, "visibilityState", "get").mockReturnValue(state);
+  document.dispatchEvent(new Event("visibilitychange"));
+  await wait();
+};
+
+test("a stream that has been silent for longer than the app ever is, is opened again", async () => {
+  const { data } = await follow();
+  await send(1);
+  for (let beat = 0; beat < 4; beat += 1) {
+    await wait(15_000);
+    FakeStream.last.write(": still here\n\n");
+  }
+  expect(FakeStream.all).toHaveLength(1);
+  await wait(50_000);
+  expect(asked().slice(0, 2)).toEqual(["after null", "after 1"]);
+  expect(FakeStream.all[0].closed).toBe(true);
+  await send(2, "end");
+  expect(data()).toBe("1 2");
+});
+
+test("a page that comes back into view after an hour connects again at once", async () => {
+  await follow();
+  await send(1);
+  vi.setSystemTime(Date.now() + 3_600_000); // no timer ran meanwhile
+  await show("visible");
+  await wait(500);
+  expect(asked()).toEqual(["after null", "after 1"]);
+});
+
+test("a short look away leaves a working stream alone, and ends a pause", async () => {
+  await follow();
+  await send(1);
+  await wait(5_000);
+  await show("visible");
+  await wait(1_000);
+  expect(FakeStream.all).toHaveLength(1);
+  FakeStream.last.drop();
+  await wait();
+  await show("visible");
+  expect(FakeStream.all).toHaveLength(2);
+});
+
+test("an attempt that gets no answer at all is given up too", async () => {
+  const signals: AbortSignal[] = [];
+  await follow((_, signal) => { signals.push(signal!); return new Promise((_, reject) => signal!.addEventListener("abort", reject)); });
+  await wait(50_000);
+  expect(signals.map(({ aborted }) => aborted)).toEqual([true, false]);
 });

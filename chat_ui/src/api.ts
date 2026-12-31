@@ -1,7 +1,8 @@
 /* One function per API route. Every failure is an ApiError whose message can be shown as it is. */
-import { keyAccepted, keyRefused, pageKey } from "./pageKey";
+import { isOutside } from "./outside";
+import { forgetKey, keyAccepted, keyRefused, pageKey } from "./pageKey";
 import { type Ending, followStream, type StreamEvent } from "./stream";
-import type { Chat, Found, Looked, Message, OpenChat, Status } from "./types";
+import type { Chat, Device, Found, Looked, Message, OpenChat, PairingCode, Remote, Status } from "./types";
 
 export class ApiError extends Error {
   constructor(readonly code: string, message: string, readonly status: number) {
@@ -10,7 +11,15 @@ export class ApiError extends Error {
 }
 
 /** The app could not be reached, or does not know this browser. The status call notices both too. */
-export const isConnection = (error: ApiError) => error.code === "offline" || error.code === "signed_out";
+export const isConnection = (error: ApiError) => ["offline", "signed_out", "not_paired"].includes(error.code);
+
+const OUTSIDE_TIMEOUT_MS = 60_000; // a phone that slept can wait forever on a dead connection, with the message box locked
+const unreachable = () => new ApiError("offline", isOutside()
+  ? "Can't reach your desktop. It may be off or asleep, or Tailscale may be off on this device."
+  : "The app is not running. Start it on your PC, then reload this page.", 0);
+/** The app says no more than "refused", so that a stranger learns nothing. It passes when access is turned on again. */
+const NOT_LET_IN = "Your desktop does not let this device in. Phone and laptop access may be off there, or this device may use "
+  + "another Tailscale account.";
 
 /** Every request carries the page key: the app answers only a page that holds the key of its own browser. A
     refused request has done nothing, so it can be sent again with the key that took the refused one's place. */
@@ -24,6 +33,7 @@ async function withKey(path: string, options: RequestInit & { headers: Record<st
     response = await send(key);
   }
   if (response.ok) keyAccepted(key);
+  else if (response.status === 401 && isOutside()) forgetKey(key); // the pairing page comes, see PairGate
   return response;
 }
 
@@ -31,6 +41,7 @@ async function request<T>(method: string, path: string, body?: object, signal?: 
   const headers: Record<string, string> = {};
   if (method !== "GET") headers["Content-Type"] = "application/json"; // the API refuses changes without it
   const options: RequestInit & { headers: Record<string, string> } = { method, headers };
+  signal ??= isOutside() ? AbortSignal.timeout(OUTSIDE_TIMEOUT_MS) : undefined;
   if (signal) options.signal = signal;
   if (body) options.body = JSON.stringify(body);
   let response: Response;
@@ -39,15 +50,18 @@ async function request<T>(method: string, path: string, body?: object, signal?: 
     response = await withKey(path, options);
     text = await response.text();
   } catch {
-    throw new ApiError("offline", "The app is not running. Start it on your PC, then reload this page.", 0);
+    throw unreachable();
   }
   if (response.status === 401) {
-    throw new ApiError("signed_out", "Start the chat on your PC to sign in here.", 401);
+    throw isOutside() ? new ApiError("not_paired", "Pair this device with a code from your desktop.", 401)
+      : new ApiError("signed_out", "Start the chat on your PC to sign in here.", 401);
   }
   const data = parsed(text);
   if (response.ok && data !== undefined) return data as T;
   const { code, message } = (data ?? {}) as { code?: unknown; message?: unknown };
+  if (isOutside() && code === "refused") throw new ApiError("offline", NOT_LET_IN, response.status);
   if (typeof code === "string" && typeof message === "string") throw new ApiError(code, message, response.status);
+  if (isOutside() && [502, 503, 504].includes(response.status)) throw unreachable(); // Tailscale found no app behind it
   throw new ApiError("failed", "Something went wrong in the app. Try again.", response.status);
 }
 
@@ -65,6 +79,18 @@ const chatPath = (id: string) => `/api/chats/${encodeURIComponent(id)}`;
 const messagePath = (id: string) => `/api/messages/${encodeURIComponent(id)}`;
 
 export const getStatus = (signal?: AbortSignal) => request<Status>("GET", "/api/status", undefined, signal);
+
+/** On a phone or laptop: whether the desktop knows it. */
+export const getMe = (signal?: AbortSignal) => request<{ kind: Device["kind"]; name: string }>("GET", "/api/me", undefined, signal);
+export const pairDevice = (code: string, name: string) => request<{ page_key: string }>("POST", "/api/pair", { code, name });
+
+// On the desktop only
+export const getRemote = (signal?: AbortSignal) => request<Remote>("GET", "/api/remote", undefined, signal);
+export const turnRemote = (on: boolean) => request<unknown>("POST", `/api/remote/${on ? "on" : "off"}`);
+export const newCode = () => request<PairingCode>("POST", "/api/remote/code");
+export const startWithWindows = (on: boolean) => request<null>("POST", "/api/remote/startup", { on });
+export const listDevices = (signal?: AbortSignal) => request<Device[]>("GET", "/api/devices", undefined, signal);
+export const removeDevice = (id: string) => request<null>("DELETE", `/api/devices/${encodeURIComponent(id)}`);
 
 export const listChats = () => request<Chat[]>("GET", "/api/chats");
 export const createChat = () => request<OpenChat>("POST", "/api/chats");
@@ -87,7 +113,7 @@ export const retryMessage = (id: string, ask: Ask) => request<Message>("POST", `
 export const stopMessage = (id: string) => request<Message>("POST", `${messagePath(id)}/stop`);
 /** Gives `take` the reply's events from the first one on, also across lost connections, until its end. */
 export const followMessage = (id: string, take: (event: StreamEvent) => void, signal: AbortSignal): Promise<Ending> =>
-  followStream((last) => {
+  followStream((last, signal) => {
     const headers: Record<string, string> = {};
     if (last !== null) headers["Last-Event-ID"] = String(last);
     return withKey(`${messagePath(id)}/events`, { headers, signal });

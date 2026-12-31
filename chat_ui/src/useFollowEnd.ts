@@ -48,10 +48,13 @@ export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject
     const sizes = new ResizeObserver(follow);
     sizes.observe(outer);
     sizes.observe(inner);
+    const covered = () => requestAnimationFrame(follow); // an on-screen keyboard moves the box: see keyboardRoom.ts
+    window.visualViewport?.addEventListener("resize", covered);
     window.addEventListener("scroll", notice, true);
     inner.addEventListener("click", letGo);
     return () => {
       sizes.disconnect();
+      window.visualViewport?.removeEventListener("resize", covered);
       window.removeEventListener("scroll", notice, true);
       inner.removeEventListener("click", letGo);
     };

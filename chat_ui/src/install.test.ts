@@ -36,3 +36,9 @@ test("the page has nothing its security policy blocks", () => {
   expect(html.querySelectorAll("style, [style], script:not([src])")).toHaveLength(0);
   expect(html.querySelector("link[rel=manifest]")!.getAttribute("crossorigin")).toBe("use-credentials");
 });
+
+test("the page may use the whole screen, and gives way to the on-screen keyboard", () => {
+  const html = new DOMParser().parseFromString(page, "text/html");
+  const viewport = html.querySelector<HTMLMetaElement>("meta[name=viewport]")!.content.split(", ");
+  expect(viewport).toEqual(["width=device-width", "initial-scale=1", "viewport-fit=cover", "interactive-widget=resizes-content"]);
+});
