@@ -74,7 +74,7 @@ const pairing = () => screen.queryByRole("heading", { name: "Pair this device" }
 test("a device that is not paired sees only the pairing page, and asks the desktop nothing", async () => {
   await open();
   expect(pairing()).toBeTruthy();
-  screen.getByText(/home screen/);
+  screen.getByText(/Add to Home Screen/);
   expect(field("Name of this device").value).toBe("iPhone");
   expect(screen.queryByRole("navigation")).toBeNull();
   await wait(60_000);
@@ -84,7 +84,7 @@ test("a device that is not paired sees only the pairing page, and asks the deskt
 test("opened from the home screen, it does not say to put it there", async () => {
   vi.mocked(isInstalled).mockReturnValue(true);
   await open();
-  expect(screen.queryByText(/home screen/)).toBeNull();
+  expect(screen.queryByText(/home screen/i)).toBeNull();
 });
 
 test("the code is taken in any case, with spaces and dashes, and the chat opens in place", async () => {
@@ -201,6 +201,7 @@ test("a device removed while an answer streams goes to the pairing page and keep
   FakeStream.last.drop();
   await wait(500);
   screen.getByText(REMOVED);
+  expect(screen.queryByText(/home screen/i)).toBeNull();
   expect(document.activeElement).toBe(pairing());
   expect(screen.queryByRole("navigation")).toBeNull();
   for (const text of ["Half an ans", "Text of q"]) expect(document.body.textContent).not.toContain(text);

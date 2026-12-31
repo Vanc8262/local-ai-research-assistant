@@ -1,5 +1,5 @@
 import { afterEach, expect, test, vi } from "vitest";
-import { deviceName, isInstalled, isOutside } from "./outside";
+import { deviceName, installHint, isInstalled, isOutside } from "./outside";
 
 afterEach(() => vi.unstubAllGlobals());
 
@@ -22,6 +22,15 @@ test.each([
   ["My device", "something else", 0],
 ])("a first name for the device: %s", (name, agent, touches) => {
   expect(deviceName(agent, touches)).toBe(name);
+});
+
+test.each([
+  ["iPhone", "First tap Share, then Add to Home Screen. Open it from there and pair it: pairing in the browser does not count there."],
+  ["iPad", "First tap Share, then Add to Home Screen. Open it from there and pair it: pairing in the browser does not count there."],
+  ["Android phone", "To have it as an app, choose Add to Home screen in Chrome's menu, before or after pairing."],
+  ["Windows laptop", "To have it as an app, choose the install button in the address bar, before or after pairing."],
+])("how to install it: %s", (name, hint) => {
+  expect(installHint(name)).toBe(hint);
 });
 
 test("installed means opened from the home screen or as its own window", () => {

@@ -14,6 +14,16 @@ export function deviceName(agent = navigator.userAgent, touchPoints = navigator.
   return /Linux/.test(agent) ? "Linux laptop" : "My device";
 }
 
+/** How to have the page as an app. On an iPhone or iPad the app starts with storage of its own, so it has to be paired itself;
+ * Chrome's apps share the browser's. */
+export function installHint(device: string): string {
+  if (/^iP(hone|ad)$/.test(device)) {
+    return "First tap Share, then Add to Home Screen. Open it from there and pair it: pairing in the browser does not count there.";
+  }
+  const how = device.startsWith("Android") ? "choose Add to Home screen in Chrome's menu" : "choose the install button in the address bar";
+  return `To have it as an app, ${how}, before or after pairing.`;
+}
+
 /** Opened from the home screen, or as a window of its own. On an iPhone that has other storage than Safari. */
 export const isInstalled = () => (window.matchMedia?.("(display-mode: standalone)").matches ?? false)
   || (navigator as { standalone?: boolean }).standalone === true;

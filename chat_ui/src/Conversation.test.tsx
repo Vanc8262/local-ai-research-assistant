@@ -709,13 +709,15 @@ test("a chat made late leaves the one opened meanwhile, with what is typed there
 const offline = () => refusal("offline", "The app is not running.", 0);
 const inMain = () => within(screen.getByRole("main"));
 
-test("a lost connection is said at the box too, and not any more when the app is back", async () => {
+test("a lost connection is said once, also after another try, and not any more when the app is back", async () => {
   await open();
   vi.mocked(api.sendMessage).mockRejectedValue(offline());
-  vi.mocked(api.getStatus).mockRejectedValueOnce(offline());
-  await ask("Why?");
-  within(screen.getByRole("banner")).getByText("The app is not running.");
-  expect(inMain().getByRole("alert").textContent).toBe("The app is not running.");
+  vi.mocked(api.getStatus).mockRejectedValueOnce(offline()).mockRejectedValueOnce(offline());
+  for (let time = 0; time < 2; time += 1) {
+    await ask("Why?");
+    within(screen.getByRole("banner")).getByText("The app is not running.");
+    expect(inMain().queryByRole("alert")).toBeNull();
+  }
   await wait(10_000);
   expect(screen.queryByText("The app is not running.")).toBeNull();
   expect(box().value).toBe("Why?");
@@ -754,7 +756,7 @@ test("an edit that found no app says so beside it, until the app is back after a
   expect(group.getByRole("alert").textContent).toBe("The app is not running.");
   vi.mocked(api.getStatus).mockRejectedValueOnce(offline());
   await wait(10_000);
-  group.getByRole("alert");
+  expect(screen.getAllByText("The app is not running.")).toHaveLength(1); // the header says it now
   await wait(10_000);
   expect(group.queryByRole("alert")).toBeNull();
   expect(field.value).toBe("Better");
