@@ -287,3 +287,28 @@ These were not asked about, and each is easy to change now.
 **The frozen benchmark stays untouched.** The chat runs its own copy of llama-swap on a different port, with its own settings and the current llama.cpp build. The two share one graphics card, so the app refuses to load a model while the benchmark’s server has one loaded. In the other direction, a **Free the graphics card** button unloads the chat model, which also happens after 15 idle minutes. Van presses it before starting a benchmark.
 
 **Still open:** phase 1 first tests four settings on Van’s llama-swap (v272): the key, the allowed-sites list, one entry per model, and Think set per message. If one of the first two fails, the app starts llama-server directly, whose installed version has both. The website exposure of the benchmark’s own server is left as it is while that server is frozen.
+
+## Projects as built (31 December 2026)
+
+This is part 1 of 3 of projects. Where it differs from the text above, this section says what the app does. Its automated tests use no model. It has not yet been checked on Windows or with real models. The README describes how to use it.
+
+| Earlier text | As built |
+| --- | --- |
+| One main repo, one topic and one folder; the repo is optional | A name, an optional topic, instructions, at most one folder and any number of repos, up to 20 places. It needs at least one |
+| Codex areas can be switched on per project | Not built |
+| Whole files go in under about 8,000 tokens, else 5 to 8 passages | All passages of the chosen files go in if they fit in 24,000 characters, else at most 8, and 3 from one file |
+| The model sees the notes page and pinned files | There are none yet. It sees the app rules, the project's name, topic and instructions, the chat so far, then the passages and the question |
+| A chat that outgrows the window offers a new one from a note | The app says the chat is too long |
+| `chat.db` holds the files and their text index | `chat.db` holds projects, their places and each answer's passages. The word index is a file per project in `projects/`, and goes with the project |
+| Projects start private and can be made public | There is no public setting yet. Everything stays local and nothing is sent out |
+| Only making a project public is kept to the desktop | Making, changing and deleting a project, its instructions and choosing folders are desktop only. A paired device never gets a place's full path |
+
+Also built, and not in the earlier text:
+
+- Chats can be moved into and out of a project. A moved chat takes its earlier answers with it.
+- Each question can use all files, picked ones or none.
+- The model has no tools. The app picks the passages, then marks the answer by the source numbers in it: from the files, not found, or from memory. It does not check that a passage supports a sentence. This is weaker than the quote check of research.
+- A script, `scripts/check_project_search.py`, measures whether the word search has the right file. Search by meaning is planned only if it shows the need.
+- Network folders are refused by their `\\` path. A mapped drive letter is not caught.
+
+**Left for parts 2 and 3:** the notes page and its approval, "Catch me up", and Gemini in public projects, with the public setting and the checks that go with it. Pinned files and codex areas are not built either. The planted-secret test of phase 2 belongs with the first route out.
