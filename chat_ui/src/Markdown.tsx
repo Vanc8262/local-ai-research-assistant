@@ -1,19 +1,22 @@
 import { Component, memo, type ReactNode } from "react";
 import ReactMarkdown, { type Components, type ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Formula } from "./Formula";
+import { formulas } from "./formulas";
 
 type Node = NonNullable<ExtraProps["node"]>;
 
 /** A model's text, shown without anything that could open or load an address. Parsed again only if it changes. */
-export const Markdown = memo(function Markdown({ text }: { text: string }) {
+export const Markdown = memo(function Markdown({ text: given }: { text: string }) {
+  const text = given.replace(/^\uFEFF/, ""); // as the parser does, so its places in the text are right
   return (
     <PlainIfItFails text={text}>
-      <ReactMarkdown remarkPlugins={PLUGINS} components={COMPONENTS} urlTransform={asWritten}>{text}</ReactMarkdown>
+      <ReactMarkdown remarkPlugins={[remarkGfm, [formulas, { text }]]} components={COMPONENTS}
+        urlTransform={asWritten}>{text}</ReactMarkdown>
     </PlainIfItFails>
   );
 });
 
-const PLUGINS = [remarkGfm];
 const asWritten = (url: string) => url; // no address is ever used, so also the odd ones can be read
 
 const COMPONENTS: Components = {
@@ -24,6 +27,10 @@ const COMPONENTS: Components = {
   },
   img: ({ alt }) => <>[image: {alt || "no description"}]</>,
   table: ({ children }) => <div className="table-frame"><table>{children}</table></div>,
+  var: ({ node }) => {
+    const { dataTex, dataBlock } = node!.properties;
+    return <Formula raw={textOf(node!)} tex={typeof dataTex === "string" ? dataTex : null} block={dataBlock === true} />;
+  },
   // The page has its own h1 and h2.
   h1: ({ children }) => <h3>{children}</h3>,
   h2: ({ children }) => <h4>{children}</h4>,
