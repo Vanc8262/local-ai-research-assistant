@@ -27,7 +27,7 @@ from starlette.routing import Route
 import fake_model
 from assistant.cards import load_cards
 from assistant.chat import api, locks as chat_locks, run
-from assistant.chat import engine as chat_engine
+from assistant.chat import engine as chat_engine, remote as chat_remote
 from assistant.chat.add_model import Adder, Places
 from assistant.chat.engine import Engine
 from assistant.chat.locks import Locks
@@ -60,8 +60,11 @@ def anyio_backend():
 
 @pytest.fixture(autouse=True)
 def no_real_machine(monkeypatch):
-    """No graphics card is asked, and the bench's server is off."""
+    """No graphics card is asked, the bench's server is off, and on Windows nothing is read from or put in the real
+    Startup folder and nothing keeps the PC awake. test_chat_remote.py uses this too."""
     monkeypatch.setattr(chat_engine, "gpu_snapshot", lambda: None)
+    monkeypatch.setattr(chat_remote, "_startup_folder", lambda: None)
+    monkeypatch.setattr(chat_remote, "_set_execution_state", lambda flags: True)
     connections = psutil.net_connections
     monkeypatch.setattr(psutil, "net_connections",
                         lambda kind: [c for c in connections(kind) if not c.laddr or c.laddr.port != 1234])
@@ -957,11 +960,24 @@ async def test_a_browser_that_does_not_open_says_what_to_do(started, monkeypatch
         assert app.opened[1] == "the link" and "the link" not in out and "/start" not in out
 
 
-@pytest.mark.parametrize("asks, waits, first_opens", [(10, 60, True), (0.3, 60, True), (0.3, 60, False), (0.1, 0.3, True)])
+@pytest.mark.parametrize("quick, first_opens, comes_up", [
+    (True, True, True), (False, True, True), (False, False, True), (False, True, False)])
 async def test_second_start_while_the_first_is_starting(
-        tmp_path, catalog, page, monkeypatch, capsys, asks, waits, first_opens):
+        tmp_path, catalog, page, monkeypatch, capsys, quick, first_opens, comes_up):
     """It opens the page itself: the first can be the one that starts with Windows, which opens none."""
-    begun, go_on, opened = asyncio.Event(), asyncio.Event(), []
+    begun, go_on, opened, later, said = asyncio.Event(), asyncio.Event(), [], 0, ""
+    asked, ask = threading.Event(), run._link_from_running_app
+
+    def asks(path):
+        asked.set()
+        return ask(path)
+
+    async def says(words):
+        nonlocal said
+        async with asyncio.timeout(20):
+            while words not in said:
+                await asyncio.sleep(0.01)
+                said += capsys.readouterr().out
 
     class SlowServer(LoadedServer):
         def __init__(self, models, chat):
@@ -975,25 +991,32 @@ async def test_second_start_while_the_first_is_starting(
             pass
     monkeypatch.setattr(run, "ModelServer", SlowServer)
     monkeypatch.setattr(run, "PAGE_DIR", page)
-    monkeypatch.setattr(run, "STARTING_S", asks)
-    monkeypatch.setattr(run, "WAIT_S", waits)
+    monkeypatch.setattr(run, "STARTING_S", 60 if quick else 0.1)
+    monkeypatch.setattr(run, "_link_from_running_app", asks)
+    # The second start's clock, which the test moves on: how fast the machine is does not matter.
+    monkeypatch.setattr(run, "time", SimpleNamespace(monotonic=lambda: later, sleep=time.sleep))
     monkeypatch.setattr(run.webbrowser, "open", lambda url: opened.append(url) or True)
     settings = ChatSettings(port=free_port(), data_dir=tmp_path / "data")
     with run._listen(settings.port) as sock:
         first = asyncio.create_task(run._run(settings, catalog, sock, no_adder, open_page=first_opens))
         await begun.wait()
         second = asyncio.create_task(asyncio.to_thread(run.cmd_app, SimpleNamespace(chat=settings), None))
-        if waits > 1:
-            await asyncio.sleep(0.5)
-            assert not second.done() and opened == []
+        if quick:
+            assert await asyncio.to_thread(asked.wait, 20)
+        else:
+            await says(run.WAITING)
+        assert not second.done() and opened == []
+        if comes_up:
+            monkeypatch.setattr(run, "STARTING_S", 60)
             go_on.set()
-            assert await second == 0
+            assert await asyncio.wait_for(second, 60) == 0
             await until(lambda: len(set(opened)) == 1 + first_opens)
         else:
-            assert await second == 1 and opened == []
+            later = run.WAIT_S
+            assert await asyncio.wait_for(second, 60) == 1 and opened == []
         signal.raise_signal(signal.SIGINT)
-        await asyncio.wait_for(first, 5)
-    out = capsys.readouterr().out
-    assert ("already running" if waits > 1 else run.STILL_STARTING) in out
-    assert out.count(run.WAITING) == (asks < 1)
-    assert "Another program" not in out
+        await asyncio.wait_for(first, 20)
+    said += capsys.readouterr().out
+    assert ("already running" if comes_up else run.STILL_STARTING) in said
+    assert said.count(run.WAITING) == (not quick)
+    assert "Another program" not in said

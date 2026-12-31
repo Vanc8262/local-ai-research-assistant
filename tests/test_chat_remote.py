@@ -53,6 +53,7 @@ pytestmark = pytest.mark.anyio
 class Child:
     """A process that does what the test says. `answer` None: it hangs until it is ended."""
     pid = 2 ** 30       # nobody's
+    in_job = False      # it was given to the function that makes it end with the app
 
     def __init__(self, answer=None, code=0, on_end=lambda: None):
         self.returncode = None
@@ -138,11 +139,16 @@ def tailscale():
 
 
 @pytest.fixture(autouse=True)
-def awake(monkeypatch):
+def awake(no_real_machine, monkeypatch):
     """What Windows is told about sleep, as (thread, flags). And nothing takes long."""
-    told = []
+    told, job = [], chat_remote._end_with_this_process
+
+    def job_for(child):
+        if not isinstance(child, Child):
+            return job(child)       # a real process gets the real job
+        child.in_job = True         # Windows has nothing to put in one
+    monkeypatch.setattr(chat_remote, "_end_with_this_process", job_for)
     monkeypatch.setattr(chat_remote, "_set_execution_state", lambda flags: told.append((threading.get_ident(), flags)) or True)
-    monkeypatch.setattr(chat_remote, "_startup_folder", lambda: None)
     monkeypatch.setattr(chat_remote, "POLL_S", 0.01)
     monkeypatch.setattr(chat_remote, "CHECK_S", 0.02)
     monkeypatch.setattr(chat_remote, "LEAVE_S", 0.1)
@@ -187,7 +193,7 @@ def remote(make):
 async def shows(remote, state, code=None, **names):
     message = MESSAGES[code].format(**names) if code else None
     try:
-        await until(lambda: (remote._state, remote._message) == (state, message), 3)
+        await until(lambda: (remote._state, remote._message) == (state, message))
     except TimeoutError:
         pytest.fail(f"{remote._state}: {remote._message}")
     assert (remote.locks.door is not None) == (state == "on")
@@ -204,6 +210,7 @@ async def test_on_and_off(remote, tailscale, store):
     assert remote.state() == {**off, "state": "starting", "wanted": True} and remote.locks.door is None
     await shows(remote, "on")
     assert (remote.locks.door.host, remote.locks.door.login) == (DESK, LOGIN)
+    assert tailscale.serves[0].in_job
     code = remote.locks.new_code()
     assert remote.state() == {**off, "state": "on", "wanted": True, "address": f"https://{DESK}",
                               "key_expires": "2027-06-01T10:00:00+00:00",
@@ -262,7 +269,8 @@ async def test_a_switch_flipped_quickly(remote, tailscale, presses):
     assert tailscale.most <= 1
 
 
-async def test_on_again_waits_for_the_serve_before_to_leave(remote, tailscale):
+async def test_on_again_waits_for_the_serve_before_to_leave(remote, tailscale, monkeypatch):
+    monkeypatch.setattr(chat_remote, "LEAVE_S", 60)
     remote.turn_on()
     await shows(remote, "on")
     tailscale.leaves = False
@@ -292,7 +300,7 @@ async def test_off_or_closing_while_it_starts(remote, tailscale, stage, closes):
     tailscale.show()
     await asyncio.sleep(0.05)
     assert remote.locks.door is None and tailscale.running == [] and remote._keeping is None
-    assert time.monotonic() - began < 1
+    assert time.monotonic() - began < chat_remote.ASK_S / 2     # it did not wait for the question
 
 
 async def test_closing_waits_for_a_serve_that_ends_slowly(remote, tailscale, monkeypatch):
@@ -488,7 +496,6 @@ async def test_no_message_names_the_account_or_the_pc(remote, tailscale, caplog,
 
 async def test_the_address_tailscale_asks_to_open_is_shown_and_waited_for(remote, tailscale, monkeypatch):
     tailscale.starts, tailscale.status = False, changed(CertDomains=None)
-    monkeypatch.setattr(chat_remote, "START_S", 0.1)
     remote.turn_on()
     await shows(remote, "problem", "no_certificates")       # it prints nothing yet
     child = tailscale.serves[0]
@@ -497,7 +504,8 @@ async def test_the_address_tailscale_asks_to_open_is_shown_and_waited_for(remote
     assert remote._message == MESSAGES["no_certificates"]       # not half an address
     child.say(f"{LINK[30:]}\n\n")
     await shows(remote, "problem", "permission", link=LINK)
-    await asyncio.sleep(0.15)       # longer than START_S
+    monkeypatch.setattr(chat_remote, "START_S", 0)
+    await asyncio.sleep(0.15)       # longer than that
     assert tailscale.running == [child] and remote.pauses == []
     tailscale.show()
     await asyncio.sleep(0.05)
@@ -565,7 +573,7 @@ async def test_serve_that_ends_closes_the_door_at_once_even_during_a_question(re
     began = time.monotonic()
     tailscale.serves[0].finish(1)
     await shows(remote, "problem", "ended")
-    assert time.monotonic() - began < 0.5 and remote.locks.code is None
+    assert time.monotonic() - began < chat_remote.ASK_S / 2 and remote.locks.code is None
     assert remote.state()["address"] is None and remote.state()["wanted"] is True
 
 
@@ -584,7 +592,8 @@ async def test_it_tries_again_after_10_30_and_then_every_60_seconds(remote, tail
 
 
 async def test_a_serve_that_ran_for_a_while_starts_the_waits_over(remote, tailscale, monkeypatch):
-    monkeypatch.setattr(chat_remote, "START_S", 0.1)
+    later = 0
+    monkeypatch.setattr(chat_remote, "time", SimpleNamespace(monotonic=lambda: time.monotonic() + later))
     tailscale.status = changed(BackendState="Stopped")
     remote.turn_on()
     await until(lambda: remote.pauses == [10])
@@ -595,7 +604,7 @@ async def test_a_serve_that_ran_for_a_while_starts_the_waits_over(remote, tailsc
     await until(lambda: remote.pauses == [10, 30])      # it ended right away
     remote.next_try()
     await shows(remote, "on")
-    await asyncio.sleep(0.15)
+    later = chat_remote.CHECK_S + chat_remote.START_S
     tailscale.serves[-1].finish(1)
     await until(lambda: remote.pauses == [10, 30, 10])
 
@@ -752,7 +761,7 @@ async def test_a_real_question_that_hangs_is_ended():
     await asyncio.sleep(0.05)
     asking.cancel()
     await asyncio.wait({asking})
-    await until(lambda: child.poll() is not None, 2)
+    await until(lambda: child.poll() is not None)
 
 
 async def test_a_serve_that_gets_no_job_does_not_run_on(remote, tailscale, monkeypatch):
@@ -903,13 +912,13 @@ async def test_no_page_never_opens_a_browser(tmp_path, catalog, page, monkeypatc
     with run._listen(settings.chat.port) as sock:
         app = asyncio.create_task(run._run(settings.chat, catalog, sock, no_adder, open_page=False))
         said = ""
-        async with asyncio.timeout(5):
+        async with asyncio.timeout(20):
             while "Chat is running." not in said:
                 await asyncio.sleep(0.01)
                 said += capsys.readouterr().out
         assert await asyncio.to_thread(no_page, settings) == 0      # the app runs already
         signal.raise_signal(signal.SIGINT)
-        await asyncio.wait_for(app, 5)
+        await asyncio.wait_for(app, 20)
     assert boxes == [] and "Opening" not in capsys.readouterr().out
 
 
