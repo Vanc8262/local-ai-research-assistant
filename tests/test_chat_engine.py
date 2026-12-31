@@ -1302,3 +1302,9 @@ async def test_gpu_is_asked_at_most_every_few_seconds(double, monkeypatch):
     monkeypatch.setattr(chat_engine, "GPU_S", 0.0)
     await double.status()
     assert len(asked) == 2
+
+
+def test_the_page_knows_the_words_for_picks_that_are_gone():
+    """It has no code for this error, and goes back to all files when it reads these words."""
+    page = (ROOT / "chat_ui" / "src" / "states.ts").read_text(encoding="utf-8")
+    assert f'"{chat_engine.PICKS_GONE}"' in page

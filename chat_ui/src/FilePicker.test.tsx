@@ -146,3 +146,33 @@ test("while the app cannot be reached the list says so, since it covers the head
   await press("Files to use: All files");
   expect(screen.getByRole("alert").textContent).toBe("The app cannot be reached.");
 });
+
+test("files picked one by one come first, and stay in their place while they are unticked", async () => {
+  files = Array.from({ length: 300 }, (_, n) => file("r", `src/${n}.py`, "app 2"));
+  await open({ use: "none" });
+  await search("250");
+  fireEvent.click(check("app 2/src/250.py"));
+  await search("");
+  const first = () => within(screen.getByRole("group", { name: "Files" })).getAllByRole<HTMLInputElement>("checkbox")[0];
+  expect(first()).toBe(check("app 2/src/250.py"));
+  expect(first().checked).toBe(true);
+  fireEvent.click(first());
+  expect(onScope).toHaveBeenLastCalledWith({ use: "none" });
+  expect(first()).toBe(check("app 2/src/250.py"));
+});
+
+test("a project that is gone says so", async () => {
+  vi.mocked(api.getProject).mockRejectedValue(new api.ApiError("not_found", "That is not here any more.", 404));
+  await open();
+  expect(screen.getByRole("alert").textContent).toBe("That is not here any more.");
+  expect(screen.queryByText("Opening the project.")).toBeNull();
+});
+
+test("a project without files says so", async () => {
+  files = [];
+  await open();
+  screen.getByText("No files to choose.");
+  await search("soil");
+  expect(screen.queryByText("No files to choose.")).toBeNull();
+  screen.getByText("No file has that name.");
+});

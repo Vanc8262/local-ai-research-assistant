@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { file } from "./fixtures";
-import { scopeText, toggleFile, togglePlace } from "./scope";
+import { sameScope, scopeText, toggleFile, togglePlace } from "./scope";
 import type { ProjectPlace, Scope } from "./types";
 
 const place = (id: string): ProjectPlace => ({ id, kind: "repo", name: id, data_files: false });
@@ -38,4 +38,12 @@ test("a place takes the place of its files, and all places are all files", () =>
   expect(togglePlace(picked(["app", "docs"]), "notes", true, places)).toEqual(all);
   expect(togglePlace(all, "app", false, places)).toEqual(picked(["docs", "notes"]));
   expect(togglePlace(none, "app", true, places)).toEqual(picked(["app"]));
+});
+
+test("two picks are the same whatever their order", () => {
+  expect(sameScope(picked(["app", "docs"], [["notes", "1"], ["notes", "2"]]), picked(["docs", "app"], [["notes", "2"], ["notes", "1"]]))).toBe(true);
+  expect(sameScope(picked(["app"]), picked(["docs"]))).toBe(false);
+  expect(sameScope(picked([], [["app", "1"]]), picked([], [["app", "1"], ["app", "2"]]))).toBe(false);
+  expect(sameScope(all, all)).toBe(true);
+  expect(sameScope(all, none)).toBe(false);
 });

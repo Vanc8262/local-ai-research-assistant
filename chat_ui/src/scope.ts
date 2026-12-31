@@ -35,6 +35,13 @@ export function toggleFile(scope: Scope, { place_id: id, path }: ProjectFile, on
   }, places);
 }
 
+/** Whatever the order in which it was picked. */
+export function sameScope(one: Scope, other: Scope): boolean {
+  if (one.use !== "picked" || other.use !== "picked") return one.use === other.use;
+  const parts = ({ places, files }: Picked) => JSON.stringify([[...places].sort(), files.map((file) => JSON.stringify(file)).sort()]);
+  return parts(one) === parts(other);
+}
+
 /** "All files", "3 files", "app and docs" or "No files". */
 export function scopeText(scope: Scope, places: ProjectPlace[]): string {
   if (scope.use !== "picked") return scope.use === "all" ? "All files" : "No files";

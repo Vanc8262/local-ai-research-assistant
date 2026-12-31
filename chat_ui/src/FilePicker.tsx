@@ -17,15 +17,16 @@ type Props = {
 /** In the message box of a project's chat: which files the next question uses, and the list to change that. */
 export function FilePicker({ projectId, revision, scope, onScope }: Props) {
   const [open, setOpen] = useState(false);
+  const [gone, setGone] = useState<string | null>(null); // why the project is not there any more
   // Asked for only while the list is open. The names stay known for the button.
-  const { project, problem } = useProject(projectId, open ? revision : undefined, () => {});
-  const why = problem ?? (revision === undefined && !project ? "The app cannot be reached." : null); // the header is covered
+  const { project, problem } = useProject(projectId, open ? revision : undefined, setGone);
+  const why = gone ?? problem ?? (revision === undefined && !project ? "The app cannot be reached." : null); // the header is covered
   const text = scopeText(scope, project?.places ?? []);
   return (
     <>
       <button type="button" className="button is-inside ask-files" aria-haspopup="dialog" aria-label={`Files to use: ${text}`} title={text}
         onClick={() => setOpen(true)}>{text}</button>
-      {open && <FileDialog project={project} problem={why} scope={scope} onScope={onScope} onClosed={() => setOpen(false)} />}
+      {open && <FileDialog project={gone === null ? project : null} problem={why} scope={scope} onScope={onScope} onClosed={() => setOpen(false)} />}
     </>
   );
 }
@@ -42,11 +43,16 @@ function FileDialog({ project, problem, scope, onScope, onClosed }: DialogProps)
   const words = wanted.toLowerCase().split(/\s+/).filter(Boolean);
   const matches = (name: string) => words.every((word) => name.toLowerCase().includes(word));
   const places = project?.places.filter(({ name }) => matches(name)) ?? [];
-  const found = useMemo(() => files?.filter(({ place, path }) => matches(`${place}/${path}`)) ?? [], [files, wanted]);
   const [whole, single, partly] = useMemo(() => {
     const picked = scope.use === "picked" ? scope : { places: [], files: [] };
     return [new Set(picked.places), new Set(picked.files.map(keyOf)), new Set(picked.files.map(([id]) => id))];
   }, [scope]);
+  const isSingle = ({ place_id, path }: ProjectFile) => single.has(keyOf([place_id, path]));
+  // Those picked one by one first, or they could be past the end. Not sorted again at each tick: a row would jump away.
+  const found = useMemo(() => {
+    const all = files?.filter(({ place, path }) => matches(`${place}/${path}`)) ?? [];
+    return [...all.filter(isSingle), ...all.filter((file) => !isSingle(file))];
+  }, [files, wanted]);
   const hasPlace = (id: string) => scope.use === "all" || whole.has(id);
   const reading = project?.index.state === "reading";
 
@@ -89,7 +95,7 @@ function FileDialog({ project, problem, scope, onScope, onClosed }: DialogProps)
                   <div role="group" aria-label="Files" className="pick-files">
                     {found.slice(0, MOST_SHOWN).map((file) => (
                       <label key={keyOf([file.place_id, file.path])} className="check">
-                        <input type="checkbox" checked={hasPlace(file.place_id) || single.has(keyOf([file.place_id, file.path]))}
+                        <input type="checkbox" checked={hasPlace(file.place_id) || isSingle(file)}
                           onChange={(event) => onScope(toggleFile(scope, file, event.target.checked, project.places, files!))} />
                         <span>{file.place}/{file.path}</span>
                       </label>
@@ -99,6 +105,7 @@ function FileDialog({ project, problem, scope, onScope, onClosed }: DialogProps)
                 {found.length > MOST_SHOWN && (
                   <p className="muted">{`${MOST_SHOWN} of ${found.length.toLocaleString("en-US")} files shown. Type to find more.`}</p>
                 )}
+                {files && !reading && files.length === 0 && words.length === 0 && <p className="muted" role="status">No files to choose.</p>}
                 {files && words.length > 0 && found.length === 0 && <p className="muted" role="status">No file has that name.</p>}
                 {reading && (
                   <p>

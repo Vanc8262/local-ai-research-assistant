@@ -24,6 +24,7 @@ export function Reply({ message, label, estimate, read, busy, onWithoutFiles, ch
   const [cited, setCited] = useState<number[]>([]);
   const notFound = message.source_label === "not_found";
   const fromFiles = message.source_label === "files";
+  const named = (fromFiles || notFound) && message.sources.some(({ n }) => cited.includes(n));
   const sent = fromFiles || notFound ? message.sources.map(({ n }) => n).join(" ") : "";
   const scope = message.settings.scope as Scope | undefined;
   const notKnownYet = running && scope !== undefined && scope.use !== "none"; // the app checks that at the end
@@ -45,7 +46,7 @@ export function Reply({ message, label, estimate, read, busy, onWithoutFiles, ch
       <WithSources key={message.id} message={message}>
         {text && <div className="answer"><Markdown text={text} sent={sent} onCited={setCited} /></div>}
         {note && <p className="reply-note">{note}</p>}
-        {fromFiles ? <p className="muted">From your files</p>
+        {named ? <p className="muted">From your files</p>
           : text && !notFound && !notKnownYet && <p className="muted">From the model's memory, unchecked</p>}
         {(fromFiles || notFound) && <Sources message={message} cited={cited} />}
       </WithSources>

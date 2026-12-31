@@ -157,6 +157,22 @@ test("an answer from memory keeps its line, also in a project", () => {
   expect(screen.queryByText("Other passages it read")).toBeNull();
 });
 
+test("with no number that counts it is from memory, and the passages are the others it read", () => {
+  show(from("Take $x[2]$.")); // the app takes this for a source
+  screen.getByText(MEMORY);
+  expect(screen.queryByText("From your files")).toBeNull();
+  expect(screen.getByRole("group").querySelectorAll("button")).toHaveLength(3);
+});
+
+test("not found that still names a passage has the heading above it", () => {
+  const { rerender } = show(missing({}, { content: "Not found in this project. The closest is [2].", sources: [source(1), source(2)] }));
+  screen.getByText("From your files");
+  expect(cited()).toHaveLength(1);
+  expect(screen.queryByText(MEMORY)).toBeNull();
+  rerender(<Reply message={{ ...missing(), id: "b" }} label="Qwen3.5 9B" estimate={null} />);
+  expect(screen.queryByText("From your files")).toBeNull();
+});
+
 test("where a running answer in a project comes from is not said yet", () => {
   vi.useFakeTimers();
   show(from("Wet", { state: "writing", source_label: "memory", sources: [], searched: {}, settings: { scope: { use: "all" } } }));

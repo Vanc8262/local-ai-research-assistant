@@ -153,7 +153,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
   }
 
   function place(one: DraftPlace, title: string, label: string) {
-    const problem = [trouble, pickTrouble].find((what) => what?.key === one.key)?.text ?? null;
+    const problem = [pickTrouble, trouble].find((what) => what?.key === one.key)?.text ?? null;
     const problemId = `problem-${one.key}`;
     return (
       <div key={one.key} className="project-place" role="group" aria-label={title}>

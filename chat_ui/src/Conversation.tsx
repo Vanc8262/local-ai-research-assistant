@@ -11,6 +11,7 @@ import { ProjectStart } from "./ProjectStart";
 import { Question } from "./Question";
 import { Reply } from "./Reply";
 import { endNote, isRestarting, isRunning, picksGone, stateText } from "./states";
+import { sameScope } from "./scope";
 import { Steps } from "./Steps";
 import { branchTo, siblings } from "./tree";
 import type { Message, Model, OpenChat, Project, Scope, Status } from "./types";
@@ -85,7 +86,10 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   const [pick, setPick] = useState<{ project: string | null; scope: Scope }>({ project: projectId, scope: ALL });
   const scope = pick.project === projectId ? pick.scope : ALL; // a pick is of one project
   const setScope = (next: Scope) => setPick({ project: projectId, scope: next });
-  useEffect(() => { if (ended && picksGone(ended)) setPick((old) => ({ ...old, scope: ALL })); }, [ended]);
+  useEffect(() => { // not when an older answer with another pick was tried again
+    const used = ended && picksGone(ended) ? ended.settings.scope as Scope : null;
+    if (used) setPick((old) => (sameScope(old.scope, used) ? { ...old, scope: ALL } : old));
+  }, [ended]);
   const pair = compared?.map((id) => messages.find((message) => message.id === id)).filter((found) => found !== undefined);
   const comparing = pair?.length === 2 ? pair : null;
   const follow = useFollowEnd(log, frame, comparing !== null); // two answers side by side are read from their start
@@ -119,8 +123,8 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
     toFocus.current = reply.id; // the edit box is gone
   }
 
-  /** With the Think setting the answer had, so the two can be compared. */
-  async function answerAgain(message: Message, on?: Model, from?: Scope) {
+  /** With the Think setting and the files the answer had, so the two can be compared. Files that are gone would fail again. */
+  async function answerAgain(message: Message, on?: Model, from = picksGone(message) ? ALL : undefined) {
     const reply = await open.retry(message, on?.id ?? message.model ?? "", message.thinking && (on?.can_think ?? true), from);
     if (reply?.model) onModel(reply.model);
     return reply;

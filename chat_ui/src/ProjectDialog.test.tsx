@@ -244,6 +244,15 @@ test("the offer to load it again stays through other refusals and a folder windo
   screen.getByRole("button", { name: "Load it again" });
 });
 
+test("a folder window that fails for a refused row says so there", async () => {
+  await open("p");
+  onSave.mockResolvedValueOnce(refusal("not_repo", "This is not the top folder of a git repo.", 1));
+  await press("Save");
+  vi.mocked(api.pickFolder).mockRejectedValue(refusal("window_open", "The window for choosing a folder is already open."));
+  await press("Choose folder", group("Repo 1"));
+  expect(group("Repo 1").getByRole("alert").textContent).toBe("The window for choosing a folder is already open.");
+});
+
 test("while it is loaded again that shows, and nothing can be typed or saved", async () => {
   await open("p");
   onSave.mockResolvedValueOnce(refusal("changed", CHANGED));

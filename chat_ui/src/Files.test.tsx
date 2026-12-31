@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
 import { chat, fakeDialogs, FakeStream, file, message, openChat, openProject, project, question, searched, source, status } from "./fixtures";
-import type { Message, OpenChat, Status } from "./types";
+import type { Message, OpenChat, Scope, Status } from "./types";
 
 vi.mock("./api", async (original) => {
   const { ApiError, isConnection, followMessage } = await original<typeof api>();
@@ -65,6 +65,9 @@ async function pickNotes() {
   fireEvent.click(screen.getByRole("checkbox", { name: "notes Folder" }));
   await press("Close");
 }
+
+const NOTES: Scope = { use: "picked", places: ["f"], files: [] };
+const GONE = "The chosen files are no longer in this project.";
 
 test("a question goes with the picked files, and the pick stays while the chat is open", async () => {
   await open();
@@ -136,10 +139,25 @@ test("when the chosen files are gone the next question uses all files again", as
   await open();
   await pickNotes();
   await ask("One?");
-  await send(1, "end", message("a3", "q3", { state: "error", content: "", error: "The chosen files are no longer in this project." }));
+  await send(1, "end", message("a3", "q3", { state: "error", content: "", error: GONE, settings: { scope: NOTES } }));
   button("Files to use: All files");
   await ask("Two?");
   expect(scopes()[1]).toEqual({ use: "all" });
+});
+
+test("when the files of an older answer are gone, another pick stays", async () => {
+  await open();
+  await pickNotes();
+  await press("Retry");
+  await send(1, "end", message("r1", "q1", { state: "error", content: "", error: GONE, settings: { scope: { use: "picked", places: ["r"], files: [] } } }));
+  button("Files to use: notes");
+});
+
+test("Retry on an answer whose files are gone uses all files", async () => {
+  stored = { ...stored, messages: [question("q1", null), message("a1", "q1", { state: "error", content: "", error: GONE, settings: { scope: NOTES } })] };
+  await open();
+  await press("Retry");
+  expect(retried()).toEqual([["a1", { model: "qwen", think: false, scope: { use: "all" } }]]);
 });
 
 test("another failure leaves the pick", async () => {
