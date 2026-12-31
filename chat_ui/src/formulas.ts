@@ -9,7 +9,7 @@ type Found = { raw: string; tex: string | null; block: boolean };
 
 /** What drawing takes, about as many signs. A cell of a table takes as much as many signs, and each formula has a start. */
 const work = (tex: string) => 20 + tex.length + 10 * (tex.match(/&|\\\\/g)?.length ?? 0);
-const MOST_WORK = 1500; // for one formula: well under a tenth of a second
+const MOST_WORK = 2500; // for one formula: 0.08 seconds at worst when measured, and room for a derivation of 20 lines
 const ALL_WORK = 30_000; // for one answer: about a second, and more than 500 formulas as O(n \log n)
 
 declare module "micromark-util-types" {
@@ -62,7 +62,9 @@ function tokenizer(ownLines: boolean, text: string) {
       // Looks ahead, because a try that has begun costs time, and a text can be all backslashes.
       const next = text[context.now().offset + 1] ?? "";
       if (code === BACKSLASH && next !== "[" && next !== "(") return nok(code);
-      if (code === DOLLAR && !ownLines && next !== "\\" && /\d/.test(letter(context.previous))) return nok(code); // 5$, but 5$\sigma$
+      if (code === DOLLAR && !ownLines && !/[\\^_]/.test(next) && /\d/.test(letter(context.previous))) {
+        return nok(code); // 5$, but 5$\sigma$ and 5$^\circ$C
+      }
       effects.enter("formula");
       return code === DOLLAR ? dollars(code) : take(code, bracket);
     };
@@ -211,7 +213,7 @@ function isFormula(opener: string, tex: string, next: string): boolean {
   if (opener === "\\[") return next !== "(" && !/^[\d\s,–-]+$/.test(tex); // [1] is a source, and [a](b) a link
   if (opener === "$") {
     if (/^\s|\s$/.test(tex) || next === "{") return false;
-    if (/\d/.test(next) && !/^\\[a-z]/i.test(tex)) return false; // $5-$10, but 3$\times$3
+    if (/\d/.test(next) && !/^(\\[a-z]|[\^_])/i.test(tex)) return false; // $5-$10, but 3$\times$3
     if (/[\p{L}_]/u.test(next) && !/[\p{L}\p{N})\]}!]$/u.test(tex)) return false; // the $n$th, but $HOME/$USER and "$A" "$B"
   }
   // $5 for x and y$
