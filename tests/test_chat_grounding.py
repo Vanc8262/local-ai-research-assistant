@@ -1,5 +1,6 @@
 """What a model reads about a project, and the check of the source numbers in what it answers."""
 import re
+import time
 from pathlib import Path
 
 import pytest
@@ -41,12 +42,13 @@ def test_the_system_prompt_adds_the_project_its_rules_and_the_instructions_in_or
     assert places == sorted(places)
 
 
-def test_the_line_that_says_it_cannot_open_files_is_left_out():
+def test_the_line_that_says_it_cannot_open_files_is_replaced():
     prompt = system_prompt(BASE, PROJECT)
 
-    assert "open files" in BASE and "open files" not in prompt
-    kept = [line for line in BASE.splitlines() if "open files" not in line]
-    assert all(line in prompt for line in kept)
+    old = "You cannot search the web, open files or run anything in this chat."
+    new = "You read only the passages you are given. You cannot search the web or run anything."
+    assert old in BASE.splitlines()
+    assert prompt.startswith(BASE.replace(old, new).strip() + "\n\n")
 
 
 def test_no_topic_and_no_instructions_leave_no_empty_headings():
@@ -211,3 +213,80 @@ def test_an_answer_that_starts_with_the_words_is_not_found(answer):
 ])
 def test_the_label_says_where_the_answer_is_from(answer, expected):
     assert label(answer, sources(1)) == expected
+
+
+@pytest.mark.parametrize("code", [
+    "- ```python\n  items[1]\n  ```",
+    "1. ~~~\n   items[1]\n   ~~~",
+    "2) ```\n   items[1]\n   ```",
+    "```\r\nitems[1]\r\n```\r",
+    "Text.\n\n    x = items[1]\n\n    y = items[1]",
+    "    items[1]",
+    "Text.\n\n\titems[1]",
+    "- a\n\nText.\n\n    items[1]",
+])
+def test_code_in_lists_and_indented_code_is_kept_and_the_number_after_it_counts(code):
+    answer = f"{code}\n\nThen [2]."
+
+    assert cited(answer, sources(1, 2)) == [2]
+    assert without_numbers(answer) == f"{code}\n\nThen."
+
+
+@pytest.mark.parametrize("item", [
+    "- a\n\n    Wet [1].",
+    "1. a\n\n    b\n\n    Wet [1].",
+    "- a\nlazy\n\n    - b\n\n        Wet [1].",
+    "Text\n    Wet [1].",
+])
+def test_an_indented_line_that_goes_on_is_not_code(item):
+    assert cited(item, sources(1)) == [1]
+
+
+@pytest.mark.parametrize("kept", [
+    "[[1]]",
+    "[[1], [2]]",
+    "[[1, 2], [3, 1], [2, 2]]",
+    "[\n  [1],\n  [2]\n]",
+    "[1,234]",
+    "  [1]: <https://example.org>",
+])
+def test_lists_large_numbers_and_link_definitions_are_left_alone(kept):
+    assert cited(kept, sources(1, 2, 3)) == []
+    assert without_numbers(kept) == kept
+
+
+def test_a_link_after_a_number_in_mid_sentence_does_not_hide_it():
+    answer = "See [1]: https://example.org"
+
+    assert cited(answer, sources(1)) == [1]
+    assert without_numbers(answer) == "See: https://example.org"
+
+
+@pytest.mark.parametrize("answer, expected", [
+    ("[1] The probes.", "The probes."),
+    ("Wet.\n[1], [2] The probes.\r\n[1] Dry.", "Wet.\nThe probes.\r\nDry."),
+    ("  [1] indented", "  indented"),
+    ("> [1] quoted", "> quoted"),
+])
+def test_a_number_at_the_start_of_a_line_leaves_no_space(answer, expected):
+    assert without_numbers(answer) == expected
+
+
+@pytest.mark.parametrize("answer", [
+    "[1]" + " " * 100_000,
+    "[1]" + " \t" * 50_000 + "x",
+    "[1" + " " * 100_000,
+    " ".join("`" * n for n in range(1, 441)),
+    "` a " * 25_000,
+    "```\n" * 25_000,
+    "- " + " " * 100_000 + "x",
+    "[[" * 50_000,
+    "[ [a] " * 15_000,
+    "\n" * 100_000,
+    "[1]" * 30_000,
+], ids=lambda answer: repr(answer[:8]))
+def test_a_long_odd_answer_is_checked_quickly(answer):
+    for check in (without_numbers, lambda text: cited(text, sources(1)), lambda text: label(text, sources(1))):
+        start = time.perf_counter()
+        check(answer)
+        assert time.perf_counter() - start < 0.5
