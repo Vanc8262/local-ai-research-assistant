@@ -198,7 +198,7 @@ button:disabled { cursor: not-allowed; }
 .confirm { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--panel); }
 
 /* What a model wrote. Wide tables and long code lines scroll inside their own frame, deep lists and quotes in the answer. */
-.answer { overflow-x: auto; display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
+.answer { overflow: auto hidden; margin-bottom: -6px; padding-bottom: 6px; display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
 .answer > * { max-width: 100%; }
 .answer h3 { font-size: 19px; }
 .answer h4 { font-size: 17px; }
@@ -222,7 +222,7 @@ button:disabled { cursor: not-allowed; }
   85% { --after: 48px; }
   100% { --before: 48px; --after: 0px; }
 }
-.answer pre, .table-frame {
+.answer pre, .table-frame, .formula-frame {
   outline-offset: -3px;
   mask-image: linear-gradient(to right, transparent, var(--text) var(--before), var(--text) calc(100% - var(--after)), transparent);
   animation: more-beside linear;
@@ -230,6 +230,11 @@ button:disabled { cursor: not-allowed; }
 }
 .answer hr { width: 100%; margin: 4px 0; border: 0; border-top: 1px solid var(--line); }
 .table-frame { overflow-x: auto; }
+/* KaTeX draws in the text's own colour. The boxes of its signs are higher than the signs: no scrollbar for that, here and
+   at the end of the answer. */
+.formula-frame { display: block; overflow: auto hidden; padding: 4px 0; }
+.answer .katex { font-size: 1.12em; }
+.answer .katex-display { margin: 0; }
 .answer table { border-collapse: collapse; font-size: 15px; overflow-wrap: normal; }
 .answer th, .answer td { padding: 8px 14px; border: 1px solid var(--line); text-align: left; vertical-align: top; }
 .answer th { background: var(--panel); }
