@@ -14,7 +14,7 @@ import json
 import logging
 import os
 import re
-import shutil
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -49,10 +49,13 @@ SCRIPT = REPO_ROOT / "scripts" / "make_shortcut.ps1"
 LINK = re.compile(r"https://login\.tailscale\.com/[\w/?=&.%~+-]+(?=\s)", re.ASCII)
 NAME = re.compile(r"(?:[a-z0-9-]+\.)+ts\.net")
 AGAIN = " The app tries again by itself."
+RENAMED = ("This PC's name in Tailscale changed, and its address with it. Open the new address on your devices and "
+           "pair them again.")
 MESSAGES = {
     "not_installed": "Tailscale is not installed on this PC. Install it from https://tailscale.com/download and "
                      "sign in." + AGAIN,
     "not_running": "Tailscale is not running. Open Tailscale from the Start menu." + AGAIN,
+    "other_user": "Another Windows user on this PC is using Tailscale. Sign that user out of Windows first." + AGAIN,
     "disconnected": "Tailscale is disconnected on this PC. Open Tailscale and connect." + AGAIN,
     "connecting": "Tailscale is still connecting." + AGAIN,
     "signed_out": "This PC is signed out of Tailscale. Open Tailscale and sign in." + AGAIN,
@@ -64,21 +67,22 @@ MESSAGES = {
                        "https://login.tailscale.com/admin/dns." + AGAIN,
     "permission": "Tailscale asks for your permission first. Open {link} and allow it. The app then goes on by "
                   "itself.",
-    "occupied": "Another Tailscale Serve setting already uses port 443 on this PC. Turn that one off first. To see "
-                "it, run: tailscale serve status." + AGAIN,
-    "funnel": "Tailscale Funnel is on for this PC, which can make a page public. Turn Funnel off first. To see it, "
-              "run: tailscale funnel status." + AGAIN,
+    "occupied": "Another Tailscale Serve setting already uses port 443 on this PC. Turn that one off first."
+                + AGAIN + " To see it, run this in PowerShell: tailscale serve status",
+    "funnel": "Tailscale Funnel is on for this PC, which can make a page public. Turn Funnel off first."
+               + AGAIN + " To see it, run this in PowerShell: tailscale funnel status",
     "refused": "Tailscale did not start Serve. Check in Tailscale for an update." + AGAIN,
     "slow": "Tailscale took too long to start Serve. If this stays, restart Tailscale." + AGAIN,
     "ended": "Tailscale stopped Serve. If this stays, restart Tailscale." + AGAIN,
     "no_answer": "Tailscale did not answer. If this stays, restart Tailscale." + AGAIN,
     "unreadable": "The app could not read Tailscale's answer. Check in Tailscale for an update." + AGAIN,
-    "renamed": "This PC's name in Tailscale changed, and its address with it. Open the new address on your devices "
-               "and pair them again." + AGAIN,
+    "renamed": RENAMED + AGAIN,
     "other_account": "This PC is now signed in to Tailscale with another account. If that is right, turn this off "
                      "and on again.",
     "failed": WENT_WRONG + AGAIN,
 }
+NOT_SAVED = ("Access is off now, but the app could not save that. It may turn on again the next time the chat "
+             "starts.")
 NOT_WINDOWS = "The app can only start by itself on Windows."
 NO_SHORTCUT = "The app could not change what starts with Windows. Nothing else was changed."
 
@@ -121,9 +125,11 @@ class Remote:
         self._state = "off"
         self._message: str | None = None
         self._found: _Found | None = None       # while on
+        self._opened = ""           # the name the door last opened for since the switch was turned on
         self._awake: threading.Event | None = None      # while on: see _stay_awake
         self._keeping: asyncio.Task | None = None
         self._tasks: set[asyncio.Task] = set()      # that one, and all that still ends a Serve
+        self._ending: asyncio.Task | None = None        # the last Serve's end
         self._one = asyncio.Lock()          # held while a Serve of ours can run
         self._try_now = asyncio.Event()
         self._shortcut = asyncio.Lock()     # held while the shortcut is made or removed
@@ -161,10 +167,15 @@ class Remote:
         self.start()
 
     def turn_off(self) -> None:
-        """Ends every outside connection before it returns. Serve ends a moment later."""
+        """Ends every outside connection before it returns, also when it cannot save the wish: then it raises
+        Refused. Serve ends a moment later."""
         self._wanted = False
+        self._opened = ""
         self._end()
-        self.store.set_setting(WISH, "off")
+        try:
+            self.store.set_setting(WISH, "off")
+        except sqlite3.Error:
+            raise Refused("not_saved", NOT_SAVED) from None
 
     async def close(self) -> None:
         """The app closes. Returns when Serve has ended. The next start turns it on again."""
@@ -186,7 +197,9 @@ class Remote:
     # The work
 
     async def _keep(self) -> None:
-        async with self._one:       # the Serve before has ended
+        async with self._one:
+            if self._ending:        # a task that was cancelled leaves its Serve still ending
+                await asyncio.wait({self._ending})
             tries = 0
             while True:
                 began = time.monotonic()
@@ -233,9 +246,9 @@ class Remote:
             self._fail(exc)         # before the wait below
             raise
         finally:
-            ending = asyncio.create_task(asyncio.to_thread(serve.end))
-            self._remember(ending)          # it goes on when we are cancelled here
-            await asyncio.shield(ending)
+            self._ending = asyncio.create_task(asyncio.to_thread(serve.end))
+            self._remember(self._ending)        # it goes on when we are cancelled here
+            await asyncio.shield(self._ending)
 
     def _fail(self, exc: Exception) -> None:
         self._shut()
@@ -266,7 +279,8 @@ class Remote:
         self._found = found
         self._awake = threading.Event()
         threading.Thread(target=_stay_awake, args=(self._awake,), daemon=True).start()
-        self._show("on")
+        self._opened = self._opened or found.host
+        self._show("on", RENAMED if found.host != self._opened else None)       # until the switch is turned off
 
     def _shut(self) -> None:
         self.locks.close_door()
@@ -390,15 +404,26 @@ class _Serve:
 
 def _tailscale(args: list[str], stderr: int) -> subprocess.Popen:
     """Starts it without a window. FileNotFoundError when it is not installed."""
-    program = shutil.which("tailscale") or (str(INSTALLED) if INSTALLED.is_file() else None)
+    program = INSTALLED if INSTALLED.is_file() else _on_path("tailscale")
     if program is None:
         raise FileNotFoundError
-    return _launch([program, *args], stderr)
+    return _launch([str(program), *args], stderr)
+
+
+def _on_path(name: str) -> Path | None:
+    """Not shutil.which: on Windows that looks in the current folder first, which can hold anything."""
+    here = Path.cwd()
+    folders = [Path(folder) for folder in os.environ.get("PATH", "").split(os.pathsep)]
+    files = [folder / (f"{name}.exe" if sys.platform == "win32" else name) for folder in folders
+             if folder.is_absolute() and folder != here]
+    return next((file for file in files if file.is_file()), None)
 
 
 def _launch(command: list[str], stderr: int) -> subprocess.Popen:
     """With a hidden console of its own, so Ctrl+C in the app's window reaches only the app."""
-    env = {name: value for name, value in os.environ.items() if not name.upper().endswith(SECRET_ENDINGS)}
+    # PSModulePath: PowerShell 7 puts its own modules there, which break the PowerShell 5.1 that Windows has.
+    env = {name: value for name, value in os.environ.items()
+           if not name.upper().endswith(SECRET_ENDINGS) and name.upper() != "PSMODULEPATH"}
     return subprocess.Popen(command, env=env, stdin=subprocess.DEVNULL, stdout=subprocess.PIPE, stderr=stderr,
                             start_new_session=True, creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
 
@@ -443,8 +468,10 @@ def _read_status(status: object) -> _Found:
             raise _Problem("signed_out")
         case "NeedsMachineAuth":
             raise _Problem("not_approved")
-        case "NoState" | "InUseOtherUser":
+        case "NoState":
             raise _Problem("not_running")
+        case "InUseOtherUser":
+            raise _Problem("other_user")
         case _:
             raise _Problem("unreadable")
     me = _table(status.get("Self"))
@@ -519,16 +546,19 @@ ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
 def _stay_awake(done: threading.Event) -> None:
     """On a thread of its own: Windows keeps the wish only as long as the thread that made it. The screen may
     turn off."""
-    _set_execution_state(ES_CONTINUOUS | ES_SYSTEM_REQUIRED)
+    if not _set_execution_state(ES_CONTINUOUS | ES_SYSTEM_REQUIRED):
+        log.warning("Windows did not agree to keep this PC awake. It may go to sleep while access is on.")
     done.wait()
     _set_execution_state(ES_CONTINUOUS)
 
 
-def _set_execution_state(flags: int) -> None:
+def _set_execution_state(flags: int) -> bool:
+    """False when Windows refuses."""
     if sys.platform == "win32":
         function = ctypes.WinDLL("kernel32").SetThreadExecutionState
         function.argtypes, function.restype = (ctypes.c_uint32,), ctypes.c_uint32
-        function(flags)
+        return function(flags) != 0
+    return True
 
 
 def _startup_folder() -> Path | None:
@@ -547,5 +577,7 @@ def starts_with_windows() -> bool | None:
 
 
 def _make_shortcut() -> subprocess.Popen:
-    return _launch(["powershell", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SCRIPT), "-Startup"],
+    program = os.path.join(os.environ.get("SystemRoot", r"C:\Windows"), "System32", "WindowsPowerShell", "v1.0",
+                           "powershell.exe")
+    return _launch([program, "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", str(SCRIPT), "-Startup"],
                    subprocess.DEVNULL)

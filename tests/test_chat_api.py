@@ -957,8 +957,10 @@ async def test_a_browser_that_does_not_open_says_what_to_do(started, monkeypatch
         assert app.opened[1] == "the link" and "the link" not in out and "/start" not in out
 
 
-@pytest.mark.parametrize("patience", [10, 0.3])
-async def test_second_start_while_the_first_is_starting(tmp_path, catalog, page, monkeypatch, capsys, patience):
+@pytest.mark.parametrize("asks, waits, first_opens", [(10, 60, True), (0.3, 60, True), (0.3, 60, False), (0.1, 0.3, True)])
+async def test_second_start_while_the_first_is_starting(
+        tmp_path, catalog, page, monkeypatch, capsys, asks, waits, first_opens):
+    """It opens the page itself: the first can be the one that starts with Windows, which opens none."""
     begun, go_on, opened = asyncio.Event(), asyncio.Event(), []
 
     class SlowServer(LoadedServer):
@@ -973,23 +975,25 @@ async def test_second_start_while_the_first_is_starting(tmp_path, catalog, page,
             pass
     monkeypatch.setattr(run, "ModelServer", SlowServer)
     monkeypatch.setattr(run, "PAGE_DIR", page)
-    monkeypatch.setattr(run, "STARTING_S", patience)
+    monkeypatch.setattr(run, "STARTING_S", asks)
+    monkeypatch.setattr(run, "WAIT_S", waits)
     monkeypatch.setattr(run.webbrowser, "open", lambda url: opened.append(url) or True)
     settings = ChatSettings(port=free_port(), data_dir=tmp_path / "data")
     with run._listen(settings.port) as sock:
-        first = asyncio.create_task(run._run(settings, catalog, sock, no_adder))
+        first = asyncio.create_task(run._run(settings, catalog, sock, no_adder, open_page=first_opens))
         await begun.wait()
         second = asyncio.create_task(asyncio.to_thread(run.cmd_app, SimpleNamespace(chat=settings), None))
-        await asyncio.sleep(0.2)
-        assert not second.done()
-        if patience > 1:
+        if waits > 1:
+            await asyncio.sleep(0.5)
+            assert not second.done() and opened == []
             go_on.set()
             assert await second == 0
-            await until(lambda: len(set(opened)) == 2)
+            await until(lambda: len(set(opened)) == 1 + first_opens)
         else:
             assert await second == 1 and opened == []
         signal.raise_signal(signal.SIGINT)
         await asyncio.wait_for(first, 5)
     out = capsys.readouterr().out
-    assert ("already running" if patience > 1 else "The chat is still starting.") in out
+    assert ("already running" if waits > 1 else run.STILL_STARTING) in out
+    assert out.count(run.WAITING) == (asks < 1)
     assert "Another program" not in out

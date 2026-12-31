@@ -403,7 +403,7 @@ powershell -ExecutionPolicy Bypass -File scripts\build_chat_ui.ps1     # again a
 python -m assistant app                                # opens the page; Ctrl+C stops it and frees the graphics card
 ```
 
-**Or from a shortcut:** this puts `Local chat` on the desktop and in the Start menu. Run it after the page is built; running it again replaces both.
+**Or from a shortcut:** this puts `Local chat` on the desktop and in the Start menu. Run it after the page is built; running it again replaces both, and the one that starts the chat with Windows if there is one.
 
 ```powershell
 powershell -ExecutionPolicy Bypass -File scripts\make_shortcut.ps1
@@ -430,7 +430,7 @@ The page turns off the browser's spell checker and writing suggestions, because 
 The desktop runs the models and keeps the chats. Your phone and laptop open the same page over your own [Tailscale](https://tailscale.com) network, at home or away. This is off until you turn it on.
 
 1. **On the desktop:** install [Tailscale](https://tailscale.com/download) and sign in. Then open the chat, press "Phone and laptop" and turn the switch on. If Tailscale needs something first, such as HTTPS certificates, the page says what to do and goes on by itself afterwards.
-2. **On the phone or laptop:** install Tailscale, sign in with the same account and connect. Open the address that the desktop shows, or scan its QR code. To use the chat as an app, add the page to the home screen before you pair.
+2. **On the phone or laptop:** install Tailscale, sign in with the same account and connect. Open the address that the desktop shows, or scan its QR code. The first visit can take about 20 seconds, while Tailscale gets the certificate. To use the chat as an app, add the page to the home screen before you pair.
 3. **Pair it:** press "Add a device" on the desktop and type the code on the phone or laptop. A code works once, for five minutes, and five wrong tries end it. A browser on the desktop that opens this address has to pair too.
 
 - **The switch** stays as you left it: if it was on, the next start of the chat turns it on again. While access is on, the PC does not go to sleep by itself, but its screen may turn off. It still sleeps when you tell it to, and then your devices cannot reach it. After a problem, such as Tailscale updating, the app tries again by itself.

@@ -1,5 +1,6 @@
 # Make the "Local chat" shortcut on the desktop and in the Start menu. Run it after the venv is set up and
-# the page is built; running it again replaces both, such as after moving the project folder.
+# the page is built; running it again replaces both, such as after moving the project folder. If the chat starts
+# with Windows, that shortcut is replaced too.
 #
 #   powershell -ExecutionPolicy Bypass -File scripts\make_shortcut.ps1
 #
@@ -21,15 +22,18 @@ if (-not (Test-Path -LiteralPath $page)) {
 
 $shell = New-Object -ComObject WScript.Shell
 # GetFolderPath follows a desktop that OneDrive has moved.
-$folders = [Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs")
-if ($Startup) { $folders = @([Environment]::GetFolderPath("Startup")) }
+$name = "Local chat.lnk"
+$startupFolder = [Environment]::GetFolderPath("Startup")
+$folders = @()
+if (-not $Startup) { $folders += [Environment]::GetFolderPath("Desktop"), [Environment]::GetFolderPath("Programs") }
+if ($Startup -or (Test-Path -LiteralPath (Join-Path $startupFolder $name))) { $folders += $startupFolder }
 foreach ($folder in $folders) {
-    $path = Join-Path $folder "Local chat.lnk"
+    $path = Join-Path $folder $name
     $link = $shell.CreateShortcut($path)
     # These take a path with spaces as it is; quote marks would become part of the path.
     $link.TargetPath = $python
     $link.Arguments = "-m assistant app --from-shortcut"
-    if ($Startup) { $link.Arguments += " --no-page" }
+    if ($folder -eq $startupFolder) { $link.Arguments += " --no-page" }
     $link.WorkingDirectory = $repo
     $link.WindowStyle = 7       # minimised
     $link.IconLocation = "$icon,0"

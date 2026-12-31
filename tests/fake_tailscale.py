@@ -1,23 +1,49 @@
 """A stand-in for Tailscale's program, for the tests that need a real process. `python fake_tailscale.py <folder>
-<arguments>`: it reads status.json and serve.json in the folder, and `serve` puts its session there while it runs."""
+<arguments>`: `status` reads status.json in the folder. As with the real one, `serve` prints where it can be found,
+its setting is there only while it runs, however it ends, and a second one is refused. With a file named "flood" in
+the folder, it first prints more than a pipe holds."""
 import json
+import socket
 import sys
-import time
+import threading
 from pathlib import Path
 
 folder, args = Path(sys.argv[1]), sys.argv[2:]
+session_file = folder / "session.json"
+
+
+def running():
+    """The session of a `serve` that still runs: the system closes its port with it."""
+    try:
+        port, session = json.loads(session_file.read_text(encoding="utf-8"))
+        socket.create_connection(("127.0.0.1", port), timeout=2).close()
+    except OSError:
+        return {}
+    return {"Foreground": {"1f2e3d4c5b6a7988": session}}
+
+
 if args == ["status", "--json"]:
     print((folder / "status.json").read_text(encoding="utf-8"))
 elif args == ["serve", "status", "--json"]:
-    print((folder / "serve.json").read_text(encoding="utf-8"))
+    print(json.dumps(running()))
 elif args[:2] == ["serve", "--https=443"]:
-    print("x" * 1_000_000, flush=True)      # more than a pipe holds
-    print("To enable, visit:\n\n         https://login.tailscale.com/f/serve?node=abc\n", file=sys.stderr, flush=True)
+    if running():
+        sys.exit("sending serve config: updating config: listener already exists for port 443")
+    if (folder / "flood").exists():
+        print("x" * 1_000_000, flush=True)
+    listener = socket.create_server(("127.0.0.1", 0))
     session = {"TCP": {"443": {"HTTPS": True}},
                "Web": {"desk.example.ts.net:443": {"Handlers": {"/": {"Proxy": args[2]}}}}}
     part = folder / "part.json"
-    part.write_text(json.dumps({"Foreground": {"1": session}}), encoding="utf-8")
-    part.replace(folder / "serve.json")
-    time.sleep(60)
+    part.write_text(json.dumps([listener.getsockname()[1], session]), encoding="utf-8")
+    part.replace(session_file)
+    print(f"Available within your tailnet:\n\nhttps://desk.example.ts.net/\n|-- proxy {args[2]}\n\n"
+          "Press Ctrl+C to exit.", flush=True)
+    threading.Timer(60, listener.close).start()     # should a test forget it
+    try:
+        while True:
+            listener.accept()[0].close()
+    except OSError:
+        pass
 else:
     sys.exit(2)

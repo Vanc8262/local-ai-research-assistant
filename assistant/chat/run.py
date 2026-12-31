@@ -36,9 +36,11 @@ from .store import Store, StoreError
 PAGE_DIR = REPO_ROOT / "chat_ui" / "dist"
 PACKAGES = ("fastapi", "uvicorn")
 CLOSE_S = 5         # how long open connections get to end
-STARTING_S = 10     # how long a second start waits for the first one's answer
+STARTING_S = 10     # how long a second start waits for the first one's answer before it says that it waits
+WAIT_S = 90         # and how long in all, which is more than the model server's start may take
 PORT_WAIT_S = 10    # for a taken port: how long a first start gets to write app.json, or an ending app to free it
-STILL_STARTING = "The chat is still starting. Its page opens by itself when it is ready."
+WAITING = "The chat is still starting. Its page opens when it is ready."
+STILL_STARTING = "The chat is still starting, and takes longer than it should. Try again in a minute."
 NO_BROWSER = "Your browser did not open. To sign in, run the same command again in another window."
 
 log = logging.getLogger(__name__)
@@ -78,12 +80,12 @@ def _start_and_run(settings, from_shortcut: bool, open_page: bool) -> str | None
         return 'app: two packages are missing. Run: pip install -e ".[app]"'
     chat = settings.chat
     try:
-        if link := _link_from_running_app(_app_file(chat)):
+        if link := _wait_for_link(chat, open_page):
             return _open_running_app(link, open_page)
         if from_shortcut and not (PAGE_DIR / "index.html").is_file():     # nothing to open
             from .api import BUILD
             return f"app: the page is not built yet. In the project folder, run: {BUILD}"
-        taken = _take_port(chat)            # before the store: opening that ends another app's replies
+        taken = _take_port(chat, open_page)            # before the store: opening that ends another app's replies
         if isinstance(taken, str):
             return _open_running_app(taken, open_page)
         with taken as sock:
@@ -303,7 +305,7 @@ def _listen(port: int) -> socket.socket:
     return sock
 
 
-def _take_port(chat: ChatSettings) -> socket.socket | str:
+def _take_port(chat: ChatSettings, open_page: bool) -> socket.socket | str:
     """The port's socket, or a link from the app that holds it. A port that is taken is waited for: its app may
     be about to write app.json, or be ending and about to free it."""
     deadline = time.monotonic() + PORT_WAIT_S
@@ -311,7 +313,7 @@ def _take_port(chat: ChatSettings) -> socket.socket | str:
         try:
             return _listen(chat.port)
         except ServerError:
-            if link := _link_from_running_app(_app_file(chat)):
+            if link := _wait_for_link(chat, open_page):
                 return link
             if time.monotonic() >= deadline:
                 raise
@@ -331,6 +333,21 @@ def _write_app_file(path: Path, url: str, control: str) -> None:
     with open(os.open(part, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w", encoding="utf-8") as file:
         json.dump({"url": url, "pid": os.getpid(), "control": control}, file)
     part.replace(path)
+
+
+def _wait_for_link(chat: ChatSettings, open_page: bool) -> str | None:
+    """As below, but patient when there is a page to open: the first start can be the one that Windows made, which
+    opens none."""
+    deadline, told = time.monotonic() + WAIT_S, False
+    while True:
+        try:
+            return _link_from_running_app(_app_file(chat))
+        except _StillStarting:
+            if not open_page or time.monotonic() >= deadline:
+                raise
+        if not told:
+            print(WAITING, flush=True)
+            told = True
 
 
 def _link_from_running_app(path: Path) -> str | None:

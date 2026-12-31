@@ -4,7 +4,9 @@ import copy
 import json
 import logging
 import os
+import re
 import signal
+import sqlite3
 import subprocess
 import sys
 import threading
@@ -139,7 +141,7 @@ def tailscale():
 def awake(monkeypatch):
     """What Windows is told about sleep, as (thread, flags). And nothing takes long."""
     told = []
-    monkeypatch.setattr(chat_remote, "_set_execution_state", lambda flags: told.append((threading.get_ident(), flags)))
+    monkeypatch.setattr(chat_remote, "_set_execution_state", lambda flags: told.append((threading.get_ident(), flags)) or True)
     monkeypatch.setattr(chat_remote, "_startup_folder", lambda: None)
     monkeypatch.setattr(chat_remote, "POLL_S", 0.01)
     monkeypatch.setattr(chat_remote, "CHECK_S", 0.02)
@@ -309,6 +311,38 @@ async def test_closing_waits_for_a_serve_that_ends_slowly(remote, tailscale, mon
     assert tailscale.running == []
 
 
+async def test_on_again_waits_for_a_failed_serve_that_ends_slowly(remote, tailscale, monkeypatch):
+    remote.turn_on()
+    await shows(remote, "on")
+    stop, begun, go_on = chat_remote._stop_tree, threading.Event(), threading.Event()
+    monkeypatch.setattr(chat_remote, "_stop_tree", lambda *a: (begun.set(), go_on.wait(5), stop(*a)))
+    tailscale.config = {}
+    await asyncio.to_thread(begun.wait, 5)
+    for _ in range(2):
+        remote.turn_off()
+        await asyncio.sleep(0.02)
+        remote.turn_on()
+        await asyncio.sleep(0.05)
+        assert len(tailscale.serves) == 1 and remote.state()["state"] == "starting"
+    go_on.set()
+    await shows(remote, "on")
+    assert tailscale.most == 1
+
+
+async def test_off_that_cannot_be_saved_closes_and_says_so(remote, tailscale, monkeypatch):
+    remote.turn_on()
+    await shows(remote, "on")
+
+    def full(*args):
+        raise sqlite3.OperationalError("database or disk is full")
+    monkeypatch.setattr(remote.store, "set_setting", full)
+    with pytest.raises(Refused) as refused:
+        remote.turn_off()
+    assert (refused.value.code, refused.value.message) == ("not_saved", chat_remote.NOT_SAVED)
+    assert remote.state()["state"] == "off" and remote.locks.door is None
+    await until(lambda: not tailscale.running)
+
+
 # -- what can be wrong -----------------------------------------------------------------
 
 
@@ -323,6 +357,7 @@ def changed(**changes):
     ("disconnected", changed(BackendState="Stopped")), ("connecting", changed(BackendState="Starting")),
     ("signed_out", changed(BackendState="NeedsLogin")), ("signed_out", changed(Expired=True)),
     ("not_approved", changed(BackendState="NeedsMachineAuth")), ("not_running", changed(BackendState="NoState")),
+    ("other_user", changed(BackendState="InUseOtherUser")),
     ("tagged", changed(Tags=["tag:server"])),
     ("tagged", changed(User={"7": {"LoginName": "tagged-devices"}})),
     ("unreadable", changed(BackendState="Something new")), ("unreadable", {}), ("unreadable", []),
@@ -623,8 +658,22 @@ async def test_another_name_closes_the_door_and_opens_it_again(remote, tailscale
     remote.next_try()
     await until(lambda: len(tailscale.serves) == 2)
     tailscale.show({**OURS, "Web": {f"{new}:443": OURS["Web"][f"{DESK}:443"]}})
-    await shows(remote, "on")
+    await until(lambda: remote._state == "on")
     assert remote.state()["address"] == f"https://{new}"
+    assert remote.state()["message"] == chat_remote.RENAMED         # it stays, or Van would miss it
+    tailscale.serves[-1].finish(1)
+    await shows(remote, "problem", "ended")
+    await until(lambda: len(remote.pauses) == 2)
+    remote.next_try()
+    await until(lambda: len(tailscale.serves) == 3)
+    tailscale.show({**OURS, "Web": {f"{new}:443": OURS["Web"][f"{DESK}:443"]}})
+    await until(lambda: remote._state == "on")
+    assert remote.state()["message"] == chat_remote.RENAMED
+    remote.turn_off()
+    remote.turn_on()
+    await until(lambda: len(tailscale.serves) == 4)
+    tailscale.show({**OURS, "Web": {f"{new}:443": OURS["Web"][f"{DESK}:443"]}})
+    await shows(remote, "on")
 
 
 @pytest.mark.parametrize("given, expected", [
@@ -639,27 +688,58 @@ def test_when_the_key_expires(given, expected):
 # -- a real process ----------------------------------------------------------------------
 
 
-async def test_a_real_child_that_prints_more_than_a_pipe_holds(store, tmp_path, monkeypatch):
+@pytest.fixture
+async def real(store, tmp_path, monkeypatch):
+    """The switch with real processes: `children` are all it started, `serves()` those that run Serve."""
     monkeypatch.setenv("SOME_API_KEY", "secret")
+    monkeypatch.setattr(chat_remote, "POLL_S", 0.05)
+    monkeypatch.setattr(chat_remote, "RETRY_S", (0.05,))
     (tmp_path / "status.json").write_text(json.dumps(STATUS), encoding="utf-8")
-    (tmp_path / "serve.json").write_text("{}", encoding="utf-8")
     children = []
 
     def start(args, stderr):
         children.append(chat_remote._launch([*FAKE, str(tmp_path), *args], stderr))
         return children[-1]
     remote = Remote(ChatSettings(), store, Locks(store, frozenset({HOST}), frozenset({HOME})), start)
-    remote.turn_on()
     try:
-        await until(lambda: remote.locks.door)
-        serve = next(child for child in children if child.poll() is None and "--https=443" in child.args)
-        assert "SOME_API_KEY" not in psutil.Process(serve.pid).environ()
+        yield SimpleNamespace(remote=remote, start=start, folder=tmp_path,
+                              serves=lambda: [child for child in children if "--https=443" in child.args])
         await remote.close()
         assert all(child.poll() is not None for child in children)
     finally:
         for child in children:
             if child.poll() is None:
                 child.kill()
+
+
+async def test_a_real_child_that_prints_more_than_a_pipe_holds(real):
+    (real.folder / "flood").touch()
+    real.remote.turn_on()
+    await until(lambda: real.remote.locks.door)
+    serve, = real.serves()
+    assert "SOME_API_KEY" not in psutil.Process(serve.pid).environ()
+
+
+async def test_a_real_serve_that_is_killed_leaves_nothing_and_starts_again(real):
+    real.remote.turn_on()
+    await until(lambda: real.remote.locks.door)
+    first, = real.serves()
+    first.kill()
+    await until(lambda: real.remote.locks.door is None)
+    await until(lambda: real.remote.locks.door)
+    assert len(real.serves()) == 2 and first.poll() is not None
+
+
+async def test_a_real_serve_of_somebody_else(real):
+    other = real.start(["serve", "--https=443", "http://127.0.0.1:3000"], subprocess.STDOUT)
+    await until((real.folder / "session.json").exists)
+    real.remote.turn_on()
+    await shows(real.remote, "problem", "occupied")
+    assert real.serves() == [other]
+    second = real.start(["serve", "--https=443", TARGET], subprocess.STDOUT)
+    assert b"listener already exists for port 443" in await chat_remote._output(second, 5) and second.returncode == 1
+    other.kill()
+    await shows(real.remote, "on")
 
 
 async def test_a_real_question_that_hangs_is_ended():
@@ -685,17 +765,29 @@ async def test_a_serve_that_gets_no_job_does_not_run_on(remote, tailscale, monke
 
 
 def test_where_the_program_is_looked_for(monkeypatch, tmp_path):
+    """Never in the current folder, where Windows and shutil.which look first."""
     started = []
-    monkeypatch.setattr(chat_remote, "_launch", lambda command, stderr: started.append(command))
-    monkeypatch.setattr(chat_remote.shutil, "which", lambda name: None)
-    monkeypatch.setattr(chat_remote, "INSTALLED", tmp_path / "tailscale.exe")
+    monkeypatch.setattr(chat_remote, "_launch", lambda command, stderr: started.append(command[0]))
+    installed, here, there = tmp_path / "installed.exe", tmp_path / "here", tmp_path / "there"
+    monkeypatch.setattr(chat_remote, "INSTALLED", installed)
+    name = "tailscale.exe" if sys.platform == "win32" else "tailscale"
+    for folder in (here, there):
+        folder.mkdir()
+    (here / name).touch(0o755)
+    monkeypatch.chdir(here)
+    monkeypatch.setenv("PATH", os.pathsep.join(["", ".", str(here), str(there)]))
     with pytest.raises(FileNotFoundError):
         chat_remote._tailscale(["status"], 0)
-    (tmp_path / "tailscale.exe").write_bytes(b"")
+    (there / name).touch(0o755)
     chat_remote._tailscale(["status"], 0)
-    monkeypatch.setattr(chat_remote.shutil, "which", lambda name: f"/bin/{name}")
+    installed.touch()
     chat_remote._tailscale(["status"], 0)
-    assert started == [[str(tmp_path / "tailscale.exe"), "status"], ["/bin/tailscale", "status"]]
+    assert started == [str(there / name), str(installed)]
+
+
+def test_the_commands_in_messages_say_where_and_stand_alone():
+    for code in ("occupied", "funnel"):
+        assert re.search(r"run this in PowerShell: tailscale (serve|funnel) status$", MESSAGES[code])
 
 
 # -- staying awake -------------------------------------------------------------------------
@@ -722,6 +814,15 @@ async def test_the_pc_stays_awake_only_while_on_and_from_one_thread(remote, tail
     remote.turn_off()
     await until(lambda: len(awake) == 4)
     assert awake[3] == (awake[2][0], 0x80000000)
+
+
+@pytest.mark.parametrize("taken", [True, False])
+async def test_a_wish_that_windows_refuses_is_logged_once(monkeypatch, caplog, taken):
+    monkeypatch.setattr(chat_remote, "_set_execution_state", lambda flags: taken)
+    done = threading.Event()
+    done.set()
+    chat_remote._stay_awake(done)
+    assert caplog.messages == [] if taken else len(caplog.messages) == 1 and "sleep" in caplog.messages[0]
 
 
 # -- starting with Windows -------------------------------------------------------------------
@@ -760,10 +861,15 @@ def test_the_script_makes_the_startup_shortcut_that_opens_no_browser(monkeypatch
     text = chat_remote.SCRIPT.read_text(encoding="ascii")
     assert "param([switch]$Startup)" in text and 'GetFolderPath("Startup")' in text
     assert '$link.Arguments += " --no-page"' in text
-    commands = []
-    monkeypatch.setattr(chat_remote, "_launch", lambda command, stderr: commands.append(command))
+    assert "if ($Startup -or (Test-Path -LiteralPath (Join-Path $startupFolder $name)))" in text    # one that is there
+    started = []
+    monkeypatch.setattr(chat_remote.subprocess, "Popen", lambda command, **how: started.append((command, how["env"])))
+    monkeypatch.setenv("PSModulePath", "PowerShell 7's")        # its modules break Windows' own PowerShell
     chat_remote._make_shortcut()
-    assert commands[0][-3:] == ["-File", str(REPO_ROOT / "scripts" / "make_shortcut.ps1"), "-Startup"]
+    (command, env), = started
+    assert command[-3:] == ["-File", str(REPO_ROOT / "scripts" / "make_shortcut.ps1"), "-Startup"]
+    assert command[0].endswith("powershell.exe") and "System32" in command[0]
+    assert "PATH" in map(str.upper, env) and "PSMODULEPATH" not in map(str.upper, env)
 
 
 @pytest.mark.parametrize("more, expected", [((), False), (("--no-page",), True)])
