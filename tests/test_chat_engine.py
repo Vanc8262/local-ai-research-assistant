@@ -2,6 +2,7 @@
 import asyncio
 import gc
 import logging
+import math
 import socket
 import sqlite3
 import sys
@@ -705,7 +706,35 @@ async def test_one_project_never_gets_anothers_passages(start, store, make):
             assert secrets[name] in text and secrets[other] not in text
     scope = {"use": "picked", "places": [foreign], "files": [[foreign, "note.md"]]}
     message = await answer(engine, "What is the password?", chat=made["One"][1], scope=scope)
-    assert (message["source_label"], message["sources"]) == ("not_found", [])
+    assert (message["state"], message["content"], message["sources"]) == ("error", "", [])
+
+
+async def test_a_question_for_files_that_are_gone_says_so(double, store, make, tmp_path, caplog):
+    (first, chat), (second, _) = make("One", a_md="one", b_md="two"), make("Two", c_md="three")
+    here = first["places"][0]["id"]
+    picks = {"use": "picked", "places": [], "files": [[here, "a.md"], [here, "b.md"]]}
+    (tmp_path / "files" / "One" / "a.md").unlink()
+    double.server.model = GEMMA
+    message = await answer(double, "one", chat=chat, scope=picks)
+    assert ([s["path"] for s in message["sources"]], message["searched"]["missing"]) == (["b.md"], 1)
+    store.move_chat(chat, second["id"])
+    caplog.clear()
+    message = await answer(double, "one", chat=chat, scope=picks)
+    assert (message["state"], message["error"]) == ("error", "The chosen files are no longer in this project.")
+    assert (message["content"], message["source_label"], message["searched"]) == ("", "memory", {})
+    assert caplog.text == ""
+
+
+async def test_reading_a_projects_files_does_not_reload_the_page(double, store, projects, make, gate, monkeypatch):
+    monkeypatch.setattr("assistant.chat.projects.PROGRESS_S", 0)
+    _, chat = make(**{f"file{n}_md": "text" for n in range(20)}, long_md=FILLER)
+    reply = send(double, "xylophone", chat=chat)["reply"]
+    await until(lambda: state_of(double, reply["id"]) == "searching")
+    before = store.revision
+    gate.set()
+    events = await events_of(double, reply["id"])
+    assert states(events).count("searching") > 20
+    assert store.revision == before + 1         # its end
 
 
 async def test_stop_while_searching(double, projects, make, gate):
@@ -752,13 +781,15 @@ async def test_the_page_can_ask_for_status_while_a_large_project_is_read(double,
 
 
 async def test_two_questions_in_a_row_do_not_count_the_passages_twice(double, store, make):
-    _, chat = make(a_md="one")
+    project, chat = make(instructions="Be brief. " * 400, a_md="one")
     _, old = store.add_turn(chat, None, "one", {"model": GEMMA}, "old")
     store.add_event(old["id"], "text", {"text": "x" * 300})
     sources = [{"n": n, "text": "y" * 10_000} for n in (1, 2)]
     store.finish(old["id"], "done", prompt_tokens=20_000, completion_tokens=100, sources=sources)
     room = 32768 - 4096 - (20_000 - 4_000 + 100)        # 5 characters a token of those that are not sent again
-    with_files, without = (room - PASSAGE_CHARS // 3) * 3, room * 3
+    # The old answer can be from before the project's prompt, or its instructions, so that is counted in full.
+    added = math.ceil((len(system_prompt(PROMPT, project)) - len(PROMPT)) / 3)
+    with_files, without = (room - PASSAGE_CHARS // 3 - added) * 3, room * 3
     for longest, scope in ((with_files, None), (without, {"use": "none"})):
         with pytest.raises(Refused, match="too_long"):
             send(double, "z" * (longest + 1), chat=chat, parent=old["id"], scope=scope)

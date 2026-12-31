@@ -13,7 +13,7 @@ import anyio
 import pytest
 
 from assistant.chat import project_index, projects as chat_projects
-from assistant.chat.projects import Projects
+from assistant.chat.projects import Ended, PicksGone, Projects
 from assistant.chat.store import Store, StoreError
 
 ALL = {"use": "all"}
@@ -165,11 +165,40 @@ async def test_picked_places_and_files(projects, store, tmp_path):
     sources, searched = await look(projects, project, "one", scope=scope)
     assert sorted(paths(sources)) == ["b.md", "c.md"]
     assert searched == {"files": 2, "places": ["app", "docs"], "problems": [], "whole": True, "scope": scope}
-    scope = {"use": "picked", "places": [], "files": []}
-    sources, searched = await look(projects, project, "one", scope=scope)
-    assert (sources, searched["files"], searched["places"], searched["whole"]) == ([], 0, [], False)
     with pytest.raises(ValueError):
         await look(projects, project, "one", scope={"use": "whatever"})
+
+
+async def test_picks_that_are_gone(projects, store, tmp_path):
+    app, docs = write(tmp_path / "app", a_md="one", b_md="two"), write(tmp_path / "docs", c_md="three")
+    project = make(store, app, docs, tmp_path / "off")
+    old = ids(store, project)
+
+    def picked(*places, files=()):
+        return {"use": "picked", "places": list(places), "files": [list(file) for file in files]}
+
+    both = picked(files=[(old["app"], "a.md"), (old["app"], "b.md")])
+    assert "missing" not in (await look(projects, project, "one", scope=both))[1]
+    (app / "a.md").unlink()
+    sources, searched = await look(projects, project, "one", scope=both)
+    assert (paths(sources), searched) == (["b.md"], {
+        "files": 1, "places": ["app"], "problems": [], "whole": True, "scope": both, "missing": 1})
+    with pytest.raises(PicksGone):
+        await look(projects, project, "one", scope=picked(files=[(old["app"], "a.md")]))
+    # A place that is off explains why its files are not there.
+    sources, searched = await look(projects, project, "one", scope=picked(files=[(old["off"], "x.md")]))
+    assert (sources, len(searched["problems"]), "missing" in searched) == ([], 1, False)
+
+    def change(*folders):
+        store.change_project(project, name="P", topic="", instructions="", places=[
+            {**place(folder), "id": old["app"] if folder == app else None} for folder in folders])
+
+    change(app)
+    change(app, docs)               # docs was taken out and added again, so it has another id
+    with pytest.raises(PicksGone):
+        await look(projects, project, "one", scope=picked(old["docs"]))
+    sources, searched = await look(projects, project, "one", scope=picked(old["docs"], old["app"]))
+    assert (paths(sources), searched["missing"]) == (["b.md"], 1)
 
 
 async def test_a_place_with_a_problem_is_named(projects, store, tmp_path):
@@ -258,6 +287,40 @@ async def test_places_changed_during_a_refresh_are_read_after_it(projects, store
     assert (paths(sources), searched["places"]) == (["b.md"], ["second"])
 
 
+async def test_a_change_of_places_stops_the_reading_of_the_old_ones(projects, store, tmp_path, gate):
+    first, second = write(tmp_path / "first", a_md="one", b_md="more"), write(tmp_path / "second", c_md="two")
+    project = make(store, first)
+    question = asyncio.create_task(look(projects, project, "one"))
+    await until(lambda: gate.reads)
+
+    def change(name, *folders):
+        store.change_project(project, name="P", topic="", instructions="", places=[
+            {**place(folder), "id": ids(store, project).get("first") if folder == first else None, "name": name}
+            for folder in folders])
+        projects.refresh_soon(project)
+
+    change("second", second)
+    gate.set()
+    sources, searched = await question
+    assert (paths(sources), searched["places"]) == (["c.md"], ["second"])
+    assert gate.reads == ["one", "two"]             # not the rest of the old place
+
+
+async def test_a_new_name_or_another_question_does_not_stop_the_reading(projects, store, tmp_path, gate):
+    folder = write(tmp_path / "notes", a_md="one", b_md="two")
+    project = make(store, folder)
+    question = asyncio.create_task(look(projects, project, "one"))
+    await until(lambda: gate.reads)
+    store.change_project(project, name="P", topic="", instructions="", places=[
+        {**place(folder), "id": ids(store, project)["notes"], "name": "renamed"}])
+    projects.refresh_soon(project)
+    other = asyncio.create_task(look(projects, project, "two"))
+    await asyncio.sleep(0.05)
+    gate.set()
+    assert (await question)[1]["places"] == (await other)[1]["places"] == ["renamed"]
+    assert gate.reads == ["one", "two"]
+
+
 async def test_a_refresh_by_hand_also_reads_what_failed(projects, store, tmp_path, monkeypatch, gate):
     project = make(store, write(tmp_path / "notes", a_md="one"))
     asked = []
@@ -272,6 +335,14 @@ async def test_a_refresh_by_hand_also_reads_what_failed(projects, store, tmp_pat
     await ready(projects, project)
     await look(projects, project, "one")
     assert asked == [False, True, False]
+
+
+async def test_the_steps_of_an_earlier_refresh_are_not_told_again(projects, store, tmp_path):
+    project = make(store, write(tmp_path / "notes", a_md="one"))
+    await look(projects, project, "one")
+    steps = []
+    await look(projects, project, "one", progress=lambda *step: steps.append(step))
+    assert steps == []
 
 
 async def test_progress_is_told_now_and_then_only(projects, store, tmp_path):
@@ -382,6 +453,20 @@ async def test_deleting_a_project_that_is_being_read(projects, store, data, tmp_
     await until(lambda: index_files(data) == [])        # the thread deletes it once it is free
     await asyncio.sleep(0.05)
     assert index_files(data) == [] and gate.reads == ["one"]
+
+
+async def test_a_project_deleted_as_its_refresh_ends_is_no_error(projects, store, tmp_path, monkeypatch, caplog):
+    project = make(store, write(tmp_path / "notes", a_md="one"))
+    settle = chat_projects._settle
+
+    def settle_and_delete(*args):
+        settle(*args)
+        store.delete_project(project)       # before the refresh takes the answer
+
+    monkeypatch.setattr(chat_projects, "_settle", settle_and_delete)
+    with pytest.raises(Ended):
+        await look(projects, project, "one")
+    assert caplog.text == ""
 
 
 async def test_an_index_that_cannot_be_deleted_goes_at_the_next_start(projects, store, data, tmp_path, monkeypatch):

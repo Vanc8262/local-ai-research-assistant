@@ -28,7 +28,7 @@ from .grounding import (
     without_numbers,
 )
 from .models import Catalog, ChatModel
-from .projects import Projects
+from .projects import Ended, PicksGone, Projects
 from .server import LOAD_S, ModelServer, ServerError
 from .store import FINISHED, RUNNING, Store
 
@@ -44,6 +44,7 @@ SERVER_WAIT_S = 2.0         # how long status() waits for the model server
 AFTER_ANY_EVENT = 10**9     # more events than a reply can have
 WENT_WRONG = "Something went wrong in the app."
 NOT_SEARCHED = "The project's files could not be searched."
+PICKS_GONE = "The chosen files are no longer in this project."
 REFUSALS = {
     "answering": '{label} is still answering in "{title}". Wait for it, or stop it.',
     "loading": "{label} is still loading.",
@@ -401,15 +402,17 @@ class Engine:
     def _tokens(self, path: list[dict], project: dict | None) -> int:
         """An estimate: what the server counted for the last measured reply, plus the text after it. The
         reply's own count includes its reasoning, which is not sent back, and the server's its passages. With a
-        project, room is kept for the passages that are not found yet."""
+        project, room is kept for the passages that are not found yet, and for what the project adds to the prompt:
+        the measured reply can be from before it had that."""
         chars = 0
         passages = math.ceil(PASSAGE_CHARS / CHARS_PER_TOKEN) if project else 0
+        added = math.ceil((len(self._system_prompt(project)) - len(self._prompt)) / CHARS_PER_TOKEN)
         for message in reversed(path):
             if message["role"] == "assistant" and None not in (message["prompt_tokens"],
                                                                message["completion_tokens"]):
                 answer = min(message["completion_tokens"], math.ceil(len(message["content"]) / CHARS_PER_TOKEN))
                 gone = sum(len(source["text"]) for source in message["sources"]) // SENT_CHARS_PER_TOKEN
-                return (max(0, message["prompt_tokens"] - gone) + answer + passages
+                return (max(0, message["prompt_tokens"] - gone) + answer + passages + added
                         + math.ceil(chars / CHARS_PER_TOKEN))
             chars += len(message["content"])
         return passages + math.ceil((chars + len(self._system_prompt(project))) / CHARS_PER_TOKEN)
@@ -527,8 +530,12 @@ class Engine:
         texts = [message["content"] for message in reversed(path) if message["role"] == "user"][:2]
         try:
             reply.sources, reply.searched = await self.projects.search(reply.project["id"], texts, reply.scope, show)
+        except PicksGone:
+            self._finish(reply, "error", PICKS_GONE)
+            return
         except Exception as exc:
-            _log(exc)
+            if not isinstance(exc, Ended):      # deleted meanwhile, which is no fault
+                _log(exc)
             self._finish(reply, "error", NOT_SEARCHED)
             return
         if not reply.sources:

@@ -39,6 +39,10 @@ class Ended(RuntimeError):
     """The project is deleted, or the app closes: its files are not read any more."""
 
 
+class PicksGone(RuntimeError):
+    """None of the picked places and files is in the project any more, so there was nothing to search."""
+
+
 class _Worker:
     """The one thread that reads a project's files and uses its index.
 
@@ -106,8 +110,8 @@ class _Worker:
         with suppress(RuntimeError):            # the app has ended meanwhile
             self._loop.call_soon_threadsafe(call, *args)
 
-    def refresh(self, places: list[dict], again: bool, progress: Progress) -> dict:
-        """The index's answer, with the files it holds as `held` and the places' `problems`."""
+    def refresh(self, places: list[dict], again: bool, stop: threading.Event, progress: Progress) -> dict | None:
+        """The index's answer, with the files it holds as `held` and the places' `problems`. None when stopped."""
         told = float("-inf")
 
         def tell(done: int, of: int) -> None:
@@ -116,11 +120,16 @@ class _Worker:
                 told = time.monotonic()
                 self._tell(progress, done, of)
 
+        def stopped() -> bool:
+            return stop.is_set() or self._stopping.is_set()
+
         listing = list_files(places, self._data_dir)
+        if stopped():
+            return None
         if self._index is None:         # not in __init__: it can fail, and is then tried again
             self._index = ProjectIndex(self._file)
-        found = self._index.refresh(listing, tell, self._stopping.is_set, again)
-        return {**found, "held": self._index.files(), "problems": listing.problems}
+        found = self._index.refresh(listing, tell, stopped, again)
+        return None if stopped() else {**found, "held": self._index.files(), "problems": listing.problems}
 
     def search(self, texts: list[str], only: set[tuple[str, str]], places: set[str],
                names: dict[str, str]) -> tuple[list[dict], bool]:
@@ -137,6 +146,8 @@ class _Project:
     """What is known of a project that was used since the app started."""
     worker: _Worker
     refresh: asyncio.Task | None = None         # the one that runs, which all who need one share
+    reading: list[tuple] = field(default_factory=list)          # the places it reads, as _to_read gives them
+    stop: threading.Event = field(default_factory=threading.Event)      # makes it begin again
     again: bool = False         # whether it was asked to try the PDFs that gave nothing
     done: int = 0
     of: int = 0
@@ -159,27 +170,32 @@ class Projects:
     async def search(self, project_id: str, texts: list[str], scope: dict,
                      progress: Progress) -> tuple[list[dict], dict]:
         """The numbered sources for the question, texts[0], and what was searched. The index is brought up to date
-        first. Who stops waiting leaves that running."""
+        first. Who stops waiting leaves that running. PicksGone when files were picked and none is there any more;
+        of those that are gone beside others, `missing` in what was searched is the number."""
         for last in (False, True):
             try:
                 project = await self._refreshed(project_id, progress)
                 names = self._names(project_id)
                 only, places = _chosen(scope, names)
+                used = [file for file in project.found["held"]
+                        if file["place_id"] in places or (file["place_id"], file["path"]) in only]
+                wanted = places | {place_id for place_id, _ in only}
+                problems = [one for one in project.found["problems"] if one["place_id"] in wanted]
+                if scope["use"] == "picked" and not used and not problems:
+                    raise PicksGone
                 sources, whole = await project.worker.run(
                     partial(project.worker.search, texts, only, places, names))
                 break
             except DAMAGE:              # the next refresh builds the index again
                 if last:
                     raise
-        used = [file for file in project.found["held"]
-                if file["place_id"] in places or (file["place_id"], file["path"]) in only]
-        wanted = places | {place_id for place_id, _ in only}
-        problems = [one for one in project.found["problems"] if one["place_id"] in wanted]
         # A place that could not be read, or not all of it, was searched if it still gave some files.
         searched = wanted - {one["place_id"] for one in problems} | {file["place_id"] for file in used}
+        missing = _missing(scope, names, used, problems)
         return sources, {
             "files": len(used), "places": [name for place_id, name in names.items() if place_id in searched],
-            "problems": _problems(problems, names), "whole": whole, "scope": scope}
+            "problems": _problems(problems, names), "whole": whole, "scope": scope,
+            **({"missing": missing} if missing else {})}
 
     def refresh_soon(self, project_id: str, again: bool = False) -> None:
         """In the background, after making or changing a project. `again` also tries the PDFs that gave no text,
@@ -278,14 +294,20 @@ class Projects:
             if progress:
                 project.watchers.remove(progress)
         task.result()
+        if self._store.project(project_id) is None:     # deleted just now
+            raise Ended
         return project
 
     def _start_refresh(self, project_id: str, project: _Project) -> asyncio.Task:
+        """Or the one that runs. What that reads of places that have changed since is of no use, so it begins
+        again."""
         if project.refresh is None:
-            project.done = project.of = 0
+            project.reading, project.done, project.of = [], 0, 0
             project.refresh = asyncio.create_task(self._refresh(project_id, project))
             # Taken, so asyncio does not report it as lost when nobody waits.
             project.refresh.add_done_callback(lambda task: task.cancelled() or task.exception())
+        elif project.reading and project.reading != _to_read(self._places(project_id)):
+            project.stop.set()
         return project.refresh
 
     async def _refresh(self, project_id: str, project: _Project) -> None:
@@ -294,12 +316,24 @@ class Projects:
             for watcher in list(project.watchers):
                 watcher(done, of)
 
+        def places_now() -> list[dict]:
+            try:
+                return self._places(project_id)
+            except KeyError:            # deleted just now
+                raise Ended from None
+
         try:
             while True:
-                places, again = self._places(project_id), project.again
-                project.found = await project.worker.run(partial(project.worker.refresh, places, again, progress))
+                places, again = places_now(), project.again
+                project.reading, project.stop = _to_read(places), threading.Event()
+                project.done = project.of = 0
+                found = await project.worker.run(
+                    partial(project.worker.refresh, places, again, project.stop, progress))
+                if found is None:       # stopped
+                    continue
+                project.found = found
                 # Changed, or asked for by hand, meanwhile: those who share this one need that too.
-                if (places, again) == (self._places(project_id), project.again):
+                if (project.reading, again) == (_to_read(places_now()), project.again):
                     break
             project.failed = False
         except Exception as exc:
@@ -338,6 +372,11 @@ async def _ended(workers: list[_Worker]) -> None:
                 await worker.ended.wait()
 
 
+def _to_read(places: list[dict]) -> list[tuple]:
+    """What of the places decides which files are read. Not their names."""
+    return [(place["id"], place["kind"], place["path"], place["data_files"]) for place in places]
+
+
 def _chosen(scope: dict, names: dict[str, str]) -> tuple[set[tuple[str, str]], set[str]]:
     """The files and the whole places that may be used, of this project's places only."""
     if scope["use"] == "all":
@@ -346,6 +385,17 @@ def _chosen(scope: dict, names: dict[str, str]) -> tuple[set[tuple[str, str]], s
         return {(place_id, path) for place_id, path in scope["files"] if place_id in names}, {
             place_id for place_id in scope["places"] if place_id in names}
     raise ValueError("there is no such scope")
+
+
+def _missing(scope: dict, names: dict[str, str], used: list[dict], problems: list[dict]) -> int:
+    """How many of the picked places and files are gone, without those that a place's problem explains."""
+    if scope["use"] != "picked":
+        return 0
+    held = {(file["place_id"], file["path"]) for file in used}
+    explained = {one["place_id"] for one in problems}
+    return (sum(place_id not in names for place_id in set(scope["places"]))
+            + sum((place_id, path) not in held and place_id not in explained
+                  for place_id, path in {tuple(file) for file in scope["files"]}))
 
 
 def _with_place(entries: list[dict], names: dict[str, str]) -> list[dict]:

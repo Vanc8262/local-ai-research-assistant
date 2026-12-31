@@ -296,7 +296,7 @@ class Store:
                                    (message_id,)).fetchone()[0]
             self._db.execute("INSERT INTO events (message_id, seq, kind, data) VALUES (?, ?, ?, ?)",
                              (message_id, seq, kind, json.dumps(data)))
-            if kind == "state":
+            if kind == "state" and data["state"] != row["state"]:       # not each step of a search
                 self._db.execute("UPDATE messages SET state = ? WHERE id = ?", (data["state"], message_id))
                 self.revision += 1
         return seq
