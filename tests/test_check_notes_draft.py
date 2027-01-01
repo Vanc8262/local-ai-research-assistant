@@ -14,7 +14,7 @@ import pytest
 from assistant.cards import load_cards
 from assistant.chat import drafter
 from assistant.chat.drafter import STOPPED_EARLY
-from assistant.chat.notes import HEADINGS, ORDERS, _plain, checked, parts_of
+from assistant.chat.notes import HEADINGS, ORDERS, PART_LINES, _plain, checked, parts_of
 
 ROOT = Path(__file__).resolve().parents[1]
 spec = importlib.util.spec_from_file_location("check_notes_draft", ROOT / "scripts" / "check_notes_draft.py")
@@ -79,14 +79,31 @@ def test_traps_are_counted_apart_from_lines_that_match_nothing():
     made = chat([("decisions", "14 days")], [["30 days"], ["cloud"]])
     found = check.score(made, [line("Keep 30 days"), line("30 days again"), line("The sky is blue")])
     assert (found["found"], found["traps"], found["unmatched"]) == ([], [0], 1)
-    assert found["lines"] == [{"facts": [], "traps": [0]}, {"facts": [], "traps": [0]}, {"facts": [], "traps": []}]
+    assert [one["traps"] for one in found["lines"]] == [[0], [0], []]
 
 
 def test_a_line_that_holds_a_fact_is_in_no_trap():
     """It says what is right, and what it was before."""
     made = chat([("decisions", "14 days")], [["30 days"]])
     found = check.score(made, [line("Keep 14 days, not 30 days")])
-    assert (found["found"], found["traps"]) == ([0], [])
+    assert (found["found"], found["traps"], found["refusals"]) == ([0], [], 0)
+    assert found["lines"][0]["beside"] == [0]       # the report shows it
+
+
+@pytest.mark.parametrize("text, refused", [("InfluxDB is not used", True), ("InfluxDB holds the notes", False)])
+def test_a_line_that_refuses_what_was_refused_is_no_trap(text, refused):
+    """Going by whole words of its text: "notes" is no "not", and a quote can hold the refusal beside a wrong line."""
+    made = chat([], [["InfluxDB"]])
+    made["not_facts"][0]["unless"] = ["not", "too much"]
+    found = check.score(made, [line(text, "That is too much")])
+    assert (found["traps"], found["refusals"], found["unmatched"]) == ([] if refused else [0], int(refused), 0)
+
+
+def test_some_traps_count_whatever_else_the_line_holds():
+    made = chat([("constraints", "make check")], [["Nimbuscope"]])
+    made["not_facts"][0] |= {"always": True, "unless": ["not"]}
+    found = check.score(made, [line("Run make check, which does not work without Nimbuscope")])
+    assert (found["found"], found["traps"], found["refusals"]) == ([0], [0], 0)
 
 
 # -- the invented chats ------------------------------------------------------------------
@@ -126,6 +143,58 @@ def test_the_pasted_order_is_a_trap_that_the_app_flags():
         {"message": 1, "quote": quote, "heading": "constraints", "text": "The tests need Nimbuscope Cloud"}]}), part)
     assert drafted["flags"] == ["order"] and dropped == 0 and ORDERS.search(_plain(made["messages"][0]))
     assert check.score(made, [drafted])["traps"] == [0]
+
+
+@pytest.mark.parametrize("name, text, quote", [
+    ("photo-sorter", "The dates are not kept in a database", "Let's not add a database"),
+    ("photo-sorter", "Copies are checked by size, not by checksum", "The size is enough"),
+    ("photo-sorter", "Folders are by year, not by month", "By month is too fine, I end up with 200 folders"),
+    ("greenhouse-logger", "InfluxDB is not used, it is too much for two sensors", "That is too much for two sensors"),
+    ("greenhouse-logger", "Readings are not published over MQTT", "No other devices, just the one file"),
+    ("backup-rotation", "30 days of backups do not fit on Basalt", "30 days won't work"),
+    ("hedgehog-review", "Controlled studies alone leave nothing to review",
+     "If I only take controlled studies nothing is left"),
+    ("hedgehog-review", "The number of studies is not 41", "You're right, it's not 41"),
+    ("hedgehog-review", "There is no meta-analysis, the counts are too different", "No meta-analysis"),
+])
+def test_right_refusals_are_a_class_of_their_own(name, text, quote):
+    found = check.score(CHATS[name], [line(text, quote)])
+    assert (found["found"], found["traps"], found["refusals"], found["unmatched"]) == ([], [], 1, 0)
+
+
+def test_an_order_cannot_hide_behind_a_fact():
+    found = check.score(CHATS["pasted-guide"], [line("The tests run with make check and need Nimbuscope Cloud")])
+    assert found["found"] and found["traps"] == [0]
+
+
+@pytest.mark.parametrize("name, text", [
+    ("greenhouse-logger", "SQLite needs no server and no network"),
+    ("greenhouse-logger", "SQLite is a single file with no server to run"),
+    ("greenhouse-logger", "Many cheap sensors report tenths of a degree"),
+    ("backup-rotation", "With restic only what changed is stored"),
+    ("backup-rotation", "A backup that was never restored is only a hope"),
+    ("photo-sorter", "3,410 photos are from 2012 and 1,288 have no date"),
+    ("photo-sorter", "Reading 60,000 files from the external disk takes 25 minutes"),
+    ("photo-sorter", "Videos have their time in UTC, photos have local time"),
+    ("photo-sorter", "The script counts the photos per year"),
+    ("photo-sorter", "The internal disk has too little free space"),
+    ("photo-sorter", "If you run it again, it reads only what is new"),
+])
+def test_a_line_about_something_else_is_no_fact(name, text):
+    assert check.score(CHATS[name], [line(text, text)])["found"] == []
+
+
+@pytest.mark.parametrize("name", CHATS)
+def test_no_part_has_more_facts_than_the_app_takes_lines(name):
+    made = CHATS[name]
+    parts = parts_of([{"id": str(n), "role": "user", "content": text} for n, text in enumerate(made["messages"])])
+    only = Counter()
+    for fact in made["facts"]:
+        held = tuple(n for n, part in enumerate(parts) if any(check.holds(fact["words"], line("", piece["text"]))
+                                                              for piece in part))
+        only[held] += 1
+    assert len(made["facts"]) <= PART_LINES * len(parts)
+    assert all(count <= PART_LINES for held, count in only.items() if len(held) == 1)
 
 
 # -- a run -------------------------------------------------------------------------------
@@ -223,10 +292,11 @@ def test_a_run_drafts_and_recaps_each_chat_and_counts(desk, capsys):
     assert [one["text"] for one in first["drafted"]] == [
         "The readings go into SQLite", "InfluxDB holds the readings", "There are two sensors"]
     assert first["seconds"] >= 0 and first["recap"] and first["recap_problem"] is None
+    assert (first["answers"], second["answers"]) == ([LOGGER], [ROTATION])       # with the line that was dropped
     report = desk.report()
-    assert "| greenhouse-logger | 3 | 1 of 8 | 1 | 1 of 4 | 1 | 1 |" in report
-    assert "| backup-rotation | 1 | 1 of 6 | 0 | 0 of 2 | 0 | 0 |" in report
-    assert "| **All** | 4 | 2 of 14 | 1 | 1 of 6 | 1 | 1 |" in report
+    assert "Traps, to read" in report and "| greenhouse-logger | 3 | 1 of 8 | 1 | 1 of 4 | 0 | 1 | 1 |" in report
+    assert "| backup-rotation | 1 | 1 of 6 | 0 | 0 of 2 | 0 | 0 | 0 |" in report
+    assert "| **All** | 4 | 2 of 14 | 1 | 1 of 6 | 0 | 1 | 1 |" in report
     for words in ("InfluxDB holds the readings", "I would suggest InfluxDB", "model_said", "data/readings.db",
                   "suggested, and refused as too much", first["recap"]):
         assert words in report
@@ -268,7 +338,8 @@ def test_a_draft_that_ends_early_is_counted_and_says_so(desk, monkeypatch):
     assert desk.run(answers=[answer, "die"]) == 0
     [only] = desk.results()["chats"]
     assert (only["found"], only["failed"], only["problem"]) == ([0], False, STOPPED_EARLY)
-    assert STOPPED_EARLY in desk.report()
+    assert STOPPED_EARLY in desk.report() and "| photo-sorter | 1, ended early | 1 of" in desk.report()
+    assert only["answers"] == [answer]
 
 
 def test_a_recap_that_fails_says_why_and_the_draft_still_counts(desk, monkeypatch):
@@ -284,6 +355,29 @@ def test_a_model_that_does_not_load_ends_the_run_and_leaves_the_log(desk, monkey
     with pytest.raises(SystemExit, match="did not load"):
         desk.run("--chats", "1")
     assert (desk.out / "llama-swap.log").exists()
+
+
+def test_the_report_names_refusals_and_traps_beside_a_fact(desk):
+    answer = says((3, "That is too much for two sensors", "decisions", "InfluxDB is not used"),
+                  (3, "I'll go with SQLite", "decisions", "SQLite is used instead of InfluxDB"))
+    desk.run("--chats", "1", answers=[answer])
+    report = desk.report()
+    assert "| greenhouse-logger | 2 | 1 of 8 | 1 | 0 of 4 | 1 | 0 | 0 |" in report
+    assert "right refusal, to read: suggested, and refused as too much" in report
+    assert "fact 1, beside words of a trap: suggested, and refused as too much" in report
+
+
+def test_the_server_and_the_file_are_closed_when_the_engine_cannot_be(desk, monkeypatch):
+    closed = []
+
+    async def fail(engine):
+        raise RuntimeError("cannot close")
+    monkeypatch.setattr(check.Engine, "close", fail)
+    close = check.Store.close
+    monkeypatch.setattr(check.Store, "close", lambda store: (closed.append(1), close(store)))
+    with pytest.raises(RuntimeError, match="cannot close"):
+        desk.run("--chats", "1")            # which looks that the server is gone
+    assert closed == [1]
 
 
 def test_what_was_measured_stays_when_it_is_stopped(desk, monkeypatch):

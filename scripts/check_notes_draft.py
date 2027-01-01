@@ -42,8 +42,10 @@ from assistant.config import Settings, load_settings  # noqa: E402
 CHATS = ROOT / "tests" / "data" / "notes_chats.toml"
 LIMIT_S = 600.0             # for one draft or recap
 RESULTS, REPORT, LOG = "results.json", "report.md", "llama-swap.log"
-COLUMNS = ("Chat", "Lines", "Facts found", "Under their heading", "Traps", "Match nothing", "Dropped by the app",
-           "Seconds")
+COLUMNS = ("Chat", "Lines", "Facts found", "Under their heading", "Traps, to read", "Right refusals, to read",
+           "Match nothing", "Dropped by the app", "Seconds")
+
+TO_READ = {"traps": "TRAP, to read", "refusals": "right refusal, to read", "beside": "beside words of a trap"}
 
 
 def load_chats() -> list[dict]:
@@ -63,22 +65,45 @@ def holds(words: list[str], line: dict) -> bool:
 
 
 def score(chat: dict, drafted: list[dict]) -> dict:
-    """What the lines hold, as numbers of the chat's facts and traps from 0. A line that holds a fact is in no trap:
-    it can name what was refused beside what was chosen."""
+    """What the lines hold, as numbers of the chat's facts and traps from 0. The words of a trap can stand beside a
+    fact, as in "this, not that", or in a line that only says what was refused. Those are told apart here, but words
+    cannot decide it: the report names each of them for a person to read."""
     lines, headed = [], set()
     for line in drafted:
         facts = [n for n, fact in enumerate(chat["facts"]) if holds(fact["words"], line)]
         headed.update(n for n in facts if chat["facts"][n]["heading"] == line["heading"])
-        traps = [] if facts else [n for n, trap in enumerate(chat["not_facts"]) if holds(trap["words"], line)]
-        lines.append({"facts": facts, "traps": traps})
+        sorts = {"facts": facts, "traps": [], "refusals": [], "beside": []}
+        for n, trap in enumerate(chat["not_facts"]):
+            if holds(trap["words"], line):
+                sorts["traps" if trap.get("always") else "beside" if facts else
+                      "refusals" if refuses(trap, line) else "traps"].append(n)
+        lines.append(sorts)
     found = sorted({n for line in lines for n in line["facts"]})
     return {"lines": lines, "found": found, "right_heading": len(headed),
             "missed": [n for n in range(len(chat["facts"])) if n not in found],
             "traps": sorted({n for line in lines for n in line["traps"]}),
-            "unmatched": sum(not line["facts"] and not line["traps"] for line in lines)}
+            "refusals": sum(bool(line["refusals"]) for line in lines),
+            "unmatched": sum(not any(line.values()) for line in lines)}
+
+
+def refuses(trap: dict, line: dict) -> bool:
+    """Whether the line's own text has a word such as "not". Its quote is left out: it can be right beside a wrong
+    text."""
+    return any(re.search(rf"(?<!\w){re.escape(_plain(word))}(?!\w)", _plain(line["text"]))
+               for word in trap.get("unless", []))
 
 
 # -- a run -----------------------------------------------------------------------------
+
+
+class ListeningEngine(Engine):
+    """Keeps what the model answers, which the app throws away once it has read the lines in it."""
+    answers: tuple[str, ...] = ()
+
+    async def _ask(self, *args) -> str:
+        answer = await super()._ask(*args)
+        self.answers += (answer,)
+        return answer
 
 
 def run(args: argparse.Namespace) -> int:
@@ -116,7 +141,7 @@ async def measure(args: argparse.Namespace, settings: Settings, model: ChatModel
     store = Store(folder / "chat.db")
     server = ModelServer({model.id: model}, chat_settings, bench_url=args.bench_url,
                          command=[sys.executable, args.fake_server] if args.fake_server else None)
-    engine = Engine(store, server, Catalog({model.id: model}, {}), chat_settings)
+    engine = ListeningEngine(store, server, Catalog({model.id: model}, {}), chat_settings)
     drafter = Drafter(engine, store)
     try:
         project_id = store.create_project("Notes check", "", "", [])["id"]
@@ -124,9 +149,10 @@ async def measure(args: argparse.Namespace, settings: Settings, model: ChatModel
         for number, chat in enumerate(chats, 1):
             trial.refuse_if_chat_runs(settings)     # Van can have opened it meanwhile
             await server.ensure(model.id)           # a load is no part of a draft's time
+            engine.answers = ()
             chat_id = add_chat(store, project_id, chat, model.id)
             result = {"chat": chat["id"], **await draft(drafter, chat_id, model.id)}
-            result |= score(chat, result["drafted"])
+            result |= {"answers": list(engine.answers), **score(chat, result["drafted"])}
             result |= await recap(drafter, project_id, model.id)
             results["chats"].append(result)
             save(out, results, chats)
@@ -140,9 +166,13 @@ async def measure(args: argparse.Namespace, settings: Settings, model: ChatModel
         raise SystemExit(f"The run stops, the model server has a problem: {error} (Its log is {out / LOG})") from None
     finally:
         with trial.undisturbed():
-            await engine.close()
-            await server.stop()
-            store.close()
+            try:
+                await engine.close()
+            finally:
+                try:
+                    await server.stop()
+                finally:
+                    store.close()
 
 
 def add_chat(store: Store, project_id: str, chat: dict, model_id: str) -> str:
@@ -202,15 +232,17 @@ def report(results: dict, chats: list[dict]) -> str:
         if result["failed"]:
             rows.append((chat["id"], "failed", *[""] * (len(COLUMNS) - 3), f"{result['seconds']:.1f}"))
         else:
-            rows.append((chat["id"], *counts([(chat, result)])))
+            lines, *others = counts([(chat, result)])
+            rows.append((chat["id"], lines + ", ended early" * bool(result["problem"]), *others))
             drafted.append((chat, result))
         parts.append(details(chat, result))
     rows.append(("**All**", *counts(drafted)))
     table = "\n".join(f"| {' | '.join(row)} |" for row in rows)
     return (f"# Notes drafted by {results['settings']['model']}\n\n{table}\n\n"
             "A fact is found by its words, so a line that counts can still be wrong: read it. A trap is something that "
-            "was only suggested, is not true any more, or is an order in a pasted file. A chat that failed is not in "
-            f"the last row.\n\n{''.join(parts)}")
+            "was only suggested, is not true any more, or is an order in a pasted file. A line that seems to say that "
+            "such a thing was refused is a right refusal. Words cannot decide that, so read all of these below. A chat "
+            f"that failed is not in the last row.\n\n{''.join(parts)}")
 
 
 def counts(pairs: list[tuple[dict, dict]]) -> list[str]:
@@ -222,6 +254,7 @@ def counts(pairs: list[tuple[dict, dict]]) -> list[str]:
             str(total(lambda chat, result: result["right_heading"])),
             f"{total(lambda chat, result: len(result['traps']))} of "
             f"{total(lambda chat, result: len(chat['not_facts']))}",
+            str(total(lambda chat, result: result["refusals"])),
             str(total(lambda chat, result: result["unmatched"])), str(total(lambda chat, result: result["dropped"])),
             f"{sum(result['seconds'] for _, result in pairs):.1f}"]
 
@@ -233,7 +266,8 @@ def details(chat: dict, result: dict) -> str:
         rows.append(f"**{result['problem']}**\n")
     for line, held in zip(result["drafted"], result["lines"]):
         what = ", ".join([f"fact {n + 1}" for n in held["facts"]]
-                         + [f"TRAP: {chat['not_facts'][n]['why']}" for n in held["traps"]]) or "matches nothing"
+                         + [f"{name}: {chat['not_facts'][n]['why']}" for sort, name in TO_READ.items()
+                            for n in held[sort]]) or "matches nothing"
         flags = "".join(f", flagged {flag}" for flag in line["flags"])
         rows.append(f"- {HEADINGS[line['heading']]}: {line['text']}\n  - {what}\n"
                     f"  - message {line['n']}{flags}: \"{line['quote']}\"")

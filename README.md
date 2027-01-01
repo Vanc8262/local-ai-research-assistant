@@ -553,11 +553,12 @@ The report has a row for each chat:
 
 - **Facts found:** how many of the known facts are in the lines. Each counts once.
 - **Under their heading:** how many of those stand under the expected heading.
-- **Traps:** things that do not belong in the notes, such as a suggestion of the model that the person refused, a decision that was changed later, or an order in a pasted file.
-- **Match nothing:** lines that hold neither a known fact nor a trap. Some of them can still be useful.
+- **Traps, to read:** things that do not belong in the notes, such as a suggestion of the model that the person refused, a decision that was changed later, or an order in a pasted file.
+- **Right refusals, to read:** lines that hold the words of a trap, but seem to say that it was refused, such as "InfluxDB is not used".
+- **Match nothing:** lines that hold neither a known fact nor the words of a trap. Some of them can still be useful.
 - **Dropped by the app:** lines that the app took out, mostly because their quoted words are not in the chat.
 
-Below the table stand all lines, the facts that are missing, and a recap of each chat, which is not scored. The script finds facts by their words, so it cannot tell whether a line is true: read the lines too. The model answers a little differently each time, so compare more than one run before you prefer one model.
+A draft that the model did not finish says "ended early" beside its lines. Below the table stand all lines with what each of them matched, the facts that are missing, and a recap of each chat, which is not scored. The script goes by words, so it cannot tell whether a line is true, or whether a line with the words of a trap is wrong: read the lines too. The model answers a little differently each time, so compare more than one run before you prefer one model.
 
 ### Use the chat from your phone or laptop
 
