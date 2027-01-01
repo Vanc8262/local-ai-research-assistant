@@ -1,5 +1,6 @@
 import { count, gigabytes } from "./format";
 import { ROLE_ID } from "./ModelState";
+import { isIdle } from "./states";
 import type { Model, Status } from "./types";
 
 type Props = {
@@ -34,7 +35,7 @@ function role(model: Model): string {
 function Memory({ status, onFree }: { status: Status; onFree: () => void }) {
   const { gpu } = status;
   const percent = gpu ? Math.round((100 * gpu.used_mb) / gpu.total_mb) : 0;
-  const canFree = !status.running && !status.loading && status.models.some(({ state }) => state !== "off");
+  const canFree = isIdle(status) && status.models.some(({ state }) => state !== "off");
   return (
     <div className="memory">
       <span>Graphics memory: {gpu ? `${gigabytes(gpu.used_mb * MB)} of ${gigabytes(gpu.total_mb * MB)} GB` : "not available"}</span>

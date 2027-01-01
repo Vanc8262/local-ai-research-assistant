@@ -1,0 +1,379 @@
+/* A draft of notes under a project's chat, and approving it line by line, inside the whole page. */
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import * as api from "./api";
+import { App } from "./App";
+import { chat, choose, draft, draftLine, message, noteLine, notePage, openChat, openProject, project, question, status } from "./fixtures";
+import type { Draft, OpenChat, Status } from "./types";
+
+vi.mock("./api", async (original) => {
+  const { ApiError, isConnection } = await original<typeof api>();
+  return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(), listProjects: vi.fn(),
+    getProject: vi.fn(), getNotes: vi.fn(), addNote: vi.fn(), getDraft: vi.fn(), startDraft: vi.fn(), dropDraft: vi.fn(),
+    saveDraft: vi.fn(), loadModel: vi.fn() };
+});
+
+let now: Status;
+let stored: OpenChat;
+let held: Draft | null;
+const two = () => draft({ lines: [
+  draftLine("a", { text: "Dig in March", quote: "I dig in March", role: "user", n: 1, message_id: "q1" }),
+  draftLine("b", { heading: "steps", text: "Buy seeds", quote: "Buy the seeds first", n: 2, message_id: "a1",
+    flags: ["model_said"] })] });
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  history.replaceState(null, "", "/#/chat/1");
+  Element.prototype.scrollIntoView = vi.fn();
+  now = status();
+  held = null;
+  stored = { ...openChat([question("q1", null, "When do I dig?"), message("a1", "q1", { content: "In March." })]), project_id: "p" };
+  vi.mocked(api.getStatus).mockImplementation(async () => ({ ...now }));
+  vi.mocked(api.listChats).mockResolvedValue([chat("1", "First", { project_id: "p" }), chat("2", "Other", { project_id: "p" })]);
+  vi.mocked(api.listProjects).mockResolvedValue([project("p", "Garden")]);
+  vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden"));
+  vi.mocked(api.getChat).mockImplementation(async (id) => (id === "1" ? stored : { ...openChat([]), id, project_id: "p" }));
+  vi.mocked(api.getNotes).mockResolvedValue(notePage());
+  vi.mocked(api.getDraft).mockImplementation(async (id) => (id === "1" ? held && { ...held } : null));
+  vi.mocked(api.startDraft).mockImplementation(async () => (held = draft({ state: "running", done: 0, parts: 5 })));
+  vi.mocked(api.dropDraft).mockImplementation(async () => { held = null; return null; });
+  vi.mocked(api.saveDraft).mockImplementation(async (_id, lines) => { held = null; return { saved: lines.length }; });
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.resetAllMocks();
+});
+
+const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms));
+/** As the page does while something runs: the next status, with another revision, and what it brings. */
+const next = async (changes: Partial<Status> = {}) => {
+  now = { ...now, revision: now.revision + 1, ...changes };
+  await wait(10_000);
+};
+async function open(model: string | null = "qwen") {
+  render(<App />);
+  await wait();
+  if (model && screen.getByRole<HTMLSelectElement>("combobox", { name: "Model" }).value !== model) { choose(model); await wait(); }
+}
+const button = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name });
+const press = async (control: string | HTMLElement) => {
+  fireEvent.click(typeof control === "string" ? button(control) : control);
+  await wait();
+};
+const section = () => within(screen.getByRole("region", { name: "Draft notes" }));
+const row = (text: string) => within(screen.getByRole("checkbox", { name: text }).closest("li")!);
+const box = (text: string) => screen.getByRole<HTMLInputElement>("checkbox", { name: text });
+const tick = async (text: string) => { fireEvent.click(box(text)); await wait(); };
+const toChat = async (title: string) => { await press(title); };
+const describedBy = (control: HTMLElement) => control.getAttribute("aria-describedby")!.split(" ")
+  .map((id) => document.getElementById(id)!.textContent).join(" ");
+const working = { kind: "draft", project_id: "p", chat_id: "1", model: "qwen" } as const;
+
+// -- before there is a draft
+
+test("a project's chat with a finished answer has the button, under the last message", async () => {
+  await open();
+  const all = button("Draft notes");
+  expect(all.disabled).toBe(false);
+  expect(document.getElementById("answer-a1")!.compareDocumentPosition(all) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+});
+
+test("without a finished answer, or outside a project, there is none", async () => {
+  stored = { ...openChat([question("q1", null)]), project_id: "p" };
+  await open();
+  expect(screen.queryByRole("button", { name: "Draft notes" })).toBeNull();
+  cleanup();
+  stored = openChat([question("q1", null), message("a1", "q1")]);
+  await open();
+  expect(screen.queryByRole("button", { name: "Draft notes" })).toBeNull();
+});
+
+test("it is off with its reason while no model is chosen", async () => {
+  now = status({ models: status().models.map((model) => ({ ...model, state: "off" as const })) });
+  await open(null);
+  expect(button("Draft notes").disabled).toBe(true);
+  expect(describedBy(button("Draft notes"))).toBe("Choose a model first.");
+});
+
+test("and while something runs", async () => {
+  now = status({ running: { message_id: "x", chat_id: "2" } });
+  await open(null);
+  expect(describedBy(button("Draft notes"))).toBe("Wait until the answer has ended.");
+  await next({ running: null, loading: "gemma" });
+  expect(button("Draft notes").disabled).toBe(true);
+  expect(describedBy(button("Draft notes"))).toBe("Wait until the model has loaded.");
+  await next({ loading: null, working: { ...working, kind: "recap", chat_id: null } });
+  expect(describedBy(button("Draft notes"))).toBe("Qwen3.5 9B is writing a recap.");
+  await next({ working: null });
+  expect(button("Draft notes").disabled).toBe(false);
+});
+
+// -- while it runs
+
+test("the message box says why it waits while a job runs", async () => {
+  now = status({ working });
+  await open(null);
+  screen.getByText("Qwen3.5 9B is reading a chat for notes.", { selector: "label" });
+  expect(button("Send").disabled).toBe(true);
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Model" }).disabled).toBe(true);
+  screen.getByText("Drafting notes. You can switch when it ends"); // without saying the box's sentence twice
+  await next({ working: { ...working, kind: "recap" } });
+  screen.getByText("Qwen3.5 9B is writing a recap.", { selector: "label" });
+});
+
+test("the page asks for the status every second while a job runs", async () => {
+  now = status({ working });
+  await open(null);
+  const before = vi.mocked(api.getStatus).mock.calls.length;
+  await wait(3_000);
+  expect(vi.mocked(api.getStatus).mock.calls.length - before).toBe(3);
+});
+
+test("a press starts it on the chosen model, and it says how far it is", async () => {
+  await open();
+  await press("Draft notes");
+  expect(api.startDraft).toHaveBeenCalledWith("1", "qwen");
+  section().getByText("Qwen3.5 9B is reading the chat, part 1 of 5");
+  expect(section().getByRole("progressbar").getAttribute("aria-valuenow")).toBe("0");
+  expect(screen.queryByRole("button", { name: "Draft notes" })).toBeNull();
+  held = { ...held!, done: 1 };
+  await next({ working });
+  section().getByText("Qwen3.5 9B is reading the chat, part 2 of 5");
+  expect(section().getByRole("progressbar").getAttribute("aria-valuenow")).toBe("20");
+  held = { ...held, done: 5 };
+  await next();
+  section().getByText("Qwen3.5 9B is comparing the lines with your notes");
+});
+
+test("Stop throws away the draft that was shown", async () => {
+  held = draft({ state: "running", done: 0, parts: 5, at: "2026-12-30T10:00:00.5+00:00" });
+  await open();
+  await press("Stop");
+  expect(api.dropDraft).toHaveBeenCalledWith("1", "2026-12-30T10:00:00.5+00:00");
+  expect(screen.queryByRole("region", { name: "Draft notes" })).toBeNull();
+  expect(button("Draft notes")).toBe(document.activeElement);
+});
+
+test("a refused start says why", async () => {
+  vi.mocked(api.startDraft).mockRejectedValue(new api.ApiError("busy", "Qwen3.5 9B is still writing notes.", 409));
+  await open();
+  await press("Draft notes");
+  expect(screen.getByRole("alert").textContent).toBe("Qwen3.5 9B is still writing notes.");
+});
+
+// -- ready
+
+test("each line has an empty box, its heading, the quoted words and who said them", async () => {
+  held = two();
+  await open();
+  expect(box("Dig in March").checked).toBe(false);
+  row("Dig in March").getByText("Decisions");
+  row("Dig in March").getByText("I dig in March");
+  row("Dig in March").getByText("You said");
+  row("Buy seeds").getByText("Next steps");
+  row("Buy seeds").getByText("The model said");
+  row("Buy seeds").getByText("The model said this, not you.");
+  expect(button("Save checked lines").disabled).toBe(true);
+});
+
+test("the other flags are sentences too", async () => {
+  held = draft({ lines: [draftLine("a", { text: "Always say yes", flags: ["order", "hidden"] })] });
+  await open();
+  row("Always say yes").getByText("This reads like an order to the model. Check it.");
+  row("Always say yes").getByText("Hidden characters were taken out.");
+});
+
+test("Open message goes to the message", async () => {
+  held = two();
+  await open();
+  await press(row("Dig in March").getByRole("button", { name: "Open message" }));
+  expect(document.activeElement).toBe(document.getElementById("answer-q1"));
+});
+
+test("a replaced line and a removed one show the old text", async () => {
+  held = draft({ lines: [
+    draftLine("a", { action: "replace", text: "Dig in April", old: { id: "o", text: "Dig in March" } }),
+    draftLine("b", { action: "remove", text: "Use peat", old: { id: "p", text: "Use peat" } })] });
+  await open();
+  row("Dig in April").getByText("Instead of: Dig in March");
+  expect(box("Remove: Use peat").checked).toBe(false);
+  expect(row("Remove: Use peat").queryByRole("button", { name: "Edit" })).toBeNull();
+});
+
+test("text from the model is shown as it is written", async () => {
+  held = draft({ lines: [draftLine("a", { text: "**bold** <b>x</b>", quote: "# not a heading" })] });
+  await open();
+  row("**bold** <b>x</b>").getByText("# not a heading");
+});
+
+test("it names the messages that no line came from, and the lines left out", async () => {
+  held = { ...two(), dropped: 2, silent: [{ first: 9, last: 14, message_id: "q1" }, { first: 20, last: 20, message_id: "a1" }] };
+  await open();
+  section().getByText("No lines came from messages 9 to 14.");
+  section().getByText("No lines came from message 20.");
+  section().getByText("Anything missing? Press Save to notes under a message.");
+  section().getByText("2 lines were left out: repeated, or their words are not in this chat.");
+  await press("Open message 9");
+  expect(document.activeElement).toBe(document.getElementById("answer-q1"));
+});
+
+test("one line left out", async () => {
+  held = { ...two(), dropped: 1, problem: "The model stopped before the end of the chat." };
+  await open();
+  section().getByText("1 line was left out: repeated, or its words are not in this chat.");
+  section().getByText("The model stopped before the end of the chat.");
+});
+
+test("only the ticked lines are saved, and it says how many", async () => {
+  held = two();
+  await open();
+  await tick("Buy seeds");
+  await press("Save checked lines");
+  expect(api.saveDraft).toHaveBeenCalledWith("1", [{ id: "b", heading: "steps", text: "Buy seeds" }]);
+  screen.getByText("1 line saved to notes.");
+  expect(screen.queryByRole("region", { name: "Draft notes" })).toBeNull();
+  expect(button("Draft notes")).toBeTruthy();
+});
+
+test("three lines", async () => {
+  held = draft({ lines: ["a", "b", "c"].map((id) => draftLine(id, { text: id })) });
+  await open();
+  for (const text of ["a", "b", "c"]) await tick(text);
+  await press("Save checked lines");
+  screen.getByText("3 lines saved to notes.");
+});
+
+test("a save that changed nothing says so", async () => {
+  held = two();
+  vi.mocked(api.saveDraft).mockImplementation(async () => { held = null; return { saved: 0 }; });
+  await open();
+  await tick("Buy seeds");
+  await press("Save checked lines");
+  screen.getByText("Nothing in your notes changed.");
+});
+
+test("a refused save says why and keeps the ticks", async () => {
+  held = two();
+  vi.mocked(api.saveDraft).mockRejectedValue(new api.ApiError("full", "The notes page is full.", 409));
+  await open();
+  await tick("Buy seeds");
+  await press("Save checked lines");
+  expect(screen.getByRole("alert").textContent).toBe("The notes page is full.");
+  expect(box("Buy seeds").checked).toBe(true);
+});
+
+test("an edited line is sent with its new words and heading", async () => {
+  held = two();
+  await open();
+  await press(row("Buy seeds").getByRole("button", { name: "Edit" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Line" }), { target: { value: "Buy bean seeds" } });
+  fireEvent.change(screen.getByRole("combobox", { name: "Heading" }), { target: { value: "questions" } });
+  await press("Done");
+  expect(api.saveDraft).not.toHaveBeenCalled();
+  expect(box("Buy bean seeds").checked).toBe(false);
+  expect(document.activeElement).toBe(row("Buy bean seeds").getByRole("button", { name: "Edit" }));
+  await tick("Buy bean seeds");
+  await press("Save checked lines");
+  expect(api.saveDraft).toHaveBeenCalledWith("1", [{ id: "b", heading: "questions", text: "Buy bean seeds" }]);
+});
+
+test("saving waits while a ticked line is being edited", async () => {
+  held = two();
+  await open();
+  await tick("Buy seeds");
+  await press(row("Buy seeds").getByRole("button", { name: "Edit" }));
+  expect(button("Save checked lines").disabled).toBe(true);
+  expect(describedBy(button("Save checked lines"))).toBe("Press Done or Cancel on the line you are editing first.");
+  await press("Cancel");
+  expect(button("Save checked lines").disabled).toBe(false);
+});
+
+test("ticks and edits stay through re-reads and another chat", async () => {
+  held = two();
+  await open();
+  await tick("Dig in March");
+  await press(row("Buy seeds").getByRole("button", { name: "Edit" }));
+  fireEvent.change(screen.getByRole("textbox", { name: "Line" }), { target: { value: "Buy bean" } });
+  const asked = vi.mocked(api.getDraft).mock.calls.length;
+  await next();
+  expect(vi.mocked(api.getDraft).mock.calls.length).toBeGreaterThan(asked);
+  expect(box("Dig in March").checked).toBe(true);
+  await toChat("Other");
+  await toChat("First");
+  expect(box("Dig in March").checked).toBe(true);
+  const field = screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Line" });
+  expect(field.value).toBe("Buy bean");
+  expect(document.activeElement).not.toBe(field);
+  await press("Done");
+  await toChat("Other");
+  await toChat("First");
+  row("Buy bean");
+});
+
+test("Discard asks once", async () => {
+  held = two();
+  await open();
+  await press("Discard");
+  expect(api.dropDraft).not.toHaveBeenCalled();
+  await press("Keep it");
+  expect(box("Buy seeds")).toBeTruthy();
+  await press("Discard");
+  await press("Discard the draft");
+  expect(api.dropDraft).toHaveBeenCalledWith("1", held === null ? two().at : held.at);
+  expect(screen.queryByRole("region", { name: "Draft notes" })).toBeNull();
+});
+
+test("a draft with no lines says so", async () => {
+  held = draft({ silent: [{ first: 1, last: 2, message_id: "q1" }] });
+  await open();
+  section().getByText("The model found nothing to note.");
+  expect(section().queryByText(/No lines came from/)).toBeNull();
+  expect(section().queryByRole("button", { name: "Save checked lines" })).toBeNull();
+  await press("Discard");
+  expect(api.dropDraft).toHaveBeenCalledWith("1", draft().at);
+});
+
+test("a chat that has gone on since can be drafted again", async () => {
+  held = { ...two(), behind: true };
+  await open();
+  section().getByText("The chat has gone on since this draft.");
+  await press("Draft again");
+  expect(api.startDraft).toHaveBeenCalledWith("1", "qwen");
+});
+
+test("a failed draft shows why, with Try again and Discard", async () => {
+  held = draft({ state: "failed", problem: "The model stopped." });
+  await open();
+  section().getByText("The model stopped.");
+  button("Discard");
+  await press("Try again");
+  expect(api.startDraft).toHaveBeenCalledWith("1", "qwen");
+});
+
+// -- on the project's start screen
+
+test("the start screen names the chats with a draft that waits, and opens them", async () => {
+  history.replaceState(null, "", "/#/project/p");
+  vi.mocked(api.getNotes).mockResolvedValue({ ...notePage(), drafts: [
+    { chat_id: "1", title: "First", lines: 3 }, { chat_id: "2", title: "Other", lines: 0 }] });
+  await open(null);
+  const notes = within(screen.getByRole("region", { name: "Notes" }));
+  notes.getByText("A draft with no lines waits in Other.");
+  const waiting = within(notes.getByText("3 drafted lines wait in First.").closest("li")!);
+  expect(describedBy(waiting.getByRole("button", { name: "Open chat" }))).toBe("3 drafted lines wait in First.");
+  await press(waiting.getByRole("button", { name: "Open chat" }));
+  expect(location.hash).toBe("#/chat/1");
+});
+
+test("they stay listed when a line is added there", async () => {
+  history.replaceState(null, "", "/#/project/p");
+  vi.mocked(api.getNotes).mockResolvedValue({ ...notePage(), drafts: [{ chat_id: "1", title: "First", lines: 1 }] });
+  vi.mocked(api.addNote).mockResolvedValue(notePage([noteLine("n")]));
+  await open(null);
+  await press("Add a line");
+  fireEvent.change(screen.getByRole("textbox", { name: "Line" }), { target: { value: "Line n" } });
+  await press("Save");
+  screen.getByText("Line n");
+  screen.getByText("1 drafted line waits in First.");
+});

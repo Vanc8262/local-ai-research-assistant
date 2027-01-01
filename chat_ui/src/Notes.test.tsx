@@ -36,7 +36,7 @@ afterEach(() => {
 
 const settle = () => act(async () => {});
 const page = (revision: number | undefined = 1) =>
-  <Notes projectId="p" name="Garden" revision={revision} onOpenMessage={onOpenMessage} />;
+  <Notes projectId="p" name="Garden" revision={revision} onOpenMessage={onOpenMessage} onOpenChat={vi.fn()} />;
 async function open() {
   const shown = render(page());
   await settle();

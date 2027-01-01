@@ -370,6 +370,14 @@ button.file:hover { border-color: var(--edge); background: var(--panel); }
 .actions > .note-form { flex: 1 0 100%; order: 1; } /* under all the buttons */
 .actions > .is-under { flex: 1 0 100%; order: 2; text-align: left; }
 
+/* A draft of notes, under the last message of a project's chat */
+.draft-place { display: flex; flex-direction: column; gap: 12px; }
+.draft-place:focus { outline: none; }
+.draft .check { width: auto; align-items: flex-start; padding: 10px 0; line-height: 1.45; }
+.draft .check input { margin-top: 1px; }
+.draft .note-line .note-form { margin-bottom: 4px; }
+.draft-quote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
+
 /* Phone and laptop, on the desktop */
 .remote-open { flex: none; padding: 0 14px 14px; }
 .remote-open .button { width: 100%; border-color: var(--edge); }

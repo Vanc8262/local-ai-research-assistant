@@ -77,3 +77,11 @@ test("the files of a project are asked for by its id", async () => {
   expect(await api.listFiles("a/b")).toEqual([{ place_id: "r", path: "a.md", place: "app" }]);
   expect(fetch.mock.calls[0][0]).toBe("/api/projects/a%2Fb/files");
 });
+
+// A "+" left as it is would reach the app as a space, and the draft would never be dropped.
+test("a draft is thrown away by its encoded time, and a 204 is fine", async () => {
+  const fetch = answer(204);
+  await api.dropDraft("1", "2026-12-30T10:00:00+00:00");
+  expect(fetch.mock.calls[0][0]).toBe("/api/chats/1/draft?at=2026-12-30T10%3A00%3A00%2B00%3A00");
+  expect(fetch.mock.calls[0][1]).toMatchObject({ method: "DELETE" });
+});

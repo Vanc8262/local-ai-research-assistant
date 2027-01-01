@@ -9,7 +9,7 @@ import type { OpenChat } from "./types";
 vi.mock("./api", async (original) => {
   const { ApiError, isConnection } = await original<typeof api>();
   return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(), listProjects: vi.fn(),
-    getProject: vi.fn(), getNotes: vi.fn(), addNote: vi.fn() };
+    getProject: vi.fn(), getNotes: vi.fn(), addNote: vi.fn(), getDraft: vi.fn() };
 });
 
 let stored: OpenChat;

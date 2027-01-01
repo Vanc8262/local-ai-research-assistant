@@ -1,6 +1,6 @@
 /* What the page says about an answer that is under way or that ended early, and which failures pass by themselves. */
 import { type ApiError, isConnection } from "./api";
-import { count } from "./format";
+import { count, labelOf } from "./format";
 import type { Adding, Message, MessageState, Model, Status } from "./types";
 
 const RUNNING: MessageState[] = ["waiting", "searching", "loading", "reading", "writing"];
@@ -41,7 +41,12 @@ export const passing = (error: ApiError): Passing | null =>
 export const atWork = (models: Model[]) =>
   models.find(({ state }) => state === "loading") ?? models.find(({ state }) => state === "ready");
 
-export const isIdle = (status: Status) => status.running === null && status.loading === null;
+export const isIdle = (status: Status) => status.running === null && status.loading === null && !status.working;
+
+/** What the model does while it drafts notes or writes a recap, without its full stop. Null when no job runs. */
+export const jobText = (status: Status | null) => (status?.working
+  ? `${labelOf(status.working.model, status)} is ${status.working.kind === "recap" ? "writing a recap" : "reading a chat for notes"}`
+  : null);
 
 const ADDING: Adding["state"][] = ["copying", "downloading", "checking", "starting"];
 

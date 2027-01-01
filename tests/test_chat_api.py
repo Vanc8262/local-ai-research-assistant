@@ -1100,13 +1100,13 @@ async def add_line(browser, garden, *args, **changes):
 
 
 async def test_a_line_is_saved_with_where_it_came_from(browser, garden):
-    assert (await browser.get(garden.notes)).json() == {"number": 0, "at": None, "lines": [], "room": 6000}
+    assert (await browser.get(garden.notes)).json() == {"number": 0, "at": None, "lines": [], "room": 6000, "drafts": []}
     page = await add_line(browser, garden, " Use\nSQLite ", message_id=garden.message, quote="q" * 400)
     [saved] = page["lines"]
     assert page == {"number": 1, "at": saved["at"], "lines": [saved], "room": 6000 - len("Use SQLite")}
     assert saved == {"id": saved["id"], "heading": "decisions", "text": "Use SQLite", "by": "you", "at": page["at"],
                      "chat_id": garden.chat, "message_id": garden.message, "quote": "q" * 300}
-    assert (await browser.get(garden.notes)).json() == page
+    assert (await browser.get(garden.notes)).json() == {**page, "drafts": []}
 
 
 async def test_a_quote_without_its_message_is_not_kept(browser, garden):
@@ -1127,7 +1127,7 @@ async def test_a_line_can_be_changed_unless_it_changed_meanwhile(browser, garden
         again = await browser.change("PATCH", where, body)
         assert (again.status_code, again.json()) == (409, {
             "code": "changed", "message": "This line was changed meanwhile. It is up to date now."})
-    assert (await browser.get(garden.notes)).json() == changed.json()
+    assert (await browser.get(garden.notes)).json() == {**changed.json(), "drafts": []}
 
 
 async def test_a_line_can_be_removed(browser, garden):
@@ -1150,7 +1150,14 @@ async def test_old_versions_can_be_seen_and_brought_back(browser, garden):
         assert problem(await browser.get(f"{versions}/{number}")) == (404, "not_found")
         assert problem(await browser.change("POST", f"{versions}/{number}/restore")) == (404, "not_found")
     assert problem(await browser.get(f"{versions}/x")) == (422, "bad_request")
-    assert (await browser.get(garden.notes)).json() == back.json()
+    assert (await browser.get(garden.notes)).json() == {**back.json(), "drafts": []}
+
+
+async def test_the_notes_name_the_drafts_that_wait(chat, browser, garden):
+    chat.store.add_draft(garden.chat, garden.message, "gemma-4-e4b", 1)
+    assert (await browser.get(garden.notes)).json()["drafts"] == []         # it is still being made
+    chat.store.change_draft(chat.store.draft(garden.chat), state="ready", lines=[{"id": "a"}])
+    assert (await browser.get(garden.notes)).json()["drafts"] == [{"chat_id": garden.chat, "title": "hello", "lines": 1}]
 
 
 async def test_notes_of_an_unknown_project_are_404(browser):

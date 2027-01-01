@@ -53,7 +53,11 @@ export type Status = {
   idle_s: number;
   adding: Adding | null;
   revision: number; // another one after each change to a chat, in whatever window
+  working: Job | null;
 };
+
+/** A draft of notes or a recap that a model is making. */
+export type Job = { kind: "draft" | "recap"; project_id: string; chat_id: string | null; model: string };
 
 /** Access for phone and laptop, as the desktop sees it. */
 export type PairingCode = { code: string; expires_at: string };
@@ -135,7 +139,42 @@ export type NoteLine = {
 export type NoteHeading = "state" | "decisions" | "constraints" | "corrections" | "questions" | "steps" | "files";
 
 /** A project's notes page, or an earlier version of it. */
-export type NotePage = { number: number; at: string | null; lines: NoteLine[]; room: number };
+export type NotePage = { number: number; at: string | null; lines: NoteLine[]; room: number;
+  drafts?: WaitingDraft[] }; // sent only when the page is asked for
+
+/** A chat whose draft of notes is ready. `lines` says how many it has. */
+export type WaitingDraft = { chat_id: string; title: string; lines: number };
+
+/** A line that a model drafted from a chat. `old` is the line of the page that it replaces or removes. */
+export type DraftLine = {
+  id: string;
+  action: "add" | "replace" | "remove";
+  heading: NoteHeading;
+  text: string;
+  quote: string;
+  message_id: string;
+  n: number; // of the message, from 1 on the drafted branch
+  role: Message["role"];
+  flags: ("model_said" | "order" | "hidden")[];
+  old: { id: string; text: string } | null;
+};
+
+/** A chat's draft of notes. `lines` and `silent` come once it is ready. */
+export type Draft = {
+  chat_id: string;
+  project_id: string;
+  leaf_id: string;
+  model: string;
+  state: "running" | "ready" | "failed";
+  done: number; // of the parts; all of them while the lines are compared with the page
+  parts: number;
+  dropped: number;
+  problem: string | null;
+  at: string; // tells it from the draft before
+  behind: boolean; // the chat has gone on since
+  lines: DraftLine[];
+  silent: { first: number; last: number; message_id: string }[]; // messages that no line came from
+};
 
 export type NoteVersion = { number: number; at: string; count: number };
 

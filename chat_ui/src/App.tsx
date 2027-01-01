@@ -334,7 +334,7 @@ function ChatPage() {
             startIn={place.project} projects={projects} status={known} offline={offline} model={selected} think={think}
             places={{ words, actions, howMade }} main={main} frame={frame} box={box} unsent={unsent}
             onThink={setThink} onModel={setSelected} onMake={makeChat} onMade={openMade} onChanged={changed} onGone={gone}
-            onProjectGone={projectGone} onOpenMessage={openMessage}
+            onProjectGone={projectGone} onOpenMessage={openMessage} onOpenChat={show}
             wanted={wanted?.chatId === openId ? wanted.messageId : null}
             onWanted={(found) => { setWanted(null); if (!found) noMessage(); }} />
           <div className="ask" ref={frame}>

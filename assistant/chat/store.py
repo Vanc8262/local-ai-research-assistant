@@ -261,6 +261,13 @@ class Store:
         return {**dict(row), **{column: json.loads(row[column]) for column in DRAFT_JSON},
                 "behind": self.shown_leaf(chat_id) != row["leaf_id"]}
 
+    def waiting_drafts(self, project_id: str) -> list[dict]:
+        """The project's drafts that are ready and not yet saved or thrown away, newest first."""
+        rows = self._db.execute("SELECT d.chat_id, c.title, d.lines FROM drafts d JOIN chats c ON c.id = d.chat_id"
+                                " WHERE d.project_id = ? AND d.state = 'ready' ORDER BY d.at DESC, d.rowid", (project_id,))
+        return [{"chat_id": row["chat_id"], "title": row["title"], "lines": len(json.loads(row["lines"]))}
+                for row in rows.fetchall()]
+
     def change_draft(self, draft: dict, **columns) -> bool:
         """Whether that same draft was still being made. If not, nothing changes."""
         if unknown := set(columns) - DRAFT_COLUMNS:

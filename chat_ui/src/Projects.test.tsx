@@ -13,7 +13,7 @@ vi.mock("./api", async (original) => {
   const { ApiError, isConnection } = await original<typeof api>();
   return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(),
     sendMessage: vi.fn(), followMessage: vi.fn(() => new Promise(() => {})), listProjects: vi.fn(), getProject: vi.fn(),
-    createProject: vi.fn(), changeProject: vi.fn(), deleteProject: vi.fn(), deleteEmptyChat: vi.fn(), pickFolder: vi.fn(), refreshProject: vi.fn(), getNotes: vi.fn() };
+    createProject: vi.fn(), changeProject: vi.fn(), deleteProject: vi.fn(), deleteEmptyChat: vi.fn(), pickFolder: vi.fn(), refreshProject: vi.fn(), getNotes: vi.fn(), getDraft: vi.fn() };
 });
 
 let now: Status;

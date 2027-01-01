@@ -21,8 +21,11 @@ export function useNotes(projectId: string | null, revision: number | undefined)
   const queue = useRef<Promise<unknown>>(Promise.resolve()); // one action after the other, so no press is dropped
 
   /** An answer can be overtaken: the numbers only go up, so an older page never takes a newer one's place. */
-  const keep = (project: string, page: NotePage) =>
-    setHeld((old) => (old?.project === project && old.page.number > page.number ? old : { project, page }));
+  const keep = (project: string, page: NotePage) => setHeld((old) => {
+    if (old?.project !== project) return { project, page };
+    // Only a page that was asked for names the drafts that wait, so another keeps the ones known.
+    return old.page.number > page.number ? old : { project, page: { ...page, drafts: page.drafts ?? old.page.drafts } };
+  });
 
   async function read(project: string) {
     keep(project, await api.getNotes(project, AbortSignal.timeout(TIMEOUT_MS)));

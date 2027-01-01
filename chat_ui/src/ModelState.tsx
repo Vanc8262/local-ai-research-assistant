@@ -42,6 +42,9 @@ export function whyOff(status: Status, model: Model | undefined): string | null 
     }
     return `Off until ${atWork?.label ?? "the other model"} has loaded`;
   }
+  if (status.working) {
+    return `${status.working.kind === "recap" ? "Writing a recap" : "Drafting notes"}. You can switch when it ends`;
+  }
   if (status.running) {
     return `${atWork && atWork !== model ? `${atWork.label} is answering` : "Answering"}. You can switch when it ends`;
   }

@@ -454,7 +454,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
     @app.get("/api/projects/{project_id}/notes")
     async def get_notes(project_id: str) -> Response:
         open_project(project_id)
-        return JSONResponse(shown_notes(store.notes(project_id)))
+        return JSONResponse({**shown_notes(store.notes(project_id)), "drafts": store.waiting_drafts(project_id)})
 
     @app.post("/api/projects/{project_id}/notes")
     async def add_note(project_id: str, note: NewNote) -> Response:

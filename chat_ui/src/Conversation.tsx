@@ -6,12 +6,13 @@ import { Composer, type Places } from "./Composer";
 import { FilePicker } from "./FilePicker";
 import { labelOf } from "./format";
 import { HowMade } from "./HowMade";
+import { NotesDraft } from "./NotesDraft";
 import { isOutside } from "./outside";
 import { ProjectStart } from "./ProjectStart";
 import { Question } from "./Question";
 import { Reply } from "./Reply";
 import { SaveNote } from "./SaveNote";
-import { endNote, isRestarting, isRunning, picksGone, stateText } from "./states";
+import { endNote, isRestarting, isRunning, jobText, picksGone, stateText } from "./states";
 import { sameScope } from "./scope";
 import { Steps } from "./Steps";
 import { branchTo, siblings } from "./tree";
@@ -48,11 +49,13 @@ type Props = {
   wanted: string | null; // a message of this chat to go to
   onWanted: (found: boolean) => void; // it is on its way there, or is not in the chat any more
   onOpenMessage: (chatId: string, messageId: string) => void;
+  onOpenChat: (chatId: string) => void;
 };
 
 /** The open chat: its title, the shown branch, what it puts in the message box, and how the last answer was made. */
 export function Conversation({ chatId, title, startIn, projects, status, offline, model, think, places, main, frame, box,
-  unsent, onThink, onModel, onProjectGone, wanted, onWanted, onOpenMessage, ...outside }: Props) {
+  unsent, onThink, onModel, onProjectGone, wanted, onWanted, onOpenMessage, onOpenChat,
+  ...outside }: Props) {
   const open = useChat(chatId, {
     status, offline, tried: unsent.tried, ...outside,
     onArrived: (place, text) => {
@@ -89,7 +92,8 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
 
   const models = status?.models ?? [];
   const picked = models.find(({ id }) => id === model);
-  const blocked = !picked ? (status?.models.length === 0 ? isOutside() ? "Add a model on your desktop first." : "Add a model first." : "Choose a model first.")
+  const job = jobText(status);
+  const blocked = job !== null ? `${job}.` : !picked ? (status?.models.length === 0 ? isOutside() ? "Add a model on your desktop first." : "Add a model first." : "Choose a model first.")
     : isRestarting(status?.adding) ? `Wait until ${status!.adding!.label} is in the list.` : null;
   const label = (id: string | null) => labelOf(id, status);
   const start = startOf(startIn);
@@ -107,6 +111,11 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   const follow = useFollowEnd(log, frame, comparing !== null); // two answers side by side are read from their start
   const branch = branchTo(messages, comparing ? comparing[0].parent_id : chat?.active_leaf ?? null);
   const last = branch[branch.length - 1];
+  const answered = [...branch, ...(comparing ?? [])]
+    .some((message) => message.role === "assistant" && !isRunning(message) && message.content.trim() !== "");
+  // A draft also waits for what runs without being in the way of typing.
+  const noDraft = blocked ?? (busy || status?.running ? "Wait until the answer has ended."
+    : status?.loading ? "Wait until the model has loaded." : null);
   const explained = comparing ?? branch.filter((message) => message.role === "assistant").slice(-1);
 
   useEffect(() => {
@@ -205,7 +214,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
         <div className="log-inside">
           {chatId === null && startIn !== null && (
             <ProjectStart id={startIn} revision={offline ? undefined : status?.revision}
-              onGone={(message) => onProjectGone(startIn, message)} onOpenMessage={onOpenMessage} />
+              onGone={(message) => onProjectGone(startIn, message)} onOpenMessage={onOpenMessage} onOpenChat={onOpenChat} />
           )}
           {!chat && !offline && open.loadProblem && (
             <div className="confirm load-problem">
@@ -234,6 +243,11 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
           {comparing && (
             <SideBySide answers={comparing} labelOf={label} estimate={estimate} read={read} busy={busy} below={frame} saveOf={saveOf}
               onContinue={continueFrom} onRetry={(message) => retrySide(message)} onWithoutFiles={(message) => retrySide(message, NONE)} />
+          )}
+          {chat && chat.project_id !== null && (
+            <NotesDraft key={chat.id} chatId={chat.id} revision={offline ? undefined : status?.revision} answered={answered}
+              model={picked?.id ?? null} labelOf={label} reason={noDraft} unsent={unsent} onChanged={outside.onChanged}
+              onOpenMessage={onOpenMessage} />
           )}
           <p className="for-screen-readers" role="status">
             {answering ? stateText(answering, label(answering.model), estimate) : ended && (endNote(ended) ?? "The answer is ready")}

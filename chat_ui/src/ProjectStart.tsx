@@ -12,10 +12,11 @@ type Props = {
   revision: number | undefined; // of the status, undefined while the app cannot be reached
   onGone: (message: string) => void;
   onOpenMessage: (chatId: string, messageId: string) => void;
+  onOpenChat: (chatId: string) => void;
 };
 
 /** What the start screen of a project says about it: its topic, its notes, where it reads from, and how far that is. */
-export function ProjectStart({ id, revision, onGone, onOpenMessage }: Props) {
+export function ProjectStart({ id, revision, onGone, onOpenMessage, onOpenChat }: Props) {
   const { project, problem, reload } = useProject(id, revision, onGone);
   const [sending, setSending] = useState(false);
   const [refused, setRefused] = useState<string | null>(null); // why the files are not read again
@@ -47,7 +48,8 @@ export function ProjectStart({ id, revision, onGone, onOpenMessage }: Props) {
   return (
     <section className="project-start" aria-label="About this project">
       {topic && <p className="plain">{topic}</p>}
-      <Notes projectId={id} name={project.name} revision={revision} onOpenMessage={onOpenMessage} />
+      <Notes projectId={id} name={project.name} revision={revision} onOpenMessage={onOpenMessage}
+        onOpenChat={onOpenChat} />
       <ul className="file-list" aria-label="Folders and repos">
         {places.map((place) => <PlaceCard key={place.id} place={place} index={index} />)}
       </ul>

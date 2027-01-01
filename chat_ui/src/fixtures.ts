@@ -1,6 +1,6 @@
 /* Example data and small helpers for the tests. */
 import { fireEvent, screen } from "@testing-library/react";
-import type { Adding, Chat, Device, Message, Model, NoteLine, NotePage, OpenChat, OpenProject, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
+import type { Adding, Chat, Device, Draft, DraftLine, Message, Model, NoteLine, NotePage, OpenChat, OpenProject, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
   Status } from "./types";
 
 export function model(id: string, label: string, changes: Partial<Model> = {}): Model {
@@ -17,7 +17,7 @@ export function status(changes: Partial<Status> = {}): Status {
   return {
     models: [gemma, qwen], missing: [], default_model: "gemma", running: null, loading: null,
     loading_for_s: null, last_error: null, gpu: { used_mb: 7987, total_mb: 12288 }, idle_s: 900, revision: 1,
-    adding: null, ...changes,
+    adding: null, working: null, ...changes,
   };
 }
 
@@ -112,6 +112,16 @@ export const noteLine = (id: string, changes: Partial<NoteLine> = {}): NoteLine 
 
 export const notePage = (lines: NoteLine[] = [], number = lines.length ? 1 : 0): NotePage =>
   ({ number, at: number ? "2026-12-30T10:00:00+00:00" : null, lines, room: 6_000 });
+
+/** A line that a model drafted. */
+export const draftLine = (id: string, changes: Partial<DraftLine> = {}): DraftLine =>
+  ({ id, action: "add", heading: "decisions", text: `Line ${id}`, quote: `Quote ${id}`, message_id: "a1", n: 2, role: "assistant",
+    flags: [], old: null, ...changes });
+
+/** A chat's draft of notes, ready unless said otherwise. */
+export const draft = (changes: Partial<Draft> = {}): Draft =>
+  ({ chat_id: "1", project_id: "p", leaf_id: "a1", model: "qwen", state: "ready", done: 1, parts: 1, dropped: 0, problem: null,
+    at: "2026-12-30T10:00:00+00:00", behind: false, lines: [], silent: [], ...changes });
 
 export const searched = (changes: Partial<Searched> = {}): Searched =>
   ({ files: 412, places: ["app", "docs"], problems: [], whole: false, scope: { use: "all" }, ...changes });

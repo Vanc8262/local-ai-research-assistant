@@ -12,6 +12,7 @@ type FormProps = {
   text: string;
   heading: NoteHeading;
   problem: string | null;
+  saveLabel?: string;
   note?: ReactNode; // what has happened to the line meanwhile
   gone?: boolean; // there is nothing to save to, and the text is only to be read
   sending?: boolean; // it was sent before the form came back to the page
@@ -23,7 +24,7 @@ type FormProps = {
 };
 
 /** A line and its heading, wherever one is written. */
-export function LineForm({ label, text, heading, problem, note, gone = false, sending: sent = false, takesKeyboard, onText, onHeading, onSave, onCancel }: FormProps) {
+export function LineForm({ label, text, heading, problem, saveLabel = "Save", note, gone = false, sending: sent = false, takesKeyboard, onText, onHeading, onSave, onCancel }: FormProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { // a browser starts at the front
     if (!takesKeyboard) return;
@@ -52,7 +53,7 @@ export function LineForm({ label, text, heading, problem, note, gone = false, se
       {problem && <p className="problem" role="alert">{problem}</p>}
       <div className="actions">
         {!gone && <button type="button" className="button is-main" disabled={!ready && !sent} aria-disabled={sending || undefined}
-          onClick={submit}>Save</button>}
+          onClick={submit}>{saveLabel}</button>}
         <button type="button" className="button" onClick={onCancel}>Cancel</button>
       </div>
     </div>

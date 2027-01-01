@@ -2,7 +2,7 @@
 import { isOutside } from "./outside";
 import { forgetKey, keyAccepted, keyRefused, pageKey } from "./pageKey";
 import { type Ending, followStream, type StreamEvent } from "./stream";
-import type { Chat, Device, Found, Looked, Message, NoteHeading, NotePage, NoteVersion, OpenChat, OpenProject, PairingCode, Project, ProjectFile, ProjectPlace, Remote,
+import type { Chat, Device, Draft, Found, Looked, Message, NoteHeading, NotePage, NoteVersion, OpenChat, OpenProject, PairingCode, Project, ProjectFile, ProjectPlace, Remote,
   Scope, Status } from "./types";
 
 export class ApiError extends Error {
@@ -151,6 +151,16 @@ export const removeNote = (id: string, line: string) => request<NotePage>("DELET
 export const noteVersions = (id: string) => request<NoteVersion[]>("GET", `${notesPath(id)}/versions`);
 export const noteVersion = (id: string, number: number) => request<NotePage>("GET", `${notesPath(id)}/versions/${number}`);
 export const restoreNotes = (id: string, number: number) => request<NotePage>("POST", `${notesPath(id)}/versions/${number}/restore`);
+
+const draftPath = (chatId: string) => `${chatPath(chatId)}/draft`;
+
+export const getDraft = (chatId: string, signal?: AbortSignal) => request<Draft | null>("GET", draftPath(chatId), undefined, signal);
+export const startDraft = (chatId: string, model: string) => request<Draft>("POST", draftPath(chatId), { model });
+/** Stops it too. Nothing happens when the chat has another draft by now than the one of `at`. */
+export const dropDraft = (chatId: string, at: string) =>
+  request<null>("DELETE", `${draftPath(chatId)}?at=${encodeURIComponent(at)}`);
+export const saveDraft = (chatId: string, lines: { id: string; heading: NoteHeading; text: string }[]) =>
+  request<{ saved: number }>("POST", `${draftPath(chatId)}/save`, { lines });
 
 // On the desktop only
 /** A place with an `id` is one the project has. Sent with the path it came with, it is not checked again. */

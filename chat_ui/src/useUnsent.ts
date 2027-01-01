@@ -10,6 +10,9 @@ export type Tried = { text: string | null; ids: Record<string, string> };
 /** A "Save to notes" form under a message. `id` is another one each time it is opened. */
 export type NoteDraft = { id: string; text: string; heading: NoteHeading; quote: string };
 
+/** What was ticked or changed in one line of a draft of notes. `editing` is its form while that is open. */
+export type Pick = { checked?: boolean; text?: string; heading?: NoteHeading; editing?: { text: string; heading: NoteHeading } };
+
 /** The place of an edit or a retry. The box of a chat has the chat's id. */
 export const placeOf = (chatId: string, messageId: string) => `${chatId} ${messageId}`;
 
@@ -22,6 +25,13 @@ export function useUnsent() {
   const [tried] = useState(() => new Map<string, Tried>());
   const [notes, setNotes] = useState<Record<string, NoteDraft>>({}); // by the place of the message
   const [sending, setSending] = useState<string[]>([]); // the ids of the forms that are on their way to the app
+
+  const [picks, setPicks] = useState<Record<string, Record<string, Pick>>>({}); // by chat, then by line of its draft
+
+  const pickLine = useCallback((chatId: string, lineId: string, changes: Pick) => setPicks((old) =>
+    ({ ...old, [chatId]: { ...old[chatId], [lineId]: { ...old[chatId]?.[lineId], ...changes } } })), []);
+
+  const forgetPicks = useCallback((chatId: string) => setPicks(({ [chatId]: gone, ...rest }) => rest), []);
 
   const markSending = useCallback((id: string, on: boolean) =>
     setSending((old) => (on ? [...old, id] : old.filter((other) => other !== id))), []);
@@ -56,6 +66,7 @@ export function useUnsent() {
     const others = <T,>(old: Record<string, T>) => Object.fromEntries(Object.entries(old).filter(([place]) => !inChat(place)));
     setTexts(others);
     setNotes(others);
+    setPicks(others);
   }, [tried]);
 
   return {
@@ -63,6 +74,8 @@ export function useUnsent() {
     of: (place: string | null): string | undefined => texts[place ?? START],
     noteOf: (place: string): NoteDraft | undefined => notes[place],
     isSending: (id: string) => sending.includes(id),
+    picksOf: (chatId: string): Record<string, Pick> => picks[chatId] ?? {},
+    pickLine, forgetPicks,
     tried, write, move, drop, forgetChat, writeNote, dropNote, markSending,
   };
 }

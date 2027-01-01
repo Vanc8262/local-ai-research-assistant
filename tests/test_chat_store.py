@@ -976,6 +976,19 @@ def test_moving_a_chat_drops_its_draft(store):
         assert [d["chat_id"] for d in drafts(store)] == [neighbour]
 
 
+def test_waiting_drafts_are_the_ready_ones_of_a_project(store):
+    project, other = (store.create_project(name, "", "", [])["id"] for name in "PQ")
+    first, second, running, failed = (store.create_chat(project)["id"] for _ in range(4))
+    store.rename_chat(first, "Beds")
+    add_draft(store, first, project, lines='[{"id": "a"}, {"id": "b"}]')
+    add_draft(store, second, project)
+    add_draft(store, running, project, "running")
+    add_draft(store, failed, project, "failed")
+    add_draft(store, store.create_chat(other)["id"], other)
+    assert store.waiting_drafts(project) == [{"chat_id": first, "title": "Beds", "lines": 2},
+                                             {"chat_id": second, "title": "New chat", "lines": 0}]
+
+
 def test_a_running_draft_is_failed_at_the_next_start(path):
     store = Store(path)
     project = store.create_project("P", "", "", [])["id"]
