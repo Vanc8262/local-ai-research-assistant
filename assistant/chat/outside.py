@@ -12,15 +12,16 @@ import os
 import re
 import time
 from collections import defaultdict
-from collections.abc import AsyncIterator, Mapping
+from collections.abc import AsyncIterator, Mapping, Sequence
 from contextlib import aclosing
 from dataclasses import dataclass, field
 from functools import partial
+from types import MappingProxyType
 from urllib.parse import quote
 
 import httpx
 
-from ..client import AsyncChatClient, ChatResult, Delta
+from ..client import UNSENDABLE, AsyncChatClient, ChatResult, Delta, once_connected
 from ..config import Tier
 from ..gateway import PrivacyError, stream
 from .secrets_scan import holds_key, secret_values
@@ -29,10 +30,13 @@ from .store import Store
 KEY_ENV = "GEMINI_API_KEY"
 GEMINI_HOST, GITHUB_HOST = "generativelanguage.googleapis.com", "api.github.com"
 GEMINI_URL = f"https://{GEMINI_HOST}/v1beta/openai"
+GITHUB_URL = f"https://{GITHUB_HOST}"
 GEMINI_S = 300.0        # how long Google may be silent: with Think it says nothing until it has thought
 GITHUB_S = 10.0         # for all of one question about a repo
 PUBLIC_S = 300.0        # how long GitHub's answer is kept
 NOT_PUBLIC_S = 60.0     # and when it is not surely public
+BRANCH_CHARS = 250      # the longest name that git can keep is about this long
+ROLES = ("system", "user", "assistant")
 REPO_NAME = re.compile(r"(?!\.{1,2}$)[A-Za-z0-9._-]{1,100}")      # nothing that could lead to another address
 
 # httpx logs each address it asks for, and GitHub's holds the name of the repo.
@@ -65,8 +69,12 @@ class Part:
     content: str = field(repr=False)
     mark: str
 
+    def __post_init__(self) -> None:
+        if self.role not in ROLES:
+            raise ValueError("a part of a request needs a role that is known")      # not which: it could be a text
 
-class Blocked(RuntimeError):
+
+class Blocked(PrivacyError):
     """It may not leave the PC, and nothing was sent. The text is just the code: private_project, private_chat,
     held_back, key_found or no_key."""
 
@@ -86,10 +94,11 @@ class Outside:
         usable = key.isascii() and key.isprintable() and " " not in key and key != ""
         self._gemini = AsyncChatClient(GEMINI_URL, key, GEMINI_S, gemini_transport) if usable else None
         # No sign-in, so GitHub answers what anybody may see. trust_env off: no proxy, and no password from .netrc.
-        self._github = httpx.AsyncClient(base_url=f"https://{GITHUB_HOST}", transport=github_transport,
+        self._github = httpx.AsyncClient(base_url=GITHUB_URL, transport=github_transport,
                                          timeout=GITHUB_S, follow_redirects=False, trust_env=False,
                                          headers={"Accept": "application/vnd.github+json"})
-        self._trees: dict[tuple[str, str], tuple[float, dict[str, str] | None]] = {}    # repo -> until when, and what
+        # repo -> until when it is kept, and its files
+        self._trees: dict[tuple[str, str], tuple[float, Mapping[str, str] | None]] = {}
         self._asking: defaultdict[tuple[str, str], asyncio.Lock] = defaultdict(asyncio.Lock)
 
     async def close(self) -> None:
@@ -109,12 +118,17 @@ class Outside:
 
     def check(self, chat_id: str, parts: list[Part]) -> None:
         """Blocked unless all of this may go to Google now. To refuse a question early: stream() checks again."""
-        chat = self.store.chat_row(chat_id)
-        self._check_project(chat["project_id"] if chat else None)
-        if chat["privacy"] != "public":
-            raise Blocked("private_chat")
+        self._check_open(chat_id, parts)
+        self._check_keys(parts)
+
+    def _check_open(self, chat_id: str, parts: Sequence[Part]) -> None:
+        """What can change at any moment, and is quick to look up."""
+        self._check_chat(chat_id)
         if not parts or any(part.mark != "cloud" for part in parts):
             raise Blocked("held_back")
+
+    def _check_keys(self, parts: Sequence[Part]) -> None:
+        """What cannot change, and takes a while for a long chat."""
         if any(holds_key(part.content, self._secrets) for part in parts):
             raise Blocked("key_found")
         if not self.ready:
@@ -126,21 +140,27 @@ class Outside:
         a model that is not offered. The caller ends it when the project or the chat becomes private meanwhile."""
         model = CLOUD_MODELS[model_id]
         log_call = partial(self.store.log_call, message_id=message_id)
-        # No await from here to the start of the request, so nothing can change in between.
+        parts = tuple(messages)         # what is scanned is what is sent
         try:
-            self.check(chat_id, messages)
+            self._check_open(chat_id, parts)
+            await asyncio.to_thread(self._check_keys, parts)
+            # No await from here to the start of the request, so nothing can change in between.
+            self._check_open(chat_id, parts)
         except Blocked:
             log_call(model=model.id, destination=GEMINI_HOST, outcome="blocked")
             raise
         tier = Tier(name="gemini", kind="cloud", base_url=GEMINI_URL, model=model.id, api_key_env=KEY_ENV)
         try:
             async with aclosing(stream(self._gemini, tier,
-                                       [{"role": part.role, "content": part.content} for part in messages],
-                                       marks=[part.mark for part in messages], max_tokens=max_tokens,
+                                       [{"role": part.role, "content": part.content} for part in parts],
+                                       marks=[part.mark for part in parts], max_tokens=max_tokens,
                                        extra_body=model.think if think else model.plain, result=result,
-                                       log_call=log_call)) as deltas:
+                                       log_call=log_call,
+                                       before_send=partial(self._check_chat, chat_id))) as deltas:
                 async for delta in deltas:
                     yield delta
+        except Blocked:                 # while it was connecting
+            raise
         except PrivacyError:            # the gateway's own check, which has logged it
             raise Blocked("held_back") from None
 
@@ -163,13 +183,15 @@ class Outside:
             return f"{label} is not offered by Google any more."
         if status and status >= 500:
             return f"{label} is busy. Try again later, or pick another model."
+        if error == UNSENDABLE:
+            return "The text holds a character that cannot be sent."
         if error in ("ConnectError", "ConnectTimeout"):
             return "Google could not be reached. Check the internet connection."
         return f"{label} did not finish its answer. Try again, or pick another model."
 
     # -- GitHub --------------------------------------------------------------------
 
-    async def repo_tree(self, project_id: str, owner: str, name: str) -> dict[str, str] | None:
+    async def repo_tree(self, project_id: str, owner: str, name: str) -> Mapping[str, str] | None:
         """Path to blob sha of all files on the repo's default branch, or None when it is not surely public.
         Blocked for a private project: then GitHub is not even asked."""
         repo = owner.lower(), name.lower()
@@ -189,14 +211,18 @@ class Outside:
             self._trees[repo] = asked + (NOT_PUBLIC_S if tree is None else PUBLIC_S), tree
             return tree
 
-    async def _ask_for_tree(self, project_id: str, address: str) -> dict[str, str] | None:
+    async def _ask_for_tree(self, project_id: str, address: str) -> Mapping[str, str] | None:
         about = await self._ask_github(project_id, address)
         if about.get("private") is not False or about.get("visibility") != "public":
             return None
         branch = about.get("default_branch")
-        if not isinstance(branch, str) or not branch:
+        if not isinstance(branch, str) or not 0 < len(branch) <= BRANCH_CHARS or branch in (".", ".."):
             return None
-        found = await self._ask_github(project_id, f"{address}/git/trees/{quote(branch, safe='')}?recursive=1")
+        try:
+            branch = quote(branch, safe="")
+        except UnicodeEncodeError:
+            return None
+        found = await self._ask_github(project_id, f"{address}/git/trees/{branch}?recursive=1")
         rows = found.get("tree")
         if found.get("truncated") is not False or not isinstance(rows, list):
             return None
@@ -204,21 +230,27 @@ class Outside:
             tree = {row["path"]: row["sha"] for row in rows if row["type"] == "blob"}
         except (KeyError, TypeError):
             return None
-        return tree if all(isinstance(text, str) for row in tree.items() for text in row) else None
+        if not all(isinstance(text, str) for row in tree.items() for text in row):
+            return None
+        return MappingProxyType(tree)           # read-only: every project gets this same one
 
     async def _ask_github(self, project_id: str, address: str) -> dict:
         """GitHub's answer, or {} for anything but a plain yes. Each request is checked and logged by itself: the
         project can become private between two."""
-        self._check_github(project_id)
         outcome, started = "stopped", time.perf_counter()
+        check = partial(self._check_project, project_id)
         try:
+            check()
             try:
-                answer = await self._github.get(address)
+                answer = await self._github.get(address, extensions=once_connected(check))
                 data = answer.json() if answer.status_code == 200 else None
             except (httpx.HTTPError, ValueError, RecursionError):
                 data = None
             outcome = "ok" if isinstance(data, dict) else "error"
             return data if isinstance(data, dict) else {}
+        except Blocked:
+            outcome = "blocked"
+            raise
         finally:
             self.store.log_call(destination=GITHUB_HOST, outcome=outcome, seconds=time.perf_counter() - started)
 
@@ -228,6 +260,12 @@ class Outside:
         except Blocked:
             self.store.log_call(destination=GITHUB_HOST, outcome="blocked")
             raise
+
+    def _check_chat(self, chat_id: str) -> None:
+        chat = self.store.chat_row(chat_id)
+        self._check_project(chat["project_id"] if chat else None)
+        if chat["privacy"] != "public":
+            raise Blocked("private_chat")
 
     def _check_project(self, project_id: str | None) -> None:
         project = self.store.project(project_id) if project_id else None

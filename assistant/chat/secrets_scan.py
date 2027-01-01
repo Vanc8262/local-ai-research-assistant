@@ -7,33 +7,40 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Iterable, Mapping
+from collections.abc import Iterable, Iterator, Mapping
 
 ENV_NAMES = ("KEY", "TOKEN", "SECRET", "PASSWORD")
 ENV_CHARS = 12          # a shorter value is found in ordinary text too
 VALUE_CHARS = 128       # how much of a value is looked at
+STEP = 65_536           # a long text is searched in pieces, because a search lets no other thread run until it ends
+OVERLAP = 512           # more than any pattern can match, so that a key at the end of a piece is found whole
 
 # Not inside a longer word, but also right after a line break written out as \n, or after %3D in an address.
 _START = r"(?:(?<![A-Za-z0-9])|(?<=\\[nrt])|(?<=%[0-9A-Fa-f]{2}))"
 _KNOWN = re.compile(_START + "(?:" + "|".join((
     r"(?:AKIA|ASIA)[A-Z0-9]{16}",                                       # AWS
     r"gh[opsur]_[A-Za-z0-9]{36}", r"github_pat_[A-Za-z0-9_]{22}",       # GitHub
-    r"AIza[\w-]{35}", r"AQ\.[\w-]{30}", r"GOCSPX-[\w-]{28}",            # Google
+    r"glpat-[\w-]{20}", r"npm_[A-Za-z0-9]{36}",                         # GitLab, npm
+    r"AIza[\w-]{35}", r"AQ\.[\w-]{30}", r"GOCSPX-[\w-]{28}", r"ya29\.[\w-]{20}",       # Google
     r"xox[a-z]-[A-Za-z0-9-]{10}", r"xapp-[0-9]-[A-Za-z0-9-]{10}",       # Slack
     r"[rs]k_(?:live|test)_[A-Za-z0-9]{16}", r"whsec_[A-Za-z0-9+/]{24}",     # Stripe
     r"hf_[A-Za-z0-9]{30}",                                              # Hugging Face
     r"tvly-[\w-]{16}",                                                  # Tavily
 )) + ")", re.ASCII)
+_JWT = re.compile(r"(?<=[\w-]{12})\.eyJ[\w-]{8}", re.ASCII)       # from its second part: the first can be long
 _PRIVATE_KEY = re.compile(r"-----BEGIN [A-Z0-9 ]{0,40}PRIVATE KEY")
 # OpenAI and Anthropic. Words with hyphens can look like it, so one of these needs a digit too.
 _SK = re.compile(_START + r"sk-[\w-]{20,200}", re.ASCII)
+_HEADER = re.compile(_START + r"(?:bearer|basic)[ \t]{1,4}(?P<value>[\w+/=.~-]{20,200})", re.ASCII | re.IGNORECASE)
+_ADDRESS = re.compile(r"(?<=[A-Za-z0-9+.-])://[^\s:@/]{0,100}:(?P<value>[^\s@/{}<>$]{1,200})@")
 
 # The name of a secret and what sets it, up to where the value starts.
 _NAMED = re.compile(
-    r"(?:passw(?:or)?d|pwd|secret|token(?!iz)|(?:api|access|private|secret)[_-]?key)(?P<rest>[\w-]{0,30}+)"
-    r"(?:\\?[\"'`])?\]?\??[ \t]{0,20}+"
+    r"(?:passw(?:or)?d|pass[ _-]?phrase|pwd|secret|token(?!iz)"
+    r"|(?:api|access|private|secret|account|encryption)[ _-]?key)(?P<rest>[\w-]{0,30}+)"
+    r"(?:\\?[\"'`]|\*{1,3})?\]?\??[ \t]{0,20}+"
     r"(?::[ \t]{0,4}[\w.|\[\], ]{1,40} = ?|=>|:=|={1,3}|:)"             # the first is Python's `name: type = `
-    r"(?P<space>[ \t]{0,20}+)(?:[bfru]{0,2}\\?(?P<quote>[\"'`]))?", re.IGNORECASE)
+    r"(?:\*{1,3}|_{1,3}(?=[ \t]))?(?P<space>[ \t]{0,20}+)\*{0,3}(?:[bfru]{0,2}\\?(?P<quote>[\"'`]))?", re.IGNORECASE)
 # token_url, api_key_env: where the secret is, not the secret
 _ELSEWHERE = re.compile(r"(?:url|uri|endpoint|file|path|dir|env|name|var)$", re.IGNORECASE)
 _QUOTED = {quote: re.compile(rf"[^\s{quote}]{{16,{VALUE_CHARS}}}") for quote in "\"'`"}
@@ -57,10 +64,20 @@ _OF_THIS_APP = secret_values(os.environ)        # once, at the start
 def holds_key(text: str, also: Iterable[str] = ()) -> bool:
     """Whether a key or a password is in the text, or one of the values in `also`."""
     return (any(value in text for value in (*_OF_THIS_APP, *also))
-            or _PRIVATE_KEY.search(text) is not None
-            or _KNOWN.search(text) is not None
-            or any(_DIGIT.search(found[0]) for found in _SK.finditer(text))
-            or any(_sets_secret(text, found) for found in _NAMED.finditer(text)))
+            or any(True for pattern in (_PRIVATE_KEY, _KNOWN, _JWT) for _ in _all(pattern, text))
+            or any(_DIGIT.search(found[0]) for found in _all(_SK, text))
+            or any(_DIGIT.search(found["value"]) and not _PLACEHOLDER.match(found["value"])
+                   for found in _all(_HEADER, text))
+            or any(_DIGIT.search(found["value"]) and _LETTER.search(found["value"]) for found in _all(_ADDRESS, text))
+            or any(_sets_secret(text, found) for found in _all(_NAMED, text)))
+
+
+def _all(pattern: re.Pattern, text: str) -> Iterator[re.Match]:
+    """What finditer gives, piece by piece. What starts in the overlap is left to the next piece."""
+    for start in range(0, len(text), STEP):
+        for found in pattern.finditer(text, start, start + STEP + OVERLAP):
+            if found.start() < start + STEP:
+                yield found
 
 
 def _sets_secret(text: str, named: re.Match) -> bool:

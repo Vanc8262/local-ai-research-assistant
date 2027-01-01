@@ -91,11 +91,13 @@ class Gateway:
 
 async def stream(client: AsyncChatClient, tier: Tier, messages: list[dict], *, marks: list[str],
                  max_tokens: int, extra_body: dict, result: ChatResult,
-                 log_call: Callable[..., None]) -> AsyncIterator[Delta]:
+                 log_call: Callable[..., None], before_send: Callable[[], None] | None = None
+                 ) -> AsyncIterator[Delta]:
     """Stream one reply from a tier and log the call, never its text.
 
     `marks` says where the content in `messages` may go. A tier that leaves this PC needs all of them
-    to be "cloud"; anything else, including none, counts as private.
+    to be "cloud"; anything else, including none, counts as private. `before_send` runs once connected, right
+    before the first byte, and raises PrivacyError if the request may not go after all.
     """
     outcome = "stopped"           # what stays if the caller closes or cancels before the end
     try:
@@ -105,11 +107,12 @@ async def stream(client: AsyncChatClient, tier: Tier, messages: list[dict], *, m
         try:
             # aclosing: closing this generator must close the response now, not when it is collected.
             async with aclosing(client.stream(tier.model, messages, max_tokens=max_tokens,
-                                              extra_body=extra_body, result=result)) as deltas:
+                                              extra_body=extra_body, result=result,
+                                              before_send=before_send)) as deltas:
                 async for delta in deltas:
                     yield delta
-        except Exception:
-            outcome = "error"
+        except Exception as exc:
+            outcome = "blocked" if isinstance(exc, PrivacyError) else "error"
             raise
         outcome = "error" if result.error else "ok"
     finally:

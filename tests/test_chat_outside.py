@@ -2,6 +2,8 @@
 import asyncio
 import json
 import logging
+import threading
+from contextlib import asynccontextmanager
 
 import anyio
 import httpx
@@ -174,6 +176,126 @@ async def test_an_unknown_model_is_not_asked(store, chat):
     await outside.close()
 
 
+async def test_the_scan_leaves_the_app_free_and_all_else_is_checked_after_it(store, project, chat, monkeypatch):
+    google, threads, parts = Site(says()), [], list(ASKED)
+    outside = Outside(store, {"GEMINI_API_KEY": KEY}, google.transport)
+    loop = asyncio.get_running_loop()
+
+    def scan(text, also):
+        threads.append(threading.current_thread())
+        if meanwhile:
+            asyncio.run_coroutine_threadsafe(meanwhile(), loop).result(2)
+        return False
+
+    async def add():
+        parts.append(Part("user", "not scanned", "cloud"))
+
+    async def turn_private():
+        store.set_project_privacy(project, False)
+
+    monkeypatch.setattr(door, "holds_key", scan)
+    meanwhile = add
+    await ask(outside, chat, parts)
+    assert threading.main_thread() not in threads and "not scanned" not in google.seen[0].content.decode()
+    meanwhile = turn_private
+    with pytest.raises(Blocked, match="^private_project$"):
+        await ask(outside, chat)
+    assert len(google.seen) == 1 and [outcome for *_, outcome in calls(store)] == ["ok", "blocked"]
+    await outside.close()
+
+
+@pytest.mark.parametrize("role", ["tool", "", None, MARKER, ["user"]])
+async def test_a_part_has_one_of_three_roles(role):
+    with pytest.raises(ValueError) as wrong:
+        Part(role, "x", "cloud")
+    assert MARKER not in str(wrong.value)
+
+
+async def test_a_text_that_cannot_be_sent(store, chat):
+    google = Site(says())
+    outside = Outside(store, {"GEMINI_API_KEY": KEY}, google.transport)
+    result = await ask(outside, chat, [Part("user", MARKER + "\ud800", "cloud")])
+    assert google.seen == [] and outside.trouble(result, LITE) == "The text holds a character that cannot be sent."
+    await outside.close()
+
+
+@asynccontextmanager
+async def real_server(monkeypatch, body, on_connect):
+    """A server on this PC in place of Google and GitHub. `on_connect` runs when the connection is just up."""
+    from httpcore._backends.auto import AutoBackend
+
+    received, over = bytearray(), asyncio.Event()
+
+    async def serve(reader, writer):
+        while part := await reader.read(65_536):
+            received.extend(part)
+            if b"\r\n\r\n" in received and not writer.is_closing():
+                writer.write(b"HTTP/1.1 200 OK\r\nconnection: close\r\ncontent-length: %d\r\n\r\n" % len(body) + body)
+                break
+        await writer.drain()
+        writer.close()
+        over.set()
+
+    connect = AutoBackend.connect_tcp
+
+    async def connect_tcp(*args, **kwargs):
+        connection = await connect(*args, **kwargs)
+        on_connect()
+        return connection
+
+    server = await asyncio.start_server(serve, "127.0.0.1", 0)
+    address = f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}"
+    monkeypatch.setattr(AutoBackend, "connect_tcp", connect_tcp)
+    monkeypatch.setattr(door, "GEMINI_URL", address)
+    monkeypatch.setattr(door, "GITHUB_URL", address)
+    try:
+        yield received, over
+    finally:
+        server.close()
+
+
+@pytest.mark.parametrize("change, code", [(None, None), (private_project, "private_project"),
+                                          (private_chat, "private_chat"), (moved_out, "private_project")])
+async def test_what_changes_while_connecting_to_google(store, project, chat, monkeypatch, change, code):
+    def on_connect():
+        if change:
+            change(store, project, chat)
+
+    async with real_server(monkeypatch, fake_model.sse({"content": "ok"}), on_connect) as (received, over):
+        outside = Outside(store, {"GEMINI_API_KEY": KEY})
+        with anyio.fail_after(5):
+            if change:
+                with pytest.raises(Blocked, match=f"^{code}$"):
+                    await ask(outside, chat)
+            else:
+                assert (await ask(outside, chat)).content == "ok"
+            await over.wait()
+        assert bool(received) is (change is None)
+        assert [outcome for *_, outcome in calls(store)] == ["blocked" if change else "ok"]
+        assert store.sent_out("m1") == (0 if change else 1)
+        await outside.close()
+
+
+@pytest.mark.parametrize("turns_private", [False, True])
+async def test_what_changes_while_connecting_to_github(store, project, monkeypatch, turns_private):
+    def on_connect():
+        if turns_private:
+            store.set_project_privacy(project, False)
+
+    async with real_server(monkeypatch, b"{}", on_connect) as (received, over):
+        outside = Outside(store, {})
+        with anyio.fail_after(5):
+            if turns_private:
+                with pytest.raises(Blocked, match="^private_project$"):
+                    await outside.repo_tree(project, "somebody", "repo")
+            else:
+                assert await outside.repo_tree(project, "somebody", "repo") is None
+            await over.wait()
+        assert bool(received) is not turns_private
+        assert calls(store) == [(None, GITHUB_HOST, "blocked" if turns_private else "ok")]
+        await outside.close()
+
+
 async def test_closing_the_stream_ends_the_request(store, chat):
     class Stalled(httpx.AsyncByteStream):
         closed = False
@@ -250,7 +372,7 @@ TREE = {"truncated": False, "tree": [{"path": "a.md", "type": "blob", "sha": "1"
 
 
 def answers(*bodies):
-    return [httpx.Response(200, json=body) for body in bodies]
+    return [httpx.Response(200, text=json.dumps(body)) for body in bodies]
 
 
 def without(row, name):
@@ -261,6 +383,8 @@ async def test_the_files_of_a_public_repo(store, project):
     github = Site(*answers({**ABOUT, "default_branch": "work/new"}, TREE))
     outside = Outside(store, {"GEMINI_API_KEY": KEY, "GITHUB_TOKEN": KEY}, github_transport=github.transport)
     assert await outside.repo_tree(project, "Somebody", "a.repo") == {"a.md": "1", "b/c.py": "3"}
+    with pytest.raises(TypeError):          # every project gets this same one
+        (await outside.repo_tree(project, "somebody", "a.repo"))["secret.txt"] = "5"
     assert [str(request.url) for request in github.seen] == [
         "https://api.github.com/repos/Somebody/a.repo",
         "https://api.github.com/repos/Somebody/a.repo/git/trees/work%2Fnew?recursive=1"]
@@ -280,6 +404,7 @@ async def test_the_files_of_a_public_repo(store, project):
     [httpx.Response(404, json=ABOUT)], [httpx.Response(200, text="<html>")],
     [httpx.Response(301, headers={"location": "https://api.github.com/repositories/1"}, json=ABOUT)],
     [httpx.Response(403, json={"message": "API rate limit exceeded"})], [httpx.Response(429)],
+    *(answers({**ABOUT, "default_branch": name}, TREE) for name in (".", "..", "x" * 256, "\ud800", 5)),
     [*answers(ABOUT), httpx.Response(404)], [httpx.ConnectError("x")], [httpx.ReadTimeout("x")],
 ])
 async def test_not_surely_public_is_none(store, project, replies):

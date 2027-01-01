@@ -10,7 +10,7 @@ import asyncio
 import json
 import re
 import time
-from collections.abc import AsyncIterator
+from collections.abc import AsyncIterator, Callable
 from dataclasses import dataclass, field
 
 import httpx
@@ -21,6 +21,7 @@ ERROR_BODY = 65_536           # bytes of a 429's body that are looked at
 ERROR_BODY_S = 5.0            # and how long it may take to arrive
 # The name of the limit, in Google's words. A quote inside a text is written \", so a question cannot pass for it.
 QUOTA_RE = re.compile(rb'"quotaId"\s{0,9}:\s{0,9}"[\w-]{0,200}?Per(Minute|Day)')
+UNSENDABLE = "the text holds a character that cannot be sent"
 REPEAT_PROBE_CHARS = 200      # a repeat of this much text at the end counts as a loop
 
 
@@ -339,6 +340,16 @@ async def _lines(resp: httpx.Response) -> AsyncIterator[str]:
         yield held.removesuffix("\r")
 
 
+def once_connected(check: Callable[[], None]) -> dict:
+    """What a request takes as `extensions` to run `check` when its connection is up and nothing of it has been sent.
+    What `check` raises ends the request and comes through as it is."""
+    async def trace(event: str, info: dict) -> None:
+        if event.endswith(".send_request_headers.started"):         # http11 or http2
+            check()
+
+    return {"trace": trace}
+
+
 async def _limit(resp: httpx.Response) -> str:
     """Which limit a 429 is about. The longer one if it names both, and none if its body does not arrive well."""
     body = b""
@@ -402,8 +413,9 @@ class AsyncChatClient:
         await self.http.aclose()
 
     async def stream(self, model: str, messages: list[dict], *, max_tokens: int, extra_body: dict,
-                     result: ChatResult) -> AsyncIterator[Delta]:
-        """Yield the reply as it arrives and fill `result`. Errors go to result.error, without server text."""
+                     result: ChatResult, before_send: Callable[[], None] | None = None) -> AsyncIterator[Delta]:
+        """Yield the reply as it arrives and fill `result`. Errors go to result.error, without server text.
+        `before_send` runs once connected, which can take seconds, and can still stop the request by raising."""
         body = {"model": model, "messages": messages, "max_tokens": max_tokens,
                 "stream": True, "stream_options": {"include_usage": True}, **extra_body}
         think = _ThinkSplitter()
@@ -417,9 +429,11 @@ class AsyncChatClient:
 
         started = time.perf_counter()
         done = False
+        extensions = once_connected(before_send) if before_send else None
         try:
             try:
-                async with self.http.stream("POST", f"{self.base_url}/chat/completions", json=body) as resp:
+                async with self.http.stream("POST", f"{self.base_url}/chat/completions", json=body,
+                                            extensions=extensions) as resp:
                     if resp.status_code >= 300:
                         result.error = f"HTTP {resp.status_code}"      # never the body: it can quote the prompt
                         if resp.status_code == 429:
@@ -454,6 +468,8 @@ class AsyncChatClient:
                             result.error = "the connection closed early"
             except httpx.HTTPError as exc:
                 result.error = type(exc).__name__
+            except UnicodeEncodeError:          # half of a surrogate pair. The error holds the whole request
+                result.error = UNSENDABLE
             delta = take(*think.flush())
             if delta.text or delta.reasoning:
                 yield delta

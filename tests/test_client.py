@@ -6,7 +6,7 @@ import httpx
 import pytest
 
 import fake_model
-from assistant.client import AsyncChatClient, ChatClient, ChatResult, Delta, assistant_message
+from assistant.client import UNSENDABLE, AsyncChatClient, ChatClient, ChatResult, Delta, assistant_message
 
 
 def client_for(handler):
@@ -406,3 +406,15 @@ async def test_a_429_whose_body_breaks_off_or_never_ends_is_still_a_429(monkeypa
         with anyio.fail_after(2):
             _, result = await streamed(lambda r: httpx.Response(429, stream=body))
         assert (result.error, result.limit) == ("HTTP 429", "")
+
+
+@pytest.mark.anyio
+async def test_a_text_that_cannot_be_sent_is_a_plain_error():
+    seen = []
+    client = AsyncChatClient("http://test/v1", transport=httpx.MockTransport(seen.append))
+    result = ChatResult()
+    async for _ in client.stream("m", [{"role": "user", "content": "zebrafinch \ud800"}], max_tokens=5, extra_body={},
+                                 result=result):
+        pass
+    await client.close()
+    assert result.error == UNSENDABLE and seen == [] and "zebrafinch" not in repr(result)

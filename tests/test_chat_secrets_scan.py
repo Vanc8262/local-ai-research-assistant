@@ -35,6 +35,14 @@ KEYS = {
     "stripe webhook": "whsec_" + MIXED[:32],
     "hugging face": "hf_" + MIXED[:34],
     "tavily": "tvly-dev-" + MIXED[:32],
+    "gitlab": "glpat-" + MIXED[:20],
+    "npm": "npm_" + MIXED[:36],
+    "google access": "ya29." + MIXED[:40],
+    "jwt": "eyJ" + MIXED[:30] + ".eyJ" + MIXED[:40] + "." + MIXED[:43],
+    "bearer": "Bearer " + MIXED[:20],
+    "basic": "authorization: basic " + MIXED[:22] + "==",
+    "address": "postgres://me:" + "p4ss@db.example/x",
+    "address without a name": "redis://:" + "p4ss@db.example",
 }
 
 NEAR_MISSES = {
@@ -52,6 +60,18 @@ NEAR_MISSES = {
     "stripe, short": "sk_live_" + MIXED[:8],
     "hugging face, a function": "hf_" + "hub_download_with_retries_and_more",
     "tavily, short": "tvly-" + MIXED[:6],
+    "gitlab, short": "glpat-" + MIXED[:10],
+    "npm, a variable": "npm_" + "config_registry_of_this_project_here",
+    "google access, short": "ya29." + MIXED[:8],
+    "jwt, a part": "eyJ" + MIXED[:30] + "." + MIXED[:40],
+    "bearer, short": "Bearer " + MIXED[:19],
+    "bearer, words": "Bearer " + "authentication-is-needed-here",
+    "bearer, filled in": "Bearer {" + MIXED[:30] + "}",
+    "bearer, a placeholder": "Bearer your-key-number-1-goes-here",
+    "address, letters only": "postgres://me:" + "pass@db.example/x",
+    "address, filled in": "postgres://me:{pass" + "1}@db.example", "address, angled": "postgres://me:<pass" + "1>@db",
+    "address, a variable": "postgres://me:$PASS" + "1@db.example",
+    "address, a port": "http://127.0.0.1:8080/v1/a@b2",
 }
 
 
@@ -81,6 +101,9 @@ VALUE = "k3y" + "Zq81" * 4
     f"AWS_SECRET_ACCESS_KEY={VALUE}/+{VALUE}", f"private_key = {VALUE}", f"token: {VALUE}{VALUE}=",
     f'token = b"{VALUE}"', f"https://x.example/?token={VALUE}&id=xxxx", f'secrets = ["x"]\nsecret="{VALUE}"',
     f'{WORD} = "' + VALUE + "$" * 300 + '"',
+    f"API key: {VALUE}", f"**{WORD.title()}:** {VALUE}", f"**API key**: {VALUE}", f"__API key:__ {VALUE}",
+    f"`{WORD}`: `{VALUE}`", f"*Access key*: **{VALUE}**", f"- **Secret key** = {VALUE}", f"AccountKey={VALUE};x=1",
+    f'encryption_key="{VALUE}"', f"passphrase={VALUE}", f"Pass phrase: {VALUE}",
     f"{WORD.upper()}=super_secret_pass_123\n", f"{WORD} = SuperSecretPass123",
 ])
 def test_a_secret_name_set_to_a_literal_is_found(text):
@@ -130,6 +153,8 @@ def test_this_repo_holds_no_match():
     "a", " ", "-", "sk-", "sk-a", "AKIA", "AIza", "ghp_", "xoxb-", "token", "token=", "token = ", "token:a ", "token: ",
     "token" + " " * 19, "token=a_", "token=a1_", "token=a.b1", 'token="', 'token="a', 'token="{', 'token="<', "token-",
     "api_key_", BEGIN, BEGIN + "A ", "\\n", "%3D", 'token="a1{', "token=xxxx1", "secret=your-1", "pass" + "word_" * 7,
+    "a://", "a://b:", "a://b:c1", "://:", "://:a1{@", "Bearer ", "Bearer a", "eyJ", "eyJ-", "eyJaaaaaaaaaaaaaaaa.",
+    "**", "api key", "api key**", "api key: **", "token: ** ", "token: a = ",
     "token=" + "ab_1." * 30 + "(", 'token="' + "a1 " * 20, "é", "A1",
 ])
 def test_long_text_is_quick(piece):
@@ -137,3 +162,17 @@ def test_long_text_is_quick(piece):
     started = time.perf_counter()
     holds_key(text)
     assert time.perf_counter() - started < 0.9      # a pattern that runs away takes minutes
+
+
+@pytest.mark.parametrize("text", [f'{WORD} = "{VALUE}"', "sk-" + MIXED[:40], KEYS["jwt"], KEYS["address"]])
+def test_a_key_is_found_wherever_the_pieces_of_a_long_text_end(text, monkeypatch):
+    monkeypatch.setattr(secrets_scan, "STEP", 50)
+    assert all(holds_key("." * before + " " + text + " " + "." * 120) for before in range(60))
+    monkeypatch.undo()
+    assert all(holds_key("." * (secrets_scan.STEP - back) + " " + text) for back in range(0, 80, 7))
+
+
+def test_the_end_of_a_piece_does_not_make_a_key(monkeypatch):
+    monkeypatch.setattr(secrets_scan, "STEP", 7)
+    for text in ("a task-" + MIXED[:30], 'token: SomeKindOfToken2 = "x"', 'tokenizer = "google/gemma-4-e4b-it"'):
+        assert not any(holds_key(" " * before + text) for before in range(8))
