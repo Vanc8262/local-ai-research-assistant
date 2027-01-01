@@ -14,6 +14,7 @@ type Props = {
   projectId: string;
   name: string; // of the project
   revision: number | undefined; // of the status, undefined while the app cannot be reached
+  onChanged: () => void; // the status is out of date
   onOpenMessage: (chatId: string, messageId: string) => void;
   onOpenChat: (chatId: string) => void;
   listDrafts: boolean; // "Catch me up" lists the drafts that wait, when it is shown
@@ -32,8 +33,10 @@ type Edit = {
   refused: boolean;
 };
 
-const waiting = (lines: number, title: string) => (lines === 0 ? `A draft with no lines waits in ${title}.`
-  : `${number(lines, "drafted line")} ${lines === 1 ? "waits" : "wait"} in ${title}.`);
+const ended = (title: string) => (title.endsWith("…") ? title : `${title}.`); // a long title was cut
+
+const waiting = (lines: number, title: string) => (lines === 0 ? `A draft with no lines waits in ${ended(title)}`
+  : `${number(lines, "drafted line")} ${lines === 1 ? "waits" : "wait"} in ${ended(title)}`);
 
 const about = (line: NoteLine) => `${dayOf(line.at)} · ${whoOf(line)}`;
 
@@ -49,7 +52,7 @@ function markdown(name: string, lines: NoteLine[]): string {
 }
 
 /** On a project's start screen: its notes page, and what can be done with it. */
-export function Notes({ projectId, name, revision, onOpenMessage, onOpenChat, listDrafts }: Props) {
+export function Notes({ projectId, name, revision, onChanged, onOpenMessage, onOpenChat, listDrafts }: Props) {
   const { page, problem, add, change, remove, restore, forgetProblem } = useNotes(projectId, revision);
   const [adding, setAdding] = useState<Adding | null>(null);
   const [edit, setEdit] = useState<Edit | null>(null);
@@ -115,7 +118,10 @@ export function Notes({ projectId, name, revision, onOpenMessage, onOpenChat, li
     if (!done) {
       setRefusedBy(key);
       setEdit((old) => (old?.key === key ? { ...old, refused: true } : old));
-    } else if (current.current === key) close();
+      return;
+    }
+    onChanged();
+    if (current.current === key) close();
   }
 
   const saveNew = () => save(adding!.key, () => add({ heading: adding!.heading, text: adding!.text, message_id: null, quote: "" }));
@@ -128,12 +134,14 @@ export function Notes({ projectId, name, revision, onOpenMessage, onOpenChat, li
   async function removeLine(id: string) {
     setRemoved("");
     if (!await remove(id)) return setRefusedBy(null);
+    onChanged();
     setRemoved("Line removed.");
     section.current?.focus(); // the button went with the line
   }
 
   async function bringBack(version: number) {
     if (!await restore(version)) return setRefusedBy(null);
+    onChanged();
     setVersions(false);
     toFocus.current = () => versionsButton.current;
   }

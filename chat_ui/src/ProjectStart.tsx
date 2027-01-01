@@ -63,8 +63,8 @@ export function ProjectStart({ id, status, offline, model, reason, asking, onCha
           model={model} reason={reason} asking={asking} onChanged={onChanged} onOpenMessage={onOpenMessage} onOpenChat={onOpenChat} />
       )}
       {!catchUp.found && catchUp.problem && revision !== undefined && <p className="problem" role="alert">{catchUp.problem}</p>}
-      <Notes projectId={id} name={project.name} revision={revision} onOpenMessage={onOpenMessage} onOpenChat={onOpenChat}
-        listDrafts={catchUp.found ? !catchUp.found.chat : catchUp.problem !== null} />
+      <Notes projectId={id} name={project.name} revision={revision} onChanged={onChanged}
+        onOpenMessage={onOpenMessage} onOpenChat={onOpenChat} listDrafts={catchUp.found ? !catchUp.found.chat : catchUp.problem !== null} />
       <ul className="file-list" aria-label="Folders and repos">
         {places.map((place) => <PlaceCard key={place.id} place={place} index={index} />)}
       </ul>

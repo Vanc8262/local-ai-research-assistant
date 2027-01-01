@@ -11,7 +11,8 @@ vi.mock("./api", async (original) => {
   const { ApiError, isConnection } = await original<typeof api>();
   return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), getChat: vi.fn(), listProjects: vi.fn(),
     getProject: vi.fn(), getNotes: vi.fn(), getDraft: vi.fn(), loadModel: vi.fn(), getCatchUp: vi.fn(), getChanges: vi.fn(),
-    startRecap: vi.fn(), stopRecap: vi.fn() };
+    startRecap: vi.fn(), stopRecap: vi.fn(), addNote: vi.fn(), changeNote: vi.fn(), removeNote: vi.fn(), restoreNotes: vi.fn(),
+    noteVersions: vi.fn(), noteVersion: vi.fn() };
 });
 
 let now: Status;
@@ -118,6 +119,53 @@ test("the notes' next steps and current state are listed as plain text", async (
   part().getByText("Buy **seeds**");
   part().getByRole("heading", { name: "Current state" });
   part().getByText("Beds are dug");
+});
+
+test("a line added, changed, removed or brought back in the notes shows here at once", async () => {
+  let number = 2;
+  const steps = (...texts: string[]) => {
+    const lines = texts.map((text) => noteLine(text, { heading: "steps", text }));
+    const page = notePage(lines, ++number);
+    held = catchUp({ steps: lines });
+    now = { ...now, revision: now.revision + 1 };
+    vi.mocked(api.getNotes).mockResolvedValue(page);
+    return page;
+  };
+  steps("Buy seeds");
+  vi.mocked(api.addNote).mockImplementation(async () => steps("Buy seeds", "Dig"));
+  vi.mocked(api.changeNote).mockImplementation(async () => steps("Buy seeds", "Dig late"));
+  vi.mocked(api.removeNote).mockImplementation(async () => steps("Dig late"));
+  vi.mocked(api.noteVersions).mockResolvedValue([{ number: 1, at: held.since!, count: 1 }]);
+  vi.mocked(api.noteVersion).mockResolvedValue(notePage([noteLine("Water")]));
+  vi.mocked(api.restoreNotes).mockImplementation(async () => steps("Water"));
+  await open(null);
+  const listed = () => part().getAllByRole("listitem").map(({ textContent }) => textContent);
+  const inNotes = (text: string, name: string) => within(within(screen.getByRole("region", { name: "Notes" }))
+    .getByText(text).closest("li")!).getByRole("button", { name });
+  const write = async (value: string) => {
+    fireEvent.change(screen.getByRole("textbox", { name: "Line" }), { target: { value } });
+    await press("Save");
+  };
+  expect(listed()).toEqual(["Buy seeds"]);
+  await press("Add a line");
+  await write("Dig");
+  expect(listed()).toEqual(["Buy seeds", "Dig"]);
+  await press(inNotes("Dig", "Edit"));
+  await write("Dig late");
+  expect(listed()).toEqual(["Buy seeds", "Dig late"]);
+  await press(inNotes("Buy seeds", "Remove"));
+  expect(listed()).toEqual(["Dig late"]);
+  await press("Earlier versions");
+  await press(within(screen.getByRole("list", { name: "Earlier versions" })).getByRole("button"));
+  await press("Bring this version back");
+  expect(listed()).toEqual(["Water"]);
+});
+
+test("a title that was cut gets no full stop after its mark", async () => {
+  held = catchUp({ drafts: [{ chat_id: "1", title: "All about the…", lines: 2 }, { chat_id: "2", title: "About a…", lines: 0 }] });
+  await open(null);
+  part().getByText("2 drafted lines wait in All about the…");
+  part().getByText("A draft with no lines waits in About a…");
 });
 
 test("without such lines there are no headings for them", async () => {
