@@ -183,7 +183,7 @@ export type DraftLine = {
   n: number; // of the message, from 1 on the drafted branch
   role: Message["role"];
   flags: ("model_said" | "order" | "hidden")[];
-  old: Pick<NoteLine, "id" | "text" | "by" | "said"> | null;
+  old: Pick<NoteLine, "id" | "text"> & Partial<Pick<NoteLine, "by" | "said">> | null; // an older draft has no "by"
 };
 
 /** A chat's draft of notes. `lines` and `silent` come once it is ready. */

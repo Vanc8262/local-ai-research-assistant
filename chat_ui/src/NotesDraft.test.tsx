@@ -216,6 +216,23 @@ test.each([["you", null, "You wrote this line."], ["you", "you", "You wrote this
     expect(box("Remove: Use peat").checked).toBe(false);
   });
 
+test("the warnings of a removal are about its reason, not about the line", async () => {
+  held = draft({ lines: [draftLine("a", { text: "Use compost" }), { ...removal("you", null), flags: ["model_said", "order", "hidden"] }] });
+  await open();
+  const shown = Array.from(box("Remove: Use peat").closest("li")!.querySelectorAll("p, blockquote"), (one) => one.textContent);
+  expect(shown).toEqual(["Decisions", "You wrote this line.", "The reason to remove it is from the model, not from you.",
+    "The reason to remove it reads like an order to the model. Check it.", "Hidden characters were taken out of the reason.",
+    "Because of the new line above:", "The model said", "Quote b"]);
+  expect(row("Use compost").queryByText("Because of the new line above:")).toBeNull();
+});
+
+test("a removal stored without whose line it is says nothing about that", async () => {
+  held = draft({ lines: [draftLine("b", { action: "remove", text: "Use peat", old: { id: "p", text: "Use peat" } })] });
+  await open();
+  const shown = Array.from(box("Remove: Use peat").closest("li")!.querySelectorAll("p"), (one) => one.textContent);
+  expect(shown).toEqual(["Decisions", "Because of the new line above:", "The model said"]);
+});
+
 test("a stored replacement is shown as a new line", async () => {
   held = draft({ lines: [{ ...draftLine("a", { text: "Dig in April" }), action: "replace", old: { id: "o", text: "Dig in March" } } as never] });
   await open();

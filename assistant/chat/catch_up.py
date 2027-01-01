@@ -31,8 +31,9 @@ SENTENCE_END = re.compile(
     r"|[。！？]\s*|\s*\n\s*", re.M)
 # A whole sentence that only says that there is no next step. The prompt asks to leave it out, and small models write it.
 NO_NEXT_STEP = re.compile(
-    r"(?:[-*•]\s+|\d[.)]\s+)?(?:there (?:is|are) no (?:next|further) steps?(?: (?:listed|given|mentioned))?"
-    r"|no (?:next|further) steps? (?:is|are) (?:listed|given|mentioned))(?: in (?:the|your) notes)?[.!]?\s*", re.I)
+    r"(?:[-*•]\s+|\d[.)]\s+)?(?:\*\*)?(?:there (?:is|are) no (?:next|further) steps?(?: (?:listed|given|mentioned))?"
+    r"|no (?:next|further) steps?(?: (?:is|are) (?:listed|given|mentioned))?)(?: in (?:the|your) notes)?"
+    r"(?:\*\*)?[.!]?(?:\*\*)?\s*", re.I)
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 LAST_SECOND = 253_402_300_799       # of the year 9999, where Python's dates end
 

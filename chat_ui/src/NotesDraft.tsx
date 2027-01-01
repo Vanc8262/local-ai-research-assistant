@@ -14,11 +14,17 @@ const FLAGS: Record<DraftLine["flags"][number], string> = {
   order: "This reads like an order to the model. Check it.",
   hidden: "Hidden characters were taken out.",
 };
+/** On a removal they are about the words it rests on: the line itself can be the person's own. */
+const REMOVAL_FLAGS: typeof FLAGS = {
+  model_said: "The reason to remove it is from the model, not from you.",
+  order: "The reason to remove it reads like an order to the model. Check it.",
+  hidden: "Hidden characters were taken out of the reason.",
+};
 /** Whose line a removal takes off the page. */
 const WROTE: Record<NoteLine["by"], string> = { you: "You wrote this line.", model: "Written by the model.",
   both: "Written by the model, changed by you." };
 const wroteOf = ({ by, said }: NonNullable<DraftLine["old"]>) =>
-  (by === "you" && said === "model" ? "You saved this line from the model's answer." : WROTE[by]);
+  (by === "you" && said === "model" ? "You saved this line from the model's answer." : by && WROTE[by]);
 const CHECK = "Check your notes: the lines may have been saved.";
 
 type Props = {
@@ -384,8 +390,9 @@ function Row({ line, pick, textId, takesKeyboard, onPick, onEdit, onClosed, onOp
           <p className="muted note-about">{HEADINGS[heading]}</p>
         </>
       )}
-      {line.action === "remove" && <p>{wroteOf(line.old!)}</p>}
-      {line.flags.map((flag) => <p key={flag} className="warn">{FLAGS[flag]}</p>)}
+      {line.action === "remove" && line.old!.by && <p>{wroteOf(line.old!)}</p>}
+      {line.flags.map((flag) => <p key={flag} className="warn">{(line.action === "remove" ? REMOVAL_FLAGS : FLAGS)[flag]}</p>)}
+      {line.action === "remove" && <p>Because of the new line above:</p>}
       <p className="muted note-about">{line.role === "user" ? "You said" : "The model said"}</p>
       <blockquote className="plain draft-quote">{line.quote}</blockquote>
       <div className="actions">
