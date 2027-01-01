@@ -108,7 +108,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   }, [ended]);
   const pair = compared?.map((id) => messages.find((message) => message.id === id)).filter((found) => found !== undefined);
   const comparing = pair?.length === 2 ? pair : null;
-  const follow = useFollowEnd(log, frame, comparing !== null); // two answers side by side are read from their start
+  const { follow, rest } = useFollowEnd(log, frame, comparing !== null); // two answers side by side are read from their start
   const branch = branchTo(messages, comparing ? comparing[0].parent_id : chat?.active_leaf ?? null);
   const last = branch[branch.length - 1];
   const answered = [...branch, ...(comparing ?? [])]
@@ -245,9 +245,9 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
               onContinue={continueFrom} onRetry={(message) => retrySide(message)} onWithoutFiles={(message) => retrySide(message, NONE)} />
           )}
           {chat && chat.project_id !== null && (
-            <NotesDraft key={chat.id} chatId={chat.id} revision={offline ? undefined : status?.revision} answered={answered}
-              model={picked?.id ?? null} labelOf={label} reason={noDraft} unsent={unsent} onChanged={outside.onChanged}
-              onOpenMessage={onOpenMessage} />
+            <NotesDraft key={chat.id} chatId={chat.id} status={status} offline={offline} answered={answered}
+              model={picked?.id ?? null} reason={noDraft} unsent={unsent} onChanged={outside.onChanged}
+              onOpenMessage={onOpenMessage} onRest={rest} />
           )}
           <p className="for-screen-readers" role="status">
             {answering ? stateText(answering, label(answering.model), estimate) : ended && (endNote(ended) ?? "The answer is ready")}

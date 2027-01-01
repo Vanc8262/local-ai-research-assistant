@@ -1,8 +1,10 @@
-import { type ReactNode, useEffect, useId, useRef, useState } from "react";
-import { number } from "./format";
+import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
+import type { ApiError } from "./api";
+import { labelOf, number } from "./format";
 import { Meter } from "./Meter";
-import { LineForm } from "./SaveNote";
-import type { Draft, DraftLine } from "./types";
+import { LineForm, MAX_LINE, oneLine } from "./SaveNote";
+import { isAdding, isIdle, type Passing, passing } from "./states";
+import type { Draft, DraftLine, Status } from "./types";
 import { HEADINGS } from "./useNotes";
 import { useNotesDraft } from "./useNotesDraft";
 import type { Pick, Unsent } from "./useUnsent";
@@ -12,28 +14,43 @@ const FLAGS: Record<DraftLine["flags"][number], string> = {
   order: "This reads like an order to the model. Check it.",
   hidden: "Hidden characters were taken out.",
 };
+const CHECK = "Check your notes: the lines may have been saved.";
 
 type Props = {
   chatId: string; // of a project's chat
-  revision: number | undefined; // of the status, undefined while the app cannot be reached
+  status: Status | null; // the last one known
+  offline: boolean;
   answered: boolean; // there is a finished answer to draft from
   model: string | null; // the one picked
-  labelOf: (model: string) => string;
   reason: string | null; // why no draft can be started now
   unsent: Unsent;
   onChanged: () => void; // the status is out of date
   onOpenMessage: (chatId: string, messageId: string) => void;
+  onRest: (element: HTMLElement, where: "top" | "below") => void; // see useFollowEnd
 };
 
 /** Under the last message: the button that drafts notes from the chat, and the draft to approve line by line. The text
     of its lines is a model's, so it is shown as plain text. */
-export function NotesDraft({ chatId, revision, answered, model, labelOf, reason, unsent, onChanged, onOpenMessage }: Props) {
-  const { draft, problem, sending, start, drop, save } = useNotesDraft(chatId, revision);
-  const [said, setSaid] = useState<string | null>(null); // what the last save did
+export function NotesDraft({ chatId, status, offline, answered, model, reason, unsent, onChanged, onOpenMessage, onRest }: Props) {
+  const outcome = unsent.outcomeOf(chatId);
+  const { draft, problem, sending, isBusy, start, drop, save } = useNotesDraft(chatId, offline ? undefined : status?.revision, {
+    onRead: (found, missed) => unsent.changeOutcome(chatId, (old) => {
+      if (!old?.lost) return old;
+      // The draft of a save without an answer is gone, perhaps because the save was done.
+      if ((found?.at ?? null) !== old.at) return { at: found?.at ?? null, text: CHECK, failed: true, passing: null };
+      return missed ? null : old;
+    }),
+  });
+  const [ran, setRan] = useState(false); // it was being made while this was on the page, so its end is news
+  if (draft?.state === "running" && !ran) setRan(true);
+  if (draft === null && ran) setRan(false);
+  const [arrived, setArrived] = useState(0); // a draft was started here
   const whole = useRef<HTMLDivElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
   const toFocus = useRef<(() => HTMLElement | null) | null>(null); // once it is on the page
+  const rested = useRef<string | null>(null); // the draft that the view has stopped for
   const whyId = useId();
+  const heading = () => whole.current?.querySelector<HTMLElement>(".draft h2") ?? null;
 
   useEffect(() => {
     const found = toFocus.current?.();
@@ -42,18 +59,48 @@ export function NotesDraft({ chatId, revision, answered, model, labelOf, reason,
     toFocus.current = null;
   });
 
-  if (draft === undefined && !problem) return null;
+  // Before the sizes are noticed: a draft that waits must not pull the view to its end.
+  useLayoutEffect(() => {
+    if (!draft || draft.state === "running" || rested.current === draft.at) return;
+    rested.current = draft.at;
+    onRest(ran ? heading()! : whole.current!, ran ? "top" : "below");
+  }, [draft?.at, draft?.state]);
+
+  // What passes by itself. A save without an answer is judged by the draft instead, see onRead.
+  const passed = (what: Passing) => unsent.changeOutcome(chatId, (old) => (old?.passing === what && !old.lost ? null : old));
+  useEffect(() => { if (!offline) passed("lost"); }, [offline]);
+  useEffect(() => { if (status && isIdle(status)) passed("busy"); }, [status]);
+  useEffect(() => { if (status && !isAdding(status.adding)) passed("adding"); }, [status]);
+  useEffect(() => { // it was about the draft before
+    if (draft) unsent.changeOutcome(chatId, (old) => (old && !old.lost && old.at !== draft.at ? null : old));
+  }, [draft?.at]);
+
+  if (draft === undefined && !problem && !outcome) return null;
+
+  const refused = (at: string | null, saving: boolean) => (error: ApiError) => {
+    unsent.changeOutcome(chatId, () => ({ at, text: error.message, failed: true, passing: passing(error),
+      lost: saving && error.code === "offline" }));
+    if (passing(error)) onChanged();
+  };
 
   async function begin() {
-    if (reason !== null || !model) return;
-    setSaid(null);
-    toFocus.current = () => whole.current; // the button goes
-    if (await start(model)) onChanged();
-    else toFocus.current = null;
+    if (isBusy() || reason !== null || !model) return;
+    const pressed = document.activeElement;
+    const at = draft?.at ?? null;
+    unsent.changeOutcome(chatId, () => null);
+    if (!await start(model, refused(at, false))) return;
+    onChanged();
+    toFocus.current = () => {
+      if (document.activeElement === pressed || document.activeElement === document.body) return heading();
+      toFocus.current = null; // the keyboard has been taken elsewhere meanwhile
+      return null;
+    };
+    setArrived(arrived + 1);
   }
 
   /** The pressed button goes with the draft, and the keyboard goes to the button that takes its place. */
   async function end(work: () => Promise<boolean>) {
+    if (isBusy()) return;
     toFocus.current = () => {
       if (whole.current?.querySelector(".draft")) return null;
       return startButton.current && !startButton.current.disabled ? startButton.current : whole.current;
@@ -66,61 +113,86 @@ export function NotesDraft({ chatId, revision, answered, model, labelOf, reason,
     onChanged();
   }
 
-  const discard = () => end(() => drop(draft!.at));
+  const discard = () => end(() => drop(draft!.at, refused(draft!.at, false)));
 
   const saveLines = (lines: Parameters<typeof save>[0]) => end(async () => {
-    const saved = await save(lines);
+    const { at } = draft!;
+    unsent.changeOutcome(chatId, () => null);
+    const saved = await save(lines, refused(at, true));
     if (saved === null) return false;
-    setSaid(saved ? `${number(saved, "line")} saved to notes.` : "Nothing in your notes changed.");
+    const text = saved ? `${number(saved, "line")} saved to notes.` : "Nothing in your notes changed.";
+    unsent.changeOutcome(chatId, () => ({ at: null, text, failed: false, passing: null }));
     return true;
   });
 
-  const again = (name: string) => (
-    <button type="button" className="button" disabled={reason !== null} aria-disabled={sending || undefined}
-      aria-describedby={reason === null ? undefined : whyId} onClick={begin}>{name}</button>
-  );
-  const why = reason !== null && <p className="muted" id={whyId}>{reason}</p>;
+  /** A tick or an edit: what was refused before may go through now. */
+  function pick(line: string, changes: Pick) {
+    unsent.pickLine(chatId, line, changes);
+    unsent.changeOutcome(chatId, (old) => (old?.failed ? null : old));
+  }
+
+  const label = draft ? labelOf(draft.model, status) : "";
+  const part = draft?.state !== "running" ? "" : draft.done < draft.parts
+    ? `${label} is reading the chat, part ${draft.done + 1} of ${draft.parts}` : `${label} is comparing the lines with your notes`;
+  const saved = outcome && !outcome.failed ? outcome.text : null;
+  const ended = !ran ? "" : draft?.state === "failed" ? `The draft failed. ${draft.problem}`
+    : draft?.state !== "ready" ? "" : draft.lines.length === 0 ? "The draft is ready. The model found nothing to note."
+      : `The draft is ready, ${number(draft.lines.length, "line")}.`;
 
   return (
     <div className="draft-place" ref={whole} tabIndex={-1}>
       {draft ? (
-        <Section draft={draft} label={labelOf(draft.model)} chatId={chatId} unsent={unsent} sending={sending} again={again} why={why}
-          onDiscard={discard} onSave={saveLines} onOpenMessage={onOpenMessage} />
+        <Section draft={draft} part={part} chatId={chatId} unsent={unsent} sending={sending} reason={reason}
+          onBegin={begin} onPick={pick} onDiscard={discard} onSave={saveLines} onOpenMessage={onOpenMessage}
+          onStopGone={() => { toFocus.current ??= heading; }} />
       ) : draft === null && answered && (
         <div className="actions">
           <button type="button" className="button" ref={startButton} disabled={reason !== null} aria-disabled={sending || undefined}
             aria-describedby={reason === null ? undefined : whyId} onClick={begin}>Draft notes</button>
-          {why}
+          {reason !== null && <p className="muted" id={whyId}>{reason}</p>}
         </div>
       )}
+      {outcome?.failed && <p className="problem" role="alert">{outcome.text}</p>}
       {problem && <p className="problem" role="alert">{problem}</p>}
-      <p className={said ? "muted" : "for-screen-readers"} role="status">{said}</p>
+      {/* Always the same one, so that a screen reader hears how the draft ends. */}
+      <p className={saved ? "muted" : "for-screen-readers"} role="status">{saved ?? (part || ended)}</p>
     </div>
   );
 }
 
 type SectionProps = {
   draft: Draft;
-  label: string; // of its model
+  part: string; // how far it is, while it is being made
   chatId: string;
   unsent: Unsent;
   sending: boolean;
-  again: (name: string) => ReactNode; // the button that starts another draft
-  why: ReactNode; // and why it is off
+  reason: string | null; // why no draft can be started now
+  onBegin: () => void;
+  onPick: (line: string, changes: Pick) => void;
   onDiscard: () => void;
   onSave: (lines: { id: string; heading: DraftLine["heading"]; text: string }[]) => void;
   onOpenMessage: (chatId: string, messageId: string) => void;
+  onStopGone: () => void; // the button went while it had the keyboard
 };
 
-function Section({ draft, label, chatId, unsent, sending, again, why, onDiscard, onSave, onOpenMessage }: SectionProps) {
-  const [asking, setAsking] = useState(false); // whether to discard
+/** Whether the open form of a line holds something that is not in the line. */
+function isChanged(line: DraftLine, { editing, heading, text }: Pick): boolean {
+  return editing !== undefined && (editing.text !== (text ?? line.text) || editing.heading !== (heading ?? line.heading));
+}
+
+function Section({ draft, part, chatId, unsent, sending, reason, onBegin, onPick, onDiscard, onSave, onOpenMessage,
+  onStopGone }: SectionProps) {
+  const [confirm, setConfirm] = useState<{ what: "discard" | "again"; at: string } | null>(null);
+  const asking = confirm?.at === draft.at ? confirm.what : null; // not about a draft that took its place
   const discardButton = useRef<HTMLButtonElement>(null);
+  const againButton = useRef<HTMLButtonElement>(null);
   const keepButton = useRef<HTMLButtonElement>(null);
   const pressed = useRef<string | null>(null); // the line whose form a press has just opened
   const toFocus = useRef<(() => HTMLElement | null) | null>(null);
   const headingId = useId();
   const lineId = useId();
   const saveWhyId = useId();
+  const whyId = useId();
 
   useEffect(() => {
     pressed.current = null; // after the form's own effects
@@ -132,36 +204,55 @@ function Section({ draft, label, chatId, unsent, sending, again, why, onDiscard,
 
   const picks = unsent.picksOf(chatId);
   const ticked = draft.lines.filter((line) => picks[line.id]?.checked);
-  const editing = ticked.some((line) => picks[line.id].editing);
+  // An open form would be dropped by saving: also one with changes on a line that is not ticked.
+  const editing = draft.lines.some((line) => picks[line.id]?.editing && (picks[line.id].checked || isChanged(line, picks[line.id])));
   const { silent, dropped } = draft;
-  const part = draft.done < draft.parts ? `${label} is reading the chat, part ${draft.done + 1} of ${draft.parts}`
-    : `${label} is comparing the lines with your notes`;
 
-  function ask(on: boolean) {
-    setAsking(on);
-    toFocus.current = () => (on ? keepButton : discardButton).current;
+  function ask(what: "discard" | "again") {
+    setConfirm({ what, at: draft.at });
+    toFocus.current = () => keepButton.current;
   }
 
+  function keep() {
+    toFocus.current = () => (asking === "again" ? againButton : discardButton).current;
+    setConfirm(null);
+  }
+
+  const startAs = (name: string, press: () => void) => (
+    <button type="button" className="button" ref={againButton} disabled={reason !== null} aria-disabled={sending || undefined}
+      aria-describedby={reason === null ? undefined : whyId} onClick={press}>{name}</button>
+  );
+  const why = reason !== null && <p className="muted" id={whyId}>{reason}</p>;
   const discardAs = (press: () => void) => (
     <button type="button" className="button" ref={discardButton} aria-disabled={sending || undefined} onClick={press}>Discard</button>
+  );
+  const confirmAs = (question: string, yes: ReactNode) => (
+    <div className="confirm">
+      <p>{question}</p>
+      <div className="actions">
+        {yes}
+        <button type="button" className="button" ref={keepButton} onClick={keep}>Keep it</button>
+      </div>
+    </div>
   );
 
   return (
     <section className="draft notes" aria-labelledby={headingId}>
-      <h2 className="notes-heading" id={headingId}>Draft notes</h2>
+      <h2 className="notes-heading" id={headingId} tabIndex={-1}>Draft notes</h2>
       {draft.state === "running" && (
         <>
-          <p className="working" role="status">{part}</p>
+          {/* The status line after this says it to a screen reader. */}
+          <p className="working" aria-hidden="true">{part}</p>
           <Meter label="Drafting notes" percent={Math.floor((100 * draft.done) / draft.parts)} />
           <div className="actions">
-            <button type="button" className="button" aria-disabled={sending || undefined} onClick={onDiscard}>Stop</button>
+            <Stop sending={sending} onPress={onDiscard} onGone={onStopGone} />
           </div>
         </>
       )}
       {draft.state === "failed" && (
         <>
           <p className="problem">{draft.problem}</p>
-          <div className="actions">{again("Try again")}{discardAs(onDiscard)}</div>
+          <div className="actions">{startAs("Try again", onBegin)}{discardAs(onDiscard)}</div>
           {why}
         </>
       )}
@@ -171,7 +262,10 @@ function Section({ draft, label, chatId, unsent, sending, again, why, onDiscard,
           {draft.behind && (
             <>
               <p className="next">The chat has gone on since this draft.</p>
-              <div className="actions">{again("Draft again")}</div>
+              {asking === "again" ? confirmAs("Draft again? The ticks and changes in this draft are lost.",
+                <button type="button" className="button" disabled={reason !== null} aria-disabled={sending || undefined}
+                  onClick={onBegin}>Replace the draft</button>)
+                : <div className="actions">{startAs("Draft again", draft.lines.length > 0 ? () => ask("again") : onBegin)}</div>}
               {why}
             </>
           )}
@@ -181,7 +275,7 @@ function Section({ draft, label, chatId, unsent, sending, again, why, onDiscard,
               {draft.lines.map((line) => (
                 <Row key={line.id} line={line} pick={picks[line.id] ?? {}} textId={`${lineId}${line.id}`}
                   takesKeyboard={pressed.current === line.id}
-                  onPick={(changes) => unsent.pickLine(chatId, line.id, changes)}
+                  onPick={(changes) => onPick(line.id, changes)}
                   onEdit={() => { pressed.current = line.id; }}
                   onClosed={() => { toFocus.current = () => document.getElementById(`${lineId}${line.id}edit`); }}
                   onOpen={() => onOpenMessage(chatId, line.message_id)} />
@@ -196,10 +290,10 @@ function Section({ draft, label, chatId, unsent, sending, again, why, onDiscard,
           ))}
           <p className="muted">Anything missing? Press Save to notes under a message.</p>
           {dropped > 0 && (
-            <p className="muted">{number(dropped, "line")} {dropped === 1 ? "was" : "were"} left out: repeated,
+            <p className="muted">{number(dropped, "line")} {dropped === 1 ? "was" : "were"} left out: repeated, too many,
               or {dropped === 1 ? "its" : "their"} words are not in this chat.</p>
           )}
-          {!asking && (
+          {asking !== "discard" && (
             <div className="actions">
               {draft.lines.length > 0 && (
                 <button type="button" className="button is-main" disabled={ticked.length === 0 || editing} aria-disabled={sending || undefined}
@@ -207,23 +301,28 @@ function Section({ draft, label, chatId, unsent, sending, again, why, onDiscard,
                   onClick={() => onSave(ticked.map((line) => ({ id: line.id, heading: picks[line.id].heading ?? line.heading,
                     text: picks[line.id].text ?? line.text })))}>Save checked lines</button>
               )}
-              {discardAs(draft.lines.length > 0 ? () => ask(true) : onDiscard)}
+              {discardAs(draft.lines.length > 0 ? () => ask("discard") : onDiscard)}
             </div>
           )}
           {editing && <p className="muted" id={saveWhyId}>Press Done or Cancel on the line you are editing first.</p>}
-          {asking && (
-            <div className="confirm">
-              <p>Discard this draft? None of its lines are saved.</p>
-              <div className="actions">
-                <button type="button" className="button" aria-disabled={sending || undefined} onClick={onDiscard}>Discard the draft</button>
-                <button type="button" className="button" ref={keepButton} onClick={() => ask(false)}>Keep it</button>
-              </div>
-            </div>
-          )}
+          {asking === "discard" && confirmAs("Discard this draft? None of its lines are saved.",
+            <button type="button" className="button" aria-disabled={sending || undefined} onClick={onDiscard}>Discard the draft</button>)}
         </>
       )}
     </section>
   );
+}
+
+/** Says when it goes with the keyboard on it: a draft can end just as it is about to be stopped. */
+function Stop({ sending, onPress, onGone }: { sending: boolean; onPress: () => void; onGone: () => void }) {
+  const button = useRef<HTMLButtonElement>(null);
+  const gone = useRef(onGone);
+  useEffect(() => { gone.current = onGone; });
+  useLayoutEffect(() => {
+    const here = button.current!;
+    return () => { if (document.activeElement === here) gone.current(); }; // while it is still on the page
+  }, []);
+  return <button type="button" className="button" ref={button} aria-disabled={sending || undefined} onClick={onPress}>Stop</button>;
 }
 
 type RowProps = {
@@ -242,6 +341,9 @@ function Row({ line, pick, textId, takesKeyboard, onPick, onEdit, onClosed, onOp
   const heading = pick.heading ?? line.heading;
   const text = line.action === "remove" ? `Remove: ${line.old!.text}` : pick.text ?? line.text;
   const form = pick.editing;
+  // As the app would refuse it on saving, when the line is closed and its form is gone.
+  const wrong = !form ? null : !oneLine(form.text) ? "Write something in the line first."
+    : Array.from(oneLine(form.text)).length > MAX_LINE ? `A line can have at most ${MAX_LINE} characters.` : null;
 
   function close(changes: Pick) {
     onClosed();
@@ -251,10 +353,10 @@ function Row({ line, pick, textId, takesKeyboard, onPick, onEdit, onClosed, onOp
   return (
     <li className="file note-line">
       {form ? (
-        <LineForm label="Edit the line" saveLabel="Done" text={form.text} heading={form.heading} problem={null}
+        <LineForm label="Edit the line" saveLabel="Done" text={form.text} heading={form.heading} problem={wrong}
           takesKeyboard={takesKeyboard} onText={(typed) => onPick({ editing: { ...form, text: typed } })}
           onHeading={(picked) => onPick({ editing: { ...form, heading: picked } })}
-          onSave={async () => close({ text: form.text, heading: form.heading })} onCancel={() => close({})} />
+          onSave={async () => { if (!wrong) close({ text: form.text, heading: form.heading }); }} onCancel={() => close({})} />
       ) : (
         <>
           <label className="check">

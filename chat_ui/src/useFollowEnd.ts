@@ -5,8 +5,9 @@ const NEAR = 40;
 /** Keeps the newest text in view, but only while the view is already at the bottom.
  *
  * `area` holds one element with the messages. In a wide window the area scrolls; in a narrow one the page
- * does, and `box` sticks to the bottom of the window. While `held`, the view stays where it is. Returns a
- * function that turns following on or off.
+ * does, and `box` sticks to the bottom of the window. While `held`, the view stays where it is. `follow` turns
+ * following on or off. `rest` ends it for what is to be read from its start, and does nothing while the view is not
+ * following: it shows the element at the top, or keeps it just below the view.
  */
 export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject<HTMLElement | null>, held: boolean) {
   const following = useRef(true);
@@ -60,8 +61,20 @@ export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject
     };
   }, [area, box]);
 
-  return useCallback((on: boolean) => {
+  const follow = useCallback((on: boolean) => {
     following.current = on;
     if (on) goToEnd.current();
   }, []);
+
+  const rest = useCallback((element: HTMLElement, where: "top" | "below") => {
+    if (!following.current) return;
+    following.current = false;
+    if (where === "top") return element.scrollIntoView?.({ block: "start" });
+    const outer = area.current!;
+    const { top } = element.getBoundingClientRect();
+    if (getComputedStyle(outer).overflowY === "auto") outer.scrollTop += top - outer.getBoundingClientRect().bottom;
+    else window.scrollBy(0, top - (box.current?.getBoundingClientRect().top ?? window.innerHeight));
+  }, [area, box]);
+
+  return { follow, rest };
 }

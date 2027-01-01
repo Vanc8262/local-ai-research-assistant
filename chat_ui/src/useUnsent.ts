@@ -1,4 +1,5 @@
 import { useCallback, useState } from "react";
+import type { Passing } from "./states";
 import type { NoteHeading } from "./types";
 
 const START = ""; // the start screen, where no chat is open
@@ -12,6 +13,10 @@ export type NoteDraft = { id: string; text: string; heading: NoteHeading; quote:
 
 /** What was ticked or changed in one line of a draft of notes. `editing` is its form while that is open. */
 export type Pick = { checked?: boolean; text?: string; heading?: NoteHeading; editing?: { text: string; heading: NoteHeading } };
+
+/** What the last save or other press on a chat's draft came to. `at` is that of the draft it was about, and null without
+    one. `lost`: a save that got no answer, so it may have happened. */
+export type Outcome = { at: string | null; text: string; failed: boolean; passing: Passing | null; lost?: boolean };
 
 /** The place of an edit or a retry. The box of a chat has the chat's id. */
 export const placeOf = (chatId: string, messageId: string) => `${chatId} ${messageId}`;
@@ -32,6 +37,16 @@ export function useUnsent() {
     ({ ...old, [chatId]: { ...old[chatId], [lineId]: { ...old[chatId]?.[lineId], ...changes } } })), []);
 
   const forgetPicks = useCallback((chatId: string) => setPicks(({ [chatId]: gone, ...rest }) => rest), []);
+
+  const [outcomes, setOutcomes] = useState<Record<string, Outcome>>({}); // by chat
+
+  const changeOutcome = useCallback((chatId: string, change: (old: Outcome | undefined) => Outcome | null | undefined) =>
+    setOutcomes((old) => {
+      const next = change(old[chatId]);
+      if (next === old[chatId]) return old;
+      const { [chatId]: gone, ...rest } = old;
+      return next ? { ...rest, [chatId]: next } : rest;
+    }), []);
 
   const markSending = useCallback((id: string, on: boolean) =>
     setSending((old) => (on ? [...old, id] : old.filter((other) => other !== id))), []);
@@ -67,6 +82,7 @@ export function useUnsent() {
     setTexts(others);
     setNotes(others);
     setPicks(others);
+    setOutcomes(others);
   }, [tried]);
 
   return {
@@ -76,6 +92,8 @@ export function useUnsent() {
     isSending: (id: string) => sending.includes(id),
     picksOf: (chatId: string): Record<string, Pick> => picks[chatId] ?? {},
     pickLine, forgetPicks,
+    outcomeOf: (chatId: string): Outcome | undefined => outcomes[chatId],
+    changeOutcome,
     tried, write, move, drop, forgetChat, writeNote, dropNote, markSending,
   };
 }

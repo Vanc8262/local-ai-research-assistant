@@ -4,7 +4,7 @@ import { useDraft } from "./useDraft";
 import { HEADINGS, useNotes } from "./useNotes";
 import { type NoteDraft, placeOf, type Unsent } from "./useUnsent";
 
-const MAX_LINE = 300; // characters, as in notes.py
+export const MAX_LINE = 300; // characters, as in notes.py
 const SAVED_MS = 2_000;
 
 type FormProps = {
@@ -75,7 +75,7 @@ function selectedIn(element: Element | null): string {
   return oneLine(selection.toString());
 }
 
-const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
+export const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
 type SaveProps = { projectId: string; message: Message; unsent: Unsent };
 

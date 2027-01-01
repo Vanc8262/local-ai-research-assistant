@@ -376,6 +376,8 @@ button.file:hover { border-color: var(--edge); background: var(--panel); }
 .draft .check { width: auto; align-items: flex-start; padding: 10px 0; line-height: 1.45; }
 .draft .check input { margin-top: 1px; }
 .draft .note-line .note-form { margin-bottom: 4px; }
+.draft .notes-heading { scroll-margin-top: 14px; }
+.draft .notes-heading:focus { outline: none; }
 .draft-quote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
 
 /* Phone and laptop, on the desktop */

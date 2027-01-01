@@ -68,6 +68,12 @@ const tick = async (text: string) => { fireEvent.click(box(text)); await wait();
 const toChat = async (title: string) => { await press(title); };
 const describedBy = (control: HTMLElement) => control.getAttribute("aria-describedby")!.split(" ")
   .map((id) => document.getElementById(id)!.textContent).join(" ");
+function later<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+}
 const working = { kind: "draft", project_id: "p", chat_id: "1", model: "qwen" } as const;
 
 // -- before there is a draft
@@ -158,6 +164,7 @@ test("Stop throws away the draft that was shown", async () => {
 test("a refused start says why", async () => {
   vi.mocked(api.startDraft).mockRejectedValue(new api.ApiError("busy", "Qwen3.5 9B is still writing notes.", 409));
   await open();
+  now = { ...now, running: { message_id: "x", chat_id: "2" } }; // in another window, which the page has not seen yet
   await press("Draft notes");
   expect(screen.getByRole("alert").textContent).toBe("Qwen3.5 9B is still writing notes.");
 });
@@ -213,7 +220,7 @@ test("it names the messages that no line came from, and the lines left out", asy
   section().getByText("No lines came from messages 9 to 14.");
   section().getByText("No lines came from message 20.");
   section().getByText("Anything missing? Press Save to notes under a message.");
-  section().getByText("2 lines were left out: repeated, or their words are not in this chat.");
+  section().getByText("2 lines were left out: repeated, too many, or their words are not in this chat.");
   await press("Open message 9");
   expect(document.activeElement).toBe(document.getElementById("answer-q1"));
 });
@@ -221,7 +228,7 @@ test("it names the messages that no line came from, and the lines left out", asy
 test("one line left out", async () => {
   held = { ...two(), dropped: 1, problem: "The model stopped before the end of the chat." };
   await open();
-  section().getByText("1 line was left out: repeated, or its words are not in this chat.");
+  section().getByText("1 line was left out: repeated, too many, or its words are not in this chat.");
   section().getByText("The model stopped before the end of the chat.");
 });
 
@@ -339,6 +346,7 @@ test("a chat that has gone on since can be drafted again", async () => {
   await open();
   section().getByText("The chat has gone on since this draft.");
   await press("Draft again");
+  await press("Replace the draft");
   expect(api.startDraft).toHaveBeenCalledWith("1", "qwen");
 });
 
@@ -349,6 +357,273 @@ test("a failed draft shows why, with Try again and Discard", async () => {
   button("Discard");
   await press("Try again");
   expect(api.startDraft).toHaveBeenCalledWith("1", "qwen");
+});
+
+// -- one press loses nothing
+
+test("Draft again asks once, since ticks and changes go with the old draft", async () => {
+  held = { ...two(), behind: true };
+  await open();
+  await tick("Buy seeds");
+  await press("Draft again");
+  expect(api.startDraft).not.toHaveBeenCalled();
+  expect(document.activeElement).toBe(button("Keep it"));
+  await press("Keep it");
+  expect(box("Buy seeds").checked).toBe(true);
+  expect(document.activeElement).toBe(button("Draft again"));
+});
+
+test("without lines there is nothing to ask about", async () => {
+  held = draft({ behind: true });
+  await open();
+  await press("Draft again");
+  expect(api.startDraft).toHaveBeenCalledWith("1", "qwen");
+});
+
+test("ticks of a replaced draft do not tick the next one", async () => {
+  held = two();
+  await open();
+  await tick("Buy seeds");
+  held = draft({ at: "2026-12-30T11:00:00+00:00", lines: [draftLine("z", { text: "Buy seeds" })] });
+  await next();
+  expect(box("Buy seeds").checked).toBe(false);
+  expect(button("Save checked lines").disabled).toBe(true);
+});
+
+test("a second press on Draft notes or Save, before the first is answered, sends once", async () => {
+  const started = later<Draft>();
+  vi.mocked(api.startDraft).mockReturnValue(started.promise);
+  await open();
+  act(() => { button("Draft notes").click(); button("Draft notes").click(); });
+  await wait();
+  expect(api.startDraft).toHaveBeenCalledTimes(1);
+  held = two();
+  started.resolve(held);
+  await wait();
+  const saved = later<{ saved: number }>();
+  vi.mocked(api.saveDraft).mockReturnValue(saved.promise);
+  await tick("Buy seeds");
+  await press("Save checked lines");
+  await press("Save checked lines");
+  expect(api.saveDraft).toHaveBeenCalledTimes(1);
+  held = null;
+  saved.resolve({ saved: 1 });
+  await wait();
+  expect(document.activeElement).toBe(button("Draft notes")); // the second press did not lose it
+});
+
+test("a refused start leaves the keyboard on the button", async () => {
+  const started = later<Draft>();
+  vi.mocked(api.startDraft).mockReturnValue(started.promise);
+  await open();
+  button("Draft notes").focus();
+  await press("Draft notes");
+  expect(document.activeElement).toBe(button("Draft notes"));
+  started.reject(new api.ApiError("failed", "No.", 500));
+  await wait();
+  expect(document.activeElement).toBe(button("Draft notes"));
+});
+
+test("once the draft is there the keyboard goes to it", async () => {
+  await open();
+  button("Draft notes").focus();
+  await press("Draft notes");
+  expect(document.activeElement).toBe(section().getByRole("heading", { name: "Draft notes" }));
+});
+
+// -- the end is said
+
+const said = () => document.querySelector(".draft-place [role=status]")!.textContent;
+const running = () => draft({ state: "running", done: 0, parts: 2 });
+
+test("one line that stays says how far it is and how it ended, and takes the keyboard from Stop", async () => {
+  held = running();
+  await open();
+  const line = document.querySelector(".draft-place [role=status]")!;
+  expect(said()).toBe("Qwen3.5 9B is reading the chat, part 1 of 2");
+  button("Stop").focus();
+  held = two();
+  await next();
+  expect(document.querySelector(".draft-place [role=status]")).toBe(line);
+  expect(said()).toBe("The draft is ready, 2 lines.");
+  expect(document.activeElement).toBe(section().getByRole("heading", { name: "Draft notes" }));
+});
+
+test("a failure is said too, and the keyboard stays where it was elsewhere", async () => {
+  held = running();
+  await open();
+  screen.getByRole<HTMLTextAreaElement>("textbox", { name: /^(Ask |Qwen)/ }).focus();
+  held = draft({ state: "failed", problem: "The model stopped." });
+  await next();
+  expect(said()).toBe("The draft failed. The model stopped.");
+  expect(document.activeElement!.tagName).toBe("TEXTAREA");
+});
+
+test("a draft that was ready already is not announced", async () => {
+  held = two();
+  await open();
+  expect(said()).toBe("");
+});
+
+// -- Done checks the line
+
+test("a line that is empty or too long is not closed", async () => {
+  held = two();
+  await open();
+  await press(row("Buy seeds").getByRole("button", { name: "Edit" }));
+  const field = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Line" });
+  fireEvent.change(field(), { target: { value: "x".repeat(301) } });
+  await press("Done");
+  expect(screen.getByRole("alert").textContent).toBe("A line can have at most 300 characters.");
+  expect(field().value).toHaveLength(301);
+  fireEvent.change(field(), { target: { value: "  " } });
+  expect(screen.getByRole("alert").textContent).toBe("Write something in the line first.");
+  expect(button("Done").disabled).toBe(true);
+  fireEvent.change(field(), { target: { value: "x".repeat(300) } });
+  expect(screen.queryByRole("alert")).toBeNull();
+  await press("Done");
+  expect(screen.queryByRole("textbox", { name: "Line" })).toBeNull();
+});
+
+test("an open change on an unticked line holds Save back, an untouched form does not", async () => {
+  held = two();
+  await open();
+  await tick("Buy seeds");
+  await press(row("Dig in March").getByRole("button", { name: "Edit" }));
+  expect(button("Save checked lines").disabled).toBe(false);
+  fireEvent.change(screen.getByRole("textbox", { name: "Line" }), { target: { value: "Dig in May" } });
+  expect(button("Save checked lines").disabled).toBe(true);
+  expect(describedBy(button("Save checked lines"))).toBe("Press Done or Cancel on the line you are editing first.");
+});
+
+// -- an old refusal goes, and what a save came to stays with its chat
+
+const full = () => new api.ApiError("full", "The notes page is full.", 409);
+async function refused(error: Error) {
+  vi.mocked(api.saveDraft).mockRejectedValue(error);
+  await tick("Buy seeds");
+  await press("Save checked lines");
+}
+
+test("a refusal goes with a tick, an edit or another draft", async () => {
+  held = two();
+  await open();
+  await refused(full());
+  await tick("Dig in March");
+  expect(screen.queryByRole("alert")).toBeNull();
+  await press("Save checked lines");
+  screen.getByRole("alert");
+  await press(row("Dig in March").getByRole("button", { name: "Edit" }));
+  expect(screen.queryByRole("alert")).toBeNull();
+  await press("Cancel");
+  await press("Save checked lines");
+  held = { ...two(), at: "2026-12-30T11:00:00+00:00" };
+  await next();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("a busy refusal goes once nothing runs", async () => {
+  held = two();
+  await open();
+  now = { ...now, running: { message_id: "x", chat_id: "2" } };
+  await refused(new api.ApiError("busy", "Busy.", 409));
+  screen.getByRole("alert");
+  await next({ running: null });
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("a refusal that came after the chat was left shows on return, and so does a save", async () => {
+  held = two();
+  await open();
+  const sent = later<{ saved: number }>();
+  vi.mocked(api.saveDraft).mockReturnValueOnce(sent.promise);
+  await tick("Buy seeds");
+  await press("Save checked lines");
+  await toChat("Other");
+  sent.reject(full());
+  await wait();
+  expect(screen.queryByRole("alert")).toBeNull();
+  await toChat("First");
+  expect(screen.getByRole("alert").textContent).toBe("The notes page is full.");
+  const again = later<{ saved: number }>();
+  vi.mocked(api.saveDraft).mockReturnValueOnce(again.promise);
+  await press("Save checked lines");
+  await toChat("Other");
+  held = null;
+  again.resolve({ saved: 1 });
+  await wait();
+  expect(screen.queryByText("1 line saved to notes.")).toBeNull();
+  await toChat("First");
+  expect(said()).toBe("1 line saved to notes.");
+});
+
+const lost = () => new api.ApiError("offline", "The app is not running.", 0);
+const CHECK = "Check your notes: the lines may have been saved.";
+
+test("a save without an answer, with the draft gone after it, says to look at the notes", async () => {
+  held = two();
+  await open();
+  vi.mocked(api.saveDraft).mockImplementation(async () => { held = null; throw lost(); });
+  await tick("Buy seeds");
+  await press("Save checked lines");
+  expect(screen.getByRole("alert").textContent).toBe(CHECK);
+  await next();
+  expect(screen.getByRole("alert").textContent).toBe(CHECK);
+});
+
+test("with the draft still there it says what went wrong, until the app is reached again", async () => {
+  held = two();
+  await open();
+  await refused(lost());
+  expect(screen.getByRole("alert").textContent).toBe("The app is not running.");
+  vi.mocked(api.getStatus).mockRejectedValue(lost());
+  await wait(10_000);
+  vi.mocked(api.getStatus).mockImplementation(async () => ({ ...now }));
+  await wait(10_000);
+  expect(screen.queryByText("The app is not running.")).toBeNull();
+  expect(box("Buy seeds").checked).toBe(true);
+});
+
+// -- the view
+
+/** jsdom lays nothing out: the draft begins below the message box, whose top is at 600. */
+function laidOut() {
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const top = this.matches(".draft-place") ? 900 : this.matches(".ask") ? 600 : 0;
+    return { top, bottom: top, left: 0, right: 0, width: 0, height: 0, x: 0, y: top, toJSON: () => null };
+  });
+  const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+  let resized = () => {};
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(callback: () => void) { resized = callback; }
+    observe() {}
+    disconnect() {}
+  });
+  return { scrollBy, resized: () => resized() };
+}
+
+test("opening a chat with a waiting draft shows the end of the last answer, and stays there", async () => {
+  const { scrollBy, resized } = laidOut();
+  held = two();
+  await open();
+  expect(scrollBy.mock.calls.at(-1)).toEqual([0, 300]);
+  const calls = scrollBy.mock.calls.length;
+  resized();
+  expect(scrollBy.mock.calls.length).toBe(calls);
+  vi.restoreAllMocks();
+});
+
+test("a draft that gets ready while watched is shown from its heading", async () => {
+  const { scrollBy } = laidOut();
+  held = running();
+  await open();
+  const scrolled = vi.mocked(Element.prototype.scrollIntoView);
+  expect(scrolled).not.toHaveBeenCalled();
+  held = two();
+  await next();
+  expect(scrolled.mock.contexts).toEqual([section().getByRole("heading", { name: "Draft notes" })]);
+  expect(scrollBy).not.toHaveBeenCalledWith(0, 300);
+  vi.restoreAllMocks();
 });
 
 // -- on the project's start screen
