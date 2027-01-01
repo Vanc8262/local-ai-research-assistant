@@ -115,7 +115,7 @@ def test_the_passages_stand_before_the_question_between_marked_lines():
 
 def test_the_notes_are_a_source_like_any_other():
     at = datetime(2027, 1, 2, 12).astimezone(timezone.utc).isoformat()       # noon here, so Jan 2 wherever this runs
-    lines = [{"heading": heading, "text": text, "at": at, "quote": "never shown"}
+    lines = [{"heading": heading, "text": text, "by": "you", "said": None, "at": at, "quote": "never shown"}
              for heading, text in (("decisions", "Use SQLite"), ("decisions", "No cloud"), ("steps", "Write tests"))]
     source = notes_source(lines, 3)
 

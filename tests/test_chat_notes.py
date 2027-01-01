@@ -27,7 +27,8 @@ def project(store):
 
 
 def line(text, heading="decisions", by="you", **extra):
-    return {"heading": heading, "text": text, "by": by, "chat_id": None, "message_id": None, "quote": "", **extra}
+    return {"heading": heading, "text": text, "by": by, "said": None, "chat_id": None, "message_id": None,
+            "quote": "", **extra}
 
 
 def at(day):
@@ -41,11 +42,12 @@ def texts(page):
 
 def test_a_page_starts_empty_and_keeps_what_a_line_came_from(store, project):
     assert store.notes(project) == {"number": 0, "at": None, "lines": []}
-    page = store.add_notes(project, [line(" Use\nSQLite ", by="model", chat_id="c", message_id="m", quote="q " * 400)])
+    page = store.add_notes(project, [line(" Use\nSQLite ", by="model", said="you", chat_id="c", message_id="m",
+                                          quote="q " * 400)])
     (saved,) = page["lines"]
     assert page == store.notes(project) and page["number"] == 1 and page["at"] == saved["at"]
-    assert saved == {"id": saved["id"], "heading": "decisions", "text": "Use SQLite", "by": "model", "at": page["at"],
-                     "chat_id": "c", "message_id": "m", "quote": saved["quote"]}
+    assert saved == {"id": saved["id"], "heading": "decisions", "text": "Use SQLite", "by": "model", "said": "you",
+                     "at": page["at"], "chat_id": "c", "message_id": "m", "quote": saved["quote"]}
     assert saved["quote"].startswith("q q") and len(saved["quote"]) <= MAX_QUOTE
     with pytest.raises(ValueError, match="no such project"):
         store.add_notes("missing", [line("a")])
@@ -209,6 +211,27 @@ def test_the_model_reads_the_used_headings_with_their_dates():
              {**line("Write the tests", "steps"), "at": at(2)}]
     assert as_read(lines) == ("Decisions\n- Use SQLite (Jan 1)\n- No cloud (Jan 12)\n"
                               "Next steps\n- Write the tests (Jan 2)")
+
+
+@pytest.mark.parametrize("by, said, ending", [
+    ("you", None, "Jan 1"), ("you", "you", "Jan 1"), ("you", "model", "Jan 1, by the model"),
+    ("model", "you", "Jan 1, by the model"), ("both", "you", "Jan 1, by the model")])
+def test_the_model_reads_which_lines_are_in_a_models_words(by, said, ending):
+    assert as_read([{**line("Use SQLite", by=by, said=said), "at": at(1)}]) == f"Decisions\n- Use SQLite ({ending})"
+
+
+def test_a_changed_or_restored_line_keeps_whose_message_it_came_from(store, project):
+    (saved,) = store.add_notes(project, [line("one", said="model")])["lines"]
+    (changed,) = store.change_note(project, saved["id"], old_text="one", heading="steps", text="two")["lines"]
+    assert (changed["by"], changed["said"]) == ("you", "model")
+    assert store.restore_notes(project, 1)["lines"] == [saved]
+
+
+def test_a_line_from_before_says_nothing_of_its_message(store, project):
+    page = store.add_notes(project, [line("one")])
+    old = [{key: value for key, value in page["lines"][0].items() if key != "said"}]
+    store._db.execute("UPDATE note_pages SET lines = ?", (json.dumps(old),))
+    assert store.notes(project) == store.note_version(project, 1) == page
 
 
 # -- drafting: what the model is asked -------------------------------------------------------

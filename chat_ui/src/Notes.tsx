@@ -7,6 +7,8 @@ import type { NoteHeading, NoteLine, NotePage, NoteVersion, WaitingDraft } from 
 import { HEADINGS, useNotes } from "./useNotes";
 
 const WHO: Record<NoteLine["by"], string> = { you: "You", model: "Model", both: "Model, changed by you" };
+/** Who wrote the line, and whether its words came from a model. */
+const whoOf = ({ by, said }: NoteLine) => (by === "you" && said === "model" ? "You, from the model's answer" : WHO[by]);
 
 type Props = {
   projectId: string;
@@ -33,7 +35,7 @@ type Edit = {
 const waiting = (lines: number, title: string) => (lines === 0 ? `A draft with no lines waits in ${title}.`
   : `${number(lines, "drafted line")} ${lines === 1 ? "waits" : "wait"} in ${title}.`);
 
-const about = ({ at, by }: NoteLine) => `${dayOf(at)} · ${WHO[by]}`;
+const about = (line: NoteLine) => `${dayOf(line.at)} · ${whoOf(line)}`;
 
 /** The page's headings that have lines, each with its own. */
 const grouped = (lines: NoteLine[]) => (Object.keys(HEADINGS) as NoteHeading[])
@@ -42,7 +44,7 @@ const grouped = (lines: NoteLine[]) => (Object.keys(HEADINGS) as NoteHeading[])
 
 function markdown(name: string, lines: NoteLine[]): string {
   const parts = grouped(lines).map((group) => [`## ${HEADINGS[group.heading]}`, "",
-    ...group.lines.map((line) => `- ${line.text} (${dayOf(line.at)}, ${WHO[line.by]})`), ""].join("\n"));
+    ...group.lines.map((line) => `- ${line.text} (${dayOf(line.at)}, ${whoOf(line)})`), ""].join("\n"));
   return [`# ${name} notes`, "", ...parts].join("\n");
 }
 

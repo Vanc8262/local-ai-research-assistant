@@ -2,9 +2,11 @@
 when it drafts lines, with the check of what comes back. No I/O, except for reading the prompt once.
 
 A line, as stored and as sent to the page:
-{"id": str, "heading": str, "text": str, "by": "you" | "model" | "both", "at": iso, "chat_id": str | None,
- "message_id": str | None, "quote": str}
+{"id": str, "heading": str, "text": str, "by": "you" | "model" | "both", "said": "you" | "model" | None, "at": iso,
+ "chat_id": str | None, "message_id": str | None, "quote": str}
 "both": the model proposed it and the person changed its words, before saving or later.
+"said": whose message it came from, also when its chat is gone. None for a line that was typed, or is from before this
+was kept.
 
 A drafted line, which is on no page until the person saves it:
 {"id": str, "action": "add" | "replace" | "remove", "heading": str, "text": str, "quote": str, "message_id": str,
@@ -25,6 +27,7 @@ HEADINGS = {"state": "Current state", "decisions": "Decisions", "constraints": "
             "corrections": "Corrections", "questions": "Open questions", "steps": "Next steps",
             "files": "Key files"}       # in this order on the page
 MAX_LINE, MAX_QUOTE, MAX_PAGE, MAX_DRAFT = 300, 300, 6_000, 24      # characters, and for a draft lines
+SAID = {"user": "you", "assistant": "model"}      # by the role of the message
 UNSEEN = {"Cc", "Cf", "Cs"}     # control characters, invisible format characters, and halves of a character
 # Invisible too, but of other kinds: the selectors for rare forms of a letter, which can carry hidden text, and a blank
 # Korean letter.
@@ -144,14 +147,15 @@ def arranged(lines: list[dict]) -> list[dict]:
 
 
 def as_read(lines: list[dict]) -> str:
-    """The page as the model reads it."""
+    """The page as the model reads it, with which lines are in a model's words."""
     rows, heading = [], None
     for line in lines:
         if line["heading"] != heading:
             heading = line["heading"]
             rows.append(HEADINGS[heading])
         day = datetime.fromisoformat(line["at"]).astimezone()       # the day it was for the person
-        rows.append(f"- {line['text']} ({day:%b} {day.day})")
+        whose = ", by the model" if line["said"] == "model" or line["by"] != "you" else ""
+        rows.append(f"- {line['text']} ({day:%b} {day.day}{whose})")
     return "\n".join(rows)
 
 

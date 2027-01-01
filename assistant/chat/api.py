@@ -27,7 +27,7 @@ from .drafter import Drafter
 from .engine import WENT_WRONG, Engine, Refused
 from .locks import (CLOSING, COOKIE, COOKIE_S, LINK_PATH, OUTSIDE_COOKIE, PAIR_PATH, START_PATH, TOO_LONG, Lock,
                     Locks, PairRefused, plain_page, problem)
-from .notes import HEADINGS, MAX_DRAFT, MAX_PAGE, NoteRefused
+from .notes import HEADINGS, MAX_DRAFT, MAX_PAGE, SAID, NoteRefused
 from .pick_folder import FolderWindow
 from .places import MAX_FILES, PlaceRefused, _same, check_place
 from .projects import Ended, Projects
@@ -161,7 +161,7 @@ class NoteChange(_Body):
 
 
 class NewNote(_Body):
-    """Who wrote it is not for the page to say, so a "by" is refused like any other extra."""
+    """Who wrote or said it is not for the page to say, so a "by" or "said" is refused like any other extra."""
     heading: Literal[*HEADINGS]
     text: str
     message_id: str | None      # the message it was saved from
@@ -464,7 +464,8 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
         chat_id = None if note.message_id is None else chat_of(note.message_id, project_id)
         # Words of a chat go when the chat is deleted. Without their message nobody would know which.
         quote = note.quote if chat_id else ""
-        line = {"heading": note.heading, "text": note.text, "by": "you", "chat_id": chat_id,
+        line = {"heading": note.heading, "text": note.text, "by": "you",
+                "said": SAID[store.role_of(note.message_id)] if chat_id else None, "chat_id": chat_id,
                 "message_id": note.message_id, "quote": quote}
         return JSONResponse(shown_notes(store.add_notes(project_id, [line])), 201)
 

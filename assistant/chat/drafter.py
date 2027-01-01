@@ -20,6 +20,7 @@ from .notes import (
     DRAFT_SCHEMA,
     MAX_DRAFT,
     PART_TOKENS,
+    SAID,
     checked,
     compare_messages,
     compared,
@@ -132,7 +133,7 @@ class Drafter:
             if line["action"] != "remove":
                 text = line_text(pick["text"])
                 added.append({"heading": pick["heading"], "text": text, "chat_id": chat_id,
-                              "by": "model" if text == line["text"] else "both",
+                              "by": "model" if text == line["text"] else "both", "said": SAID[line["role"]],
                               "message_id": line["message_id"], "quote": line["quote"]})
                 is_new = (pick["heading"], text) not in standing        # the page holds the same line once
                 standing.add((pick["heading"], text))

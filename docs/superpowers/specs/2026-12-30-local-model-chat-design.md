@@ -333,6 +333,7 @@ This is part 2 of 3 of projects: the notes page and "Catch me up". Where it diff
 Also built, and not in the earlier text:
 
 - "Save to notes" under each message, for the selected words or the whole message.
+- Each line says who wrote it: "You", "Model" or "Model, changed by you". A line that the person saved from an answer says "You, from the model's answer". The app takes this from the message, never from the page's request. The model reads "by the model" after the date of each line that came from a model.
 - "Catch me up" on a project's start screen. The app lists the last question, the next steps and current state from the notes, the drafts that wait, and the commits and files that changed since that question. This list needs no model. A model writes two sentences about it only when asked, and they are not saved.
 - Commits are found by git's own record of where HEAD was, so a pull shows commits that were written before the last question. When that record does not go back far enough, the dates of the commits are used.
 - One model job runs at a time: an answer, a load, a draft or a recap. Each refuses while another runs.

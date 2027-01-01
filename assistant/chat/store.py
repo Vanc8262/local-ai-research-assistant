@@ -201,8 +201,8 @@ class Store:
         page, now = self.notes(project_id), self._now()
         kept = [line for line in page["lines"] if line["id"] not in remove]
         added = [{"id": uuid.uuid4().hex, "heading": line["heading"], "text": line_text(line["text"]),
-                  "by": line["by"], "at": now, "chat_id": line["chat_id"], "message_id": line["message_id"],
-                  "quote": tidy(line["quote"], MAX_QUOTE)} for line in lines]
+                  "by": line["by"], "said": line["said"], "at": now, "chat_id": line["chat_id"],
+                  "message_id": line["message_id"], "quote": tidy(line["quote"], MAX_QUOTE)} for line in lines]
         return self._save_notes(project_id, page, kept + added, now)
 
     def change_note(self, project_id: str, line_id: str, *, old_text: str, heading: str, text: str) -> dict:
@@ -397,6 +397,9 @@ class Store:
     def chat_of(self, message_id: str) -> str | None:
         row = self._db.execute("SELECT chat_id FROM messages WHERE id = ?", (message_id,)).fetchone()
         return row["chat_id"] if row else None
+
+    def role_of(self, message_id: str) -> str:
+        return self._db.execute("SELECT role FROM messages WHERE id = ?", (message_id,)).fetchone()["role"]
 
     def last_question(self, project_id: str) -> dict | None:
         """The newest in any of the project's chats."""
@@ -702,7 +705,8 @@ class Store:
 
 
 def _note_page(row: sqlite3.Row) -> dict:
-    return {**dict(row), "lines": json.loads(row["lines"])}
+    """A line from before "said" was kept has None there."""
+    return {**dict(row), "lines": [{"said": None, **line} for line in json.loads(row["lines"])]}
 
 
 def _delete_when_old(copy: Path) -> None:

@@ -540,7 +540,8 @@ async def test_saving_takes_only_the_ticked_lines(ready, drafter, store, project
     assert drafter.save(chat, picked(draft, 1)) == 1
     page = store.notes(project)
     assert page["number"] == 1 and page["lines"] == [
-        {"id": page["lines"][0]["id"], "heading": "steps", "text": "Buy seeds", "by": "model", "at": page["at"],
+        {"id": page["lines"][0]["id"], "heading": "steps", "text": "Buy seeds", "by": "model", "said": "model",
+         "at": page["at"],
          "chat_id": chat, "message_id": seeds["message_id"], "quote": "Buy the seeds"}]
     with pytest.raises(KeyError):           # it is gone, as after saving in another window
         drafter.save(chat, picked(draft, 0))
@@ -564,8 +565,8 @@ async def test_changed_words_say_both(ready, drafter, store, project):
     assert drafter.save(chat, [*picked(draft, 0, text="Plant  in June "), *picked(draft, 1, heading="state")]) == 2
     page = store.notes(project)
     assert page["number"] == 1
-    assert [(saved["text"], saved["heading"], saved["by"]) for saved in page["lines"]] == [
-        ("Buy seeds", "state", "model"), ("Plant in June", "decisions", "both")]
+    assert [(saved["text"], saved["heading"], saved["by"], saved["said"]) for saved in page["lines"]] == [
+        ("Buy seeds", "state", "model", "model"), ("Plant in June", "decisions", "both", "you")]
 
 
 async def test_a_save_that_is_refused_changes_nothing(ready, drafter, store, project):

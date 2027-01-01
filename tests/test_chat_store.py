@@ -920,8 +920,8 @@ def test_version_3_becomes_4_and_keeps_everything(path):
 
 
 def note(text, chat_id=None, message_id=None, quote=""):
-    return {"heading": "decisions", "text": text, "by": "you", "chat_id": chat_id, "message_id": message_id,
-            "quote": quote}
+    return {"heading": "decisions", "text": text, "by": "you", "said": chat_id and "model", "chat_id": chat_id,
+            "message_id": message_id, "quote": quote}
 
 
 def add_draft(store, chat_id, project_id, state="ready", lines="[]"):
@@ -948,6 +948,7 @@ def test_deleting_a_chat_takes_its_words_out_of_every_version(path):
     store.delete_chat(gone)
     one, two, three = store.notes(project)["lines"]
     assert one == {**page["lines"][0], "quote": "", "chat_id": None, "message_id": None}
+    assert one["said"] == "model"           # which holds no words of the chat
     assert [two, three] == page["lines"][1:]
     assert store.note_version(project, 1)["lines"] == [one, two]
     assert [v["number"] for v in store.note_versions(project)] == [2, 1]
@@ -960,6 +961,7 @@ def test_the_chat_of_a_message(store):
     chat = store.create_chat()["id"]
     for message in store.add_turn(chat, None, "one", {"model": "m"}, "r"):
         assert store.chat_of(message["id"]) == chat
+        assert store.role_of(message["id"]) == message["role"]
     assert store.chat_of("missing") is None
 
 

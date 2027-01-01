@@ -107,7 +107,7 @@ export const source = (n: number, changes: Partial<Source> = {}): Source =>
 
 /** A line of a project's notes. */
 export const noteLine = (id: string, changes: Partial<NoteLine> = {}): NoteLine =>
-  ({ id, heading: "decisions", text: `Line ${id}`, by: "you", at: "2026-12-30T10:00:00+00:00", chat_id: null, message_id: null,
+  ({ id, heading: "decisions", text: `Line ${id}`, by: "you", said: null, at: "2026-12-30T10:00:00+00:00", chat_id: null, message_id: null,
     quote: "", ...changes });
 
 export const notePage = (lines: NoteLine[] = [], number = lines.length ? 1 : 0): NotePage =>

@@ -62,6 +62,17 @@ test("lines stand under their headings, with their date and who wrote them", asy
   row("Water at night").getByText(`${DAY} · Model, changed by you`);
 });
 
+test.each([
+  ["you", "model", "You, from the model's answer"], ["you", "you", "You"],
+  ["model", "model", "Model"], ["both", "model", "Model, changed by you"]] as const)(
+  "a line by %s from a message of %s says: %s", async (by, said, words) => {
+    stored = notePage([noteLine("d", { text: "Use compost", by, said })]);
+    await open();
+    row("Use compost").getByText(`${DAY} · ${words}`);
+    await press("Copy as Markdown");
+    expect(write).toHaveBeenLastCalledWith(expect.stringContaining(`- Use compost (${DAY}, ${words})`));
+});
+
 test("only a line with a message can open it", async () => {
   await open();
   expect(row("Use compost").queryByRole("button", { name: "Open message" })).toBeNull();

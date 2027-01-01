@@ -1104,9 +1104,18 @@ async def test_a_line_is_saved_with_where_it_came_from(browser, garden):
     page = await add_line(browser, garden, " Use\nSQLite ", message_id=garden.message, quote="q" * 400)
     [saved] = page["lines"]
     assert page == {"number": 1, "at": saved["at"], "lines": [saved], "room": 6000 - len("Use SQLite")}
-    assert saved == {"id": saved["id"], "heading": "decisions", "text": "Use SQLite", "by": "you", "at": page["at"],
-                     "chat_id": garden.chat, "message_id": garden.message, "quote": "q" * 300}
+    assert saved == {"id": saved["id"], "heading": "decisions", "text": "Use SQLite", "by": "you", "said": "model",
+                     "at": page["at"], "chat_id": garden.chat, "message_id": garden.message, "quote": "q" * 300}
     assert (await browser.get(garden.notes)).json() == {**page, "drafts": []}
+
+
+async def test_a_line_says_whose_message_it_came_from(chat, browser, garden):
+    question = chat.store.path_to(garden.message)[0]
+    await add_line(browser, garden, "typed")
+    await add_line(browser, garden, "asked", message_id=question["id"])
+    page = await add_line(browser, garden, "answered", message_id=garden.message)
+    assert [(line["text"], line["by"], line["said"]) for line in page["lines"]] == [
+        ("typed", "you", None), ("asked", "you", "you"), ("answered", "you", "model")]
 
 
 async def test_a_quote_without_its_message_is_not_kept(browser, garden):
@@ -1169,12 +1178,12 @@ async def test_notes_of_an_unknown_project_are_404(browser):
 
 
 @pytest.mark.parametrize("changes", [
-    {"by": "you"}, {"by": "model"}, {"chat_id": "x"}, {"at": "2027-01-01"}, {"id": "x"}, {"heading": "other"},
+    {"by": "you"}, {"by": "model"}, {"said": "you"}, {"said": None}, {"chat_id": "x"}, {"at": "2027-01-01"}, {"id": "x"}, {"heading": "other"},
     {"heading": None}, {"text": 1}, {"text": "\ud800"}, {"quote": None}, {"quote": "\ud800"}, {"message_id": 1}])
 async def test_who_wrote_a_line_cannot_be_sent(chat, browser, garden, changes):
     saved = (await add_line(browser, garden))["lines"][0]
     assert problem(await browser.change("POST", garden.notes, new_line(**changes))) == (422, "bad_request")
-    if "by" in changes:
+    if changes.keys() & {"by", "said"}:
         body = {"old_text": "Use SQLite", "heading": "steps", "text": "b", **changes}
         assert problem(await browser.change("PATCH", f"{garden.notes}/{saved['id']}", body)) == (422, "bad_request")
     assert chat.store.notes(garden.id)["lines"] == [saved]

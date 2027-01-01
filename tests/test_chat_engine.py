@@ -845,7 +845,8 @@ async def test_a_chat_without_a_project_sends_what_it_sent_before(start, make):
 
 
 def note(text, heading="decisions"):
-    return {"heading": heading, "text": text, "by": "you", "chat_id": None, "message_id": None, "quote": ""}
+    return {"heading": heading, "text": text, "by": "you", "said": None, "chat_id": None, "message_id": None,
+            "quote": ""}
 
 
 @pytest.fixture

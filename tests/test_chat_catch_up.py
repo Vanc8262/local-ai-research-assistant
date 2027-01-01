@@ -582,7 +582,7 @@ def turn(text, role="user"):
 
 
 def test_the_model_reads_the_last_two_turns_and_the_steps():
-    notes = [{"heading": "steps", "text": "Buy seeds", "at": SINCE}]
+    notes = [{"heading": "steps", "text": "Buy seeds", "by": "you", "said": None, "at": SINCE}]
     system, asked = recap_messages([turn("When?"), turn("In May.", "assistant")], notes)
     assert system["role"] == "system" and "two sentences" in system["content"]
     mark = asked["content"].split("marked ")[1].split(":")[0]

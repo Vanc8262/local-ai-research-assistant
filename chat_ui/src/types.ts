@@ -130,6 +130,7 @@ export type NoteLine = {
   heading: NoteHeading;
   text: string;
   by: "you" | "model" | "both";
+  said: "you" | "model" | null; // whose message it came from, also when that is gone; null for a typed line
   at: string;
   chat_id: string | null; // of the message it was saved from, while that chat is there
   message_id: string | null;

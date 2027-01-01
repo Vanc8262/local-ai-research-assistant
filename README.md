@@ -474,7 +474,7 @@ Each project has one page of notes on its start screen. It holds single lines of
 - The warning about orders knows common English phrases only. An order in other words or another language gets no warning.
 - The model never changes the page by itself, and saved lines are not checked against your files later.
 
-Each line on the page says who wrote it: "You", "Model", or "Model, changed by you". Every change keeps the page from before. "Earlier versions" shows those pages and can bring one back. "Copy as Markdown" copies the notes. The notes are saved in `chat.db`, and so is the draft that waits. Deleting a chat takes its words out of the quotes in every version, but the lines you saved stay. Deleting the project deletes its notes. An answer that was given the notes keeps them as they were then, as it does with passages from files, until you delete its chat.
+Each line on the page says who wrote it: "You", "Model", or "Model, changed by you". A line that you saved from an answer says "You, from the model's answer", since you saved it but a model said it, and it still says so after you edit it or delete the chat. The model is told which lines are in a model's words. Every change keeps the page from before. "Earlier versions" shows those pages and can bring one back. "Copy as Markdown" copies the notes. The notes are saved in `chat.db`, and so is the draft that waits. Deleting a chat takes its words out of the quotes in every version, but the lines you saved stay. Deleting the project deletes its notes. An answer that was given the notes keeps them as they were then, as it does with passages from files, until you delete its chat.
 
 #### Catch me up
 
