@@ -60,6 +60,7 @@ function withoutCode(text: string, tree: Node): string {
 function mark(parent: Node, text: string, groups: Map<number, string>, sent: Set<number>) {
   // Where the numbers' own brackets open: in [[2]], the parser can make a link of the inner ones alone.
   const opens = new Set([...groups].flatMap(([at, group]) => [at, at + group.lastIndexOf("[")]));
+  const known = new Set(groups.values()); // once for all texts, as there can be many of both
   function walk(parent: Node) {
     parent.children = joined(parent.children!.map((node) => {
       const [start, end] = placeOf(node);
@@ -68,7 +69,7 @@ function mark(parent: Node, text: string, groups: Map<number, string>, sent: Set
       return opens.has(start) && raw.replace(GROUP, "") === "" ? { ...node, type: "text", value: raw } : node;
     })).flatMap((node) => {
       if (node.type === "link" || node.type === "linkReference") return [node];
-      if (node.type === "text") return split(node, text, groups, sent);
+      if (node.type === "text") return split(node, text, groups, known, sent);
       if (node.children) walk(node);
       return [node];
     });
@@ -90,10 +91,9 @@ function joined(nodes: Node[]): Node[] {
 }
 
 /** The text of a node, cut at its numbers. */
-function split(node: Node, text: string, groups: Map<number, string>, sent: Set<number>): Node[] {
+function split(node: Node, text: string, groups: Map<number, string>, known: Set<string>, sent: Set<number>): Node[] {
   const value = node.value!;
   const written = brackets(node, text);
-  const known = new Set(groups.values());
   const nodes: Node[] = [];
   let done = 0;
   const add = (to: number) => { if (to > done) nodes.push({ type: "text", value: value.slice(done, to) }); };

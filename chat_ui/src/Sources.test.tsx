@@ -93,6 +93,16 @@ test.each([["[[1]]", ""], ["[[1]", ""], ["[[[1]] ", ""], ["[[1]]", "\n\n[1]: htt
     expect(performance.now() - start).toBeLessThan(1000);
   });
 
+test("many short paragraphs with a number each are marked quickly", () => {
+  const text = "Wet [1].\n\n".repeat(20_000);
+  const children = Array.from({ length: 20_000 }, (_, n) => ({ type: "paragraph", children: [
+    { type: "text", value: "Wet [1].", position: { start: { offset: n * 10 }, end: { offset: n * 10 + 8 } } }] }));
+  const start = performance.now();
+  sourceNumbers({ text, sent: [1], onFound: () => {} })({ type: "root", children });
+  const took = performance.now() - start;
+  expect(took).toBeLessThan(1000);
+});
+
 test("a number in the text and its source open the same passage, and close it", () => {
   show(from("Wet [2]."));
   const mark = button("Source 2, app/README.md, lines 10 to 40");
