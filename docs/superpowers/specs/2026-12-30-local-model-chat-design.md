@@ -312,3 +312,40 @@ Also built, and not in the earlier text:
 - Network folders are refused by their `\\` path. A mapped drive letter is not caught.
 
 **Left for parts 2 and 3:** the notes page and its approval, "Catch me up", and Gemini in public projects, with the public setting and the checks that go with it. Pinned files and codex areas are not built either. The planted-secret test of phase 2 belongs with the first route out.
+
+## Part 2 as built (January 2027)
+
+This is part 2 of 3 of projects: the notes page and "Catch me up". Where it differs from the text above, this section says what the app does. Its automated tests use no model. It has not yet been checked on Windows or with real models. The README describes how to use it.
+
+| Earlier text | As built |
+| --- | --- |
+| Five headings: decisions, constraints, open questions, next steps, key files | Seven: current state and corrections were added |
+| One short page | A list of single lines of at most 300 characters, and 6,000 characters in all. Every version is kept |
+| "End chat + notes" ends the chat and drafts changes | "Draft notes" under the last answer. The chat does not end and can go on afterwards. The draft then says that the chat has gone on |
+| The model drafts changes to the page | The model only proposes single lines. It reads the chat in parts of about 12,000 characters, then compares its lines with the old ones once, and can propose to replace or remove an old line |
+| Each line is linked to the message it came from | Each line also has a quote. The app looks the quote up in the chat and drops a line whose quote is not there |
+| Hidden characters are made visible | They are taken out, and the line says so |
+| Lines that read like instructions are flagged | As planned, by a list of English phrases. The app also looks at the sentence around the quote. It also flags a decision, constraint or correction that only the model said |
+| The draft runs on the loaded model, or on the default one | It runs on the model that is picked in the page. There is no default |
+| The notes page comes early in what the model sees, before the chat | It comes last among the passages of the question, and is a source with a number like them. An answer can therefore name it, and "No files or notes" leaves it out |
+| A chat that outgrows the window offers a new one from a note | Not built. The app still says that the chat is too long |
+
+Also built, and not in the earlier text:
+
+- "Save to notes" under each message, for the selected words or the whole message.
+- "Catch me up" on a project's start screen. The app lists the last question, the next steps and current state from the notes, the drafts that wait, and the commits and files that changed since that question. This list needs no model. A model writes two sentences about it only when asked, and they are not saved.
+- Commits are found by git's own record of where HEAD was, so a pull shows commits that were written before the last question. When that record does not go back far enough, the dates of the commits are used.
+- One model job runs at a time: an answer, a load, a draft or a recap. Each refuses while another runs.
+- A paired device can do all of this. It never gets a place's full path.
+- The text of chats, notes, commits and files goes into no log.
+- Deleting a chat takes its quotes out of every version of the notes. The lines stay, because the person approved them.
+- A script, `scripts/check_notes_draft.py`, measures drafts by a real model on invented chats with known facts.
+
+Known limits:
+
+- A quote proves that the words are in the chat, not that the line is true.
+- The list of phrases for orders is in English. An order that is spread over two sentences can be missed.
+- The script measures drafts for a project without notes, so it does not measure the comparison with old lines.
+- The prompts and sizes for drafts and recaps have not been tuned on real models yet. The script is there for that.
+
+**Left for part 3:** Gemini in public projects, with the public setting and the checks that go with it. Pinned files and codex areas are not built either.
