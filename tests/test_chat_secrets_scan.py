@@ -110,6 +110,44 @@ def test_a_secret_name_set_to_a_literal_is_found(text):
     assert holds_key(text)
 
 
+FENCE = "```"
+
+
+@pytest.mark.parametrize("text", [
+    f"**`API_KEY`**: {VALUE}", f"**`API_KEY`** = `{VALUE}`", f'**"api_key"**: "{VALUE}"', f"***`API key`***: {VALUE}",
+    f"`**API key**`: {VALUE}", f'**\\"api_key\\"**: {VALUE}', f"**API key:** ``{VALUE}``", f'token = """{VALUE}"""',
+    "postgres://u:Xk$9d" + "Lq2@h/db", "postgres://u:Xk9{d" + "L}q2@h/db", "postgres://u:X<k9>" + "Lq2@h/db",
+    f"Bearer `{VALUE}ab1`", f"Bearer **{VALUE}ab1**", f"Bearer: {VALUE}ab1", f"**Bearer:** `{VALUE}ab1`",
+    f"| API key | {VALUE} |", f"| `API_KEY` | `{VALUE}` |", f"| **Token**              | {VALUE} |", f"|token|{VALUE}|",
+    f"API\u00a0key: {VALUE}", f"API  key: {VALUE}", f"API key:\u00a0{VALUE}", f"API key (prod): {VALUE}",
+    f"**API key** (prod, 2nd): {VALUE}", f"**API key (prod)**: {VALUE}",
+    f"API key:\n{VALUE}", f"API key:\r\n\r\n{VALUE}\r\nnext", f"**API key:**\n\n`{VALUE}`\n", f"API key:\n- {VALUE}\n",
+    f"API key:\n{FENCE}\n{VALUE}\n{FENCE}", f"API key:\n\n{FENCE}text\n  {VALUE}\n{FENCE}", f"API key:\n{VALUE * 20}\n",
+    f"{WORD.title()}:\ncorrect-horse-battery-9", f"{WORD.title()}: correct-horse-battery-9",
+    f"signing_key = {VALUE}", f"MASTER_KEY={VALUE}", f"Signing key: {VALUE}",
+    "API key: " + "550e8400-e29b-41d4-a716-446655440000",
+    "API key: ab3d-ef7h-jk2m-np9q-rs4t", "Basic QWxhZGRpbjpvcGVu" + "IHNlc2FtZQ==",
+])
+def test_keys_as_people_write_them(text):
+    assert holds_key(text)
+
+
+@pytest.mark.parametrize("text", [
+    "API key: gemini-3.5-flash-lite-preview", "**API key**: gemini-3.5-flash-lite-preview.",
+    "Basic src/components/widgets2/index.tsx", "Basic src/components/MyWidget2/index.tsx",
+    "Account key: 2024-05-06T12:00:00Z", "token: 2024-05-06T12:00:00.123+02:00",
+    "Get an API key: https://studio.example.com/app2/keys", "token | SomeType | None",
+    "x = token | other_token_v2_here",
+    "if not token:\n    other_token_v2_here\n", "if token:\n    load_model_v2(token)\n",
+    "API_KEY=\nDEVICE_NAME_2=somebody",
+    "secret:\n  name_of_secret_v2: x", "API key:\nAsk for 1 at studio.example.com/keys/2",
+    "| Token | Use number 1 of them |",
+    "def get_token(user): Abcdefgh12345678x",
+])
+def test_what_only_stands_beside_such_a_name_is_left_alone(text):
+    assert not holds_key(text)
+
+
 @pytest.mark.parametrize("text", [
     "token = secrets.token_urlsafe(32)", 'api_key_env = "GEMINI_API_KEY"', "token = oauth2.get_token_for(user)",
     "token = self.auth2.access_token", "token = response_v2.json()['access_token']", "token = new_token_v2_of_store",
@@ -154,6 +192,11 @@ def test_this_repo_holds_no_match():
     "token" + " " * 19, "token=a_", "token=a1_", "token=a.b1", 'token="', 'token="a', 'token="{', 'token="<', "token-",
     "api_key_", BEGIN, BEGIN + "A ", "\\n", "%3D", 'token="a1{', "token=xxxx1", "secret=your-1", "pass" + "word_" * 7,
     "a://", "a://b:", "a://b:c1", "://:", "://:a1{@", "Bearer ", "Bearer a", "eyJ", "eyJ-", "eyJaaaaaaaaaaaaaaaa.",
+    "token:\n", "token:\n\n\n", "token:\n```\n", "token:\n" + "a" * 90 + "\n", "token:\n" + "a1" * 90, "token (",
+    "token (a): ",
+    "token|", "| token | ", "token" + "*`" * 3, "token:**`", "api" + " " * 3, "Bearer `", "Bearer:", "Basic a/b1/",
+    "x://a:$1",
+    "api key: a-b1-", "token: " + "ab-1." * 25, "token" + "\u00a0" * 39,
     "**", "api key", "api key**", "api key: **", "token: ** ", "token: a = ",
     "token=" + "ab_1." * 30 + "(", 'token="' + "a1 " * 20, "é", "A1",
 ])
