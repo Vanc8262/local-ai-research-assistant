@@ -126,7 +126,7 @@ FENCE = "```"
     f"{WORD.title()}:\ncorrect-horse-battery-9", f"{WORD.title()}: correct-horse-battery-9",
     f"signing_key = {VALUE}", f"MASTER_KEY={VALUE}", f"Signing key: {VALUE}",
     "API key: " + "550e8400-e29b-41d4-a716-446655440000",
-    "API key: ab3d-ef7h-jk2m-np9q-rs4t", "Basic QWxhZGRpbjpvcGVu" + "IHNlc2FtZQ==",
+    "API key: " + "ab3d-ef7h-jk2m-np9q-rs4t", "Basic QWxhZGRpbjpvcGVu" + "IHNlc2FtZQ==",
 ])
 def test_keys_as_people_write_them(text):
     assert holds_key(text)
@@ -139,7 +139,7 @@ def test_keys_as_people_write_them(text):
     "Get an API key: https://studio.example.com/app2/keys", "token | SomeType | None",
     "x = token | other_token_v2_here",
     "if not token:\n    other_token_v2_here\n", "if token:\n    load_model_v2(token)\n",
-    "API_KEY=\nDEVICE_NAME_2=somebody",
+    "API_KEY=\n" + "DEVICE_NAME_2=somebody",
     "secret:\n  name_of_secret_v2: x", "API key:\nAsk for 1 at studio.example.com/keys/2",
     "| Token | Use number 1 of them |",
     "def get_token(user): Abcdefgh12345678x",
