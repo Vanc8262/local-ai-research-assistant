@@ -60,6 +60,8 @@ OUTSIDE = frozenset({           # the routes an outside device may use, as api.p
     ("DELETE", "/api/chats/{chat_id}/draft"), ("POST", "/api/chats/{chat_id}/draft/save"),
     ("GET", "/api/projects/{project_id}/catch-up"), ("GET", "/api/projects/{project_id}/changes"),
     ("POST", "/api/projects/{project_id}/recap"), ("DELETE", "/api/projects/{project_id}/recap"),
+    # From outside these two only take back to private: api.py refuses the other way.
+    ("PUT", "/api/projects/{project_id}/privacy"), ("PUT", "/api/chats/{chat_id}/privacy"),
 })
 CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"        # none that is easily taken for another
 CODE_S = 300

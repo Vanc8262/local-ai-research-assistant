@@ -11,6 +11,7 @@ The first word of the last user message steers the reply:
   cut    ends as if the reply limit was reached
   die    drops the connection after two words
   hang   never sends anything
+  backwards  sends the message's letters from the last to the first, so that the answer holds words nobody wrote
 Any other message is echoed after the model's id. POST /fake/last returns the last chat request's body.
 
 A request with a schema gets the next of the answers that POST /fake/answers was given as a list, in one
@@ -151,6 +152,8 @@ class Handler(BaseHTTPRequestHandler):
         if how in ("think", "silent"):
             for word in ("Let ", "me ", "think."):
                 self._event(delta={"reasoning_content": word})
+        if how == "backwards":
+            text = text[::-1]
         words = [] if how == "silent" else [text] if by_schema else re.findall(r"\S+\s*", f"{model}: {text}")
         for count, word in enumerate(words):
             if how == "die" and count == (0 if by_schema else 2):

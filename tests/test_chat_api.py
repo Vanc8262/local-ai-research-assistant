@@ -28,7 +28,7 @@ from starlette.routing import Route
 
 import fake_model
 from assistant.cards import load_cards
-from assistant.chat import api, locks as chat_locks, pick_folder, run
+from assistant.chat import api, locks as chat_locks, pick_folder, run, secrets_scan
 from assistant.chat import engine as chat_engine, remote as chat_remote
 from assistant.chat.add_model import Adder, Places
 from assistant.chat.drafter import Drafter
@@ -36,6 +36,7 @@ from assistant.chat.engine import Engine
 from assistant.chat.locks import Locks
 from assistant.chat.models import find_models
 from assistant.chat.notes import MESSAGES
+from assistant.chat.outside import Outside
 from assistant.chat.pick_folder import FolderWindow
 from assistant.chat.projects import Projects
 from assistant.chat.remote import Remote
@@ -55,6 +56,8 @@ CSP = ("default-src 'none'; script-src 'self'; style-src 'self'; font-src 'self'
        "connect-src 'self'; manifest-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'")
 SIGN_IN = "Start the chat on your PC to sign in here."
 SECRET = "my secret question"
+LITE = "gemini-3.5-flash-lite"
+GOOGLE_KEY = "AIza" + "k3Y" * 12        # put together here, so that no scanner trips over this file
 
 pytestmark = pytest.mark.anyio
 
@@ -149,12 +152,33 @@ class LoadedServer:
         self.model = None
 
 
+class Google:
+    """Stands in for Gemini. Says "so far" and then waits for `go_on`, which is set unless a test clears it."""
+
+    def __init__(self):
+        self.asked, self.go_on = [], asyncio.Event()
+        self.go_on.set()
+
+    async def answer(self, request):
+        self.asked.append(json.loads(request.content))
+        return httpx.Response(200, content=self.pieces())
+
+    async def pieces(self):
+        for text in ("so far", ", so good"):
+            yield b"data: " + json.dumps({"choices": [{"delta": {"content": text}}]}).encode() + b"\n\n"
+            await self.go_on.wait()
+        yield b"data: [DONE]\n\n"
+
+
 @pytest.fixture
-async def chat(store, catalog, page, tmp_path, anyio_backend):
+async def chat(store, catalog, page, tmp_path, anyio_backend, monkeypatch):
     """The app, its parts, and `open()` for a browser. `hold` keeps the model from answering."""
-    settings = ChatSettings(data_dir=tmp_path / "data")
-    projects = Projects(store, settings.data_dir)
-    engine = Engine(store, LoadedServer(), catalog, settings, projects)
+    monkeypatch.setattr(secrets_scan, "_OF_THIS_APP", ())       # what this PC has in its environment changes nothing
+    settings, google = ChatSettings(data_dir=tmp_path / "data"), Google()
+    outside = Outside(store, {"GEMINI_API_KEY": GOOGLE_KEY}, httpx.MockTransport(google.answer),
+                      httpx.MockTransport(lambda request: httpx.Response(404)))
+    projects = Projects(store, settings.data_dir, outside)
+    engine = Engine(store, LoadedServer(), catalog, settings, projects, outside)
     drafter = Drafter(engine, store)
     window = window_that()
     hold = asyncio.Event()
@@ -185,7 +209,7 @@ async def chat(store, catalog, page, tmp_path, anyio_backend):
 
     built = build()
     yield SimpleNamespace(**vars(built), engine=engine, store=store, projects=projects, window=window, hold=hold,
-                          build=build,
+                          google=google, build=build,
                           open=lambda other=built, **how: open_browser(other, **how))
     for client in clients:
         await client.aclose()
@@ -194,6 +218,7 @@ async def chat(store, catalog, page, tmp_path, anyio_backend):
     window.close()
     await engine.close()
     await projects.close()
+    await outside.close()
 
 
 @pytest.fixture
@@ -618,7 +643,7 @@ async def test_a_chat_from_start_to_end(chat, browser):
     sent = await ask(browser, chat_id, "Hi there")
     assert (await ask(browser, chat_id, "Hi there"))["reply"]["id"] == sent["reply"]["id"]      # pressed twice
     events = await events_of(browser, sent["reply"]["id"])
-    assert events[-1][1:] == ("end", chat.store.path_to(sent["reply"]["id"])[-1])
+    assert events[-1][1:] == ("end", {**chat.store.path_to(sent["reply"]["id"])[-1], "sent_out": 0})
     assert events[-1][2]["content"] == "Hello you"
 
     again = {"model": GEMMA, "think": False, "request_id": "r2"}
@@ -761,7 +786,8 @@ async def test_a_project_from_start_to_end(chat, browser, files):
     path = files("notes", a_md="Beans want warm soil.", b_csv="1,2")
     made = await make_project(browser, place(f' "{path}" '), name="  My\n garden ", topic=" Beans ",
                               instructions="Be short.\nUse metres.")
-    assert set(made) == {"id", "name", "topic", "instructions", "created_at", "updated_at", "places", "index"}
+    assert set(made) == {"id", "name", "topic", "instructions", "created_at", "updated_at", "places", "index",
+                         "privacy", "shown"}
     assert (made["name"], made["topic"], made["instructions"]) == ("My garden", "Beans", "Be short.\nUse metres.")
     [kept] = made["places"]
     assert kept == {"id": kept["id"], "kind": "folder", "name": "notes", "path": path, "data_files": False}
@@ -1446,6 +1472,265 @@ def test_the_child_puts_the_window_on_top_and_says_what_was_chosen(monkeypatch, 
     monkeypatch.setattr(sys, "stdout", SimpleNamespace(buffer=written))
     pick_folder._main()
     assert written.getvalue().decode() == said and ("attributes", "-topmost", True) in calls
+
+
+# -- what may leave the PC -----------------------------------------------------------------
+
+
+async def make_public(browser, project_id):
+    address = f"/api/projects/{project_id}"
+    shown = (await browser.get(address)).json()["shown"]
+    reply = await browser.change("PUT", f"{address}/privacy", {"public": True, "shown": shown})
+    assert reply.status_code == 200 and reply.json()["privacy"] == "public", reply.text
+    return reply.json()
+
+
+async def release(browser, project_id, *paths):
+    """As the page does, with each row as it was given."""
+    rows = (await browser.get(f"/api/projects/{project_id}/leaving")).json()["held"]
+    files = [{name: row[name] for name in ("place_id", "path", "sha")} for row in rows if row["path"] in paths]
+    return await browser.change("POST", f"/api/projects/{project_id}/release", {"files": files, "release": True})
+
+
+@pytest.fixture
+async def public(chat, browser, files):
+    """A public project with a released file, a line that may leave, and a public chat."""
+    made = await make_project(browser, place(files("notes", a_md="Beans want warm soil.", b_md="Beans hide the key.")))
+    await make_public(browser, made["id"])
+    assert (await release(browser, made["id"], "a.md")).json() == {"not_released": []}
+    address = f"/api/projects/{made['id']}"
+    garden = SimpleNamespace(notes=f"{address}/notes")
+    line = (await add_line(browser, garden, "Plant beans in May"))["lines"][0]
+    opened = await browser.change("POST", "/api/chats", {"project_id": made["id"], "public": True})
+    assert opened.status_code == 201 and opened.json()["privacy"] == "public"
+    return SimpleNamespace(id=made["id"], places=made["places"], address=address, notes=garden.notes, line=line,
+                           chat=opened.json()["id"], file={"place_id": made["places"][0]["id"], "path": "a.md"})
+
+
+async def test_a_project_goes_public_with_the_words_that_were_shown(chat, browser, files):
+    made = await make_project(browser, place(files("notes")), instructions="Be brief.")
+    address = f"/api/projects/{made['id']}"
+    assert made["privacy"] == "private" and len(made["shown"]) == 64
+    assert (await browser.get(address)).json()["shown"] == made["shown"]
+    for other in ({"name": "Yard"}, {"topic": "Beans"}, {"instructions": "Be long."}):
+        changed = (await browser.change("PUT", address, project(*made["places"], **{"instructions": "Be brief.",
+                                                                                    **other}))).json()
+        assert changed["shown"] != made["shown"]
+        for shown in (made["shown"], None, ""):
+            reply = await browser.change("PUT", f"{address}/privacy", {"public": True, "shown": shown})
+            assert reply.status_code == 409 and reply.json() == {"code": "shown_changed", "message": (
+                "The project's name, topic or instructions were changed meanwhile. Read them again first.")}
+    assert chat.store.project(made["id"])["privacy"] == "private"
+    await make_public(browser, made["id"])
+    assert [row["privacy"] for row in (await browser.get("/api/projects")).json()] == ["public"]
+    back = await browser.change("PUT", f"{address}/privacy", {"public": False})
+    assert back.status_code == 200 and back.json()["privacy"] == "private"
+
+
+@pytest.mark.parametrize("path, body", [
+    ("privacy", {}), ("privacy", {"public": "yes"}), ("privacy", {"public": 1}), ("privacy", {"public": None}),
+    ("release", {"files": [], "release": True}), ("release", {"files": [["p", "a.md"]], "release": True}),
+    ("release", {"files": [{"place_id": "p", "path": "a.md", "sha": "x" * 65}], "release": True}),
+    ("release", {"files": [{"place_id": "p", "path": "\ud800", "sha": None}], "release": True}),
+    ("release", {"files": [{"place_id": "p", "path": "a.md", "sha": None}]}),
+    ("notes/x/mark", {"may_leave": True}), ("notes/x/mark", {"may_leave": "true", "old_text": "x"})])
+async def test_what_is_not_plainly_asked_changes_nothing(chat, browser, garden, path, body):
+    before = chat.store.project(garden.id)
+    method = "POST" if path == "release" else "PUT"
+    assert problem(await browser.change(method, f"/api/projects/{garden.id}/{path}", body)) == (422, "bad_request")
+    assert chat.store.project(garden.id) == before
+
+
+async def test_new_routes_know_what_is_gone(browser, garden):
+    files = {"files": [{"place_id": "p", "path": "a.md", "sha": None}], "release": False}
+    mark = {"may_leave": False, "old_text": "x"}
+    for method, path, body in [
+        ("PUT", "/api/projects/x/privacy", {"public": False}), ("PUT", "/api/chats/x/privacy", {"public": False}),
+        ("PUT", "/api/projects/x/privacy", {"public": True, "shown": "x"}),
+        ("PUT", "/api/chats/x/privacy", {"public": True, "seen": 0}), ("GET", "/api/projects/x/leaving", None),
+        ("POST", "/api/projects/x/release", files), ("POST", "/api/projects/x/release", {**files, "release": True}),
+        ("PUT", "/api/projects/x/notes/y/mark", mark)]:
+        assert problem(await browser.change(method, path, body)) == (404, "not_found"), path
+    assert problem(await browser.change("PUT", f"/api/projects/{garden.id}/notes/y/mark", mark)) == (409, "changed")
+
+
+async def test_files_are_released_as_they_were_shown(chat, browser, files):
+    path = files("notes", a_md="one", b_md="two", c_md="AKIA" + "A" * 16)
+    made = await make_project(browser, place(path))
+    address, [kept] = f"/api/projects/{made['id']}", made["places"]
+    shown = await browser.get(f"{address}/leaving")
+    assert shown.json()["places"] == [{"id": kept["id"], "name": "notes", "kind": "folder", "github": "no",
+                                       "may_leave": 0, "held_back": 3}]
+    assert {(row["path"], row["why"], row["released"]) for row in shown.json()["held"]} == {
+        ("a.md", "folder", False), ("b.md", "folder", False), ("c.md", "key", False)}
+    assert json.dumps(path)[1:-1] not in shown.text
+
+    refused = await release(browser, made["id"], "a.md")
+    assert refused.status_code == 409 and refused.json() == {
+        "code": "private_project", "message": "Make the project public first."}
+    await make_public(browser, made["id"])
+    rows = (await browser.get(f"{address}/leaving")).json()["held"]
+    Path(path, "b.md").write_text("two, and more", encoding="utf-8")
+    given = [{name: row[name] for name in ("place_id", "path", "sha")} for row in rows]
+    reply = await browser.change("POST", f"{address}/release", {"files": given, "release": True})
+    assert reply.json() == {"not_released": [{"place_id": kept["id"], "path": "b.md"},
+                                             {"place_id": kept["id"], "path": "c.md"}]}
+    assert {row[1] for row in chat.store.released(made["id"])} == {"a.md"}
+    back = {"files": [{"place_id": kept["id"], "path": "a.md"}], "release": False}
+    assert (await browser.change("POST", f"{address}/release", back)).json() == {"not_released": []}
+    assert chat.store.released(made["id"]) == set()
+
+
+async def test_which_lines_may_leave(chat, browser, garden):
+    address = garden.notes
+    old = (await add_line(browser, garden, "From before"))["lines"][0]
+    assert old["mark"] == "local"
+    of_line = f"{address}/{old['id']}/mark"
+    let, keep = {"may_leave": True, "old_text": "From before"}, {"may_leave": False, "old_text": "From before"}
+    assert problem(await browser.change("PUT", of_line, let)) == (409, "private_project")
+    await make_public(browser, garden.id)
+    assert problem(await browser.change("PUT", of_line, {**let, "old_text": "Other"})) == (409, "changed")
+    for body, mark in ((let, "cloud"), (keep, "local")):
+        reply = await browser.change("PUT", of_line, body)
+        assert reply.status_code == 200 and reply.json()["lines"][0]["mark"] == mark and "room" in reply.json()
+    typed = (await add_line(browser, garden, "Typed now", heading="steps"))["lines"]
+    assert [line["mark"] for line in typed if line["heading"] == "steps"] == ["cloud"]
+
+
+async def test_a_line_from_a_message_may_leave_as_far_as_the_message(chat, browser, public):
+    """And only while its chat is public, like a line of a draft."""
+    private = (await browser.change("POST", "/api/chats", {"project_id": public.id})).json()
+    assert private["privacy"] == "private"
+
+    async def saved(chat_id, message, text):
+        page = await add_line(browser, public, text, message_id=message["id"], heading="steps")
+        return next(line["mark"] for line in page["lines"] if line["text"] == text)
+    for chat_id, mark in ((public.chat, "cloud"), (private["id"], "local")):
+        sent = await ask(browser, chat_id, request=chat_id)
+        await events_of(browser, sent["reply"]["id"])
+        for name, message in sent.items():
+            assert await saved(chat_id, message, f"{name} {mark}") == mark
+    await browser.change("PUT", f"/api/chats/{public.chat}/privacy", {"public": False})
+    [question, _] = (await browser.get(f"/api/chats/{public.chat}")).json()["messages"]
+    assert question["mark"] == "cloud" and await saved(public.chat, question, "3") == "local"
+
+
+async def test_public_chats_are_for_public_projects(chat, browser, garden):
+    for project_id in (None, garden.id):
+        made = (await browser.change("POST", "/api/chats", {"project_id": project_id})).json()
+        assert made["privacy"] == "private"
+        for method, path, body in [("POST", "/api/chats", {"project_id": project_id, "public": True}),
+                                   ("PUT", f"/api/chats/{made['id']}/privacy", {"public": True, "seen": 0})]:
+            assert problem(await browser.change(method, path, body)) == (409, "private_project")
+    assert {row["privacy"] for row in (await browser.get("/api/chats")).json()} == {"private"}
+
+
+async def test_a_chat_goes_public_as_it_was_shown(chat, browser, public):
+    address = f"/api/chats/{(await browser.change('POST', '/api/chats', {'project_id': public.id})).json()['id']}"
+    chat.hold.clear()
+    sent = await ask(browser, address.rpartition("/")[2])
+    busy = await browser.change("PUT", f"{address}/privacy", {"public": True, "seen": 2})
+    assert busy.status_code == 409 and busy.json() == {
+        "code": "busy", "message": "This chat is still answering. Wait for it, or stop it."}
+    chat.hold.set()
+    await events_of(browser, sent["reply"]["id"])
+    for seen in (0, 1, 3, None):
+        changed = await browser.change("PUT", f"{address}/privacy", {"public": True, "seen": seen})
+        assert changed.status_code == 409 and changed.json() == {
+            "code": "chat_changed", "message": "This chat was changed meanwhile. Read it again first."}
+    assert [message["mark"] for message in (await browser.get(address)).json()["messages"]] == ["local", "local"]
+    shown = (await browser.change("PUT", f"{address}/privacy", {"public": True, "seen": 2})).json()
+    assert shown["privacy"] == "public" and [message["mark"] for message in shown["messages"]] == ["cloud", "cloud"]
+    assert {row["id"]: row["privacy"] for row in (await browser.get("/api/chats")).json()}[shown["id"]] == "public"
+    back = (await browser.change("PUT", f"{address}/privacy", {"public": False})).json()
+    assert back["privacy"] == "private" and back["messages"] == shown["messages"]
+
+
+async def test_gemini_answers_and_says_what_was_sent(chat, browser, public):
+    status = (await browser.get("/api/status")).json()
+    assert [model["id"] for model in status["cloud"] if model["ready"]] == [LITE, "gemini-helium"]
+    sent = await ask(browser, public.chat, "beans?", model=LITE)
+    assert sent["user"]["sent_out"] == sent["reply"]["sent_out"] == 0 and sent["user"]["mark"] == "cloud"
+    end = (await events_of(browser, sent["reply"]["id"]))[-1][2]
+    assert (end["content"], end["mark"], end["sent_out"]) == ("so far, so good", "cloud", 1)
+    assert "warm soil" in str(chat.google.asked) and "hide the key" not in str(chat.google.asked)
+    again = {"model": GEMMA, "think": False, "request_id": "r2"}
+    local = (await browser.change("POST", f"/api/messages/{end['id']}/retry", again)).json()
+    assert local["sent_out"] == 0
+    await events_of(browser, local["id"])
+    shown = (await browser.get(f"/api/chats/{public.chat}")).json()
+    assert [(message["mark"], message["sent_out"]) for message in shown["messages"]] == [
+        ("cloud", 0), ("cloud", 1), ("cloud", 0)]
+
+
+@pytest.mark.parametrize("what", [
+    "project private", "chat private", "chat deleted", "project deleted", "file", "line taken back", "line changed",
+    "line removed", "notes restored", "project changed", "draft saved"])
+async def test_gemini_stops_when_something_is_taken_back(chat, browser, public, monkeypatch, what):
+    """Each as it is asked for over the routes, while the answer is being written."""
+    line, its = f"{public.address}/notes/{public.line['id']}", public.line["text"]
+    if what == "draft saved":
+        monkeypatch.setattr(Drafter, "save", lambda *args: (0, 1))
+    change = {
+        "project private": ("PUT", f"{public.address}/privacy", {"public": False}),
+        "chat private": ("PUT", f"/api/chats/{public.chat}/privacy", {"public": False}),
+        "chat deleted": ("DELETE", f"/api/chats/{public.chat}", None),
+        "project deleted": ("DELETE", public.address, None),
+        "file": ("POST", f"{public.address}/release", {"files": [public.file], "release": False}),
+        "line taken back": ("PUT", f"{line}/mark", {"may_leave": False, "old_text": its}),
+        "line changed": ("PATCH", line, {"old_text": its, "heading": "steps", "text": "Other"}),
+        "line removed": ("DELETE", line, None),
+        "notes restored": ("POST", f"{public.address}/notes/versions/1/restore", None),
+        "project changed": ("PUT", public.address, project(*public.places, topic="Peas")),
+        "draft saved": ("POST", f"/api/chats/{public.chat}/draft/save",
+                        {"lines": [{"id": "x", "heading": "steps", "text": "x"}]})}[what]
+    chat.google.go_on.clear()
+    reply = (await ask(browser, public.chat, "beans?", model=LITE))["reply"]
+    await until(lambda: "so far" in chat.store.path_to(reply["id"])[-1]["content"])
+    answer = await browser.change(*change)
+    assert answer.status_code in (200, 204), answer.text
+    if what == "chat deleted":      # its text went with it
+        async with asyncio.timeout(5):
+            await chat.engine.idle()
+        assert chat.store.get_chat(public.chat) is None and chat.store.sent_out(reply["id"]) == 1
+        return
+    async with asyncio.timeout(5):
+        message = (await events_of(browser, reply["id"]))[-1][2]
+    assert (message["state"], message["content"], message["mark"], message["sent_out"]) == ("stopped", "so far",
+                                                                                           "local", 1)
+    if what == "chat private":
+        assert answer.json()["messages"][-1]["sent_out"] == 1
+
+
+async def test_stop_counts_the_request_it_ended(chat, browser, public):
+    chat.google.go_on.clear()
+    reply = (await ask(browser, public.chat, "beans?", model=LITE))["reply"]
+    await until(lambda: "so far" in chat.store.path_to(reply["id"])[-1]["content"])
+    stopped = (await browser.change("POST", f"/api/messages/{reply['id']}/stop")).json()
+    assert (stopped["state"], stopped["sent_out"]) == ("stopped", 1)
+
+
+async def test_what_leaves_nothing_to_take_back_does_not_stop_gemini(chat, browser, public):
+    chat.google.go_on.clear()
+    reply = (await ask(browser, public.chat, "beans?", model=LITE))["reply"]
+    await until(lambda: "so far" in chat.store.path_to(reply["id"])[-1]["content"])
+    await add_line(browser, public, "One more", heading="steps")
+    assert (await release(browser, public.id, "b.md")).json() == {"not_released": []}
+    busy = await browser.change("PATCH", f"/api/chats/{public.chat}", {"project_id": None})
+    assert problem(busy) == (409, "busy")           # an answer that runs keeps its chat where it is
+    chat.google.go_on.set()
+    assert (await events_of(browser, reply["id"]))[-1][2]["state"] == "done"
+
+
+async def test_a_moved_chat_is_private(chat, browser, public, files):
+    other = await make_project(browser, place(files("other", a_md="x")), name="Other")
+    await make_public(browser, other["id"])
+    for project_id in (other["id"], public.id, None):
+        moved = await browser.change("PATCH", f"/api/chats/{public.chat}", {"project_id": project_id})
+        assert moved.json()["privacy"] == "private"
+    assert problem(await browser.change("POST", f"/api/chats/{public.chat}/messages", question(model=LITE))) == (
+        409, "cloud_private")
+    assert chat.google.asked == []
 
 
 # -- the page ----------------------------------------------------------------------------

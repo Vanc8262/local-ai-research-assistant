@@ -18,7 +18,7 @@ from assistant.chat import api, locks as chat_locks
 from assistant.chat.engine import Refused
 from assistant.chat.locks import OUTSIDE, Locks
 from test_chat_api import (  # noqa: F401  (the fixtures: the app in this process, and the whole app on a port)
-    CHANGE, GEMMA, HOME, HOST, PAGE, SECRET, all_routes, anyio_backend, ask, browser, catalog, chat, events_of,
+    CHANGE, GEMMA, HOME, HOST, LITE, PAGE, SECRET, all_routes, anyio_backend, ask, browser, catalog, chat, events_of,
     files, is_read, make_project, new_chat, no_real_machine, page, parsed, place, problem, project, question, sign_in,
     started, store, until)
 
@@ -47,7 +47,9 @@ FROM_OUTSIDE = {
     ("POST", "/api/chats/{chat_id}/draft"), ("GET", "/api/chats/{chat_id}/draft"),
     ("DELETE", "/api/chats/{chat_id}/draft"), ("POST", "/api/chats/{chat_id}/draft/save"),
     ("GET", "/api/projects/{project_id}/catch-up"), ("GET", "/api/projects/{project_id}/changes"),
-    ("POST", "/api/projects/{project_id}/recap"), ("DELETE", "/api/projects/{project_id}/recap")}
+    ("POST", "/api/projects/{project_id}/recap"), ("DELETE", "/api/projects/{project_id}/recap"),
+    # These two only back to private: see test_a_phone_can_only_take_back
+    ("PUT", "/api/projects/{project_id}/privacy"), ("PUT", "/api/chats/{chat_id}/privacy")}
 DESKTOP_ONLY = {
     ("GET", "/start"), ("POST", "/local/link"), ("GET", "/api/devices"), ("DELETE", "/api/devices/{device_id}"),
     ("GET", "/api/models/found"), ("POST", "/api/models/look"), ("POST", "/api/models/add"),
@@ -55,7 +57,8 @@ DESKTOP_ONLY = {
     ("GET", "/api/remote"), ("POST", "/api/remote/on"), ("POST", "/api/remote/off"), ("POST", "/api/remote/code"),
     ("POST", "/api/remote/startup"), ("POST", "/api/projects"), ("PUT", "/api/projects/{project_id}"),
     ("DELETE", "/api/projects/{project_id}"), ("POST", "/api/projects/{project_id}/refresh"),
-    ("POST", "/api/folders/pick")}
+    ("POST", "/api/folders/pick"), ("GET", "/api/projects/{project_id}/leaving"),
+    ("POST", "/api/projects/{project_id}/release"), ("PUT", "/api/projects/{project_id}/notes/{line_id}/mark")}
 
 pytestmark = pytest.mark.anyio
 
@@ -399,6 +402,39 @@ async def test_only_these_project_routes_work_from_outside(chat, away, browser, 
     assert (await phone.change("PATCH", f"/api/chats/{chat_id}", {"project_id": None})).json()["project_id"] is None
 
 
+async def test_a_phone_can_only_take_back(chat, away, browser, files):
+    """It uses public chats and makes what is public private. Releasing anything is for the desktop."""
+    made = await make_project(browser, place(files("notes", a_md="one")), instructions=SECRET)
+    phone, address, opened = await away.paired(), f"/api/projects/{made['id']}", {"project_id": made["id"]}
+    public, desktop_only = {"public": True, "shown": made["shown"]}, (403, "desktop_only")
+    assert problem(await phone.change("PUT", f"{address}/privacy", public)) == desktop_only
+    assert problem(await phone.change("POST", "/api/chats", {**opened, "public": True})) == (409, "private_project")
+    assert (await browser.change("PUT", f"{address}/privacy", public)).status_code == 200
+    line = {"heading": "steps", "text": "Buy seeds", "message_id": None, "quote": ""}
+    [typed] = (await phone.change("POST", f"{address}/notes", line)).json()["lines"]
+    assert typed["mark"] == "cloud"
+    of_file = {"files": [{"place_id": made["places"][0]["id"], "path": "a.md", "sha": None}], "release": False}
+    for method, path, body in [("GET", "leaving", None), ("POST", "release", of_file),
+                               ("PUT", f"notes/{typed['id']}/mark", {"may_leave": False, "old_text": "Buy seeds"})]:
+        assert problem(await phone.change(method, f"{address}/{path}", body)) == desktop_only, path
+
+    asked = await phone.change("POST", "/api/chats", {**opened, "public": True})
+    assert (asked.status_code, asked.json()["privacy"]) == (201, "public")
+    of_chat = f"/api/chats/{asked.json()['id']}"
+    reply = (await ask(phone, asked.json()["id"], model=LITE))["reply"]
+    assert (await events_of(phone, reply["id"]))[-1][2]["sent_out"] == 1
+    assert {model["ready"] for model in (await phone.get("/api/status")).json()["cloud"]} == {True}
+    back = await phone.change("PUT", f"{of_chat}/privacy", {"public": False})
+    assert (back.status_code, back.json()["privacy"]) == (200, "private")
+    assert problem(await phone.change("PUT", f"{of_chat}/privacy", {"public": True, "seen": 2})) == desktop_only
+    shown = await phone.change("PUT", f"{address}/privacy", {"public": False})
+    assert shown.json()["privacy"] == "private" and chat.store.project(made["id"])["privacy"] == "private"
+    # Not even the hash of the instructions, which could be guessed from it.
+    assert not {"shown", "instructions"} & set(shown.json())
+    path = json.dumps(made["places"][0]["path"])[1:-1]
+    assert path not in shown.text + back.text and SECRET not in shown.text + back.text
+
+
 async def test_a_paired_phone_can_use_the_notes(chat, away, browser, files):
     made = await make_project(browser, place(files("notes", a_md="one")), instructions=SECRET)
     phone, notes = await away.paired(), f"/api/projects/{made['id']}/notes"
@@ -452,7 +488,7 @@ async def test_outside_never_sees_a_path_or_instructions(chat, away, browser, fi
         assert tmp_path.name not in answer.text and SECRET not in answer.text, answer.url
 
     shown = seen[2].json()
-    assert set(shown) == {"id", "name", "topic", "created_at", "updated_at", "places", "index"}
+    assert set(shown) == {"id", "name", "topic", "created_at", "updated_at", "places", "index", "privacy"}
     assert [set(one) for one in shown["places"]] == [{"id", "kind", "name", "data_files"}] * 2
     index = shown["index"]
     assert index["state"] == "problem" and index["problems"] == [{"place": "app", "why": "was not found"}]
@@ -710,7 +746,8 @@ async def test_a_request_that_waits_ends_too(chat, away, monkeypatch):
 async def test_nothing_more_is_sent_to_a_device_that_just_went(chat, away, monkeypatch):
     """Not even what was ready to go in that same moment."""
     phone = await away.paired()
-    monkeypatch.setattr(chat.store, "list_chats", lambda: remove_from_elsewhere() or [{"title": SECRET}])
+    row = {"id": chat.store.create_chat()["id"], "title": SECRET}
+    monkeypatch.setattr(chat.store, "list_chats", lambda: remove_from_elsewhere() or [row])
 
     def remove_from_elsewhere():
         for visit in chat.locks._visits:
@@ -740,7 +777,7 @@ async def test_an_answer_the_network_holds_up_is_cut_and_not_left_half_done(chat
 
 @pytest.mark.parametrize("ending", [remove_phone, close_door])
 async def test_a_large_answer_is_cut_between_its_parts(chat, away, browser, monkeypatch, ending):
-    large = [{"title": "x" * 1_000_000}]
+    large = [{"id": chat.store.create_chat()["id"], "title": "x" * 1_000_000, "privacy": "private"}]
     monkeypatch.setattr(chat.store, "list_chats", lambda: large)
     phone, held, go_on = await away.paired(), asyncio.Event(), asyncio.Event()
 
@@ -846,7 +883,8 @@ async def test_on_a_real_port_a_large_answer_is_cut(started, made, monkeypatch, 
     async with started() as app:
         locks = made[0]
         headers = await pair_at(app, locks)
-        monkeypatch.setattr(locks.store, "list_chats", lambda: [{"title": "x" * 30_000_000}])
+        row = {"id": locks.store.create_chat()["id"], "title": "x" * 30_000_000}
+        monkeypatch.setattr(locks.store, "list_chats", lambda: [row])
         arrived = 0
         with pytest.raises(httpx.RemoteProtocolError):
             async with app.client.stream("GET", "/api/chats", headers=headers) as stream:

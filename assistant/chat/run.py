@@ -31,6 +31,7 @@ from .add_model import Adder, Places
 from .drafter import Drafter
 from .engine import Engine
 from .models import Catalog, find_models
+from .outside import Outside
 from .pick_folder import FolderWindow
 from .projects import Projects
 from .server import ModelServer, ServerError
@@ -165,9 +166,11 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
         async with AsyncExitStack() as ending:      # runs what it holds from the last to the first, whatever fails
             store = Store(chat.data_dir / "chat.db")
             ending.callback(store.close)
+            outside = Outside(store)        # one for both, so that what it knows of GitHub is the same for both
+            ending.push_async_callback(outside.close)
             server = ModelServer(catalog.models, chat)
-            projects = Projects(store, chat.data_dir)
-            engine = Engine(store, server, catalog, chat, projects)
+            projects = Projects(store, chat.data_dir, outside)
+            engine = Engine(store, server, catalog, chat, projects, outside)
             locks = Locks(store, frozenset({address}), frozenset({f"http://{address}"}))
             adder = make_adder(engine)
             remote = Remote(chat, store, locks)
