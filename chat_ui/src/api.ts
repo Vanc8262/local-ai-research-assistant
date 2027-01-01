@@ -57,7 +57,8 @@ async function withKey(path: string, options: Options, kind = "application/json"
   return response;
 }
 
-async function request<T>(method: string, path: string, body?: object, signal?: AbortSignal): Promise<T> {
+/** `late` is said when a time limit of its own runs out: the app was reached, and may still be at work. */
+async function request<T>(method: string, path: string, body?: object, signal?: AbortSignal, late?: string): Promise<T> {
   const headers: Record<string, string> = {};
   if (method !== "GET") headers["Content-Type"] = "application/json"; // the API refuses changes without it
   const options: Options = { method, headers };
@@ -70,7 +71,7 @@ async function request<T>(method: string, path: string, body?: object, signal?: 
     response = await withKey(path, options);
     text = await response.text();
   } catch {
-    throw unreachable();
+    throw late && signal?.aborted ? new ApiError("timeout", late, 0) : unreachable();
   }
   if (response.status === 401) {
     throw isOutside() ? new ApiError("not_paired", "Pair this device with a code from your desktop.", 401)
@@ -165,10 +166,12 @@ export const saveDraft = (chatId: string, lines: { id: string; heading: NoteHead
 
 export const getCatchUp = (id: string, signal?: AbortSignal) =>
   request<CatchUp>("GET", `${projectPath(id)}/catch-up`, undefined, signal);
-/** Both wait: for the first reading of the files, or for the model. A phone gives them longer than other requests. */
-const slow = () => (isOutside() ? AbortSignal.timeout(SLOW_TIMEOUT_MS) : undefined);
-export const getChanges = (id: string) => request<Changes>("GET", `${projectPath(id)}/changes`, undefined, slow());
-export const startRecap = (id: string, model: string) => request<Recap>("POST", `${projectPath(id)}/recap`, { model }, slow());
+/** Both wait: for the first reading of the files, or for the model. A recap can be stopped on the desktop, so only a
+    phone gives up on one by itself. */
+export const getChanges = (id: string) => request<Changes>("GET", `${projectPath(id)}/changes`, undefined,
+  AbortSignal.timeout(SLOW_TIMEOUT_MS), "Looking for changes took too long.");
+export const startRecap = (id: string, model: string) => request<Recap>("POST", `${projectPath(id)}/recap`, { model },
+  isOutside() ? AbortSignal.timeout(SLOW_TIMEOUT_MS) : undefined, "The recap took too long.");
 export const stopRecap = (id: string) => request<null>("DELETE", `${projectPath(id)}/recap`);
 
 // On the desktop only

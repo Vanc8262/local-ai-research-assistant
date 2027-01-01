@@ -1,7 +1,10 @@
 import { afterEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 function answer(status: number, body?: unknown) {
   const fetch = vi.fn(async (_path: string, _options?: RequestInit) =>
@@ -95,4 +98,19 @@ test("Catch me up asks its four routes of the project", async () => {
   expect(fetch.mock.calls.map(([path, options]) => [options?.method, path, options?.body])).toEqual([
     ["GET", "/api/projects/a%2Fb/catch-up", undefined], ["GET", "/api/projects/a%2Fb/changes", undefined],
     ["POST", "/api/projects/a%2Fb/recap", '{"model":"gemma"}'], ["DELETE", "/api/projects/a%2Fb/recap", undefined]]);
+});
+
+test.each([
+  ["what changed", () => api.getChanges("p"), "Looking for changes took too long."],
+  ["the recap, on a phone", () => api.startRecap("p", "gemma"), "The recap took too long."],
+])("%s has a long time limit, and says so when it runs out", async (name, ask, message) => {
+  if (name.includes("phone")) vi.stubGlobal("location", new URL("https://desk.example.ts.net/"));
+  const limit = vi.spyOn(AbortSignal, "timeout")
+    .mockReturnValue(AbortSignal.abort(new DOMException("", "TimeoutError")));
+  vi.stubGlobal("fetch", vi.fn(async (_path: string, options: RequestInit) => {
+    options.signal!.throwIfAborted();
+    return new Response("{}");
+  }));
+  await expect(ask()).rejects.toMatchObject({ code: "timeout", message });
+  expect(limit).toHaveBeenCalledWith(600_000);
 });

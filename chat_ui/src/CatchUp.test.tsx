@@ -1,8 +1,9 @@
 /* "Catch me up" on a project's start screen, inside the whole page. */
-import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, renderHook, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
+import { useCatchUp } from "./CatchUp";
 import { catchUp, chat, choose, message, noteLine, notePage, openChat, openProject, placeChanges, project, question, status } from "./fixtures";
 import type { CatchUp, Changes, Recap, Status } from "./types";
 
@@ -363,10 +364,10 @@ test("coming back while it is still written, it can be stopped", async () => {
 
 test("the status that still shows the job just after its answer does not bring Stop back", async () => {
   const answer = later<Recap>();
-  vi.mocked(api.startRecap).mockReturnValue(answer.promise);
+  takes(answer.promise);
   await open();
   await press("Put it into words");
-  await next({ working: { kind: "recap", project_id: "p", chat_id: null, model: "gemma" } });
+  await wait(1_000);
   vi.mocked(api.getStatus).mockReturnValue(new Promise(() => {})); // the next status is slow
   answer.resolve(recap);
   await wait();
@@ -387,4 +388,156 @@ test("the view of a start screen is not pulled to its end", async () => {
   act(() => resized());
   expect(log.scrollTop).toBe(0);
   vi.unstubAllGlobals();
+});
+
+// -- a newer question than what changed was asked for
+
+const LATER = new Date(2027, 0, 1, 12, 0).toISOString();
+const asked = () => vi.mocked(api.getChanges).mock.calls.length;
+
+test("a newer question makes what changed be asked for once more, and not again", async () => {
+  await open(null);
+  held = catchUp({ since: LATER }); // asked from the phone
+  changed = { since: LATER, places: [placeChanges("r", "app", { files: ["a.py"] })] };
+  await next();
+  part().getByText("1 file");
+  expect(asked()).toBe(2);
+  await next();
+  expect(asked()).toBe(2);
+});
+
+test("an answer that stays older is taken, and not asked for again and again", async () => {
+  await open(null);
+  held = catchUp({ since: LATER });
+  await next();
+  await next();
+  expect(asked()).toBe(2);
+  part().getByText("No changes in the files.");
+});
+
+test("a slow answer from before a newer question is followed by one more, never two at once", async () => {
+  const first = later<Changes>();
+  vi.mocked(api.getChanges).mockReturnValueOnce(first.promise);
+  const old = held.since;
+  await open(null);
+  held = catchUp({ since: LATER });
+  changed = { since: LATER, places: [placeChanges("r", "app", { files: ["a.py"] })] };
+  await next();
+  await next();
+  expect(asked()).toBe(1);
+  first.resolve({ since: old, places: [] });
+  await wait();
+  expect(asked()).toBe(2);
+  part().getByText("1 file");
+});
+
+// -- a recap whose request never settles
+
+const working = { kind: "recap", project_id: "p", chat_id: null, model: "gemma" } as const;
+/** As the app does: it has the job from the moment it takes the request, and no longer after a stop. */
+function takes(...answers: Promise<Recap>[]) {
+  let at = 0;
+  vi.mocked(api.startRecap).mockImplementation(() => {
+    now = { ...now, working };
+    return answers[Math.min(at++, answers.length - 1)];
+  });
+  vi.mocked(api.stopRecap).mockImplementation(async () => { now = { ...now, working: null }; return null; });
+}
+
+test("Stop ends the wait at once, and the old answer is ignored when it comes after all", async () => {
+  const first = later<Recap>();
+  takes(first.promise, later<Recap>().promise);
+  await open();
+  await press("Put it into words");
+  await wait(1_000);
+  await press("Stop");
+  button("Put it into words");
+  expect(part().queryByText(/is writing$/)).toBeNull();
+  await wait(1_000);
+  await press("Put it into words");
+  first.resolve(recap);
+  await wait();
+  expect(screen.queryByText(recap.text)).toBeNull();
+  button("Stop"); // still the second one
+});
+
+test("a job that is gone from the status ends the wait when no answer follows", async () => {
+  takes(later<Recap>().promise);
+  await open();
+  await press("Put it into words");
+  await wait(30_000);
+  button("Stop"); // for as long as the job runs
+  now = { ...now, revision: now.revision + 1, working: null };
+  await wait(1_000);
+  button("Stop"); // the answer gets a moment
+  await wait(10_000);
+  button("Put it into words");
+  expect(part().getByRole("alert").textContent).toBe("No answer came back. Try again.");
+});
+
+test.each(["an answer", "Stop"])("a press right after %s starts nothing", async (end) => {
+  const answer = later<Recap>();
+  takes(answer.promise);
+  await open();
+  await press("Put it into words");
+  await wait(1_000);
+  if (end === "Stop") await press("Stop");
+  else { now = { ...now, working: null }; answer.resolve(recap); await wait(); }
+  await press("Put it into words");
+  expect(api.startRecap).toHaveBeenCalledTimes(1);
+  await wait(500);
+  await press("Put it into words");
+  expect(api.startRecap).toHaveBeenCalledTimes(2);
+});
+
+// -- what is said about the wait
+
+test("after 20 seconds it says that a first reading can take minutes", async () => {
+  vi.mocked(api.getChanges).mockReturnValue(later<Changes>().promise);
+  await open(null);
+  await wait(19_000);
+  expect(part().queryByText("The first reading of a folder can take minutes.")).toBeNull();
+  await wait(1_000);
+  part().getByText("The first reading of a folder can take minutes.");
+});
+
+const said = () => within(part().getByRole("group", { name: "What changed" })).getByRole("status");
+
+test("one status says how many places changed, from the start", async () => {
+  const answer = later<Changes>();
+  vi.mocked(api.getChanges).mockReturnValue(answer.promise);
+  await open(null);
+  const status = said();
+  expect(status.textContent).toBe("Looking for changes");
+  answer.resolve({ since: held.since, places: [placeChanges("r", "app", { files: ["a.py"] }),
+    placeChanges("f", "notes", { files: ["b.md"] }), placeChanges("q", "quiet")] });
+  await wait();
+  expect(said()).toBe(status);
+  expect(status.textContent).toBe("2 places changed.");
+});
+
+test.each([
+  [[], "No changes in the files."],
+  [[placeChanges("r", "app", { problem: "was not found" })], "1 place could not be read."],
+])("it also says %#", async (places, text) => {
+  changed = { since: held.since, places };
+  await open(null);
+  expect(said().textContent).toBe(text);
+});
+
+test("the keyboard goes to the named part when Look again is pressed", async () => {
+  vi.mocked(api.getChanges).mockRejectedValueOnce(new api.ApiError("failed", "No.", 500));
+  await open(null);
+  await press("Look again");
+  expect(document.activeElement).toBe(part().getByRole("group", { name: "What changed" }));
+});
+
+test("a problem of one project is not another's", async () => {
+  vi.mocked(api.getCatchUp).mockImplementation((id) => (id === "p"
+    ? Promise.reject(new api.ApiError("failed", "No.", 500)) : new Promise(() => {})));
+  const { result, rerender } = renderHook((id) => useCatchUp(id, 1), { initialProps: "p" });
+  await wait();
+  expect(result.current.problem).toBe("No.");
+  rerender("o");
+  expect(result.current.problem).toBeNull();
 });

@@ -377,6 +377,7 @@ button.file:hover { border-color: var(--edge); background: var(--panel); }
 .recap:empty { margin-top: -18px; } /* or the gap around it would show twice */
 .catch-up-lines, .changes ul { display: flex; flex-direction: column; gap: 4px; padding-left: 20px; overflow-wrap: anywhere; }
 .changes ul + ul { margin-top: 10px; }
+.changes-hint { display: block; }
 .changes summary strong { color: var(--text); }
 .notes-group:focus { outline: none; }
 

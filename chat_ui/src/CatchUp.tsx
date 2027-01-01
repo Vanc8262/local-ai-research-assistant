@@ -10,11 +10,13 @@ const FAILED_MS = 10_000;
 const TIMEOUT_MS = 10_000;
 const DOUBLE_CLICK_MS = 500;
 const SOON_MS = 1_000;
+const SHORTLY_MS = 5_000; // for the answer of a job that the status no longer shows
+const SLOW_MS = 20_000;
 
 /** Where a project was left off, asked for again when anything has changed. `found` is null until it has arrived. */
 export function useCatchUp(projectId: string, revision: number | undefined) {
   const [held, setHeld] = useState<{ project: string; found: Found } | null>(null);
-  const [problem, setProblem] = useState<string | null>(null);
+  const [problem, setProblem] = useState<{ project: string; text: string } | null>(null);
 
   useEffect(() => {
     if (revision === undefined) return;
@@ -32,7 +34,7 @@ export function useCatchUp(projectId: string, revision: number | undefined) {
       } catch (error) {
         if (!(error instanceof api.ApiError)) throw error;
         if (mine !== turn || error.status === 404) return; // the project is gone, which the page finds out itself
-        setProblem(error.message);
+        setProblem({ project: projectId, text: error.message });
         timer = window.setTimeout(ask, FAILED_MS);
       }
     }
@@ -45,7 +47,8 @@ export function useCatchUp(projectId: string, revision: number | undefined) {
     };
   }, [projectId, revision]);
 
-  return { found: held?.project === projectId ? held.found : null, problem };
+  return { found: held?.project === projectId ? held.found : null,
+    problem: problem?.project === projectId ? problem.text : null };
 }
 
 type Props = {
@@ -88,7 +91,7 @@ export function CatchUp({ projectId, found, status, offline, model, reason, aski
       <Lines heading="Next steps" lines={steps} />
       <Lines heading="Current state" lines={state} />
       <WaitingDrafts drafts={drafts} onOpenChat={onOpenChat} />
-      <WhatChanged projectId={projectId} offline={offline} asking={asking} />
+      <WhatChanged projectId={projectId} since={since!} offline={offline} asking={asking} />
     </section>
   );
 }
@@ -108,20 +111,24 @@ type InWordsProps = Pick<Props, "projectId" | "status" | "offline" | "model" | "
 /** The two sentences. They are kept only here, so they go with the start screen. */
 function InWords({ projectId, status, offline, model, reason, onChanged }: InWordsProps) {
   const [recap, setRecap] = useState<Recap | null>(null);
-  const [writer, setWriter] = useState<string | null>(null); // the model asked here, until its answer
+  // The model asked here, until its answer, and the status when it was asked.
+  const [writer, setWriter] = useState<{ model: string; before: Status | null } | null>(null);
   const [refusal, setRefusal] = useState<{ text: string; passing: Passing | null } | null>(null);
   const [ended, setEnded] = useState<Status | null>(null); // the status when the answer came, which can still show the job
   const latest = useRef(status);
   useEffect(() => { latest.current = status; });
-  const stopped = useRef(false); // an answer that crosses the stop is not shown
+  const turn = useRef(0); // of the starts; the answer to one that was given up is ignored
+  const stopped = useRef(0); // the turn whose answer is not shown, also when it crosses the stop
+  const soon = useRef(0);
   const startedAt = useRef(-Infinity);
+  const endedAt = useRef(-Infinity);
   const whyId = useId();
 
   // Also one that was asked for before the start screen was left, or in another window: it can be stopped here.
   const old = ended !== null && status === ended;
   const elsewhere = !old && status?.working?.kind === "recap" && status.working.project_id === projectId
     ? status.working.model : null;
-  const writing = writer ?? elsewhere;
+  const writing = writer?.model ?? elsewhere;
   const off = writing !== null || old ? null : reason;
 
   const passed = (what: Passing) => setRefusal((was) => (was?.passing === what ? null : was));
@@ -129,43 +136,68 @@ function InWords({ projectId, status, offline, model, reason, onChanged }: InWor
   useEffect(() => { if (status && isIdle(status)) passed("busy"); }, [status]);
   useEffect(() => { if (status && !isAdding(status.adding)) passed("adding"); }, [status]);
 
+  function end() {
+    window.clearTimeout(soon.current);
+    setWriter(null);
+    setEnded(latest.current);
+    endedAt.current = performance.now();
+    onChanged();
+  }
+
+  // A connection that died can leave the request open for good, while the job ends without it.
+  const gone = writer !== null && status !== writer.before
+    && !(status?.working?.kind === "recap" && status.working.project_id === projectId);
+  useEffect(() => {
+    if (!gone) return;
+    const timer = window.setTimeout(() => {
+      turn.current += 1;
+      end();
+      setRefusal({ text: "No answer came back. Try again.", passing: null });
+    }, SHORTLY_MS);
+    return () => window.clearTimeout(timer);
+  }, [gone]);
+
   function refused(error: unknown) {
     if (!(error instanceof api.ApiError)) throw error;
     if (error.code !== "stopped") setRefusal({ text: error.message, passing: passing(error) });
   }
 
   async function start(chosen: string) {
+    if (performance.now() - endedAt.current < DOUBLE_CLICK_MS) return; // pressed for Stop, which has just gone
+    const mine = ++turn.current;
+    const shown = () => mine === turn.current && mine !== stopped.current;
     startedAt.current = performance.now();
-    stopped.current = false;
     setRecap(null);
     setRefusal(null);
-    setWriter(chosen);
+    setWriter({ model: chosen, before: status });
     const answer = api.startRecap(projectId, chosen); // which comes only once the sentences are written
     onChanged();
-    const soon = window.setTimeout(onChanged, SOON_MS); // in case the app had not taken the job yet
+    soon.current = window.setTimeout(onChanged, SOON_MS); // in case the app had not taken the job yet
     try {
       const written = await answer;
-      if (!stopped.current) setRecap(written);
+      if (shown()) setRecap(written);
     } catch (error) {
-      if (!stopped.current) refused(error);
+      if (shown()) refused(error);
     } finally {
-      window.clearTimeout(soon);
-      setWriter(null);
-      setEnded(latest.current);
-      onChanged();
+      if (mine === turn.current) end();
     }
   }
 
   async function stop() {
     if (performance.now() - startedAt.current < DOUBLE_CLICK_MS) return; // the second click of a double click
-    stopped.current = true;
+    const mine = turn.current;
+    stopped.current = mine;
     try {
       await api.stopRecap(projectId);
     } catch (error) {
-      stopped.current = false;
+      stopped.current = 0;
       refused(error);
+      onChanged();
+      return;
     }
-    onChanged();
+    if (mine !== turn.current) return;
+    turn.current += 1; // the request may never end
+    end();
   }
 
   return (
@@ -191,18 +223,30 @@ function InWords({ projectId, status, offline, model, reason, onChanged }: InWor
   );
 }
 
-/** Git and the files can take minutes the first time, so this is asked once for each opening of the start screen. */
-function WhatChanged({ projectId, offline, asking }: Pick<Props, "projectId" | "offline" | "asking">) {
+/** Git and the files can take minutes the first time, so this is asked once for each opening of the start screen, and
+    once more when a question has come after the one that the answer counts from. */
+function WhatChanged({ projectId, since, offline, asking }: Pick<Props, "projectId" | "offline" | "asking"> & { since: string }) {
   const [changes, setChanges] = useState<Changes | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const [round, setRound] = useState(0);
+  const [slow, setSlow] = useState(false);
+  const again = useRef<string | null>(null); // the `since` that it was asked once more for
   const part = useRef<HTMLDivElement>(null);
+  const headingId = useId();
+  const looking = !problem && !changes;
 
   useEffect(() => {
-    if (offline || changes) return;
+    if (offline) return;
+    if (changes) {
+      if (again.current !== since && Date.parse(changes.since!) < Date.parse(since)) {
+        again.current = since;
+        setChanges(null);
+      }
+      return;
+    }
     let current = true;
     setProblem(null);
-    let answer = asking.get(projectId); // from before the start screen was left, and not there yet
+    let answer = asking.get(projectId); // from before, and not there yet: never two at once
     if (!answer) {
       answer = api.getChanges(projectId).finally(() => asking.delete(projectId));
       asking.set(projectId, answer);
@@ -212,13 +256,30 @@ function WhatChanged({ projectId, offline, asking }: Pick<Props, "projectId" | "
       if (current) setProblem(error.message);
     });
     return () => { current = false; };
-  }, [projectId, offline, round]);
+  }, [projectId, since, offline, round, changes]);
+
+  useEffect(() => {
+    if (!looking) return;
+    const timer = window.setTimeout(() => setSlow(true), SLOW_MS);
+    return () => {
+      window.clearTimeout(timer);
+      setSlow(false);
+    };
+  }, [looking]);
 
   const places = changes?.places.filter((place) => counted(place) !== "" || place.problem !== null) ?? [];
+  const changed = places.filter((place) => counted(place) !== "").length;
+  const said = problem ? "" : !changes ? "Looking for changes" : changed ? `${number(changed, "place")} changed.`
+    : places.length ? `${number(places.length, "place")} could not be read.` : "No changes in the files.";
   return (
-    <div className="notes-group" ref={part} tabIndex={-1}>
-      <h3 className="notes-group-heading">What changed</h3>
-      {problem ? (
+    <div className="notes-group" role="group" aria-labelledby={headingId} ref={part} tabIndex={-1}>
+      <h3 className="notes-group-heading" id={headingId}>What changed</h3>
+      {/* Always the same one, so that a screen reader hears what was found. The places say it to the eye. */}
+      <p className={looking ? "working" : changes && places.length === 0 ? undefined : "for-screen-readers"} role="status">
+        {said}
+        {looking && slow && <span className="changes-hint muted">The first reading of a folder can take minutes.</span>}
+      </p>
+      {problem && (
         <>
           <p className="problem" role="alert">{problem}</p>
           <div className="actions">
@@ -229,9 +290,8 @@ function WhatChanged({ projectId, offline, asking }: Pick<Props, "projectId" | "
             }}>Look again</button>
           </div>
         </>
-      ) : !changes ? <p className="working" role="status">Looking for changes</p>
-        : places.length === 0 ? <p>No changes in the files.</p>
-          : places.map((place) => <Place key={place.id} place={place} />)}
+      )}
+      {places.map((place) => <Place key={place.id} place={place} />)}
     </div>
   );
 }
