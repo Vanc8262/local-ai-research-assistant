@@ -18,7 +18,7 @@ export function useNotes(projectId: string | null, revision: number | undefined)
   const [failed, setFailed] = useState<string | null>(null); // why it could not be read
   const [refused, setRefused] = useState<string | null>(null); // why the last action did nothing
   const [round, setRound] = useState(0);
-  const busy = useRef(false); // set at once, so the second press of a double one finds it
+  const queue = useRef<Promise<unknown>>(Promise.resolve()); // one action after the other, so no press is dropped
 
   /** An answer can be overtaken: the numbers only go up, so an older page never takes a newer one's place. */
   const keep = (project: string, page: NotePage) =>
@@ -54,23 +54,26 @@ export function useNotes(projectId: string | null, revision: number | undefined)
     };
   }, [projectId, revision, round]);
 
-  async function act(work: (project: string) => Promise<NotePage>): Promise<boolean> {
-    if (projectId === null || busy.current) return false;
-    busy.current = true;
+  function act(work: (project: string) => Promise<NotePage>): Promise<boolean> {
+    if (projectId === null) return Promise.resolve(false);
     setRefused(null);
+    const done = queue.current.then(() => run(projectId, work));
+    queue.current = done.catch(() => {});
+    return done;
+  }
+
+  async function run(project: string, work: (project: string) => Promise<NotePage>): Promise<boolean> {
     try {
-      keep(projectId, await work(projectId));
+      keep(project, await work(project));
       return true;
     } catch (error) {
       if (!(error instanceof api.ApiError)) throw error;
       // The refusal comes without the page as it is now.
       if (error.code === "changed") {
-        await read(projectId).catch((again) => { if (!(again instanceof api.ApiError)) throw again; });
+        await read(project).catch((again) => { if (!(again instanceof api.ApiError)) throw again; });
       }
       setRefused(error.message);
       return false;
-    } finally {
-      busy.current = false;
     }
   }
 

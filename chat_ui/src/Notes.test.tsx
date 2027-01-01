@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { noteLine, notePage } from "./fixtures";
-import { dayOf } from "./format";
+import { dayOf, timeOf } from "./format";
 import { Notes } from "./Notes";
 import type { NotePage } from "./types";
 
@@ -201,17 +201,21 @@ test("the page is copied as Markdown", async () => {
   button("Copied");
 });
 
+const AT = ["2026-12-30T10:00:00+00:00", "2026-12-29T10:00:00+00:00", "2026-12-28T10:00:00+00:00"];
+const when = (at: string) => `${dayOf(at)}, ${timeOf(at)}`;
+const VERSIONS = [{ number: 3, at: AT[0], count: 3 }, { number: 2, at: AT[1], count: 2 }, { number: 1, at: AT[2], count: 1 }];
+
 test("an earlier version can be read and brought back", async () => {
-  vi.mocked(api.noteVersions).mockResolvedValue([
-    { number: 2, at: "2026-12-30T10:00:00+00:00", count: 3 }, { number: 1, at: "2026-12-29T10:00:00+00:00", count: 1 }]);
+  vi.mocked(api.noteVersions).mockResolvedValue(VERSIONS);
   vi.mocked(api.noteVersion).mockResolvedValue(notePage([noteLine("o", { text: "Use manure" })], 1));
-  vi.mocked(api.restoreNotes).mockResolvedValue(notePage([noteLine("o", { text: "Use manure" })], 3));
-  stored = { ...stored, number: 2 };
+  vi.mocked(api.restoreNotes).mockResolvedValue(notePage([noteLine("o", { text: "Use manure" })], 4));
+  stored = { ...stored, number: 3 };
   await open();
   await press("Earlier versions");
   screen.getByText("Removed lines stay in earlier versions.");
-  button(`${DAY}, 3 lines`);
-  await press(`${dayOf("2026-12-29T10:00:00+00:00")}, 1 line`);
+  button(`${when(AT[1])}, 2 lines`);
+  expect(screen.queryByRole("button", { name: `${when(AT[0])}, 3 lines` })).toBeNull(); // that is the page as it is
+  await press(`${when(AT[2])}, 1 line`);
   expect(api.noteVersion).toHaveBeenCalledWith("p", 1);
   screen.getByText("Use manure");
   await press("Bring this version back");
@@ -219,4 +223,156 @@ test("an earlier version can be read and brought back", async () => {
   expect(screen.queryByText("Use compost")).toBeNull();
   expect(screen.queryByText("Removed lines stay in earlier versions.")).toBeNull();
   expect(document.activeElement).toBe(button("Earlier versions"));
+});
+
+test("a late answer for a version pressed before is ignored", async () => {
+  vi.mocked(api.noteVersions).mockResolvedValue(VERSIONS);
+  const slow = later<NotePage>();
+  vi.mocked(api.noteVersion).mockReturnValueOnce(slow.promise)
+    .mockResolvedValue(notePage([noteLine("o", { text: "Use manure" })], 1));
+  stored = { ...stored, number: 3 };
+  await open();
+  await press("Earlier versions");
+  await press(`${when(AT[1])}, 2 lines`);
+  await press(`${when(AT[2])}, 1 line`);
+  slow.resolve(notePage([noteLine("x", { text: "Use straw" })], 2));
+  await settle();
+  screen.getByText("Use manure");
+  expect(screen.queryByText("Use straw")).toBeNull();
+});
+
+test("a page that was never changed has no earlier versions to open", async () => {
+  await open();
+  expect(screen.queryByRole("button", { name: "Earlier versions" })).toBeNull();
+});
+
+// -- one form, and what is typed in it
+
+function later<T>() {
+  let resolve!: (value: T) => void, reject!: (error: unknown) => void;
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+}
+const off = (control: HTMLElement) => control.getAttribute("aria-disabled") === "true";
+const said = (control: HTMLElement) => document.getElementById(control.getAttribute("aria-describedby")!.split(" ").at(-1)!)!.textContent;
+const WRITING = "Save or cancel the line you are writing first.";
+
+test("an edit with changed text is not replaced, and the other buttons say why", async () => {
+  await open();
+  await press("Edit", row("Use compost"));
+  const other = () => button("Edit", row("Water at night"));
+  expect(off(other())).toBe(false);
+  type("Use more compost");
+  for (const control of [other(), button("Add a line")]) {
+    expect(off(control)).toBe(true);
+    expect(said(control)).toBe(WRITING);
+    fireEvent.click(control);
+  }
+  await settle();
+  expect(field().value).toBe("Use more compost");
+  expect(screen.getAllByRole("textbox")).toHaveLength(1);
+});
+
+test("a changed heading counts too", async () => {
+  await open();
+  await press("Edit", row("Use compost"));
+  pick("steps");
+  expect(off(button("Add a line"))).toBe(true);
+});
+
+test("an untouched form gives way to another", async () => {
+  await open();
+  await press("Edit", row("Use compost"));
+  await press("Edit", row("Water at night"));
+  expect(field().value).toBe("Water at night");
+  await press("Add a line");
+  expect(field().value).toBe("");
+});
+
+test("a new line being written is not dropped", async () => {
+  await open();
+  await press("Add a line");
+  type("Buy seeds");
+  await press("Add a line");
+  await press("Edit", row("Use compost"));
+  expect(field().value).toBe("Buy seeds");
+  expect(off(button("Edit", row("Use compost")))).toBe(true);
+});
+
+test("a form that is being saved is not replaced", async () => {
+  vi.mocked(api.changeNote).mockReturnValue(later<NotePage>().promise);
+  await open();
+  await press("Edit", row("Use compost"));
+  await press("Save");
+  await press("Edit", row("Water at night"));
+  expect(field().value).toBe("Use compost");
+  expect(off(button("Add a line"))).toBe(true);
+});
+
+test("a save that answers after its form was cancelled leaves the next form alone", async () => {
+  const sent = later<NotePage>();
+  vi.mocked(api.changeNote).mockReturnValue(sent.promise);
+  await open();
+  await press("Edit", row("Use compost"));
+  await press("Save");
+  await press("Cancel");
+  await press("Add a line");
+  type("Buy seeds");
+  sent.resolve({ ...stored, number: 2 });
+  await settle();
+  expect(field().value).toBe("Buy seeds");
+});
+
+test("and a refusal of it does not stand in the next form", async () => {
+  const sent = later<NotePage>();
+  vi.mocked(api.changeNote).mockReturnValue(sent.promise);
+  await open();
+  await press("Edit", row("Use compost"));
+  await press("Save");
+  await press("Cancel");
+  await press("Edit", row("Water at night"));
+  sent.reject(new api.ApiError("full", "The notes page is full.", 409));
+  await settle();
+  const form = screen.getByRole("group", { name: "Edit the line" });
+  expect(within(form).queryByRole("alert")).toBeNull();
+  expect(screen.getByRole("alert").textContent).toBe("The notes page is full.");
+});
+
+test("a form that another device moves does not take the keyboard", async () => {
+  const shown = await open();
+  await press("Edit", row("Use compost"));
+  button("Copy as Markdown").focus();
+  stored = notePage([noteLine("d", { heading: "steps", text: "Use compost" })], 2);
+  shown.rerender(page(2));
+  await settle();
+  expect(headings()).toEqual(["Next steps"]);
+  expect(document.activeElement).toBe(button("Copy as Markdown"));
+  stored = notePage([], 3);
+  shown.rerender(page(3));
+  await settle();
+  screen.getByText("This line was removed meanwhile. Copy your text if you still need it.");
+  expect(document.activeElement).not.toBe(field());
+});
+
+test("a press during another action is done after it, not dropped", async () => {
+  const first = later<NotePage>();
+  vi.mocked(api.removeNote).mockReturnValueOnce(first.promise).mockResolvedValue(notePage([], 3));
+  await open();
+  await press("Remove", row("Use compost"));
+  await press("Remove", row("Water at night"));
+  expect(api.removeNote).toHaveBeenCalledTimes(1);
+  first.resolve(notePage([noteLine("e", { text: "Water at night" })], 2));
+  await settle();
+  expect(api.removeNote).toHaveBeenLastCalledWith("p", "e");
+  expect(screen.queryByText("Water at night")).toBeNull();
+});
+
+test("the buttons of a line are described by its text, and a removal is said", async () => {
+  vi.mocked(api.removeNote).mockResolvedValue(notePage([noteLine("d", { text: "Use compost" })], 2));
+  await open();
+  for (const name of ["Open message", "Edit", "Remove"]) expect(said(button(name, row("The beds are dug")))).toBe("The beds are dug");
+  const status = screen.getByRole("status");
+  expect(status.textContent).toBe("");
+  await press("Remove", row("Water at night"));
+  expect(status.textContent).toBe("Line removed.");
 });

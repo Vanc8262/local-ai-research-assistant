@@ -2,6 +2,7 @@ import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "re
 import type { Message, NoteHeading } from "./types";
 import { useDraft } from "./useDraft";
 import { HEADINGS, useNotes } from "./useNotes";
+import { type NoteDraft, placeOf, type Unsent } from "./useUnsent";
 
 const MAX_LINE = 300; // characters, as in notes.py
 const SAVED_MS = 2_000;
@@ -13,6 +14,7 @@ type FormProps = {
   problem: string | null;
   note?: ReactNode; // what has happened to the line meanwhile
   gone?: boolean; // there is nothing to save to, and the text is only to be read
+  takesKeyboard: boolean; // opened by a press just now, not only back on the page
   onText: (text: string) => void;
   onHeading: (heading: NoteHeading) => void;
   onSave: () => Promise<unknown>;
@@ -20,9 +22,10 @@ type FormProps = {
 };
 
 /** A line and its heading, wherever one is written. */
-export function LineForm({ label, text, heading, problem, note, gone = false, onText, onHeading, onSave, onCancel }: FormProps) {
+export function LineForm({ label, text, heading, problem, note, gone = false, takesKeyboard, onText, onHeading, onSave, onCancel }: FormProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { // a browser starts at the front
+    if (!takesKeyboard) return;
     field.current!.focus();
     field.current!.setSelectionRange(text.length, text.length);
   }, []);
@@ -70,15 +73,25 @@ function selectedIn(element: Element | null): string {
 
 const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
+type SaveProps = { projectId: string; message: Message; unsent: Unsent };
+
 /** In a message's actions: the button that saves a line from it to the project's notes, and the form under them. */
-export function SaveNote({ projectId, message }: { projectId: string; message: Message }) {
-  const [draft, setDraft] = useState<{ text: string; heading: NoteHeading; quote: string } | null>(null);
+export function SaveNote({ projectId, message, unsent }: SaveProps) {
+  const place = placeOf(message.chat_id, message.id);
+  const draft = unsent.noteOf(place); // kept outside, so another chat or branch does not lose it
   const [saved, setSaved] = useState(false);
   const pressed = useRef<string | null>(null); // what was selected when the pointer went down, which the press can clear
+  const opening = useRef(false); // the form takes the keyboard only then
+  const asked = useRef<string | null>(null); // the form that was last sent, which a refusal is about
+  const latest = useRef(draft); // for a save that waited
   const button = useRef<HTMLButtonElement>(null);
   const timer = useRef(0);
   const { add, problem, forgetProblem } = useNotes(projectId, undefined); // only to add: the page is not shown here
   useEffect(() => () => window.clearTimeout(timer.current), []);
+  useEffect(() => {
+    latest.current = draft;
+    opening.current = false;
+  });
 
   const selected = () => selectedIn(button.current!.closest("article")?.querySelector(".answer, .question-text") ?? null);
 
@@ -87,19 +100,24 @@ export function SaveNote({ projectId, message }: { projectId: string; message: M
     pressed.current = null;
     if (draft) return close();
     const whole = oneLine(message.content);
-    setDraft({ text: words || (Array.from(whole).length <= MAX_LINE ? whole : ""), heading: "decisions", quote: words });
+    opening.current = true;
+    unsent.writeNote(place, { id: crypto.randomUUID(), heading: "decisions", quote: words,
+      text: words || (Array.from(whole).length <= MAX_LINE ? whole : "") });
   }
 
   function close() {
-    setDraft(null);
+    unsent.dropNote(place);
     forgetProblem();
-    button.current!.focus();
+    button.current?.focus();
   }
 
-  async function save() {
-    const { text, heading, quote } = draft!;
+  async function save(sent: NoteDraft) {
+    const { id, text, heading, quote } = sent;
+    asked.current = id;
     if (!await add({ heading, text, message_id: message.id, quote })) return;
-    close();
+    // Another form can be open here by now, and it stays. So does the keyboard, if this one is not on the page.
+    if (latest.current === sent) button.current?.focus();
+    unsent.dropNote(place, sent);
     setSaved(true);
     window.clearTimeout(timer.current);
     timer.current = window.setTimeout(() => setSaved(false), SAVED_MS);
@@ -112,9 +130,10 @@ export function SaveNote({ projectId, message }: { projectId: string; message: M
         <span aria-live="polite">{saved ? "Saved to notes" : "Save to notes"}</span>
       </button>
       {draft && (
-        <LineForm label="Save to notes" text={draft.text} heading={draft.heading} problem={problem}
-          onText={(text) => { setDraft({ ...draft, text }); forgetProblem(); }}
-          onHeading={(heading) => setDraft({ ...draft, heading })} onSave={save} onCancel={close} />
+        <LineForm key={draft.id} label="Save to notes" text={draft.text} heading={draft.heading} takesKeyboard={opening.current}
+          problem={asked.current === draft.id ? problem : null}
+          onText={(text) => { unsent.writeNote(place, { ...draft, text }); forgetProblem(); }}
+          onHeading={(heading) => unsent.writeNote(place, { ...draft, heading })} onSave={() => save(draft)} onCancel={close} />
       )}
     </>
   );

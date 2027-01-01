@@ -22,10 +22,10 @@ beforeEach(() => {
   stored = { ...openChat([question("q1", null, "When do I dig?"), message("a1", "q1", { content: LONG }),
     question("q2", "a1", "And then?"), message("a2", "q2", { content: "Plant." })]), project_id: "p" };
   vi.mocked(api.getStatus).mockImplementation(async () => status());
-  vi.mocked(api.listChats).mockResolvedValue([chat("1", "First", { project_id: "p" })]);
+  vi.mocked(api.listChats).mockResolvedValue([chat("1", "First", { project_id: "p" }), chat("2", "Other", { project_id: "p" })]);
   vi.mocked(api.listProjects).mockResolvedValue([project("p", "Garden")]);
   vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden"));
-  vi.mocked(api.getChat).mockImplementation(async () => stored);
+  vi.mocked(api.getChat).mockImplementation(async (id) => (id === "1" ? stored : { ...openChat([]), id, project_id: "p" }));
   vi.mocked(api.updateChat).mockImplementation(async (_id, changes) => ({ ...stored, ...changes }));
   vi.mocked(api.getNotes).mockResolvedValue(notePage());
   vi.mocked(api.addNote).mockResolvedValue(notePage([noteLine("n")]));
@@ -137,6 +137,72 @@ test("a refusal shows in the form, and its text stays", async () => {
   expect(saveOf("q1").textContent).toBe("Save to notes");
 });
 
+// -- what is typed is kept
+
+const toChat = async (title: string) => { await press(screen.getByRole("button", { name: title })); };
+const line = () => screen.queryByRole<HTMLTextAreaElement>("textbox", { name: "Line" });
+const type = (value: string) => fireEvent.change(field(), { target: { value } });
+function later<T>() {
+  let resolve!: (value: T) => void;
+  return { promise: new Promise<T>((yes) => { resolve = yes; }), resolve };
+}
+
+test("an unsent form keeps its text through another chat, without taking the keyboard", async () => {
+  await open();
+  await press(saveOf("q1"));
+  type("Dig late");
+  fireEvent.change(screen.getByRole("combobox", { name: "Heading" }), { target: { value: "steps" } });
+  await toChat("Other");
+  expect(line()).toBeNull();
+  await toChat("First");
+  expect(field().value).toBe("Dig late");
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Heading" }).value).toBe("steps");
+  expect(document.activeElement).not.toBe(field());
+  await save();
+  expect(api.addNote).toHaveBeenCalledWith("p", { heading: "steps", text: "Dig late", message_id: "q1", quote: "" });
+  await toChat("Other");
+  await toChat("First");
+  expect(line()).toBeNull();
+});
+
+test("Cancel forgets it", async () => {
+  await open();
+  await press(saveOf("q1"));
+  type("Dig late");
+  await press(screen.getByRole("button", { name: "Cancel" }));
+  await toChat("Other");
+  await toChat("First");
+  expect(line()).toBeNull();
+});
+
+test("a save that ends after the chat was left drops what it saved", async () => {
+  const sent = later<ReturnType<typeof notePage>>();
+  vi.mocked(api.addNote).mockReturnValue(sent.promise);
+  await open();
+  await press(saveOf("q1"));
+  await save();
+  await toChat("Other");
+  sent.resolve(notePage());
+  await wait();
+  await toChat("First");
+  expect(line()).toBeNull();
+});
+
+test("an old save does not close a form opened after it", async () => {
+  const sent = later<ReturnType<typeof notePage>>();
+  vi.mocked(api.addNote).mockReturnValue(sent.promise);
+  await open();
+  await press(saveOf("q1"));
+  await save();
+  await press(screen.getByRole("button", { name: "Cancel" }));
+  await press(saveOf("q1"));
+  type("Another line");
+  sent.resolve(notePage());
+  await wait();
+  expect(field().value).toBe("Another line");
+  expect(document.activeElement).not.toBe(saveOf("q1"));
+});
+
 // -- Open message
 
 async function fromNotes(messageId: string, chatId = "1") {
@@ -179,4 +245,14 @@ test("a selection that ends where the next part begins is still the message's", 
   mark(words("a1"), 0, article("a1").querySelector(".answer")!.nextElementSibling!, 0);
   await press(saveOf("a1"));
   expect(field().value).toBe(LONG.trim());
+});
+
+test("a question with an unfinished edit gets the keyboard too", async () => {
+  vi.mocked(api.getNotes).mockResolvedValue(notePage([noteLine("n", { chat_id: "1", message_id: "q1" })]));
+  await open();
+  await press(within(article("q1")).getByRole("button", { name: "Edit" }));
+  await press(screen.getByRole("button", { name: "Garden" }));
+  await press(screen.getByRole("button", { name: "Open message" }));
+  expect(document.activeElement).toBe(article("q1"));
+  expect(within(article("q1")).getByRole<HTMLTextAreaElement>("textbox").value).toBe("When do I dig?");
 });

@@ -235,3 +235,16 @@ test("the project's notes are a source without lines", () => {
   button("3 Project notes");
   button("Source 3, Project notes");
 });
+
+const notes = (n: number) => source(n, { place_id: "notes", place: "Notes", path: "Project notes" });
+
+test.each([
+  ["Wet [3].", [notes(3)], "From your notes"],
+  ["Wet [1] [3].", [source(1), notes(3)], "From your files and notes"],
+  ["Wet [3].", [source(1), notes(3)], "From your notes"],
+  ["Wet [1].", [source(1), notes(3)], "From your files"],
+])("where an answer is from: %s", (text, sources, label) => {
+  show(from(text, { sources }));
+  screen.getByText(label, { selector: "p" });
+  screen.getByRole("list", { name: label });
+});

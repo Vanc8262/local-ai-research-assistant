@@ -30,6 +30,9 @@ export function dayOf(time: string): string {
   return day.toLocaleDateString("en-US", { month: "long", day: "numeric", ...year });
 }
 
+/** "4:05 PM" */
+export const timeOf = (time: string) => new Date(time).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
 /** When a device was last used. The app notes that once a minute. */
 export function lastUsed(time: string | null): string {
   if (time === null) return "Not used yet";

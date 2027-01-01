@@ -1,10 +1,14 @@
 import { useCallback, useState } from "react";
+import type { NoteHeading } from "./types";
 
 const START = ""; // the start screen, where no chat is open
 
 /** What was asked and has no answer yet. Each request tried again keeps its id, so the app can never do it twice.
  * The same text on another setting is another request, and any of them may have arrived. No text for a retry. */
 export type Tried = { text: string | null; ids: Record<string, string> };
+
+/** A "Save to notes" form under a message. `id` is another one each time it is opened. */
+export type NoteDraft = { id: string; text: string; heading: NoteHeading; quote: string };
 
 /** The place of an edit or a retry. The box of a chat has the chat's id. */
 export const placeOf = (chatId: string, messageId: string) => `${chatId} ${messageId}`;
@@ -16,6 +20,16 @@ export const startOf = (projectId: string | null) => (projectId === null ? null 
 export function useUnsent() {
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [tried] = useState(() => new Map<string, Tried>());
+  const [notes, setNotes] = useState<Record<string, NoteDraft>>({}); // by the place of the message
+
+  const writeNote = useCallback((place: string, draft: NoteDraft) => setNotes((old) => ({ ...old, [place]: draft })), []);
+
+  /** Forgets the form there; when `sent` is given, only if it is still as it was sent. */
+  const dropNote = useCallback((place: string, sent?: NoteDraft) =>
+    setNotes((old) => {
+      const { [place]: draft, ...rest } = old;
+      return sent === undefined || draft === sent ? rest : old;
+    }), []);
 
   const write = useCallback((place: string | null, text: string) =>
     setTexts((old) => ({ ...old, [place ?? START]: text })), []);
@@ -35,13 +49,16 @@ export function useUnsent() {
   const forgetChat = useCallback((chatId: string) => {
     const inChat = (place: string) => place === chatId || place.startsWith(placeOf(chatId, ""));
     for (const place of tried.keys()) if (inChat(place)) tried.delete(place);
-    setTexts((old) => Object.fromEntries(Object.entries(old).filter(([place]) => !inChat(place))));
+    const others = <T,>(old: Record<string, T>) => Object.fromEntries(Object.entries(old).filter(([place]) => !inChat(place)));
+    setTexts(others);
+    setNotes(others);
   }, [tried]);
 
   return {
     /** Undefined where nothing is being written. */
     of: (place: string | null): string | undefined => texts[place ?? START],
-    tried, write, move, drop, forgetChat,
+    noteOf: (place: string): NoteDraft | undefined => notes[place],
+    tried, write, move, drop, forgetChat, writeNote, dropNote,
   };
 }
 

@@ -1,7 +1,7 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { CopyButton } from "./AnswerActions";
 import { ApiError, noteVersion, noteVersions } from "./api";
-import { dayOf, number } from "./format";
+import { dayOf, number, timeOf } from "./format";
 import { LineForm } from "./SaveNote";
 import type { NoteHeading, NoteLine, NotePage, NoteVersion } from "./types";
 import { HEADINGS, useNotes } from "./useNotes";
@@ -15,8 +15,12 @@ type Props = {
   onOpenMessage: (chatId: string, messageId: string) => void;
 };
 
+/** A line being written for the page. `key` is another one for each form. */
+type Adding = { key: number; text: string; heading: NoteHeading };
+
 /** The line being edited. `heading` is null until one is picked here. */
 type Edit = {
+  key: number;
   line: NoteLine; // as it was when the editing began
   text: string;
   heading: NoteHeading | null;
@@ -40,16 +44,25 @@ function markdown(name: string, lines: NoteLine[]): string {
 /** On a project's start screen: its notes page, and what can be done with it. */
 export function Notes({ projectId, name, revision, onOpenMessage }: Props) {
   const { page, problem, add, change, remove, restore, forgetProblem } = useNotes(projectId, revision);
-  const [adding, setAdding] = useState<{ text: string; heading: NoteHeading } | null>(null);
+  const [adding, setAdding] = useState<Adding | null>(null);
   const [edit, setEdit] = useState<Edit | null>(null);
   const [versions, setVersions] = useState(false);
+  const [saving, setSaving] = useState<number | null>(null); // the form that is being saved
+  const [refusedBy, setRefusedBy] = useState<number | null>(null); // and the one that the last refusal is about
+  const [removed, setRemoved] = useState(""); // said to a screen reader
+  const keys = useRef(0); // of the forms
+  const current = useRef(0); // the key of the one on the page, for a save that waited
+  const pressed = useRef(0); // the form that a press has just opened
   const section = useRef<HTMLElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const versionsButton = useRef<HTMLButtonElement>(null);
   const toFocus = useRef<(() => HTMLElement | null) | null>(null); // once it is on the page
   const headingId = useId();
   const editId = useId();
+  const textId = useId();
+  const whyId = useId();
 
+  useEffect(() => { pressed.current = 0; }); // after the form's own effects
   useEffect(() => {
     const found = toFocus.current?.();
     if (!found) return;
@@ -61,43 +74,66 @@ export function Notes({ projectId, name, revision, onOpenMessage }: Props) {
   // After a refusal the line has been read again, and is in view: saving once more may take its place.
   if (edit?.refused && now) setEdit({ ...edit, was: now.text, refused: false });
 
-  /** One form at a time, so a refusal stands beside what was refused. */
+  // What is typed in a form, or on its way to the app, is not replaced by another form.
+  const form = edit ?? adding;
+  const typed = adding ? adding.text.trim() !== ""
+    : edit !== null && (edit.text !== edit.line.text || (edit.heading !== null && edit.heading !== edit.line.heading));
+  const locked = typed || (form !== null && saving === form.key);
+  const inForm = form !== null && refusedBy === form.key; // else a refusal stands under the buttons
+
+  /** One form at a time. */
   function start(line: NoteLine | null) {
+    if (locked) return;
     forgetProblem();
-    setAdding(line ? null : { text: "", heading: "decisions" });
-    setEdit(line && { line, text: line.text, heading: null, was: line.text, refused: false });
+    const key = ++keys.current;
+    current.current = pressed.current = key;
+    setAdding(line ? null : { key, text: "", heading: "decisions" });
+    setEdit(line && { key, line, text: line.text, heading: null, was: line.text, refused: false });
   }
 
   function close() {
     forgetProblem();
+    current.current = 0;
     const id = edit && `${editId}${edit.line.id}`;
     toFocus.current = id ? () => document.getElementById(id) ?? section.current : () => addButton.current;
     setAdding(null);
     setEdit(null);
   }
 
-  async function saveNew() {
-    if (await add({ ...adding!, message_id: null, quote: "" })) close();
+  /** Closes or marks only the form that was sent: another can have taken its place meanwhile. */
+  async function save(key: number, work: () => Promise<boolean>) {
+    setSaving(key);
+    const done = await work();
+    setSaving((old) => (old === key ? null : old));
+    if (!done) {
+      setRefusedBy(key);
+      setEdit((old) => (old?.key === key ? { ...old, refused: true } : old));
+    } else if (current.current === key) close();
   }
 
-  async function saveEdit() {
-    const { line, text, heading, was } = edit!;
-    if (await change(line.id, { old_text: was, heading: heading ?? now?.heading ?? line.heading, text })) close();
-    else setEdit((old) => old && { ...old, refused: true });
-  }
+  const saveNew = () => save(adding!.key, () => add({ heading: adding!.heading, text: adding!.text, message_id: null, quote: "" }));
+
+  const saveEdit = () => {
+    const { key, line, text, heading, was } = edit!;
+    return save(key, () => change(line.id, { old_text: was, heading: heading ?? now?.heading ?? line.heading, text }));
+  };
 
   async function removeLine(id: string) {
-    if (await remove(id)) section.current?.focus(); // the button went with the line
+    setRemoved("");
+    if (!await remove(id)) return setRefusedBy(null);
+    setRemoved("Line removed.");
+    section.current?.focus(); // the button went with the line
   }
 
   async function bringBack(version: number) {
-    if (!await restore(version)) return;
+    if (!await restore(version)) return setRefusedBy(null);
     setVersions(false);
     toFocus.current = () => versionsButton.current;
   }
 
   const editor = edit && (
-    <LineForm label="Edit the line" text={edit.text} heading={edit.heading ?? now?.heading ?? edit.line.heading} problem={problem}
+    <LineForm key={edit.key} label="Edit the line" text={edit.text} heading={edit.heading ?? now?.heading ?? edit.line.heading}
+      problem={inForm ? problem : null} takesKeyboard={pressed.current === edit.key}
       gone={page !== null && !now}
       note={page && !now ? <p className="next">This line was removed meanwhile. Copy your text if you still need it.</p>
         : now && now.text !== edit.line.text && <p className="next plain">It now reads: {now.text}</p>}
@@ -110,30 +146,35 @@ export function Notes({ projectId, name, revision, onOpenMessage }: Props) {
       <h2 className="notes-heading" id={headingId}>Notes</h2>
       {page && (
         <div className="actions">
-          <button type="button" className="button" ref={addButton} aria-expanded={adding !== null}
-            onClick={() => (adding ? close() : start(null))}>Add a line</button>
+          <button type="button" className="button" ref={addButton} aria-expanded={adding !== null} aria-disabled={locked || undefined}
+            aria-describedby={locked ? whyId : undefined} onClick={() => (adding && !locked ? close() : start(null))}>Add a line</button>
           {page.lines.length > 0 && <CopyButton text={markdown(name, page.lines)} label="Copy as Markdown" />}
-          {page.number > 0 && (
+          {page.number > 1 && (
             <button type="button" className="button" ref={versionsButton} aria-expanded={versions}
               onClick={() => { forgetProblem(); setVersions(!versions); }}>Earlier versions</button>
           )}
         </div>
       )}
+      {locked && <p className="muted" id={whyId}>Save or cancel the line you are writing first.</p>}
       {adding && (
-        <LineForm label="Add a line" {...adding} problem={problem} onText={(text) => { setAdding({ ...adding, text }); forgetProblem(); }}
+        <LineForm key={adding.key} label="Add a line" text={adding.text} heading={adding.heading} problem={inForm ? problem : null}
+          takesKeyboard={pressed.current === adding.key} onText={(text) => { setAdding({ ...adding, text }); forgetProblem(); }}
           onHeading={(heading) => setAdding({ ...adding, heading })} onSave={saveNew} onCancel={close} />
       )}
-      {problem && !adding && !edit && <p className="problem" role="alert">{problem}</p>}
+      {problem && !inForm && <p className="problem" role="alert">{problem}</p>}
       {edit && page && !now && editor}
       {versions && page && <Versions projectId={projectId} number={page.number} onRestore={bringBack} />}
       {page?.lines.length === 0 && <p className="muted">No notes yet. Press Save to notes under a message, or add a line here.</p>}
-      {page && <Lines page={page} editing={edit?.line.id} editor={editor} actions={(line) => (
+      <p className="for-screen-readers" role="status">{removed}</p>
+      {page && <Lines page={page} editing={edit?.line.id} editor={editor} textId={textId} actions={(line) => (
         <div className="actions">
           {line.chat_id && line.message_id && (
-            <button type="button" className="button" onClick={() => onOpenMessage(line.chat_id!, line.message_id!)}>Open message</button>
+            <button type="button" className="button" aria-describedby={`${textId}${line.id}`}
+              onClick={() => onOpenMessage(line.chat_id!, line.message_id!)}>Open message</button>
           )}
-          <button type="button" className="button" id={`${editId}${line.id}`} onClick={() => start(line)}>Edit</button>
-          <button type="button" className="button" onClick={() => removeLine(line.id)}>Remove</button>
+          <button type="button" className="button" id={`${editId}${line.id}`} aria-disabled={locked || undefined}
+            aria-describedby={locked ? `${textId}${line.id} ${whyId}` : `${textId}${line.id}`} onClick={() => start(line)}>Edit</button>
+          <button type="button" className="button" aria-describedby={`${textId}${line.id}`} onClick={() => removeLine(line.id)}>Remove</button>
         </div>
       )} />}
     </section>
@@ -144,11 +185,12 @@ type LinesProps = {
   page: NotePage;
   editing?: string; // the id of the line that `editor` takes the place of
   editor?: ReactNode;
+  textId?: string; // before a line's id: its text, which its buttons are described by
   actions?: (line: NoteLine) => ReactNode;
 };
 
 /** The lines under their headings, as plain text: they can come from a model or a file. */
-function Lines({ page, editing, editor, actions }: LinesProps) {
+function Lines({ page, editing, editor, textId, actions }: LinesProps) {
   return grouped(page.lines).map(({ heading, lines }) => (
     <div className="notes-group" key={heading}>
       <h3 className="notes-group-heading">{HEADINGS[heading]}</h3>
@@ -157,7 +199,7 @@ function Lines({ page, editing, editor, actions }: LinesProps) {
           <li className="file note-line" key={line.id}>
             {line.id === editing ? editor : (
               <>
-                <p className="plain">{line.text}</p>
+                <p className="plain" id={textId && `${textId}${line.id}`}>{line.text}</p>
                 <p className="muted note-about">{about(line)}</p>
                 {actions?.(line)}
               </>
@@ -171,19 +213,23 @@ function Lines({ page, editing, editor, actions }: LinesProps) {
 
 type VersionsProps = { projectId: string; number: number; onRestore: (version: number) => void };
 
-/** The versions before this one and this one, newest first. One can be read, and brought back. */
+const when = (at: string) => `${dayOf(at)}, ${timeOf(at)}`;
+
+/** The versions before the page as it is, newest first. One can be read, and brought back. */
 function Versions({ projectId, number: latest, onRestore }: VersionsProps) {
   const [list, setList] = useState<NoteVersion[] | null>(null);
   const [opened, setOpened] = useState<NotePage | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
+  const wanted = useRef(0); // the version pressed last, whose answer alone counts
 
-  async function ask<T>(work: Promise<T>, take: (found: T) => void) {
+  async function ask<T>(work: Promise<T>, take: (found: T) => void, counts = () => true) {
     setProblem(null);
     try {
-      take(await work);
+      const found = await work;
+      if (counts()) take(found);
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      setProblem(error.message);
+      if (counts()) setProblem(error.message);
     }
   }
   useEffect(() => { ask(noteVersions(projectId), setList); }, [projectId, latest]);
@@ -194,17 +240,20 @@ function Versions({ projectId, number: latest, onRestore }: VersionsProps) {
       {problem && <p className="problem" role="alert">{problem}</p>}
       {!list && !problem && <p className="muted" role="status">Opening the list.</p>}
       <ul className="actions source-list" aria-label="Earlier versions">
-        {list?.map((version) => (
+        {list?.filter((version) => version.number !== latest).map((version) => (
           <li key={version.number}>
             <button type="button" className="button" aria-pressed={opened?.number === version.number}
-              onClick={() => ask(noteVersion(projectId, version.number), setOpened)}>
-              {dayOf(version.at)}, {number(version.count, "line")}
+              onClick={() => {
+                wanted.current = version.number;
+                ask(noteVersion(projectId, version.number), setOpened, () => wanted.current === version.number);
+              }}>
+              {when(version.at)}, {number(version.count, "line")}
             </button>
           </li>
         ))}
       </ul>
-      {opened && (
-        <div className="notes-version" role="group" aria-label={`Version of ${dayOf(opened.at!)}`}>
+      {opened && opened.number !== latest && (
+        <div className="notes-version" role="group" aria-label={`Version of ${when(opened.at!)}`}>
           {opened.lines.length === 0 && <p className="muted">This version has no lines.</p>}
           <Lines page={opened} />
           <div className="actions">

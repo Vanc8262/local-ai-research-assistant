@@ -42,6 +42,12 @@ const SourceList = ({ sources, name }: { sources: Source[]; name: string }) => (
   <ul className="actions source-list" aria-label={name}>{sources.map(({ n }) => <li key={n}><SourceButton n={n} /></li>)}</ul>
 );
 
+/** What the passages that an answer names are from. */
+export function originOf(named: Source[]): string {
+  const notes = named.filter(({ place_id }) => place_id === "notes").length;
+  return notes === 0 ? "From your files" : notes === named.length ? "From your notes" : "From your files and notes";
+}
+
 type Props = {
   message: Message; // one that is from the files, or for which nothing was found
   cited: number[];
@@ -55,7 +61,7 @@ export function Sources({ message: { sources }, cited }: Props) {
   const shown = sources.find(({ n }) => n === opened?.n);
   return (
     <>
-      {named.length > 0 && <SourceList sources={named} name="From your files" />}
+      {named.length > 0 && <SourceList sources={named} name={originOf(named)} />}
       {others.length > 0 && (
         <details className="other-sources">
           <summary>Other passages it read</summary>

@@ -36,7 +36,7 @@ export function Question({ id, save, text, at, of, busy, blocked, draft, onStep,
   }
 
   if (draft !== undefined) {
-    return <EditBox draft={draft} busy={busy} blocked={blocked} takesKeyboard={pressed.current} onDraft={onDraft}
+    return <EditBox id={id} draft={draft} busy={busy} blocked={blocked} takesKeyboard={pressed.current} onDraft={onDraft}
       onCancel={cancel} onSend={onEdit} />;
   }
   return (
@@ -52,6 +52,7 @@ export function Question({ id, save, text, at, of, busy, blocked, draft, onStep,
 }
 
 type EditProps = {
+  id: string;
   draft: string;
   busy: boolean;
   blocked: string | null;
@@ -61,13 +62,13 @@ type EditProps = {
   onSend: SendEdit;
 };
 
-function EditBox({ draft, busy, blocked, takesKeyboard, onDraft, onCancel, onSend }: EditProps) {
+function EditBox({ id, draft, busy, blocked, takesKeyboard, onDraft, onCancel, onSend }: EditProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => field.current?.setSelectionRange(draft.length, draft.length), []); // a browser starts at the front
   const { sending, ready, submit, onKeyDown } = useDraft(draft, !busy && blocked === null, (changed) => onSend(changed, setProblem));
   return (
-    <div className="question is-edited" role="group" aria-label="Edit your question"
+    <div className="question is-edited" id={`answer-${id}`} tabIndex={-1} role="group" aria-label="Edit your question"
       onKeyDown={(event) => { if (event.key === "Escape" && !event.nativeEvent.isComposing) onCancel(); }}>
       <textarea className="field writing" aria-label="Your question" ref={field} value={draft} readOnly={sending} autoFocus={takesKeyboard}
         onChange={(event) => { onDraft(event.target.value); setProblem(null); }} onKeyDown={onKeyDown} />
