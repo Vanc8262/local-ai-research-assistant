@@ -26,7 +26,7 @@ type Props = {
   unsent: Unsent;
   onChanged: () => void; // the status is out of date
   onOpenMessage: (chatId: string, messageId: string) => void;
-  onRest: (element: HTMLElement, where: "top" | "below") => void; // see useFollowEnd
+  onRest: (element: HTMLElement) => void; // see useFollowEnd
 };
 
 /** Under the last message: the button that drafts notes from the chat, and the draft to approve line by line. The text
@@ -34,11 +34,12 @@ type Props = {
 export function NotesDraft({ chatId, status, offline, answered, model, reason, unsent, onChanged, onOpenMessage, onRest }: Props) {
   const outcome = unsent.outcomeOf(chatId);
   const { draft, problem, sending, isBusy, start, drop, save } = useNotesDraft(chatId, offline ? undefined : status?.revision, {
-    onRead: (found, missed) => unsent.changeOutcome(chatId, (old) => {
-      if (!old?.lost) return old;
-      // The draft of a save without an answer is gone, perhaps because the save was done.
-      if ((found?.at ?? null) !== old.at) return { at: found?.at ?? null, text: CHECK, failed: true, passing: null };
-      return missed ? null : old;
+    onRead: (found) => unsent.changeOutcome(chatId, (old) => {
+      const at = found?.at ?? null;
+      // The draft of a save without an answer is gone, perhaps because the save was done. Else the app is back.
+      if (old?.lost) return at === old.at ? null : { at, text: CHECK, failed: true, passing: null };
+      // A refusal is about the draft that is read first after it: another one can be why it was refused.
+      return old?.unread ? { ...old, at, unread: false } : old;
     }),
   });
   const [ran, setRan] = useState(false); // it was being made while this was on the page, so its end is news
@@ -48,7 +49,7 @@ export function NotesDraft({ chatId, status, offline, answered, model, reason, u
   const whole = useRef<HTMLDivElement>(null);
   const startButton = useRef<HTMLButtonElement>(null);
   const toFocus = useRef<(() => HTMLElement | null) | null>(null); // once it is on the page
-  const rested = useRef<string | null>(null); // the draft that the view has stopped for
+  const shown = useRef<string | null>(null); // the draft that was shown from its heading
   const whyId = useId();
   const heading = () => whole.current?.querySelector<HTMLElement>(".draft h2") ?? null;
 
@@ -59,11 +60,11 @@ export function NotesDraft({ chatId, status, offline, answered, model, reason, u
     toFocus.current = null;
   });
 
-  // Before the sizes are noticed: a draft that waits must not pull the view to its end.
+  // Before the sizes are noticed: one that ended while watched is read from its start.
   useLayoutEffect(() => {
-    if (!draft || draft.state === "running" || rested.current === draft.at) return;
-    rested.current = draft.at;
-    onRest(ran ? heading()! : whole.current!, ran ? "top" : "below");
+    if (!ran || !draft || draft.state === "running" || shown.current === draft.at) return;
+    shown.current = draft.at;
+    onRest(heading()!);
   }, [draft?.at, draft?.state]);
 
   // What passes by itself. A save without an answer is judged by the draft instead, see onRead.
@@ -78,8 +79,8 @@ export function NotesDraft({ chatId, status, offline, answered, model, reason, u
   if (draft === undefined && !problem && !outcome) return null;
 
   const refused = (at: string | null, saving: boolean) => (error: ApiError) => {
-    unsent.changeOutcome(chatId, () => ({ at, text: error.message, failed: true, passing: passing(error),
-      lost: saving && error.code === "offline" }));
+    const lost = saving && error.code === "offline";
+    unsent.changeOutcome(chatId, () => ({ at, text: error.message, failed: true, passing: passing(error), lost, unread: !lost }));
     if (passing(error)) onChanged();
   };
 
@@ -140,11 +141,18 @@ export function NotesDraft({ chatId, status, offline, answered, model, reason, u
       : `The draft is ready, ${number(draft.lines.length, "line")}.`;
 
   return (
-    <div className="draft-place" ref={whole} tabIndex={-1}>
+    // A draft that waits stands below the end of the chat, see useFollowEnd.
+    <div className="draft-place" ref={whole} tabIndex={-1} data-end={draft && draft.state !== "running" ? "" : undefined}>
       {draft ? (
         <Section draft={draft} part={part} chatId={chatId} unsent={unsent} sending={sending} reason={reason}
           onBegin={begin} onPick={pick} onDiscard={discard} onSave={saveLines} onOpenMessage={onOpenMessage}
-          onStopGone={() => { toFocus.current ??= heading; }} />
+          onStopGone={() => {
+            toFocus.current ??= () => {
+              const found = heading();
+              if (!found) toFocus.current = null; // the draft went with the button: the next one is not to take the keyboard
+              return found;
+            };
+          }} />
       ) : draft === null && answered && (
         <div className="actions">
           <button type="button" className="button" ref={startButton} disabled={reason !== null} aria-disabled={sending || undefined}

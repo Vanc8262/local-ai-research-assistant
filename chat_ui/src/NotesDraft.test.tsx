@@ -3,14 +3,14 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { catchUp, chat, choose, draft, draftLine, message, noteLine, notePage, openChat, openProject, project, question, status } from "./fixtures";
+import { catchUp, chat, choose, draft, draftLine, FakeStream, message, noteLine, notePage, openChat, openProject, project, question, status } from "./fixtures";
 import type { Draft, OpenChat, Status } from "./types";
 
 vi.mock("./api", async (original) => {
-  const { ApiError, isConnection } = await original<typeof api>();
+  const { ApiError, isConnection, followMessage } = await original<typeof api>();
   return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(), listProjects: vi.fn(),
     getProject: vi.fn(), getNotes: vi.fn(), getCatchUp: vi.fn(), addNote: vi.fn(), getDraft: vi.fn(), startDraft: vi.fn(), dropDraft: vi.fn(),
-    saveDraft: vi.fn(), loadModel: vi.fn() };
+    saveDraft: vi.fn(), loadModel: vi.fn(), sendMessage: vi.fn(), followMessage };
 });
 
 let now: Status;
@@ -572,14 +572,13 @@ test("a save without an answer, with the draft gone after it, says to look at th
   expect(screen.getByRole("alert").textContent).toBe(CHECK);
 });
 
-test("with the draft still there it says what went wrong, until the app is reached again", async () => {
+test("with the draft still there it says what went wrong, until the draft is read again", async () => {
   held = two();
   await open();
+  vi.mocked(api.getDraft).mockRejectedValue(lost());
   await refused(lost());
-  expect(screen.getByRole("alert").textContent).toBe("The app is not running.");
-  vi.mocked(api.getStatus).mockRejectedValue(lost());
-  await wait(10_000);
-  vi.mocked(api.getStatus).mockImplementation(async () => ({ ...now }));
+  screen.getAllByText("The app is not running.");
+  vi.mocked(api.getDraft).mockImplementation(async () => held);
   await wait(10_000);
   expect(screen.queryByText("The app is not running.")).toBeNull();
   expect(box("Buy seeds").checked).toBe(true);
@@ -587,35 +586,98 @@ test("with the draft still there it says what went wrong, until the app is reach
 
 // -- the view
 
-/** jsdom lays nothing out: the draft begins below the message box, whose top is at 600. */
+/** A wide window, which jsdom does not lay out: the view ends at 600, and the draft begins at `draftAt` of the text. */
 function laidOut() {
-  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
-    const top = this.matches(".draft-place") ? 900 : this.matches(".ask") ? 600 : 0;
-    return { top, bottom: top, left: 0, right: 0, width: 0, height: 0, x: 0, y: top, toJSON: () => null };
-  });
-  const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+  const at = { draft: 900 };
   let resized = () => {};
   vi.stubGlobal("ResizeObserver", class {
     constructor(callback: () => void) { resized = callback; }
     observe() {}
     disconnect() {}
   });
-  return { scrollBy, resized: () => resized() };
+  const log = () => document.querySelector<HTMLElement>(".log")!;
+  vi.spyOn(Element.prototype, "getBoundingClientRect").mockImplementation(function (this: Element) {
+    const top = this.matches(".draft-place") ? at.draft - log().scrollTop : this.matches(".log") ? 100 : 0;
+    const bottom = this.matches(".log") ? 600 : top;
+    return { top, bottom, left: 0, right: 0, width: 0, height: bottom - top, x: 0, y: top, toJSON: () => null };
+  });
+  let scrolled = 0;
+  Object.defineProperties(HTMLElement.prototype, {
+    scrollTop: { configurable: true, get: () => scrolled, set: (to: number) => { scrolled = Math.max(0, to); } },
+    scrollHeight: { configurable: true, get: () => at.draft + 2_000 }, // the draft is tall
+    clientHeight: { configurable: true, get: () => 500 },
+  });
+  const style = document.head.appendChild(document.createElement("style"));
+  style.textContent = ".log { overflow-y: auto; }";
+  return {
+    at, log,
+    resized: () => resized(),
+    /** As the person does it. */
+    scroll: (to: number) => { log().scrollTop = to; fireEvent.scroll(log()); },
+  };
 }
-
-test("opening a chat with a waiting draft shows the end of the last answer, and stays there", async () => {
-  const { scrollBy, resized } = laidOut();
-  held = two();
-  await open();
-  expect(scrollBy.mock.calls.at(-1)).toEqual([0, 300]);
-  const calls = scrollBy.mock.calls.length;
-  resized();
-  expect(scrollBy.mock.calls.length).toBe(calls);
+afterEach(() => {
+  for (const name of ["scrollTop", "scrollHeight", "clientHeight"]) Reflect.deleteProperty(HTMLElement.prototype, name);
+  document.head.querySelectorAll("style").forEach((style) => style.remove());
   vi.restoreAllMocks();
+  vi.unstubAllGlobals();
 });
 
-test("a draft that gets ready while watched is shown from its heading", async () => {
-  const { scrollBy } = laidOut();
+const answering = () => {
+  vi.stubGlobal("fetch", FakeStream.fetch);
+  FakeStream.reset();
+};
+
+test("opening a chat with a waiting draft shows the end of the last answer", async () => {
+  const view = laidOut();
+  held = two();
+  await open();
+  view.resized();
+  expect(view.log().scrollTop).toBe(300);
+});
+
+test("an answer that runs is still followed on return to a chat with a draft", async () => {
+  answering();
+  const view = laidOut();
+  held = two();
+  stored = { ...stored, ...openChat([question("q1", null), message("a1", "q1", { state: "writing", content: "Half" })]), project_id: "p" };
+  await open();
+  view.resized();
+  expect(view.log().scrollTop).toBe(300);
+  await toChat("Other");
+  await toChat("First");
+  view.resized();
+  view.at.draft = 1_400; // the answer has grown
+  view.resized();
+  expect(view.log().scrollTop).toBe(800);
+});
+
+test("a question sent from within a tall draft goes to the answer, not to the draft's end", async () => {
+  answering();
+  const view = laidOut();
+  held = two();
+  vi.mocked(api.sendMessage).mockImplementation(async (_id, ask) => ({ user: question("q2", "a1", ask.text),
+    reply: message("a2", "q2", { state: "waiting", content: "", request_id: ask.request_id }) }));
+  await open();
+  view.resized();
+  view.scroll(1_500); // reading the draft
+  view.resized();
+  expect(view.log().scrollTop).toBe(1_500); // where it is left
+  const ask = screen.getByRole<HTMLTextAreaElement>("textbox", { name: /^Ask / });
+  fireEvent.change(ask, { target: { value: "And then?" } });
+  fireEvent.keyDown(ask, { key: "Enter" });
+  await wait();
+  view.at.draft = 1_100;
+  fireEvent.scroll(view.log()); // of the jump back up, which a browser says only after the question is on the page
+  view.resized();
+  expect(view.log().scrollTop).toBe(500);
+  view.at.draft = 1_300;
+  view.resized();
+  expect(view.log().scrollTop).toBe(700);
+});
+
+test("a draft that gets ready while watched is shown from its heading, and stays there", async () => {
+  const view = laidOut();
   held = running();
   await open();
   const scrolled = vi.mocked(Element.prototype.scrollIntoView);
@@ -623,8 +685,48 @@ test("a draft that gets ready while watched is shown from its heading", async ()
   held = two();
   await next();
   expect(scrolled.mock.contexts).toEqual([section().getByRole("heading", { name: "Draft notes" })]);
-  expect(scrollBy).not.toHaveBeenCalledWith(0, 300);
-  vi.restoreAllMocks();
+  view.scroll(900);
+  view.resized();
+  expect(view.log().scrollTop).toBe(900);
+});
+
+// -- refusals and the keyboard around another draft
+
+test("a save refused because the draft was replaced still says so beside the new one", async () => {
+  held = two();
+  await open();
+  vi.mocked(api.saveDraft).mockImplementation(async () => {
+    held = { ...two(), at: "2026-12-30T11:00:00+00:00" };
+    throw new api.ApiError("changed", "This draft was changed meanwhile. Look at it again.", 409);
+  });
+  await tick("Buy seeds");
+  await press("Save checked lines");
+  await next();
+  expect(screen.getByRole("alert").textContent).toBe("This draft was changed meanwhile. Look at it again.");
+  held = { ...two(), at: "2026-12-30T12:00:00+00:00" };
+  await next();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("a draft that went while Stop had the keyboard leaves the next one alone", async () => {
+  held = running();
+  await open();
+  button("Stop").focus();
+  held = null;
+  await next();
+  screen.getByRole<HTMLSelectElement>("combobox", { name: "Model" }).focus();
+  held = two();
+  await next();
+  expect(document.activeElement).toBe(screen.getByRole("combobox", { name: "Model" }));
+  cleanup();
+  held = running();
+  await open();
+  button("Stop").focus();
+  held = null;
+  await next();
+  held = two();
+  await next();
+  expect(document.activeElement).toBe(document.body);
 });
 
 // -- on the project's start screen

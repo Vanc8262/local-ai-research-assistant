@@ -6,8 +6,10 @@ const NEAR = 40;
  *
  * `area` holds one element with the messages. In a wide window the area scrolls; in a narrow one the page
  * does, and `box` sticks to the bottom of the window. While `held`, the view stays where it is. `follow` turns
- * following on or off. `rest` ends it for what is to be read from its start, and does nothing while the view is not
- * following: it shows the element at the top, or keeps it just below the view.
+ * following on or off. `rest` ends it and shows an element from its start, unless the view was not following.
+ *
+ * An element marked `data-end` stands below the end: it is read by scrolling on into it, so the view follows only up
+ * to its top, and a view that has gone past is left where it is.
  */
 export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject<HTMLElement | null>, held: boolean) {
   const following = useRef(true);
@@ -21,13 +23,21 @@ export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject
     if (!outer || !inner || typeof ResizeObserver === "undefined") return;
     const scrolls = () => getComputedStyle(outer).overflowY === "auto";
     const top = () => (scrolls() ? outer.scrollTop : window.scrollY);
-    const below = () => (scrolls() ? outer.scrollHeight - outer.scrollTop - outer.clientHeight
-      : inner.getBoundingClientRect().bottom - (box.current?.getBoundingClientRect().top ?? 0));
+    const mark = () => inner.querySelector("[data-end]");
+    /** How far the end is below the view. */
+    const below = (end = mark()) => {
+      const edge = () => (scrolls() ? outer.getBoundingClientRect().bottom : box.current?.getBoundingClientRect().top ?? 0);
+      if (end) return end.getBoundingClientRect().top - edge();
+      return scrolls() ? outer.scrollHeight - outer.scrollTop - outer.clientHeight : inner.getBoundingClientRect().bottom - edge();
+    };
     let last = top();
 
     function notice() {
       const now = top();
-      if (below() < NEAR) following.current = true;
+      const end = mark();
+      const gap = below(end);
+      if (end && gap <= -NEAR) following.current = false; // past the end, reading what stands below it
+      else if (gap < NEAR) following.current = true;
       else if (now < last) following.current = false; // only a move up: new text also makes the end further away
       last = now;
     }
@@ -38,8 +48,12 @@ export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject
         sizes.observe(watched);
       }
       if (!following.current || holding.current) return;
-      if (scrolls()) outer!.scrollTop = outer!.scrollHeight;
-      else if (below() > 0) window.scrollBy(0, below());
+      const end = mark();
+      const gap = below(end);
+      // With a mark also up, as after a question sent from down there.
+      if (scrolls()) outer!.scrollTop = end ? outer!.scrollTop + gap : outer!.scrollHeight;
+      else if (end || gap > 0) window.scrollBy(0, gap);
+      last = top(); // its own move is not one of the person's, also when it is up
     }
     function letGo(event: Event) { // what opens is read from its start
       if ((event.target as Element).closest("summary, .source, .source-number")) following.current = false;
@@ -66,15 +80,11 @@ export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject
     if (on) goToEnd.current();
   }, []);
 
-  const rest = useCallback((element: HTMLElement, where: "top" | "below") => {
+  const rest = useCallback((element: HTMLElement) => {
     if (!following.current) return;
     following.current = false;
-    if (where === "top") return element.scrollIntoView?.({ block: "start" });
-    const outer = area.current!;
-    const { top } = element.getBoundingClientRect();
-    if (getComputedStyle(outer).overflowY === "auto") outer.scrollTop += top - outer.getBoundingClientRect().bottom;
-    else window.scrollBy(0, top - (box.current?.getBoundingClientRect().top ?? window.innerHeight));
-  }, [area, box]);
+    element.scrollIntoView?.({ block: "start" });
+  }, []);
 
   return { follow, rest };
 }

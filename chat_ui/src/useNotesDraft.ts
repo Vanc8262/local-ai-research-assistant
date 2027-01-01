@@ -7,7 +7,7 @@ const FAILED_MS = 10_000;
 const TIMEOUT_MS = 10_000;
 
 type Calls = {
-  onRead: (draft: Draft | null, missed: boolean) => void; // `missed`: the app could not be reached before
+  onRead: (draft: Draft | null) => void;
 };
 
 type Refused = (error: api.ApiError) => void; // an action did nothing, or got no answer
@@ -21,15 +21,11 @@ export function useNotesDraft(chatId: string, revision: number | undefined, call
   const [round, setRound] = useState(0);
   const busy = useRef(false); // set at once, so a second press in the same moment finds it
   const turn = useRef(0); // only the answer to the last question counts, and none from before an action
-  const missed = useRef(false);
   const latest = useRef(calls);
   useEffect(() => { latest.current = calls; });
 
   useEffect(() => {
-    if (revision === undefined) {
-      missed.current = true;
-      return;
-    }
+    if (revision === undefined) return;
     let timer = 0;
     async function ask() {
       const mine = ++turn.current;
@@ -40,12 +36,10 @@ export function useNotesDraft(chatId: string, revision: number | undefined, call
         if (mine !== turn.current) return;
         setDraft(found);
         setFailed(null);
-        latest.current.onRead(found, missed.current);
-        missed.current = false;
+        latest.current.onRead(found);
       } catch (error) {
         if (!(error instanceof api.ApiError)) throw error;
         if (mine !== turn.current || error.status === 404) return; // the chat is gone, which the page finds out itself
-        missed.current = true;
         setFailed(error.message);
         timer = window.setTimeout(ask, FAILED_MS);
       }

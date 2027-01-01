@@ -15,8 +15,9 @@ export type NoteDraft = { id: string; text: string; heading: NoteHeading; quote:
 export type Pick = { checked?: boolean; text?: string; heading?: NoteHeading; editing?: { text: string; heading: NoteHeading } };
 
 /** What the last save or other press on a chat's draft came to. `at` is that of the draft it was about, and null without
-    one. `lost`: a save that got no answer, so it may have happened. */
-export type Outcome = { at: string | null; text: string; failed: boolean; passing: Passing | null; lost?: boolean };
+    one. `lost`: a save that got no answer, so it may have happened. `unread`: the draft has not been read since. */
+export type Outcome = { at: string | null; text: string; failed: boolean; passing: Passing | null; lost?: boolean;
+  unread?: boolean };
 
 /** The place of an edit or a retry. The box of a chat has the chat's id. */
 export const placeOf = (chatId: string, messageId: string) => `${chatId} ${messageId}`;
