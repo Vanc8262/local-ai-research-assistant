@@ -38,7 +38,12 @@ FROM_OUTSIDE = {
     ("PATCH", "/api/chats/{chat_id}"), ("DELETE", "/api/chats/{chat_id}"),
     ("POST", "/api/chats/{chat_id}/messages"), ("POST", "/api/messages/{message_id}/retry"),
     ("POST", "/api/messages/{message_id}/stop"), ("GET", "/api/messages/{message_id}/events"),
-    ("GET", "/api/projects"), ("GET", "/api/projects/{project_id}"), ("GET", "/api/projects/{project_id}/files")}
+    ("GET", "/api/projects"), ("GET", "/api/projects/{project_id}"), ("GET", "/api/projects/{project_id}/files"),
+    ("GET", "/api/projects/{project_id}/notes"), ("POST", "/api/projects/{project_id}/notes"),
+    ("PATCH", "/api/projects/{project_id}/notes/{line_id}"), ("DELETE", "/api/projects/{project_id}/notes/{line_id}"),
+    ("GET", "/api/projects/{project_id}/notes/versions"),
+    ("GET", "/api/projects/{project_id}/notes/versions/{number}"),
+    ("POST", "/api/projects/{project_id}/notes/versions/{number}/restore")}
 DESKTOP_ONLY = {
     ("GET", "/start"), ("POST", "/local/link"), ("GET", "/api/devices"), ("DELETE", "/api/devices/{device_id}"),
     ("GET", "/api/models/found"), ("POST", "/api/models/look"), ("POST", "/api/models/add"),
@@ -388,6 +393,24 @@ async def test_only_these_project_routes_work_from_outside(chat, away, browser, 
     reply = (await ask(phone, chat_id, scope={"use": "all"}))["reply"]
     assert [source["path"] for source in (await events_of(phone, reply["id"]))[-1][2]["sources"]] == ["a.md"]
     assert (await phone.change("PATCH", f"/api/chats/{chat_id}", {"project_id": None})).json()["project_id"] is None
+
+
+async def test_a_paired_phone_can_use_the_notes(chat, away, browser, files):
+    made = await make_project(browser, place(files("notes", a_md="one")), instructions=SECRET)
+    phone, notes = await away.paired(), f"/api/projects/{made['id']}/notes"
+    line = {"heading": "steps", "text": "Buy seeds", "message_id": None, "quote": ""}
+    first = await phone.change("POST", notes, line)
+    assert first.status_code == 201
+    address = f"{notes}/{first.json()['lines'][0]['id']}"
+    change = {"old_text": "Buy seeds", "heading": "steps", "text": "Buy beans"}
+    replies = [first, await phone.change("PATCH", address, change), await phone.change("DELETE", address),
+               await phone.get(f"{notes}/versions"), await phone.get(f"{notes}/versions/1"),
+               await phone.change("POST", f"{notes}/versions/1/restore"), await phone.get(notes)]
+    assert [reply.status_code for reply in replies[1:]] == [200] * 6
+    assert replies[-1].json() == (await browser.get(notes)).json()
+    assert [saved["text"] for saved in replies[-1].json()["lines"]] == ["Buy seeds"]
+    path = json.dumps(made["places"][0]["path"])[1:-1]
+    assert not any(path in reply.text or SECRET in reply.text for reply in replies)
 
 
 async def test_outside_never_sees_a_path_or_instructions(chat, away, browser, files, tmp_path):

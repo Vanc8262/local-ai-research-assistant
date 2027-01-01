@@ -33,6 +33,7 @@ from assistant.chat.add_model import Adder, Places
 from assistant.chat.engine import Engine
 from assistant.chat.locks import Locks
 from assistant.chat.models import find_models
+from assistant.chat.notes import MESSAGES
 from assistant.chat.pick_folder import FolderWindow
 from assistant.chat.projects import Projects
 from assistant.chat.remote import Remote
@@ -1068,6 +1069,152 @@ async def test_nothing_of_a_project_is_logged(chat, browser, files, caplog, capf
     await browser.change("DELETE", f"/api/projects/{made['id']}")
     said = "".join(capfd.readouterr()) + caplog.text
     assert "ZeroDivisionError in the chat app" in said and SECRET not in said
+
+
+# -- a project's notes ------------------------------------------------------------------------
+
+
+@pytest.fixture
+async def garden(chat, browser, files):
+    """A project with a chat that has one answered question, and the address of its notes."""
+    made = await make_project(browser, place(files("notes", a_md="one")))
+    chat_id = (await browser.change("POST", "/api/chats", {"project_id": made["id"]})).json()["id"]
+    sent = await ask(browser, chat_id, request="garden")
+    await events_of(browser, sent["reply"]["id"])
+    return SimpleNamespace(id=made["id"], chat=chat_id, message=sent["reply"]["id"],
+                           notes=f"/api/projects/{made['id']}/notes")
+
+
+def new_line(text="Use SQLite", **changes):
+    return {"heading": "decisions", "text": text, "message_id": None, "quote": "", **changes}
+
+
+async def add_line(browser, garden, *args, **changes):
+    reply = await browser.change("POST", garden.notes, new_line(*args, **changes))
+    assert reply.status_code == 201, reply.text
+    return reply.json()
+
+
+async def test_a_line_is_saved_with_where_it_came_from(browser, garden):
+    assert (await browser.get(garden.notes)).json() == {"number": 0, "at": None, "lines": [], "room": 6000}
+    page = await add_line(browser, garden, " Use\nSQLite ", message_id=garden.message, quote="q" * 400)
+    [saved] = page["lines"]
+    assert page == {"number": 1, "at": saved["at"], "lines": [saved], "room": 6000 - len("Use SQLite")}
+    assert saved == {"id": saved["id"], "heading": "decisions", "text": "Use SQLite", "by": "you", "at": page["at"],
+                     "chat_id": garden.chat, "message_id": garden.message, "quote": "q" * 300}
+    assert (await browser.get(garden.notes)).json() == page
+
+
+async def test_a_quote_without_its_message_is_not_kept(browser, garden):
+    """Deleting a chat takes its words out of the notes, which needs to know whose they are."""
+    [saved] = (await add_line(browser, garden, quote="said in the chat"))["lines"]
+    assert (saved["text"], saved["quote"], saved["chat_id"], saved["message_id"]) == ("Use SQLite", "", None, None)
+
+
+async def test_a_line_can_be_changed_unless_it_changed_meanwhile(browser, garden):
+    saved = (await add_line(browser, garden))["lines"][0]
+    address = f"{garden.notes}/{saved['id']}"
+    body = {"old_text": "Use SQLite", "heading": "steps", "text": "Use a file"}
+    changed = await browser.change("PATCH", address, body)
+    assert changed.status_code == 200 and changed.json()["number"] == 2 and changed.json()["room"] == 5990
+    [line] = changed.json()["lines"]
+    assert (line["id"], line["heading"], line["text"], line["by"]) == (saved["id"], "steps", "Use a file", "you")
+    for where in (address, f"{garden.notes}/x"):
+        again = await browser.change("PATCH", where, body)
+        assert (again.status_code, again.json()) == (409, {
+            "code": "changed", "message": "This line was changed meanwhile. It is up to date now."})
+    assert (await browser.get(garden.notes)).json() == changed.json()
+
+
+async def test_a_line_can_be_removed(browser, garden):
+    saved = (await add_line(browser, garden))["lines"][0]
+    for _ in range(2):          # another window can have removed it already
+        reply = await browser.change("DELETE", f"{garden.notes}/{saved['id']}")
+        page = reply.json()
+        assert (reply.status_code, page["number"], page["lines"], page["room"]) == (200, 2, [], 6000)
+
+
+async def test_old_versions_can_be_seen_and_brought_back(browser, garden):
+    first, second = await add_line(browser, garden, "one"), await add_line(browser, garden, "two")
+    versions = f"{garden.notes}/versions"
+    assert (await browser.get(versions)).json() == [{"number": page["number"], "at": page["at"], "count": count}
+                                                    for page, count in ((second, 2), (first, 1))]
+    assert (await browser.get(f"{versions}/1")).json() == first
+    back = await browser.change("POST", f"{versions}/1/restore")
+    assert (back.status_code, back.json()["number"], back.json()["lines"]) == (200, 3, first["lines"])
+    for number in (0, -1, 4, 10**30):
+        assert problem(await browser.get(f"{versions}/{number}")) == (404, "not_found")
+        assert problem(await browser.change("POST", f"{versions}/{number}/restore")) == (404, "not_found")
+    assert problem(await browser.get(f"{versions}/x")) == (422, "bad_request")
+    assert (await browser.get(garden.notes)).json() == back.json()
+
+
+async def test_notes_of_an_unknown_project_are_404(browser):
+    change = {"old_text": "a", "heading": "steps", "text": "b"}
+    for method, path, body in [("GET", "", None), ("POST", "", new_line()), ("PATCH", "/x", change),
+                               ("DELETE", "/x", None), ("GET", "/versions", None), ("GET", "/versions/1", None),
+                               ("POST", "/versions/1/restore", None)]:
+        assert problem(await browser.change(method, f"/api/projects/x/notes{path}", body)) == (404, "not_found"), path
+
+
+@pytest.mark.parametrize("changes", [
+    {"by": "you"}, {"by": "model"}, {"chat_id": "x"}, {"at": "2027-01-01"}, {"id": "x"}, {"heading": "other"},
+    {"heading": None}, {"text": 1}, {"text": "\ud800"}, {"quote": None}, {"quote": "\ud800"}, {"message_id": 1}])
+async def test_who_wrote_a_line_cannot_be_sent(chat, browser, garden, changes):
+    saved = (await add_line(browser, garden))["lines"][0]
+    assert problem(await browser.change("POST", garden.notes, new_line(**changes))) == (422, "bad_request")
+    if "by" in changes:
+        body = {"old_text": "Use SQLite", "heading": "steps", "text": "b", **changes}
+        assert problem(await browser.change("PATCH", f"{garden.notes}/{saved['id']}", body)) == (422, "bad_request")
+    assert chat.store.notes(garden.id)["lines"] == [saved]
+
+
+async def test_a_message_of_another_project_is_refused(chat, browser, garden, files):
+    other = await make_project(browser, place(files("other")))
+    loose = await ask(browser, await new_chat(browser), request="loose")
+    for address, message_id in ((f"/api/projects/{other['id']}/notes", garden.message),
+                                (garden.notes, loose["reply"]["id"]), (garden.notes, "x")):
+        reply = await browser.change("POST", address, new_line(message_id=message_id))
+        assert problem(reply) == (404, "not_found")
+    assert chat.store.notes(garden.id)["number"] == chat.store.notes(other["id"])["number"] == 0
+
+
+async def test_lines_that_do_not_fit_are_refused(chat, browser, garden):
+    for text, code in ((" \u200b\n", "empty"), ("x" * 301, "too_long")):
+        saved = (await add_line(browser, garden, "kept"))["lines"][0]["id"]
+        for method, address, body in (
+                ("POST", garden.notes, new_line(text)),
+                ("PATCH", f"{garden.notes}/{saved}", {"old_text": "kept", "heading": "decisions", "text": text})):
+            reply = await browser.change(method, address, body)
+            assert problem(reply) == (422, code) and reply.json()["message"] == MESSAGES[code]
+    await browser.change("DELETE", f"{garden.notes}/{saved}")
+    for number in range(20):
+        page = await add_line(browser, garden, f"{number:02}" + "x" * 298)
+    assert page["room"] == 0
+    reply = await browser.change("POST", garden.notes, new_line("y"))
+    assert problem(reply) == (409, "full") and reply.json()["message"] == MESSAGES["full"]
+
+
+async def test_notes_never_reach_the_log(chat, browser, garden, caplog, capfd, monkeypatch):
+    caplog.set_level(logging.DEBUG)
+    saved = (await add_line(browser, garden, SECRET, message_id=garden.message, quote=SECRET))["lines"][0]["id"]
+    address = f"{garden.notes}/{saved}"
+    for method, where, body, status in (
+            ("POST", garden.notes, new_line(SECRET * 100), 422),
+            ("POST", garden.notes, new_line(SECRET, by=SECRET), 422),
+            ("POST", garden.notes, new_line(SECRET, heading=SECRET), 422),
+            ("PATCH", address, {"old_text": SECRET + "x", "heading": "steps", "text": SECRET}, 409)):
+        reply = await browser.change(method, where, body)
+        assert reply.status_code == status and SECRET not in reply.text
+    asked = await ask(browser, garden.chat, request="with notes")
+    assert SECRET in (await events_of(browser, asked["reply"]["id"]))[-1][2]["sources"][-1]["text"]
+
+    def fail(project_id, lines):
+        raise RuntimeError(lines[0]["text"])
+    monkeypatch.setattr(chat.store, "add_notes", fail)
+    assert problem(await browser.change("POST", garden.notes, new_line(SECRET))) == (500, "failed")
+    said = "".join(capfd.readouterr()) + caplog.text
+    assert "RuntimeError in the chat app" in said and SECRET not in said
 
 
 # -- the folder window -----------------------------------------------------------------------

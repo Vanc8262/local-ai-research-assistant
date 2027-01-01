@@ -23,7 +23,9 @@ from .grounding import (
     NOT_FOUND,
     PASSAGE_CHARS,
     label,
+    notes_source,
     question_with_sources,
+    sent_chars,
     system_prompt,
     without_numbers,
 )
@@ -77,7 +79,7 @@ class _Reply:
     chat_id: str
     model: ChatModel
     think: bool
-    project: dict | None = None     # the one whose files it answers from
+    project: dict | None = None     # the one whose files and notes it answers from
     scope: dict | None = None       # which of them
     sources: list[dict] = field(default_factory=list)
     searched: dict | None = None    # once the search has ended
@@ -389,13 +391,16 @@ class Engine:
             raise _refusal("loading", label=self._load.model.chat.label)
 
     def _files_for(self, chat_id: str, scope: dict | None) -> tuple[dict | None, dict | None]:
-        """The project to answer from, if any, and the scope to keep, which only a chat in a project has."""
+        """The project to answer from, if any, with its notes as they are now, and the scope to keep, which only a chat
+        in a project has."""
         project_id = self.store.chat_row(chat_id)["project_id"]
         project = self.store.project(project_id) if self.projects and project_id else None
         if project is None:
             return None, None
         scope = scope or {"use": "all"}
-        return (None if scope["use"] == "none" else project), scope
+        if scope["use"] == "none":
+            return None, scope
+        return {**project, "notes": self.store.notes(project_id)["lines"]}, scope
 
     def _refuse_if_too_long(self, path: list[dict], model: ChatModel, think: bool, project: dict | None) -> None:
         if self._tokens(path, project) + _limit(model, think) > model.card.context:
@@ -404,10 +409,12 @@ class Engine:
     def _tokens(self, path: list[dict], project: dict | None) -> int:
         """An estimate: what the server counted for the last measured reply, plus the text after it. The
         reply's own count includes its reasoning, which is not sent back, and the server's its passages. With a
-        project, room is kept for the passages that are not found yet, and for what the project adds to the prompt:
-        the measured reply can be from before it had that."""
+        project, room is kept for its notes, for the passages that are not found yet, and for what the project adds to
+        the prompt: the measured reply can be from before it had that."""
         chars = 0
         passages = math.ceil(PASSAGE_CHARS / CHARS_PER_TOKEN) if project else 0
+        if project and project["notes"]:
+            passages += math.ceil(sent_chars(notes_source(project["notes"], 1)) / CHARS_PER_TOKEN)
         added = math.ceil((len(self._system_prompt(project)) - len(self._prompt)) / CHARS_PER_TOKEN)
         for message in reversed(path):
             if message["role"] == "assistant" and None not in (message["prompt_tokens"],
@@ -514,7 +521,8 @@ class Engine:
             self._finish(reply, "done")
 
     async def _search(self, reply: _Reply, path: list[dict]) -> None:
-        """Finds the passages for the question. When there are none, or it fails, that is the end of the reply."""
+        """Finds the passages for the question, and adds the project's notes. When there is neither, or the search
+        fails, that is the end of the reply."""
         def add(**progress: int) -> None:
             self._add_event(reply, "state", {"state": "searching", "model": reply.model.id, **progress})
 
@@ -540,6 +548,8 @@ class Engine:
                 _log(exc)
             self._finish(reply, "error", NOT_SEARCHED)
             return
+        if notes := reply.project["notes"]:
+            reply.sources = [*reply.sources, notes_source(notes, len(reply.sources) + 1)]
         if not reply.sources:
             self._add_event(reply, "text", {"text": NOT_FOUND})
             self._finish(reply, "done")

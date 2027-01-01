@@ -5,8 +5,8 @@ from pathlib import Path
 
 import pytest
 
-from assistant.chat.grounding import (NOT_FOUND, PASSAGE_CHARS, PASSAGES, cited, label, number,
-                                      question_with_sources, system_prompt, without_numbers)
+from assistant.chat.grounding import (NOT_FOUND, NOTES_PLACE, PASSAGE_CHARS, PASSAGES, cited, label, notes_source,
+                                      number, question_with_sources, system_prompt, without_numbers)
 from assistant.chat.project_index import Hit
 
 BASE = (Path(__file__).parents[1] / "assistant" / "chat" / "prompt.md").read_text(encoding="utf-8")
@@ -110,6 +110,18 @@ def test_the_passages_stand_before_the_question_between_marked_lines():
             f"=== {mark} end of passage [1] ===") in message
     assert f"=== {mark} passage [2] ===" in message
     assert message.endswith(f"=== {mark} end of passage [2] ===\n\nQuestion: Why [1]?")
+
+
+def test_the_notes_are_a_source_like_any_other():
+    lines = [{"heading": heading, "text": text, "at": "2027-01-02T12:00:00+00:00", "quote": "never shown"}
+             for heading, text in (("decisions", "Use SQLite"), ("decisions", "No cloud"), ("steps", "Write tests"))]
+    source = notes_source(lines, 3)
+
+    text = "Decisions\n- Use SQLite (Jan 2)\n- No cloud (Jan 2)\nNext steps\n- Write tests (Jan 2)"
+    assert source == {"n": 3, "place_id": NOTES_PLACE, "place": "Notes", "path": "Project notes", "first_line": 1,
+                      "last_line": 5, "page": None, "heading": "", "text": text, "cells": False}
+    assert NOTES_PLACE == "notes" and set(source) == set(number([hit()], {"p1": "Files"})[0])
+    assert f"passage [3] ===\nNotes: Project notes, lines 1-5\n{text}\n===" in question_with_sources("q", [source])
 
 
 def test_each_request_has_another_mark():

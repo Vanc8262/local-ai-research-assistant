@@ -1,6 +1,7 @@
 """The chat engine: one load or reply at a time, which goes on whether or not a page is watching."""
 import asyncio
 import gc
+import json
 import logging
 import math
 import socket
@@ -16,10 +17,12 @@ import httpx
 import psutil
 import pytest
 
+import fake_model
 from assistant.cards import load_cards
 from assistant.chat import engine as chat_engine, project_index
 from assistant.chat.engine import Engine, Refused
-from assistant.chat.grounding import NOT_FOUND, PASSAGE_CHARS, system_prompt
+from assistant.chat.grounding import (NOT_FOUND, PASSAGE_CHARS, notes_source, question_with_sources, sent_chars,
+                                      system_prompt)
 from assistant.chat.models import find_models
 from assistant.chat.projects import Projects
 from assistant.chat.server import LOAD_S, ModelServer, ServerError
@@ -839,6 +842,99 @@ async def test_a_chat_without_a_project_sends_what_it_sent_before(start, make):
     body = await sent_body(engine)
     assert body["messages"] == [{"role": "system", "content": PROMPT}, {"role": "user", "content": "beans [1]"}]
     assert "scope" not in body
+
+
+def note(text, heading="decisions"):
+    return {"heading": heading, "text": text, "by": "you", "chat_id": None, "message_id": None, "quote": ""}
+
+
+@pytest.fixture
+async def says(double):
+    """Has the model give this answer. The list it returns gets the messages of each request."""
+    async def says(text):
+        asked = []
+
+        def model(request):
+            asked.append(json.loads(request.content)["messages"])
+            return httpx.Response(200, content=fake_model.sse({"content": text}))
+        await double._client.close()
+        double._client = AsyncChatClient(double.server.base_url, "", transport=httpx.MockTransport(model))
+        double.server.hold.set()
+        return asked
+    return says
+
+
+async def test_an_answer_can_cite_the_notes(double, store, make, says):
+    project, chat = make(beans_md="Beans want warm soil.")
+    lines = store.add_notes(project["id"], [note("Plant in May"), note("Buy seeds", "steps")])["lines"]
+    asked = await says("In May [2].")
+    message = await answer(double, "When?", chat=chat)
+    assert (message["content"], message["source_label"]) == ("In May [2].", "files")
+    assert [source["path"] for source in message["sources"]] == ["beans.md", "Project notes"]
+    assert message["sources"][1] == notes_source(lines, 2)
+    assert message["searched"]["files"] == 1 and message["searched"]["places"] == ["Garden"]
+    [[system, question]] = asked
+    assert system["content"] == system_prompt(PROMPT, project)
+    assert f"Notes: Project notes, lines 1-4\n{notes_source(lines, 2)['text']}\n" in question["content"]
+    store.remove_note(project["id"], lines[0]["id"])
+    assert store.path_to(message["id"])[-1]["sources"] == message["sources"]        # it keeps what it read
+
+
+async def test_notes_alone_are_asked_when_no_file_fits(double, store, make, says):
+    project, chat = make(long_md=FILLER)
+    lines = store.add_notes(project["id"], [note("Plant in May")])["lines"]
+    asked = await says("In May [1].")
+    message = await answer(double, "xylophone", chat=chat)
+    assert (message["content"], message["source_label"]) == ("In May [1].", "files")
+    assert message["sources"] == [notes_source(lines, 1)] and message["searched"]["files"] == 1
+    assert len(asked) == 1
+
+
+async def test_without_notes_the_request_is_unchanged(double, store, make, says, monkeypatch):
+    monkeypatch.setattr("assistant.chat.grounding.secrets.token_hex", lambda size: "abcd1234")
+    project, chat = make(beans_md="Beans want warm soil.")
+    saved = store.add_notes(project["id"], [note("Plant in May")])["lines"][0]
+    store.remove_note(project["id"], saved["id"])           # a page that was emptied is no page
+    asked = await says("Warm [1].")
+    message = await answer(double, "beans", chat=chat)
+    assert [source["path"] for source in message["sources"]] == ["beans.md"]
+    assert asked == [[{"role": "system", "content": system_prompt(PROMPT, project)},
+                      {"role": "user", "content": question_with_sources("beans", message["sources"])}]]
+
+
+async def test_no_files_means_no_notes_either(double, store, make, says):
+    project, chat = make(beans_md="Beans want warm soil.")
+    store.add_notes(project["id"], [note("Plant in May")])
+    asked = await says("Hello.")
+    message = await answer(double, "beans", chat=chat, scope={"use": "none"})
+    assert (message["sources"], message["searched"], message["source_label"]) == ([], {}, "memory")
+    assert asked == [[{"role": "system", "content": PROMPT}, {"role": "user", "content": "beans"}]]
+
+
+async def test_notes_count_towards_the_length_of_a_chat(double, store, make):
+    project, chat = make(a_md="one")
+    lines = store.add_notes(project["id"], [note(f"{n}" + "x" * 250) for n in range(20)])["lines"]
+    notes = math.ceil(sent_chars(notes_source(lines, 1)) / 3)
+    assert notes * 3 > 20 * 250
+    room = (32768 - 4096 - PASSAGE_CHARS // 3 - notes) * 3 - len(system_prompt(PROMPT, project))
+    with pytest.raises(Refused, match="too_long"):
+        send(double, "x" * (room + 1), chat=chat)
+    await double.stop(send(double, "x" * room, chat=chat)["reply"]["id"])
+    without = {"chat": chat, "scope": {"use": "none"}}
+    room = (32768 - 4096) * 3 - len(PROMPT)
+    await double.stop(send(double, "x" * room, **without)["reply"]["id"])
+
+
+async def test_an_answer_reads_the_notes_as_they_were_when_it_was_asked(double, store, make, says):
+    """Their length was checked then."""
+    project, chat = make(beans_md="Beans want warm soil.")
+    lines = store.add_notes(project["id"], [note("Plant in May")])["lines"]
+    await says("In May [2].")
+    double.server.hold.clear()
+    reply = send(double, "When?", chat=chat)["reply"]
+    store.add_notes(project["id"], [note("x" * 300)])
+    double.server.hold.set()
+    assert (await end_of(double, reply))["sources"][1] == notes_source(lines, 2)
 
 
 async def test_deleting_a_project_while_it_answers(start, store, projects, make):

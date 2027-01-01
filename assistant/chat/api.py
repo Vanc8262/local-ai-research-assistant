@@ -25,6 +25,7 @@ from .add_model import Adder
 from .engine import WENT_WRONG, Engine, Refused
 from .locks import (CLOSING, COOKIE, COOKIE_S, LINK_PATH, OUTSIDE_COOKIE, PAIR_PATH, START_PATH, TOO_LONG, Lock,
                     Locks, PairRefused, plain_page, problem)
+from .notes import HEADINGS, MAX_PAGE, NoteRefused
 from .pick_folder import FolderWindow
 from .places import MAX_FILES, PlaceRefused, _same, check_place
 from .projects import Ended, Projects
@@ -149,6 +150,20 @@ class ProjectBody(_Body):
         if sum(place.kind == "folder" for place in self.places) > 1:
             raise ValueError("more than one folder")
         return self
+
+
+class NoteChange(_Body):
+    heading: Literal[*HEADINGS]
+    text: str                   # the store tidies it and says what is wrong with it
+    old_text: str               # what the person saw
+
+
+class NewNote(_Body):
+    """Who wrote it is not for the page to say, so a "by" is refused like any other extra."""
+    heading: Literal[*HEADINGS]
+    text: str
+    message_id: str | None      # the message it was saved from
+    quote: str                  # the words marked there
 
 
 class PlaceProblem(ValueError):
@@ -395,6 +410,65 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
         projects.refresh_soon(project_id, again=True)
         return Response(status_code=202)
 
+    # A project's notes
+
+    def shown_notes(page: dict) -> dict:
+        return {**page, "room": MAX_PAGE - sum(len(line["text"]) for line in page["lines"])}
+
+    def chat_of(message_id: str, project_id: str) -> str:
+        """The chat the message is in, if that is in this project."""
+        with _missing_is_404(ValueError):
+            chat_id = store.path_to(message_id)[-1]["chat_id"]
+        if store.chat_row(chat_id)["project_id"] != project_id:
+            raise HTTPException(404)
+        return chat_id
+
+    def refuse_unknown_version(project_id: str, number: int) -> None:
+        open_project(project_id)
+        if not 0 < number <= store.notes(project_id)["number"]:     # also one too large for SQLite
+            raise HTTPException(404)
+
+    @app.get("/api/projects/{project_id}/notes")
+    async def get_notes(project_id: str) -> Response:
+        open_project(project_id)
+        return JSONResponse(shown_notes(store.notes(project_id)))
+
+    @app.post("/api/projects/{project_id}/notes")
+    async def add_note(project_id: str, note: NewNote) -> Response:
+        open_project(project_id)
+        chat_id = None if note.message_id is None else chat_of(note.message_id, project_id)
+        # Words of a chat go when the chat is deleted. Without their message nobody would know which.
+        quote = note.quote if chat_id else ""
+        line = {"heading": note.heading, "text": note.text, "by": "you", "chat_id": chat_id,
+                "message_id": note.message_id, "quote": quote}
+        return JSONResponse(shown_notes(store.add_notes(project_id, [line])), 201)
+
+    @app.patch("/api/projects/{project_id}/notes/{line_id}")
+    async def change_note(project_id: str, line_id: str, change: NoteChange) -> Response:
+        open_project(project_id)
+        return JSONResponse(shown_notes(store.change_note(
+            project_id, line_id, old_text=change.old_text, heading=change.heading, text=change.text)))
+
+    @app.delete("/api/projects/{project_id}/notes/{line_id}")
+    async def remove_note(project_id: str, line_id: str) -> Response:
+        open_project(project_id)
+        return JSONResponse(shown_notes(store.remove_note(project_id, line_id)))
+
+    @app.get("/api/projects/{project_id}/notes/versions")
+    async def note_versions(project_id: str) -> Response:
+        open_project(project_id)
+        return JSONResponse(store.note_versions(project_id))
+
+    @app.get("/api/projects/{project_id}/notes/versions/{number}")
+    async def note_version(project_id: str, number: int) -> Response:
+        refuse_unknown_version(project_id, number)
+        return JSONResponse(shown_notes(store.note_version(project_id, number)))
+
+    @app.post("/api/projects/{project_id}/notes/versions/{number}/restore")
+    async def restore_notes(project_id: str, number: int) -> Response:
+        refuse_unknown_version(project_id, number)
+        return JSONResponse(shown_notes(store.restore_notes(project_id, number)))
+
     @app.post("/api/folders/pick")
     async def pick_folder() -> Response:
         return JSONResponse({"path": await window.ask()})
@@ -520,6 +594,10 @@ def _add_error_replies(app: FastAPI) -> None:
     @app.exception_handler(Refused)
     async def refused(request: Request, exc: Refused) -> Response:
         return problem(409, exc.code, exc.message)
+
+    @app.exception_handler(NoteRefused)
+    async def note_refused(request: Request, exc: NoteRefused) -> Response:
+        return problem(422 if exc.code in ("empty", "too_long") else 409, exc.code, exc.message)
 
     @app.exception_handler(PairRefused)
     async def not_paired(request: Request, exc: PairRefused) -> Response:
