@@ -571,11 +571,16 @@ async def test_commit_titles_never_reach_the_log(chat, browser, tmp_path, asked,
     (" \n ", ""),
 ])
 def test_the_recap_is_two_sentences_at_most(answer, kept):
-    assert recap_text(answer) == kept
+    assert recap_text(answer, 2) == kept
+
+
+def test_a_recap_of_one_sentence():
+    assert recap_text("You planted beans. The next step is not in the notes. Bye.", 1) == "You planted beans."
+    assert recap_text("One only", 1) == "One only" and recap_text(" ", 1) == ""
 
 
 def test_the_recap_has_at_most_400_characters():
-    text = recap_text("word " * 200)
+    text = recap_text("word " * 200, 2)
     assert MAX_RECAP == 400 and 390 < len(text) <= 400 and text.endswith("word…")
 
 
@@ -656,6 +661,14 @@ async def test_a_recap_is_made_and_not_stored(chat, browser, garden, talking):
     strip = [line for line in before if "devices" not in line]
     assert [line for line in stored() if "devices" not in line] == strip and chat.store.revision == seen
     assert (await browser.get("/api/status")).json()["working"] is None
+
+
+async def test_without_next_steps_in_the_notes_a_recap_says_only_where_it_was(chat, browser, garden, talking):
+    for line in chat.store.notes(garden["id"])["lines"]:
+        if line["heading"] == "steps":
+            chat.store.remove_note(garden["id"], line["id"])
+    talking.says = "You planted. The next step is not mentioned in the notes."
+    assert (await recap(browser, garden)).json()["text"] == "You planted."
 
 
 async def test_the_newest_answer_that_says_something_is_read(chat, browser, garden, talking):

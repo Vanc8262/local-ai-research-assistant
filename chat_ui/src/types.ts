@@ -172,10 +172,10 @@ export type Changes = { since: string | null; places: PlaceChanges[] };
 /** A model's two sentences about where a project was left off. */
 export type Recap = { text: string; model: string };
 
-/** A line that a model drafted from a chat. `old` is the line of the page that it replaces or removes. */
+/** A line that a model drafted from a chat, or the removal of `old`, a line of the page that one of them makes outdated. */
 export type DraftLine = {
   id: string;
-  action: "add" | "replace" | "remove";
+  action: "add" | "remove";
   heading: NoteHeading;
   text: string;
   quote: string;
@@ -183,7 +183,7 @@ export type DraftLine = {
   n: number; // of the message, from 1 on the drafted branch
   role: Message["role"];
   flags: ("model_said" | "order" | "hidden")[];
-  old: { id: string; text: string } | null;
+  old: { id: string; text: string; by?: NoteLine["by"] } | null; // a draft from before has no "by", or "you"
 };
 
 /** A chat's draft of notes. `lines` and `silent` come once it is ready. */

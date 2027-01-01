@@ -107,9 +107,10 @@ class Drafter:
             if draft is None or not self._is_running(draft):
                 await self._stop_job()
 
-    def save(self, chat_id: str, picked: list[dict]) -> int:
+    def save(self, chat_id: str, picked: list[dict]) -> tuple[int, int]:
         """Puts the picked lines {"id", "heading", "text"} on the page in one version, and ends the draft. Returns how
-        many changed the page. Everything else about a line comes from the draft. KeyError when there is none."""
+        many lines came to the page and how many went. Only a "remove" takes one away, and never one that the person
+        wrote. Everything else about a line comes from the draft. KeyError when there is none."""
         draft = self.store.draft(chat_id)
         if draft is None:
             raise KeyError(chat_id)
@@ -119,31 +120,27 @@ class Drafter:
         if any(pick["id"] not in drafted for pick in picked):       # of a draft from before
             raise _refusal("changed")
         page = self.store.notes(draft["project_id"])["lines"]
-        on_page = {line["id"]: line["text"] for line in page}
-        takes = {}          # which old line each of them takes away, unless the person has changed that one since
-        for pick in picked:
-            old = drafted[pick["id"]]["old"]
-            if old and on_page.get(old["id"]) == old["text"]:
-                takes[pick["id"]] = old["id"]
-        removed = set(takes.values())
+        models = {line["id"]: line["text"] for line in page if line["by"] != "you"}
+        going = [line["old"] for line in (drafted[pick["id"]] for pick in picked) if line["action"] == "remove"]
+        removed = {old["id"] for old in going if models.get(old["id"]) == old["text"]}      # not one changed since
         standing = {(line["heading"], line["text"]) for line in page if line["id"] not in removed}
         added, saved = [], 0
         for pick in picked:
-            line, is_new = drafted[pick["id"]], False
-            if line["action"] != "remove":
-                text = line_text(pick["text"])
-                added.append({"heading": pick["heading"], "text": text, "chat_id": chat_id,
-                              "by": "model" if text == line["text"] else "both", "said": SAID[line["role"]],
-                              "message_id": line["message_id"], "quote": line["quote"]})
-                is_new = (pick["heading"], text) not in standing        # the page holds the same line once
-                standing.add((pick["heading"], text))
-            saved += is_new or pick["id"] in takes
+            line = drafted[pick["id"]]
+            if line["action"] == "remove":
+                continue
+            text = line_text(pick["text"])
+            added.append({"heading": pick["heading"], "text": text, "chat_id": chat_id,
+                          "by": "model" if text == line["text"] else "both", "said": SAID[line["role"]],
+                          "message_id": line["message_id"], "quote": line["quote"]})
+            saved += (pick["heading"], text) not in standing        # the page holds the same line once
+            standing.add((pick["heading"], text))
         self.store.save_draft(draft, added, removed)
-        return saved
+        return saved, len(removed)
 
     async def recap(self, project_id: str, model_id: str) -> str:
-        """Two sentences on where the person left off. Waits for them. Who stops waiting leaves the job running, and
-        then nobody gets them. KeyError when the project or the chat is gone by the end."""
+        """At most two sentences on where the person left off. Waits for them. Who stops waiting leaves the job
+        running, and then nobody gets them. KeyError when the project or the chat is gone by the end."""
         question = self.store.last_question(project_id)
         if question is None:
             raise _refusal("nothing_to_recap")
@@ -166,7 +163,8 @@ class Drafter:
                 raise Ended
             raise _refusal("stopped")
         task.result()
-        text = recap_text(answers[0])
+        # Without a next step to name, a model makes one up or says that there is none.
+        text = recap_text(answers[0], 2 if any(line["heading"] == "steps" for line in lines) else 1)
         if not text:
             raise _refusal("no_answer")
         return text
@@ -199,15 +197,18 @@ class Drafter:
         lines, repeated = without_repeats(lines, known)
         kept = lines[-MAX_DRAFT:]           # later decisions overrule earlier ones
         dropped += repeated + len(lines) - len(kept)
-        if known and kept and problem is None:
-            kept = await self._compare(known, kept, ask)
-            dropped += max(0, len(kept) - MAX_DRAFT)        # removals came with it
-            kept = kept[-MAX_DRAFT:]
+        open_to_change = [line for line in known if line["by"] != "you"]       # never one that the person wrote
+        if open_to_change and kept and problem is None:
+            kept = await self._compare(open_to_change, kept, ask)
+            surplus = max(0, len(kept) - MAX_DRAFT)         # removals came with it, and they give way to new lines
+            for row in [line for line in reversed(kept) if line["action"] == "remove"][:surplus]:
+                kept.remove(row)
+            dropped += surplus
         self.store.change_draft(draft, state="ready", problem=problem, dropped=dropped, silent=silent(path, kept),
                                 lines=[{"id": uuid.uuid4().hex, **line} for line in kept])
 
     async def _compare(self, known: list[dict], lines: list[dict], ask: Ask) -> list[dict]:
-        """The lines with what they do to the known ones. Without an answer they are all additions."""
+        """The lines with the removals of known ones that they bring. Without an answer there are none."""
         try:
             answer = await ask(compare_messages(known, lines), COMPARE_TOKENS, COMPARE_SCHEMA)
             return compared(answer, known, lines)

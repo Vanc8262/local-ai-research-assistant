@@ -1276,7 +1276,7 @@ async def test_a_draft_is_made_and_saved(chat, browser, garden, says):
     assert (await browser.get(garden.notes)).json()["lines"] == []
     line = {name: draft["lines"][0][name] for name in ("id", "heading", "text")}
     saved = await browser.change("POST", f"{address}/save", {"lines": [line]})
-    assert (saved.status_code, saved.json()) == (200, {"saved": 1})
+    assert (saved.status_code, saved.json()) == (200, {"saved": 1, "removed": 0})
     [note] = (await browser.get(garden.notes)).json()["lines"]
     assert (note["text"], note["by"], note["quote"]) == ("It says hello", "model", "Hello you")
     assert (await browser.get(address)).json() is None

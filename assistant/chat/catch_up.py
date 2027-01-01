@@ -134,8 +134,8 @@ def _fitted(texts: list[str]) -> list[str]:
     return fitted
 
 
-def recap_text(answer: str) -> str:
-    """The first two sentences of what came back."""
+def recap_text(answer: str, sentences: int) -> str:
+    """The first sentences of what came back."""
     answer = answer.strip()
     ends = [end.end() for end in SENTENCE_END.finditer(answer)]
-    return shortened(answer[:ends[1]] if len(ends) > 1 else answer, MAX_RECAP)
+    return shortened(answer[:ends[sentences - 1]] if len(ends) >= sentences else answer, MAX_RECAP)

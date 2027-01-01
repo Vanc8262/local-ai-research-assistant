@@ -290,7 +290,7 @@ These were not asked about, and each is easy to change now.
 
 ## Projects as built (31 December 2026)
 
-This is part 1 of 3 of projects. Where it differs from the text above, this section says what the app does. Its automated tests use no model. It has not yet been checked on Windows or with real models. The README describes how to use it.
+This is part 1 of 3 of projects. Where it differs from the text above, this section says what the app does. Its automated tests use no model. It was also checked on Windows with Gemma 4 E4B and Qwen3.5 9B; `docs/testing/local-chat-test-cases.xlsx` lists what was tested. The README describes how to use it.
 
 | Earlier text | As built |
 | --- | --- |
@@ -315,14 +315,14 @@ Also built, and not in the earlier text:
 
 ## Part 2 as built (January 2027)
 
-This is part 2 of 3 of projects: the notes page and "Catch me up". Where it differs from the text above, this section says what the app does. Its automated tests use no model. It has not yet been checked on Windows or with real models. The README describes how to use it.
+This is part 2 of 3 of projects: the notes page and "Catch me up". Where it differs from the text above, this section says what the app does. Its automated tests use no model. It was also checked on Windows with Gemma 4 E4B and Qwen3.5 9B; `docs/testing/local-chat-test-cases.xlsx` lists what was tested. The README describes how to use it.
 
 | Earlier text | As built |
 | --- | --- |
 | Five headings: decisions, constraints, open questions, next steps, key files | Seven: current state and corrections were added |
 | One short page | A list of single lines of at most 300 characters, and 6,000 characters in all. Every version is kept |
 | "End chat + notes" ends the chat and drafts changes | "Draft notes" under the last answer. The chat does not end and can go on afterwards. The draft then says that the chat has gone on |
-| The model drafts changes to the page | The model only proposes single lines. It reads the chat in parts of about 12,000 characters, then compares its lines with the old ones once, and can propose to replace or remove an old line |
+| The model drafts changes to the page | The model only proposes single lines. It reads the chat in parts of about 12,000 characters, then compares its lines once with the old ones that a model wrote, also those you changed, and can propose to remove one that a new line makes outdated. It never offers to remove a line that you wrote. Each removal has its own tick, so a new line only ever adds |
 | Each line is linked to the message it came from | Each line also has a quote. The app looks the quote up in the chat and drops a line whose quote is not there |
 | Hidden characters are made visible | They are taken out, and the line says so |
 | Lines that read like instructions are flagged | As planned, by a list of English phrases. The app also looks at the sentence around the quote. It also flags a decision, constraint or correction that only the model said |
@@ -334,7 +334,7 @@ Also built, and not in the earlier text:
 
 - "Save to notes" under each message, for the selected words or the whole message.
 - Each line says who wrote it: "You", "Model" or "Model, changed by you". A line that the person saved from an answer says "You, from the model's answer". The app takes this from the message, never from the page's request. The model reads "by the model" after the date of each line that came from a model.
-- "Catch me up" on a project's start screen. The app lists the last question, the next steps and current state from the notes, the drafts that wait, and the commits and files that changed since that question. This list needs no model. A model writes two sentences about it only when asked, and they are not saved.
+- "Catch me up" on a project's start screen. The app lists the last question, the next steps and current state from the notes, the drafts that wait, and the commits and files that changed since that question. This list needs no model. A model writes two sentences about it only when asked, or one when the notes have no next step, and they are not saved.
 - Commits are found by git's own record of where HEAD was, so a pull shows commits that were written before the last question. When that record does not go back far enough, the dates of the commits are used.
 - One model job runs at a time: an answer, a load, a draft or a recap. Each refuses while another runs.
 - A paired device can do all of this. It never gets a place's full path.

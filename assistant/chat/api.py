@@ -613,7 +613,8 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
     @app.post("/api/chats/{chat_id}/draft/save")
     async def save_draft(chat_id: str, body: PickedLines) -> Response:
         with _missing_is_404(KeyError):
-            return JSONResponse({"saved": drafter.save(chat_id, [line.model_dump() for line in body.lines])})
+            saved, removed = drafter.save(chat_id, [line.model_dump() for line in body.lines])
+        return JSONResponse({"saved": saved, "removed": removed})
 
     # Messages
 

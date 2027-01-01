@@ -83,10 +83,10 @@ export function useNotesDraft(chatId: string, revision: number | undefined, call
       await api.dropDraft(chatId, at);
       setDraft(null);
     }, refused),
-    save: async (lines: Parameters<typeof api.saveDraft>[1], refused: Refused): Promise<number | null> => {
-      let saved: number | null = null;
+    save: async (lines: Parameters<typeof api.saveDraft>[1], refused: Refused): Promise<api.Saved | null> => {
+      let saved: api.Saved | null = null;
       await act(async () => {
-        saved = (await api.saveDraft(chatId, lines)).saved;
+        saved = await api.saveDraft(chatId, lines);
         setDraft(null);
       }, refused);
       return saved;

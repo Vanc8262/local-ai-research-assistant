@@ -465,7 +465,7 @@ Each project has one page of notes on its start screen. It holds single lines of
 - **Keep a line from a chat:** select the words in a message and press "Save to notes" under it. Without a selection the form takes the whole message if it fits in one line, and is empty if not. The line links back to its message.
 - **Let the model propose lines:** press "Draft notes" under the last answer of a chat. The model you picked reads the chat from the start, part by part. You cannot ask it anything else until it has finished, but you can stop it. The draft then waits under the chat, and the start screen names it, until you save or discard it.
 
-**What you see in a draft.** Each line stands with the words of the chat that it rests on, and says whether you or the model said them. When the project has notes already, a line can also propose to replace or remove an old one. Tick the lines you want, edit them if needed, and press "Save checked lines". Only ticked lines are saved, and nothing is ticked for you. The app drops a line whose quoted words are not in the chat, and says how many it left out. It warns you when a decision, constraint or correction rests on words of the model, when a line reads like an order to the model, and when hidden characters were taken out.
+**What you see in a draft.** Each line stands with the words of the chat that it rests on, and says whether you or the model said them. When the project has notes already, the draft can also propose to remove an old line of the model's, also one that you changed, when a new one makes it outdated. It never offers to remove a line that you wrote. A removal is a row of its own, so ticking a new line never takes an old one away. Look at a removal with care: the old line can say more than the new one. Tick the lines you want, edit them if needed, and press "Save checked lines". Only ticked lines are saved, and nothing is ticked for you. The app drops a line whose quoted words are not in the chat, and says how many it left out. It warns you when a decision, constraint or correction rests on words of the model, when a line reads like an order to the model, and when hidden characters were taken out.
 
 **What the notes do not do:**
 
@@ -480,7 +480,7 @@ Each line on the page says who wrote it: "You", "Model", or "Model, changed by y
 
 The start screen of a project in which you have asked something begins with "Catch me up". It shows your last question, with a button that opens its chat, then the next steps and the current state from your notes, the drafts that wait, and what changed since that question: new commits in each repo and changed files. At most 20 commits and 20 files are named for each place, and the rest is counted. The app makes this list itself, without a model. It stays the same until you ask the next question in the project.
 
-"Put it into words" has the model you picked write at most two sentences about where you were. They are not saved, and nothing checks them, so compare them with the list.
+"Put it into words" has the model you picked write at most two sentences about where you were, or one when your notes have no line under next steps. They are not saved, and nothing checks them, so compare them with the list.
 
 - It does not say what a commit or a changed file means for your work. It only names them.
 - Git's own record of when a commit reached your PC ends after about 90 days, and starts anew with a fresh clone. Without it the app goes by the date of each commit, so an older commit that you pulled only now is not shown.

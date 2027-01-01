@@ -1,5 +1,5 @@
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { ApiError } from "./api";
+import type { ApiError, Saved } from "./api";
 import { labelOf, number } from "./format";
 import { Meter } from "./Meter";
 import { LineForm, MAX_LINE, oneLine } from "./SaveNote";
@@ -14,6 +14,14 @@ const FLAGS: Record<DraftLine["flags"][number], string> = {
   order: "This reads like an order to the model. Check it.",
   hidden: "Hidden characters were taken out.",
 };
+/** On a removal they are about the words it rests on, not about the line itself. */
+const REMOVAL_FLAGS: typeof FLAGS = {
+  model_said: "The reason to remove it is from the model, not from you.",
+  order: "The reason to remove it reads like an order to the model. Check it.",
+  hidden: "Hidden characters were taken out of the reason.",
+};
+/** Whose line a removal takes off the page. The app offers none of the person's own. */
+const WROTE = { model: "Written by the model.", both: "Written by the model, changed by you." };
 const CHECK = "Check your notes: the lines may have been saved.";
 
 type Props = {
@@ -28,6 +36,12 @@ type Props = {
   onOpenMessage: (chatId: string, messageId: string) => void;
   onRest: (element: HTMLElement) => void; // see useFollowEnd
 };
+
+/** What a save came to. A removal is not a saved line. */
+function savedText({ saved, removed }: Saved): string {
+  if (saved) return `${number(saved, "line")} saved to notes${removed ? `, ${removed} removed` : ""}.`;
+  return removed ? `${number(removed, "line")} removed from notes.` : "Nothing in your notes changed.";
+}
 
 /** Under the last message: the button that drafts notes from the chat, and the draft to approve line by line. The text
     of its lines is a model's, so it is shown as plain text. */
@@ -121,8 +135,7 @@ export function NotesDraft({ chatId, status, offline, answered, model, reason, u
     unsent.changeOutcome(chatId, () => null);
     const saved = await save(lines, refused(at, true));
     if (saved === null) return false;
-    const text = saved ? `${number(saved, "line")} saved to notes.` : "Nothing in your notes changed.";
-    unsent.changeOutcome(chatId, () => ({ at: null, text, failed: false, passing: null }));
+    unsent.changeOutcome(chatId, () => ({ at: null, text: savedText(saved), failed: false, passing: null }));
     return true;
   });
 
@@ -348,6 +361,7 @@ type RowProps = {
 function Row({ line, pick, textId, takesKeyboard, onPick, onEdit, onClosed, onOpen }: RowProps) {
   const heading = pick.heading ?? line.heading;
   const text = line.action === "remove" ? `Remove: ${line.old!.text}` : pick.text ?? line.text;
+  const wrote = line.old?.by;
   const form = pick.editing;
   // As the app would refuse it on saving, when the line is closed and its form is gone.
   const wrong = !form ? null : !oneLine(form.text) ? "Write something in the line first."
@@ -374,8 +388,9 @@ function Row({ line, pick, textId, takesKeyboard, onPick, onEdit, onClosed, onOp
           <p className="muted note-about">{HEADINGS[heading]}</p>
         </>
       )}
-      {line.action === "replace" && <p className="plain">Instead of: {line.old!.text}</p>}
-      {line.flags.map((flag) => <p key={flag} className="warn">{FLAGS[flag]}</p>)}
+      {line.action === "remove" && wrote && wrote !== "you" && <p>{WROTE[wrote]}</p>}
+      {line.flags.map((flag) => <p key={flag} className="warn">{(line.action === "remove" ? REMOVAL_FLAGS : FLAGS)[flag]}</p>)}
+      {line.action === "remove" && <p>Because of the new line above:</p>}
       <p className="muted note-about">{line.role === "user" ? "You said" : "The model said"}</p>
       <blockquote className="plain draft-quote">{line.quote}</blockquote>
       <div className="actions">
