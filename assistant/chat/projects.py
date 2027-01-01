@@ -249,8 +249,8 @@ class Projects:
             failed = True
         found = project.found or {"held": [], "problems": []}
         problems = {one["place_id"]: one["why"] for one in reversed(found["problems"])}       # the first of each
-        shown = {}
-        for place in self._places(project_id):
+        shown, places = {}, self._places(project_id)
+        for place in places:
             commits, more, why = [], 0, problems.get(place["id"])
             if place["kind"] == "repo" and not why:
                 try:        # not on the project's own thread, where a slow git would hold up every search
@@ -263,8 +263,10 @@ class Projects:
             shown[place["id"]] = {"id": place["id"], "name": place["name"], "kind": place["kind"],
                                   "commits": commits, "more_commits": more, "files": files, "more_files": more_files,
                                   "problem": why or (UNREADABLE if failed else None)}
-        names = self._names(project_id)     # places can go, and get another name, while git runs
-        return [{**one, "name": names[place_id]} for place_id, one in shown.items() if place_id in names]
+        # While git runs, places can go, get another name, or get another folder, of which nothing has been read.
+        now = {(place["id"], place["kind"], place["path"]): place["name"] for place in self._places(project_id)}
+        return [{**shown[place["id"]], "name": now[key]} for place in places
+                if (key := (place["id"], place["kind"], place["path"])) in now]
 
     async def delete(self, project_id: str) -> None:
         """Deletes the project and its index. The project goes first, so that nothing can start to read it again.

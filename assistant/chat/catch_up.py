@@ -21,10 +21,14 @@ MAX_READ = 6_000            # characters of messages in a recap's request, besid
 MAX_RECAP, RECAP_TOKENS = 400, 200
 RECAP_PROMPT = Path(__file__).with_name("recap_prompt.md").read_text(encoding="utf-8").strip()
 LEFT_OUT = "\n[...]\n"
-# The end of a sentence or a line, but not of "e.g.", "3.5" or the "1." of a list. Chinese and Japanese put no space
+# The end of a sentence or a line, but not of "3.5", the "1." of a list or a usual short form. "No." is one only before a
+# number. What comes next starts with no small letter, unless it is a file's name. Chinese and Japanese put no space
 # after a sentence.
+SHORT_FORMS = ("e\\.g", "i\\.e", "etc", "vs", "cf", "approx", "Dr", "Mr", "Mrs", "Ms", "Prof", "St")
 SENTENCE_END = re.compile(
-    r"(?<!\be\.g)(?<!\bi\.e)(?<!^\d)[.!?…][\"'”’)\]*_]*\s+(?=[^\sa-z])|[。！？]\s*|\s*\n\s*", re.M)
+    "".join(rf"(?<!\b{form})" for form in SHORT_FORMS)
+    + r"(?<!^\d)(?!(?<=\b[Nn]o)\.\s+\d)[.!?…][\"'”’)\]*_]*\s+(?=[^\sa-z]|(?!e\.g|i\.e)[\w./\\-]*\w\.[a-z])"
+    r"|[。！？]\s*|\s*\n\s*", re.M)
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 LAST_SECOND = 253_402_300_799       # of the year 9999, where Python's dates end
 
@@ -72,11 +76,11 @@ def commits_since(place: dict, data_dir: Path, since: str) -> tuple[list[dict], 
     commits = []
     for row in listed.decode("utf-8", "replace").split("\0")[:-1]:
         short, seconds, title = row.split(" ", 2)
-        commits.append({"hash": short, "at": _moment(seconds), "title": tidy(title, MAX_TITLE)})
+        commits.append({"hash": short, "at": _moment(seconds), "title": tidy(title[:10 * MAX_TITLE], MAX_TITLE)})
     if len(commits) <= MAX_LISTED:
         return commits, 0
     count = int(_git(folder, "rev-list", "--count", *which, "--"))
-    return commits[:MAX_LISTED], count - MAX_LISTED
+    return commits[:MAX_LISTED], max(0, count - MAX_LISTED)      # a reset can have come between the two
 
 
 def _head_before(folder: Path, second: int) -> str | None:

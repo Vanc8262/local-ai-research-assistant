@@ -165,6 +165,27 @@ def test_titles_are_one_line_without_what_cannot_be_seen(tmp_path):
     assert titles == ["", "x" * 200, "safegnp.exe [31mred and more"]
 
 
+def test_a_very_long_title_is_cut_before_it_is_tidied(tmp_path):
+    """A title can be megabytes long, and tidying looks at each letter."""
+    folder = repo(tmp_path / "app", "before")
+    commit(folder, "start" + " " * 3000 + "end", AFTER)
+    assert found(folder, tmp_path) == (["start"], 0)
+
+
+def test_a_repo_that_loses_commits_meanwhile_has_no_fewer_than_none_more(tmp_path, monkeypatch):
+    folder, run = repo(tmp_path / "app", "before"), catch_up._git
+    for n in range(21):
+        commit(folder, f"commit {n}", AFTER)
+
+    def reset_before_counting(where, *args, **how):
+        if args[0] == "rev-list":
+            git(folder, "reset", "-q", "--hard", "HEAD~15")
+        return run(where, *args, **how)
+    monkeypatch.setattr(catch_up, "_git", reset_before_counting)
+    titles, more = found(folder, tmp_path)
+    assert len(titles) == 20 and more == 0
+
+
 def raw_commit(folder, committer, *headers, title=b"odd"):
     """One that git itself would not write."""
     tree = git(folder, "write-tree").encode()
@@ -450,6 +471,20 @@ async def test_what_is_deleted_while_git_runs(chat, browser, files, pulled, aske
         assert problem(reply) == ((404, "not_found") if what == "project" else (503, "closing"))
 
 
+async def test_a_place_that_gets_another_folder_while_git_runs_is_left_out(browser, files, pulled, tmp_path, asked, held):
+    """What was read of the old folder is not said of the new one, which has the same id."""
+    made = await make_project(browser, place(files("notes", a_md="Beans")), place(str(pulled), "repo"))
+    await asked(made["id"])
+    looking = asyncio.create_task(get(browser, made["id"], "changes"))
+    await until(held.reached.is_set)
+    folder, app = made["places"]
+    body = {"name": "Garden", "topic": "", "instructions": "",
+            "places": [folder, {**app, "path": str(repo(tmp_path / "other", "not seen"))}]}
+    assert (await browser.change("PUT", f"/api/projects/{made['id']}", body)).status_code == 200
+    held.go_on.set()
+    assert [one["id"] for one in (await looking)["places"]] == [folder["id"]]
+
+
 async def test_a_project_deleted_while_its_files_are_read_is_404(chat, browser, files, asked, monkeypatch):
     made = await make_project(browser, place(files("notes", a_md="Beans")))
     await asked(made["id"])
@@ -523,6 +558,13 @@ async def test_commit_titles_never_reach_the_log(chat, browser, tmp_path, asked,
     ("你在种豆子。下一步买种子。再见。", "你在种豆子。下一步买种子。"),
     ("You planted beans.\n\nNext, buy seeds.\n\nBye.", "You planted beans. Next, buy seeds."),
     ("1. You planted beans.\n2. Buy seeds.\n3. Rest.", "1. You planted beans. 2. Buy seeds."),
+    ("You fixed it. notes.py needs tests. Good luck! Rest.", "You fixed it. notes.py needs tests."),
+    ("You fixed it. docs/how-to.md is next. Rest.", "You fixed it. docs/how-to.md is next."),
+    ("You compared Gemma vs. Qwen for Dr. Reed and Mrs. Holm. Next, ask Mr. Lund. Rest.",
+     "You compared Gemma vs. Qwen for Dr. Reed and Mrs. Holm. Next, ask Mr. Lund."),
+    ("You sorted seeds, pots, etc. Then you read No. 7, i.e. Roses. Rest. More.",
+     "You sorted seeds, pots, etc. Then you read No. 7, i.e. Roses. Rest."),
+    ("The answer was no. You stopped. Rest.", "The answer was no. You stopped."),
     ("\n\n You\u202e stopped.\x07 \n\n", "You stopped."),
     (" \n ", ""),
 ])
