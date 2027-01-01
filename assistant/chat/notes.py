@@ -3,10 +3,11 @@ when it drafts lines, with the check of what comes back. No I/O, except for read
 
 A line, as stored and as sent to the page:
 {"id": str, "heading": str, "text": str, "by": "you" | "model" | "both", "said": "you" | "model" | None, "at": iso,
- "chat_id": str | None, "message_id": str | None, "quote": str}
+ "chat_id": str | None, "message_id": str | None, "quote": str, "mark": "local" | "cloud"}
 "both": the model proposed it and the person changed its words, before saving or later.
 "said": whose message it came from, also when its chat is gone. None for a line that was typed, or is from before this
 was kept.
+"mark": "cloud" for a line that may leave the PC. The store gives "local" to one without a mark.
 
 A drafted line, which is on no page until the person saves it:
 {"id": str, "action": "add" | "remove", "heading": str, "text": str, "quote": str, "message_id": str,

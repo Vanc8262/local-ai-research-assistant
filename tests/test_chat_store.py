@@ -68,6 +68,27 @@ PRAGMA user_version = 3;
 """
 
 
+# What version 4 added, before anything could leave the PC.
+VERSION_4 = VERSION_3 + """
+CREATE TABLE note_pages (project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    number INTEGER NOT NULL, at TEXT NOT NULL, lines TEXT NOT NULL, PRIMARY KEY (project_id, number));
+CREATE TABLE drafts (chat_id TEXT PRIMARY KEY REFERENCES chats(id) ON DELETE CASCADE,
+    project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, leaf_id TEXT NOT NULL,
+    model TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('running', 'ready', 'failed')),
+    done INTEGER NOT NULL DEFAULT 0, parts INTEGER NOT NULL DEFAULT 0, lines TEXT NOT NULL DEFAULT '[]',
+    silent TEXT NOT NULL DEFAULT '[]', dropped INTEGER NOT NULL DEFAULT 0, problem TEXT, at TEXT NOT NULL);
+INSERT INTO note_pages VALUES
+    ('p1', 1, '2027-01-01', '[{"id": "n1", "heading": "decisions", "text": "Use SQLite", "by": "you",
+        "at": "2027-01-01", "chat_id": null, "message_id": null, "quote": ""}]'),
+    ('p1', 2, '2027-01-01', '[{"id": "n1", "heading": "decisions", "text": "Use SQLite 3", "by": "you",
+        "said": null, "at": "2027-01-01", "chat_id": "c1", "message_id": "m2", "quote": "hello"}]');
+INSERT INTO drafts (chat_id, project_id, leaf_id, model, state, at)
+    VALUES ('c1', 'p1', 'm2', 'gemma-4-e4b', 'ready', '2027-01-01');
+INSERT INTO chats VALUES ('c2', 'Odd chat', 'p1', 'public', NULL, NULL, '2026-12-31', '2026-12-31');
+PRAGMA user_version = 4;
+"""
+
+
 @pytest.fixture
 def path(tmp_path):
     return tmp_path / "data" / "chat.db"
@@ -409,15 +430,16 @@ def test_a_failed_write_keeps_its_own_error(store):
             raise KeyError("the real error")
 
 
-@pytest.mark.parametrize("mark", ["cloud", "x", None])
-def test_every_reply_is_marked_local(store, mark):
-    chat = store.create_chat()
-    with pytest.raises(ValueError):
-        turn(store, chat["id"], mark=mark)
-    _, reply = turn(store, chat["id"])
-    with pytest.raises(ValueError):
-        store.add_retry(reply["id"], reply_of(mark=mark), "r2")
-    assert reply["mark"] == "local" and len(store.get_chat(chat["id"])["messages"]) == 2
+@pytest.mark.parametrize("mark, kept", [("cloud", "cloud"), ("local", "local"), ("Cloud", "local"), ("x", "local"),
+                                        (None, "local"), (True, "local")])
+def test_a_mark_is_kept_and_an_odd_one_is_local(store, path, mark, kept):
+    chat = store.create_chat()["id"]
+    question, reply = store.add_turn(chat, None, "hi", reply_of(mark=mark), "r1")
+    assert (question["mark"], reply["mark"]) == ("local", kept)     # each is marked by itself
+    question, reply = store.add_turn(chat, None, "hi", reply_of(), "r2", question_mark=mark)
+    assert (question["mark"], reply["mark"]) == (kept, "local")
+    assert store.add_retry(reply["id"], reply_of(mark=mark), "r3")["mark"] == kept
+    assert {row[0] for row in rows_of(path, "messages", "mark")} == {"local", kept}
 
 
 def test_last_used_is_the_newest_answer_of_each_model(store):
@@ -567,7 +589,7 @@ def test_a_version_1_file_is_changed_and_keeps_everything(version_1):
         assert store.load_estimate("gemma-4-e4b") == 14.0
         device = store.device_for("old token")
         assert (device["id"], device["kind"]) == ("d1", "desktop") and store.is_page_key("d1", "old key")
-        assert store._db.execute("PRAGMA user_version").fetchone()[0] == 4
+        assert store._db.execute("PRAGMA user_version").fetchone()[0] == 5
         store.set_setting("remote", "on")
         store.close()
 
@@ -583,7 +605,7 @@ def test_a_changed_file_has_the_tables_of_a_new_one(version_1, tmp_path):
     changed.close(), new.close()
 
 
-@pytest.mark.parametrize("in_the_way", ["settings", "places", "drafts"])     # a table of each later version
+@pytest.mark.parametrize("in_the_way", ["settings", "places", "drafts", "released"])     # a table of each later version
 def test_a_change_of_version_that_fails_leaves_the_file_as_it_was(version_1, in_the_way):
     other = sqlite3.connect(version_1)
     other.execute(f"CREATE TABLE {in_the_way} (in_the_way TEXT)")
@@ -738,7 +760,7 @@ def version_of(path):
     return rows_of(path, "pragma_user_version")[0][0]
 
 
-def test_version_2_becomes_4_and_keeps_every_chat(version_2):
+def test_version_2_becomes_5_and_keeps_every_chat(version_2):
     old_columns = [row[1] for row in rows_of(version_2, "pragma_table_info('messages')")]
     chats, messages = rows_of(version_2, "chats"), rows_of(version_2, "messages")
     store = Store(version_2)
@@ -746,7 +768,7 @@ def test_version_2_becomes_4_and_keeps_every_chat(version_2):
     assert [(m["content"], m["sources"], m["searched"]) for m in saved] == [("hi", [], {}), ("hello", [], {})]
     assert store.get_setting("remote") == "on" and store.list_projects() == []
     store.close()
-    assert version_of(version_2) == 4
+    assert version_of(version_2) == 5
     assert rows_of(version_2, "chats") == chats
     assert rows_of(version_2, "messages", ", ".join(old_columns)) == messages
     copy = version_2.with_name("chat.db.v2-backup")
@@ -754,9 +776,9 @@ def test_version_2_becomes_4_and_keeps_every_chat(version_2):
     assert not backup_of(version_2).exists()
 
 
-def test_version_1_goes_to_4_in_one_start(version_1):
+def test_version_1_goes_to_5_in_one_start(version_1):
     Store(version_1).close()
-    assert version_of(version_1) == 4 and version_of(backup_of(version_1)) == 1
+    assert version_of(version_1) == 5 and version_of(backup_of(version_1)) == 1
     assert not version_1.with_name("chat.db.v2-backup").exists()
 
 
@@ -855,7 +877,7 @@ def test_projects_are_listed_by_newest_use(store):
     turn(store, chat)
     listed = store.list_projects()
     assert [p["id"] for p in listed] == [first, second]
-    assert set(listed[0]) == {"id", "name", "topic", "created_at", "updated_at", "chats"}
+    assert set(listed[0]) == {"id", "name", "topic", "created_at", "updated_at", "chats", "privacy"}
     assert [p["chats"] for p in listed] == [1, 1]
 
 
@@ -909,7 +931,7 @@ def test_a_searching_reply_is_interrupted_at_the_next_start(path):
     second.close()
 
 
-def test_version_3_becomes_4_and_keeps_everything(path):
+def test_version_3_becomes_5_and_keeps_everything(path):
     path.parent.mkdir(parents=True)
     old = sqlite3.connect(path)
     old.executescript(VERSION_3)
@@ -920,8 +942,10 @@ def test_version_3_becomes_4_and_keeps_everything(path):
     assert store.notes("p1") == {"number": 0, "at": None, "lines": []}
     store.close()
     copy = path.with_name("chat.db.v3-backup")
-    assert version_of(path) == 4 and version_of(copy) == 3
-    assert [rows_of(path, table) for table in tables] == before == [rows_of(copy, table) for table in tables]
+    assert version_of(path) == 5 and version_of(copy) == 3
+    assert [rows_of(copy, table) for table in tables] == before
+    before[0] = [(*row, "private") for row in before[0]]        # the column that version 5 added
+    assert [rows_of(path, table) for table in tables] == before
     assert not backup_of(path).exists() and not path.with_name("chat.db.v2-backup").exists()
 
 
@@ -1039,3 +1063,205 @@ def test_deleting_a_project_deletes_its_notes(path):
     assert store.notes(other) == page and store.chat_row(chat)["project_id"] is None
     assert marker.encode() not in file_bytes(path)
     store.close()
+
+
+# What may leave the PC
+
+
+@pytest.fixture
+def public(store):
+    """A public project with two folders."""
+    made = store.create_project("Site", "", "", [place("code", "repo"), place("notes")])
+    return store.set_project_privacy(made["id"], True)
+
+
+def privacy_of(store, *chats):
+    return [store.chat_row(chat)["privacy"] for chat in chats]
+
+
+def test_version_4_becomes_5_and_everything_in_it_is_private(path):
+    path.parent.mkdir(parents=True)
+    old = sqlite3.connect(path)
+    old.executescript(VERSION_4)
+    old.close()
+    tables = ("places", "chats", "messages", "note_pages", "drafts")
+    before, projects = [rows_of(path, table) for table in tables], rows_of(path, "projects")
+    store = Store(path)
+    assert store.project("p1")["privacy"] == store.list_projects()[0]["privacy"] == "private"
+    assert privacy_of(store, "c1", "c2") == ["private", "private"]
+    assert [m["mark"] for m in store.get_chat("c1")["messages"]] == ["local", "local"]
+    assert [store.note_version("p1", number)["lines"][0]["mark"] for number in (1, 2)] == ["local", "local"]
+    assert store.notes("p1")["lines"][0]["mark"] == "local" and store.released("p1") == set()
+    store.close()
+    copy = path.with_name("chat.db.v4-backup")
+    assert version_of(path) == 5 and version_of(copy) == 4
+    assert [rows_of(path, table) for table in tables] == before == [rows_of(copy, table) for table in tables]
+    assert rows_of(copy, "projects") == projects
+    assert rows_of(path, "projects") == [(*row, "private") for row in projects]
+    store = Store(path)
+    store.set_project_privacy("p1", True)       # a chat that was oddly called public does not become so by this
+    assert privacy_of(store, "c1", "c2") == ["private", "private"]
+    store.close()
+
+
+def test_a_project_is_private_until_it_is_made_public(store, path):
+    made = store.create_project("P", "", "", [place("a")])
+    assert made["privacy"] == store.list_projects()[0]["privacy"] == "private"
+    seen = store.revision
+    assert store.set_project_privacy(made["id"], True) == {**made, "privacy": "public"}
+    assert store.project(made["id"])["privacy"] == store.list_projects()[0]["privacy"] == "public"
+    assert store.revision != seen
+    changed = store.change_project(made["id"], name="Q", topic="", instructions="", places=[])
+    assert changed["privacy"] == "public"
+    assert store.set_project_privacy(made["id"], False)["privacy"] == "private"
+    for odd in ("private", "public", 1, None):
+        assert store.set_project_privacy(made["id"], odd)["privacy"] == "private"
+    with pytest.raises(ValueError, match="no such project"):
+        store.set_project_privacy("missing", True)
+
+
+def test_an_odd_privacy_of_a_project_is_private(store, public):
+    chat = store.create_chat(public["id"], public=True)["id"]
+    store._db.execute("UPDATE projects SET privacy = 'Public'")
+    assert store.project(public["id"])["privacy"] == store.list_projects()[0]["privacy"] == "private"
+    assert privacy_of(store, chat) == ["private"]
+
+
+def test_a_chat_is_public_only_when_asked_and_in_a_public_project(store, public):
+    private = store.create_project("P", "", "", [])["id"]
+    assert store.create_chat(public["id"])["privacy"] == "private"
+    chat = store.create_chat(public["id"], public=True)
+    assert chat["privacy"] == store.get_chat(chat["id"])["privacy"] == "public"
+    count = len(store.list_chats())
+    for project in (private, None, "missing"):
+        with pytest.raises(ValueError):
+            store.create_chat(project, public=True)
+    assert len(store.list_chats()) == count
+    store._db.execute("UPDATE projects SET privacy = 'private'")        # the chat's own word is not enough
+    assert privacy_of(store, chat["id"]) == [store.get_chat(chat["id"])["privacy"]] == ["private"]
+
+
+def test_going_private_and_public_again_leaves_every_chat_private(store, public):
+    chats = [store.create_chat(public["id"], public=True)["id"] for _ in range(2)]
+    other = store.set_project_privacy(store.create_project("Other", "", "", [])["id"], True)["id"]
+    neighbour = store.create_chat(other, public=True)["id"]
+    store.set_project_privacy(public["id"], True)       # it is public already
+    assert privacy_of(store, *chats) == ["public", "public"]
+    store.set_project_privacy(public["id"], False)
+    assert privacy_of(store, *chats, neighbour) == ["private", "private", "public"]
+    store.set_project_privacy(public["id"], True)
+    assert privacy_of(store, *chats) == ["private", "private"]
+
+
+def test_releasing_a_chat_releases_all_that_was_said_in_it(store, public):
+    chat, other = (store.create_chat(public["id"])["id"] for _ in range(2))
+    _, first = turn(store, chat, "one")
+    turn(store, chat, "one, edited")            # another branch
+    turn(store, other)
+    seen = store.revision
+    store.release_chat(chat)
+    assert privacy_of(store, chat, other) == ["public", "private"] and store.revision != seen
+    assert [m["mark"] for m in store.get_chat(chat)["messages"]] == ["cloud"] * 4
+    assert [m["mark"] for m in store.get_chat(other)["messages"]] == ["local"] * 2
+    store.make_chat_private(chat)
+    assert privacy_of(store, chat) == ["private"]
+    assert store.path_to(first["id"])[0]["mark"] == "cloud"
+
+
+def test_only_a_chat_of_a_public_project_is_released(store):
+    project = store.create_project("P", "", "", [])["id"]
+    for chat in (store.create_chat(project)["id"], store.create_chat()["id"]):
+        turn(store, chat)
+        with pytest.raises(ValueError, match="public project"):
+            store.release_chat(chat)
+        assert [m["mark"] for m in store.get_chat(chat)["messages"]] == ["local", "local"]
+    store.set_project_privacy(project, True)
+    assert privacy_of(store, *(chat["id"] for chat in store.list_chats())) == ["private", "private"]
+    with pytest.raises(ValueError, match="no such chat"):
+        store.release_chat("missing")
+
+
+def test_a_release_that_fails_halfway_changes_nothing(store, public):
+    chat = store.create_chat(public["id"])["id"]
+    turn(store, chat)
+    store._db.execute("CREATE TRIGGER full BEFORE UPDATE OF mark ON messages BEGIN SELECT RAISE(ABORT, 'full'); END")
+    with pytest.raises(sqlite3.Error):
+        store.release_chat(chat)
+    assert privacy_of(store, chat) == ["private"]
+
+
+def test_a_chat_that_leaves_its_project_is_private_and_keeps_its_marks(store, public):
+    other = store.set_project_privacy(store.create_project("Other", "", "", [])["id"], True)["id"]
+    for target in (other, None):
+        chat = store.create_chat(public["id"])["id"]
+        turn(store, chat)
+        store.release_chat(chat)
+        store.move_chat(chat, public["id"])         # it is there already
+        assert privacy_of(store, chat) == ["public"]
+        store.move_chat(chat, target)
+        assert privacy_of(store, chat) == ["private"]
+        assert [m["mark"] for m in store.get_chat(chat)["messages"]] == ["cloud", "cloud"]
+        store.move_chat(chat, public["id"])         # coming back does not make it public again
+        assert privacy_of(store, chat) == ["private"]
+
+
+def test_the_chats_of_a_deleted_project_are_private(store, path, public):
+    chat = store.create_chat(public["id"], public=True)["id"]
+    store.set_released(public["id"], [(public["places"][0]["id"], "a.py", "1")])
+    store.delete_project(public["id"])
+    assert privacy_of(store, chat) == ["private"]
+    assert rows_of(path, "chats", "privacy") == [("private",)] and rows_of(path, "released") == []
+
+
+def test_released_files_are_replaced_as_a_whole(store, public):
+    code, notes = (one["id"] for one in public["places"])
+    other = store.create_project("Other", "", "", [place("theirs")])
+    assert store.released(public["id"]) == set()
+    seen = store.revision
+    store.set_released(public["id"], [(code, "a.py", "1"), (code, "a.py", "1"), (notes, "a.py", "2")])
+    assert store.released(public["id"]) == {(code, "a.py", "1"), (notes, "a.py", "2")} and store.revision != seen
+    assert store.released(other["id"]) == set()
+    store.set_released(public["id"], {(code, "b.py", "3")})
+    assert store.released(public["id"]) == {(code, "b.py", "3")}
+    for bad in ((other["places"][0]["id"], "c", "4"), (code, "c", None)):       # not its place, and no hash
+        with pytest.raises((ValueError, sqlite3.Error)):
+            store.set_released(public["id"], [(notes, "a.py", "2"), bad])
+        assert store.released(public["id"]) == {(code, "b.py", "3")}
+    with pytest.raises(ValueError, match="no such project"):
+        store.set_released("missing", [])
+    store.set_released(public["id"], [])
+    assert store.released(public["id"]) == set()
+
+
+@pytest.mark.parametrize("change", [None, {"path": "/somewhere/else"}, {"kind": "folder"}])
+def test_a_place_that_goes_or_gets_another_folder_loses_its_releases(store, public, change):
+    code, notes = public["places"]
+    rows = {(code["id"], "a.py", "1"), (notes["id"], "b.md", "2")}
+    store.set_released(public["id"], rows)
+
+    def save(*places):
+        store.change_project(public["id"], name="Site", topic="", instructions="", places=places)
+    save(notes, {**code, "name": "renamed", "data_files": True})        # the same folders
+    assert store.released(public["id"]) == rows
+    save(notes, *([{**code, **change}] if change else []))
+    assert store.released(public["id"]) == {(notes["id"], "b.md", "2")}
+    save(notes, code)                   # and putting it back does not bring them back
+    assert store.released(public["id"]) == {(notes["id"], "b.md", "2")}
+
+
+def test_a_change_of_places_that_fails_keeps_the_releases(store, public):
+    rows = {(public["places"][0]["id"], "a.py", "1")}
+    store.set_released(public["id"], rows)
+    with pytest.raises(sqlite3.Error):
+        store.change_project(public["id"], name="Q", topic="", instructions="", places=[place("b", "website")])
+    assert store.released(public["id"]) == rows
+
+
+def test_sent_out_counts_what_left_the_pc(store):
+    for outcome in ("ok", "error", "stopped", "blocked"):
+        store.log_call(message_id="m", destination="generativelanguage.googleapis.com", outcome=outcome)
+        store.log_call(message_id="m", destination="this PC", outcome=outcome)
+    store.log_call(message_id="other", destination="generativelanguage.googleapis.com", outcome="ok")
+    assert store.sent_out("m") == 3 and store.sent_out("other") == 1 and store.sent_out("missing") == 0
+    store.log_call(message_id="m")              # it does not say where it went
+    assert store.sent_out("m") == 4

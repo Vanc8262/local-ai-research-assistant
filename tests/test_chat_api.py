@@ -756,7 +756,7 @@ async def test_a_project_from_start_to_end(chat, browser, files):
     assert (await browser.get(f"{address}/files")).json() == [
         {"place_id": kept["id"], "path": "a.md", "place": "notes"}]
     [row] = (await browser.get("/api/projects")).json()
-    assert set(row) == {"id", "name", "topic", "created_at", "updated_at", "chats"} and row["chats"] == 0
+    assert set(row) == {"id", "name", "topic", "created_at", "updated_at", "chats", "privacy"} and row["chats"] == 0
 
     changed = await browser.change("PUT", address, project({**kept, "name": "Notes", "data_files": True}, name="Yard"))
     assert changed.status_code == 200
@@ -1105,7 +1105,8 @@ async def test_a_line_is_saved_with_where_it_came_from(browser, garden):
     [saved] = page["lines"]
     assert page == {"number": 1, "at": saved["at"], "lines": [saved], "room": 6000 - len("Use SQLite")}
     assert saved == {"id": saved["id"], "heading": "decisions", "text": "Use SQLite", "by": "you", "said": "model",
-                     "at": page["at"], "chat_id": garden.chat, "message_id": garden.message, "quote": "q" * 300}
+                     "at": page["at"], "chat_id": garden.chat, "message_id": garden.message, "quote": "q" * 300,
+                     "mark": "local"}
     assert (await browser.get(garden.notes)).json() == {**page, "drafts": []}
 
 

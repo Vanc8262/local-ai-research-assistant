@@ -47,7 +47,8 @@ def test_a_page_starts_empty_and_keeps_what_a_line_came_from(store, project):
     (saved,) = page["lines"]
     assert page == store.notes(project) and page["number"] == 1 and page["at"] == saved["at"]
     assert saved == {"id": saved["id"], "heading": "decisions", "text": "Use SQLite", "by": "model", "said": "you",
-                     "at": page["at"], "chat_id": "c", "message_id": "m", "quote": saved["quote"]}
+                     "at": page["at"], "chat_id": "c", "message_id": "m", "quote": saved["quote"],
+                     "mark": "local"}
     assert saved["quote"].startswith("q q") and len(saved["quote"]) <= MAX_QUOTE
     with pytest.raises(ValueError, match="no such project"):
         store.add_notes("missing", [line("a")])
@@ -107,6 +108,62 @@ def test_a_changed_model_line_says_both(store, project):
     own = store.add_notes(project, [line("mine")])["lines"][0]
     assert store.change_note(project, own["id"], old_text="mine", heading="decisions",
                              text="my own")["lines"][0]["by"] == "you"
+
+
+def marks(page):
+    return {saved["text"]: saved["mark"] for saved in page["lines"]}
+
+
+def test_a_line_stays_on_the_pc_unless_it_is_marked(store, project):
+    page = store.add_notes(project, [line("one"), line("two", mark="cloud"), line("three", mark="Cloud"),
+                                     line("four", mark=None)])
+    assert marks(page) == {"one": "local", "two": "cloud", "three": "local", "four": "local"}
+    assert store.notes(project) == store.note_version(project, 1) == page
+
+
+def test_a_mark_is_set_in_a_new_version(store, project):
+    first = store.add_notes(project, [line("one"), line("two")])
+    one = first["lines"][0]
+    second = store.set_note_mark(project, one["id"], True)
+    assert second["number"] == 2 and second["lines"] == [{**one, "mark": "cloud"}, first["lines"][1]]
+    assert store.note_version(project, 1) == first
+    assert store.set_note_mark(project, one["id"], True) == second == store.notes(project)     # nothing is different
+    for not_plainly in (False, None, "yes", 1):
+        assert marks(store.set_note_mark(project, one["id"], not_plainly)) == {"one": "local", "two": "local"}
+    with pytest.raises(NoteRefused) as refused:
+        store.set_note_mark(project, "missing", True)
+    assert refused.value.code == "changed"
+
+
+def test_editing_a_line_keeps_its_mark(store, project):
+    saved = store.add_notes(project, [line("one", mark="cloud"), line("two")])["lines"]
+    store.change_note(project, saved[0]["id"], old_text="one", heading="steps", text="uno")
+    page = store.change_note(project, saved[1]["id"], old_text="two", heading="steps", text="due")
+    assert marks(page) == {"uno": "cloud", "due": "local"}
+
+
+def test_an_old_version_brings_back_a_mark_only_if_the_page_has_it_too(store, project):
+    page = store.add_notes(project, [line("both", mark="cloud"), line("then", mark="cloud"), line("now"),
+                                     line("gone", mark="cloud")])
+    ids = {saved["text"]: saved["id"] for saved in page["lines"]}
+    store.set_note_mark(project, ids["then"], False)
+    store.set_note_mark(project, ids["now"], True)
+    store.remove_note(project, ids["gone"])
+    back = store.restore_notes(project, 1)
+    assert marks(back) == {"both": "cloud", "then": "local", "now": "local", "gone": "local"}
+    assert store.notes(project) == back and store.note_version(project, 1) == page
+
+
+def test_a_line_from_before_marks_is_local_everywhere(store, project):
+    page = store.add_notes(project, [line("one"), line("two", chat_id="c", quote="q")])
+    for mark in ("", ', "mark": "x"', ', "mark": null'):
+        rows = ", ".join(json.dumps({name: value for name, value in saved.items() if name != "mark"})[:-1] + mark + "}"
+                         for saved in page["lines"])
+        store._db.execute("UPDATE note_pages SET lines = ?", (f"[{rows}]",))
+        assert store.notes(project) == store.note_version(project, 1) == page
+        assert store.restore_notes(project, 1) == page
+    store.delete_chat("c")
+    assert marks(store.notes(project)) == {"one": "local", "two": "local"}
 
 
 def test_a_line_changed_meanwhile_is_refused(store, project):

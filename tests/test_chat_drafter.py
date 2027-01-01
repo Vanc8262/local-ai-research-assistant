@@ -595,7 +595,7 @@ async def test_saving_takes_only_the_ticked_lines(ready, drafter, store, project
     assert page["number"] == 1 and page["lines"] == [
         {"id": page["lines"][0]["id"], "heading": "steps", "text": "Buy seeds", "by": "model", "said": "model",
          "at": page["at"],
-         "chat_id": chat, "message_id": seeds["message_id"], "quote": "Buy the seeds"}]
+         "chat_id": chat, "message_id": seeds["message_id"], "quote": "Buy the seeds", "mark": "local"}]
     with pytest.raises(KeyError):           # it is gone, as after saving in another window
         drafter.save(chat, picked(draft, 0))
 

@@ -15,16 +15,18 @@ import sqlite3
 import statistics
 import time
 import uuid
+from collections.abc import Iterable
 from contextlib import contextmanager, suppress
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 from .notes import MAX_QUOTE, NoteRefused, arranged, line_text, shortened, tidy
 
-VERSION = 4
+VERSION = 5
 DESKTOP, REMOTE = "desktop", "remote"       # a browser on this PC, and a phone or laptop that was paired
 NEW_TITLE = "New chat"
 TITLE_LENGTH = 60
+THIS_PC = "this PC"         # the destination that the gateway gives a call to a local model
 SEEN_S = 60         # how old `last_seen` gets before it is written again
 
 COPY_DAYS = 7       # how long the copy from before an upgrade is kept
@@ -92,6 +94,13 @@ TO_VERSION_4 = (
     " silent TEXT NOT NULL DEFAULT '[]', dropped INTEGER NOT NULL DEFAULT 0, problem TEXT, at TEXT NOT NULL)",
     "PRAGMA user_version = 4",
 )
+# What may leave the PC. A file of a place is released as it was then: its path and the hash of its content.
+TO_VERSION_5 = (
+    "ALTER TABLE projects ADD COLUMN privacy TEXT NOT NULL DEFAULT 'private'",
+    "CREATE TABLE released (project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " place_id TEXT NOT NULL, path TEXT NOT NULL, sha TEXT NOT NULL, PRIMARY KEY (project_id, place_id, path, sha))",
+    "PRAGMA user_version = 5",
+)
 DRAFT_CUT_SHORT = "The app was closed before the draft was ready."
 
 
@@ -132,7 +141,7 @@ class Store:
             self._db.executescript(SCHEMA)
         if version < VERSION:
             with self._transaction():
-                for before, changes in ((2, TO_VERSION_2), (3, TO_VERSION_3), (4, TO_VERSION_4)):
+                for before, changes in ((2, TO_VERSION_2), (3, TO_VERSION_3), (4, TO_VERSION_4), (5, TO_VERSION_5)):
                     for change in changes if version < before else ():
                         self._db.execute(change)
         for old, kept in copies.items():
@@ -168,25 +177,55 @@ class Store:
     def delete_project(self, project_id: str) -> None:
         """Its chats stay, outside any project."""
         with self._transaction():
-            self._db.execute("UPDATE chats SET project_id = NULL WHERE project_id = ?", (project_id,))
+            self._db.execute("UPDATE chats SET project_id = NULL, privacy = 'private' WHERE project_id = ?",
+                             (project_id,))
             self._db.execute("DELETE FROM projects WHERE id = ?", (project_id,))
         self.revision += 1
         self._clear_deleted("project")
 
     def list_projects(self) -> list[dict]:
         rows = self._db.execute(
-            "SELECT id, name, topic, created_at, updated_at,"
+            "SELECT id, name, topic, privacy, created_at, updated_at,"
             " (SELECT COUNT(*) FROM chats c WHERE c.project_id = p.id) AS chats"
             " FROM projects p ORDER BY updated_at DESC")
-        return [dict(row) for row in rows]
+        return [{**dict(row), "privacy": _privacy(row["privacy"])} for row in rows]
 
     def project(self, project_id: str) -> dict | None:
         row = self._db.execute("SELECT * FROM projects WHERE id = ?", (project_id,)).fetchone()
         if row is None:
             return None
         places = self._db.execute("SELECT * FROM places WHERE project_id = ? ORDER BY position", (project_id,))
-        return {**dict(row), "places": [{**dict(place), "data_files": bool(place["data_files"])}
-                                        for place in places]}
+        return {**dict(row), "privacy": _privacy(row["privacy"]),
+                "places": [{**dict(place), "data_files": bool(place["data_files"])} for place in places]}
+
+    def set_project_privacy(self, project_id: str, public: bool) -> dict:
+        """Each change leaves every chat private, so that none becomes public without being asked about."""
+        self._check_project(project_id)
+        privacy = "public" if public is True else "private"
+        if privacy == "private" or not self._is_public(project_id):
+            with self._transaction():
+                self._db.execute("UPDATE projects SET privacy = ? WHERE id = ?", (privacy, project_id))
+                self._db.execute("UPDATE chats SET privacy = 'private' WHERE project_id = ?", (project_id,))
+            self.revision += 1
+        return self.project(project_id)
+
+    def released(self, project_id: str) -> set[tuple[str, str, str]]:
+        """The files that may leave the PC though they are not on GitHub: (place id, path, hash of the content)."""
+        rows = self._db.execute("SELECT place_id, path, sha FROM released WHERE project_id = ?", (project_id,))
+        return {tuple(row) for row in rows}
+
+    def set_released(self, project_id: str, rows: Iterable[tuple[str, str, str]]) -> None:
+        """Takes the place of all that was released before. Only files of the project's own places can be."""
+        self._check_project(project_id)
+        rows = set(rows)
+        own = {place["id"] for place in self.project(project_id)["places"]}
+        if any(place_id not in own for place_id, _, _ in rows):
+            raise ValueError("that place is not part of this project")
+        with self._transaction():
+            self._db.execute("DELETE FROM released WHERE project_id = ?", (project_id,))
+            self._db.executemany("INSERT INTO released (project_id, place_id, path, sha) VALUES (?, ?, ?, ?)",
+                                 [(project_id, *row) for row in rows])
+        self.revision += 1
 
     # A project's notes. Each change saves the whole page again under the next number, so any can be undone.
 
@@ -202,7 +241,8 @@ class Store:
         kept = [line for line in page["lines"] if line["id"] not in remove]
         added = [{"id": uuid.uuid4().hex, "heading": line["heading"], "text": line_text(line["text"]),
                   "by": line["by"], "said": line["said"], "at": now, "chat_id": line["chat_id"],
-                  "message_id": line["message_id"], "quote": tidy(line["quote"], MAX_QUOTE)} for line in lines]
+                  "message_id": line["message_id"], "quote": tidy(line["quote"], MAX_QUOTE),
+                  "mark": _mark(line.get("mark"))} for line in lines]
         return self._save_notes(project_id, page, kept + added, now)
 
     def change_note(self, project_id: str, line_id: str, *, old_text: str, heading: str, text: str) -> dict:
@@ -221,6 +261,15 @@ class Store:
             lines = [line for line in page["lines"] if line is not old] + [new]
         return self._save_notes(project_id, page, lines, now)
 
+    def set_note_mark(self, project_id: str, line_id: str, may_leave: bool) -> dict:
+        """Whether the line may leave the PC. Its words, and the day they are from, stay."""
+        page = self.notes(project_id)
+        if all(line["id"] != line_id for line in page["lines"]):
+            raise NoteRefused("changed")
+        mark = "cloud" if may_leave is True else "local"
+        lines = [{**line, "mark": mark} if line["id"] == line_id else line for line in page["lines"]]
+        return self._save_notes(project_id, page, lines, self._now())
+
     def remove_note(self, project_id: str, line_id: str) -> dict:
         page = self.notes(project_id)
         return self._save_notes(project_id, page, [line for line in page["lines"] if line["id"] != line_id],
@@ -237,11 +286,15 @@ class Store:
         return _note_page(row) if row else None
 
     def restore_notes(self, project_id: str, number: int) -> dict:
-        """Saves that version's lines as a new version, so this can be undone too."""
+        """Saves that version's lines as a new version, so this can be undone too. A line may leave the PC only if it
+        may in both: one that was taken back since stays here."""
         version = self.note_version(project_id, number)
         if version is None:
             raise ValueError("there is no such version of the notes")
-        return self._save_notes(project_id, self.notes(project_id), version["lines"], self._now())
+        page = self.notes(project_id)
+        may_leave = {line["id"] for line in page["lines"] if line["mark"] == "cloud"}
+        lines = [line if line["id"] in may_leave else {**line, "mark": "local"} for line in version["lines"]]
+        return self._save_notes(project_id, page, lines, self._now())
 
     # Drafts of notes. A chat has one at most. `at` tells it from the one before, whose place it took.
 
@@ -290,22 +343,42 @@ class Store:
 
     # Chats
 
-    def create_chat(self, project_id: str | None = None) -> dict:
+    def create_chat(self, project_id: str | None = None, public: bool = False) -> dict:
         if project_id is not None:
             self._check_project(project_id)
-        chat_id, now = uuid.uuid4().hex, self._now()
+        if public:
+            self._check_public(project_id)
+        chat_id, now, privacy = uuid.uuid4().hex, self._now(), "public" if public is True else "private"
         with self._transaction():
             self._db.execute("INSERT INTO chats (id, title, project_id, privacy, created_at, updated_at)"
-                             " VALUES (?, ?, ?, ?, ?, ?)", (chat_id, NEW_TITLE, project_id, "private", now, now))
+                             " VALUES (?, ?, ?, ?, ?, ?)", (chat_id, NEW_TITLE, project_id, privacy, now, now))
             self._used(chat_id, now)
         self.revision += 1
         return self.chat_row(chat_id)
 
+    def release_chat(self, chat_id: str) -> None:
+        """Makes it public with all that was said in it so far, also in the branches it does not show."""
+        chat = self.chat_row(chat_id)
+        if chat is None:
+            raise ValueError("there is no such chat")
+        self._check_public(chat["project_id"])
+        with self._transaction():
+            self._db.execute("UPDATE chats SET privacy = 'public' WHERE id = ?", (chat_id,))
+            self._db.execute("UPDATE messages SET mark = 'cloud' WHERE chat_id = ?", (chat_id,))
+        self.revision += 1
+
+    def make_chat_private(self, chat_id: str) -> None:
+        """The marks of its messages stay."""
+        self._db.execute("UPDATE chats SET privacy = 'private' WHERE id = ?", (chat_id,))
+        self.revision += 1
+
     def move_chat(self, chat_id: str, project_id: str | None) -> None:
+        """It is private in its new place, also when that is a public project."""
         if project_id is not None:
             self._check_project(project_id)
         with self._transaction():
-            self._db.execute("UPDATE chats SET project_id = ? WHERE id = ?", (project_id, chat_id))
+            self._db.execute("UPDATE chats SET project_id = ?, privacy = 'private'"
+                             " WHERE id = ? AND project_id IS NOT ?", (project_id, chat_id, project_id))
             # A draft is for the notes of the project the chat was in.
             self._db.execute("DELETE FROM drafts WHERE chat_id = ? AND project_id IS NOT ?", (chat_id, project_id))
         self.revision += 1
@@ -319,11 +392,11 @@ class Store:
         return [{**dict(row), "running": bool(row["running"])} for row in rows]
 
     def chat_row(self, chat_id: str) -> dict | None:
-        """The chat without its messages, which can be long."""
+        """The chat without its messages, which can be long. It is public only while its project is too."""
         row = self._db.execute("SELECT * FROM chats WHERE id = ?", (chat_id,)).fetchone()
         if row is None:
             return None
-        return {**dict(row), "privacy": "public" if row["privacy"] == "public" else "private"}
+        return {**dict(row), "privacy": _privacy(row["privacy"]) if self._is_public(row["project_id"]) else "private"}
 
     def get_chat(self, chat_id: str) -> dict | None:
         chat = self.chat_row(chat_id)
@@ -360,7 +433,7 @@ class Store:
     # Messages
 
     def add_turn(self, chat_id: str, parent_id: str | None, text: str, reply: dict,
-                 request_id: str) -> tuple[dict, dict]:
+                 request_id: str, question_mark: str = "local") -> tuple[dict, dict]:
         self._check_new_reply(reply, request_id)
         chat = self.chat_row(chat_id)
         if chat is None:
@@ -372,7 +445,8 @@ class Store:
             title = shortened(text, TITLE_LENGTH)
             if first and title and chat["title"] == NEW_TITLE:
                 self.rename_chat(chat_id, title)
-            user_id = self._insert_message(chat_id, parent_id, "user", content=text, state="done")
+            user_id = self._insert_message(chat_id, parent_id, "user", content=text, state="done",
+                                           mark=_mark(question_mark))
             reply_id = self._insert_reply(chat_id, user_id, reply, request_id)
         return self._find(user_id), self._find(reply_id)
 
@@ -493,6 +567,12 @@ class Store:
                          (self._now(), message_id, model, destination, outcome, prompt_tokens,
                           completion_tokens, seconds))
 
+    def sent_out(self, message_id: str) -> int:
+        """How many requests for this answer left the PC, also those that failed or were stopped: their text was sent.
+        One that does not say where it went counts too."""
+        return self._db.execute("SELECT COUNT(*) FROM calls WHERE message_id = ? AND destination IS NOT ?"
+                                " AND outcome IS NOT 'blocked'", (message_id, THIS_PC)).fetchone()[0]
+
     # What the app remembers about itself
 
     def get_setting(self, name: str) -> str | None:
@@ -574,20 +654,25 @@ class Store:
                                  " because the database is in use. Restart the app to finish.")
 
     def _set_places(self, project_id: str, places: list[dict]) -> None:
-        """Replaces the project's places, in the order given. One of its own ids is kept."""
-        own = {row["id"] for row in
-               self._db.execute("SELECT id FROM places WHERE project_id = ?", (project_id,))}
+        """Replaces the project's places, in the order given. One of its own ids is kept. What was released stays only
+        for a place that is still the same folder."""
+        own = {row["id"]: (row["kind"], row["path"]) for row in
+               self._db.execute("SELECT id, kind, path FROM places WHERE project_id = ?", (project_id,))}
+        other = set(own)            # removed, or another folder by now
         self._db.execute("DELETE FROM places WHERE project_id = ?", (project_id,))
         for position, place in enumerate(places):
             place_id = place.get("id")
             if place_id in own:
-                own.remove(place_id)        # given twice, it is kept once
+                if own.pop(place_id) == (place["kind"], place["path"]):     # given twice, it is kept once
+                    other.remove(place_id)
             else:
                 place_id = uuid.uuid4().hex
             self._db.execute("INSERT INTO places (id, project_id, kind, name, path, data_files, position)"
                              " VALUES (?, ?, ?, ?, ?, ?, ?)",
                              (place_id, project_id, place["kind"], place["name"], place["path"],
                               bool(place["data_files"]), position))
+        self._db.executemany("DELETE FROM released WHERE project_id = ? AND place_id = ?",
+                             [(project_id, place_id) for place_id in other])
 
     def _save_notes(self, project_id: str, page: dict, lines: list[dict], at: str) -> dict:
         """The next version after `page`, or `page` itself when nothing is different."""
@@ -616,6 +701,14 @@ class Store:
     def _check_project(self, project_id: str) -> None:
         if not self._db.execute("SELECT 1 FROM projects WHERE id = ?", (project_id,)).fetchone():
             raise ValueError("there is no such project")
+
+    def _is_public(self, project_id: str | None) -> bool:
+        row = self._db.execute("SELECT privacy FROM projects WHERE id = ?", (project_id,)).fetchone()
+        return row is not None and _privacy(row["privacy"]) == "public"
+
+    def _check_public(self, project_id: str | None) -> None:
+        if not self._is_public(project_id):
+            raise ValueError("only a chat in a public project can be public")
 
     def _checkpoint(self) -> bool:
         """Copy the write-ahead log into the file and empty it. False if another connection is in the way."""
@@ -654,7 +747,7 @@ class Store:
     def _message(self, row: sqlite3.Row) -> dict:
         message = {**dict(row), "thinking": bool(row["thinking"]), "settings": json.loads(row["settings"]),
                    **{column: json.loads(row[column]) for column in JSON_COLUMNS},
-                   "mark": "cloud" if row["mark"] == "cloud" else "local"}
+                   "mark": _mark(row["mark"])}
         if row["state"] in RUNNING:         # so a page that opens mid-reply shows the text so far
             events = self.events_after(row["id"], 0)
             for column, kind in (("content", "text"), ("reasoning", "reasoning")):
@@ -679,13 +772,11 @@ class Store:
     def _check_new_reply(self, reply: dict, request_id: str) -> None:
         if unknown := set(reply) - REPLY_COLUMNS:
             raise ValueError(f"a reply cannot set {sorted(unknown)}")
-        if reply.get("mark", "local") != "local":
-            raise ValueError("every message is marked local for now")
         if self._db.execute("SELECT 1 FROM messages WHERE request_id = ?", (request_id,)).fetchone():
             raise ValueError("this request was already saved")
 
     def _insert_reply(self, chat_id: str, parent_id: str, reply: dict, request_id: str) -> str:
-        columns = {**reply, "mark": "local", "thinking": bool(reply.get("thinking")),
+        columns = {**reply, "mark": _mark(reply.get("mark")), "thinking": bool(reply.get("thinking")),
                    "settings": json.dumps(reply.get("settings") or {})}
         return self._insert_message(chat_id, parent_id, "assistant", state="waiting", request_id=request_id,
                                     **columns)
@@ -705,8 +796,19 @@ class Store:
 
 
 def _note_page(row: sqlite3.Row) -> dict:
-    """A line from before "said" was kept has None there."""
-    return {**dict(row), "lines": [{"said": None, **line} for line in json.loads(row["lines"])]}
+    """A line from before "said" was kept has None there, and one from before marks is local."""
+    return {**dict(row), "lines": [{"said": None, **line, "mark": _mark(line.get("mark"))}
+                                   for line in json.loads(row["lines"])]}
+
+
+def _privacy(value: object) -> str:
+    """Whatever is not plainly public is private."""
+    return "public" if value == "public" else "private"
+
+
+def _mark(value: object) -> str:
+    """Whether a text may leave the PC. Whatever is not plainly marked for that stays local."""
+    return "cloud" if value == "cloud" else "local"
 
 
 def _delete_when_old(copy: Path) -> None:
