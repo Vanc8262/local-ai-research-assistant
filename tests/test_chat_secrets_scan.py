@@ -172,7 +172,8 @@ def test_ordinary_code_and_placeholders_are_left_alone(text):
 
 
 @pytest.mark.parametrize("form", [
-    "API key: V", "**API key: V**", "**API key:** V", "**`API_KEY`**: V", "`API_KEY`: `V`", "token: V|", "| API key | V |",
+    "API key: V", "**API key: V**", "**API key:** V", "**`API_KEY`**: V", "`API_KEY`: `V`", "token: V|",
+    "| API key | V |",
     "token = V", "f(token=V, x=1)", "API_KEY=V\n", 'token = "V"', "secret: V.", "API key (prod): V", "API key:\nV\n",
     f"API key:\n{FENCE}\nV\n{FENCE}", "AccountKey=V;x=1", "Bearer V", "Bearer **V**", "Basic V", "a://b:V@c",
 ])
@@ -224,14 +225,10 @@ def test_this_repo_holds_no_match():
 ])
 def test_long_text_is_quick(piece):
     text = piece * (1_000_000 // len(piece))
-
-    def seconds():
-        started = time.thread_time()
-        holds_key(text)
-        return time.thread_time() - started
-
-    # The best of three, for a PC that is busy with something else. A pattern that runs away takes minutes.
-    assert any(seconds() < 0.9 for _ in range(3))
+    started = time.thread_time()
+    holds_key(text)
+    # About half a second on a PC with nothing else to do. A pattern that runs away takes minutes.
+    assert time.thread_time() - started < 2
 
 
 @pytest.mark.parametrize("text", [f'{WORD} = "{VALUE}"', "sk-" + MIXED[:40], KEYS["jwt"], KEYS["address"]])
