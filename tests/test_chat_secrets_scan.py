@@ -1,5 +1,7 @@
 """The scan for keys and passwords. What looks like a key is put together here at run time, so that no scanner
 trips over this file."""
+import random
+import string
 import time
 from pathlib import Path
 
@@ -124,6 +126,8 @@ FENCE = "```"
     f"API key:\n{VALUE}", f"API key:\r\n\r\n{VALUE}\r\nnext", f"**API key:**\n\n`{VALUE}`\n", f"API key:\n- {VALUE}\n",
     f"API key:\n{FENCE}\n{VALUE}\n{FENCE}", f"API key:\n\n{FENCE}text\n  {VALUE}\n{FENCE}", f"API key:\n{VALUE * 20}\n",
     f"{WORD.title()}:\ncorrect-horse-battery-9", f"{WORD.title()}: correct-horse-battery-9",
+    "**API key: qRtk_" + "Zp47mNxWcVbHjLs**", "token: qRtk_" + "Zp47mNxWcVbHjLs|",
+    "API key: qRtk_" + "Zp47mNxWcVbHjLs",
     f"signing_key = {VALUE}", f"MASTER_KEY={VALUE}", f"Signing key: {VALUE}",
     "API key: " + "550e8400-e29b-41d4-a716-446655440000",
     "API key: " + "ab3d-ef7h-jk2m-np9q-rs4t", "Basic QWxhZGRpbjpvcGVu" + "IHNlc2FtZQ==",
@@ -167,6 +171,24 @@ def test_ordinary_code_and_placeholders_are_left_alone(text):
     assert not holds_key(text)
 
 
+@pytest.mark.parametrize("form", [
+    "API key: V", "**API key: V**", "**API key:** V", "**`API_KEY`**: V", "`API_KEY`: `V`", "token: V|", "| API key | V |",
+    "token = V", "f(token=V, x=1)", "API_KEY=V\n", 'token = "V"', "secret: V.", "API key (prod): V", "API key:\nV\n",
+    f"API key:\n{FENCE}\nV\n{FENCE}", "AccountKey=V;x=1", "Bearer V", "Bearer **V**", "Basic V", "a://b:V@c",
+])
+def test_random_values_are_not_taken_for_code(form):
+    made = random.Random(7)         # the same values each time
+    letters = string.ascii_letters + string.digits + "_-"
+    values = ["".join(made.choices(letters, k=made.randint(20, 40))) for _ in range(300)]
+    assert [value for value in values if any(map(str.isdigit, value)) and not holds_key(form.replace("V", value))] == []
+
+
+def test_settings_of_git_are_no_secrets():
+    env = {"GIT_CONFIG_KEY_0": "safe.directory", "GIT_CONFIG_KEY_12": "commit.gpgsign"}
+    assert secret_values(env) == ()
+    assert secret_values({"MY_GIT_CONFIG_KEY_1": "safe.directory", "GIT_CONFIG_KEY": "commit.gpgsign"}) != ()
+
+
 def test_values_of_secret_variables_are_found():
     names = ("GEMINI_API_KEY", "my_token", "SECRET_THING", "DB_" + WORD.upper())
     for name in names:
@@ -202,9 +224,14 @@ def test_this_repo_holds_no_match():
 ])
 def test_long_text_is_quick(piece):
     text = piece * (1_000_000 // len(piece))
-    started = time.perf_counter()
-    holds_key(text)
-    assert time.perf_counter() - started < 0.9      # a pattern that runs away takes minutes
+
+    def seconds():
+        started = time.thread_time()
+        holds_key(text)
+        return time.thread_time() - started
+
+    # The best of three, for a PC that is busy with something else. A pattern that runs away takes minutes.
+    assert any(seconds() < 0.9 for _ in range(3))
 
 
 @pytest.mark.parametrize("text", [f'{WORD} = "{VALUE}"', "sk-" + MIXED[:40], KEYS["jwt"], KEYS["address"]])

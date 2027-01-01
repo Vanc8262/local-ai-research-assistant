@@ -10,6 +10,7 @@ import re
 from collections.abc import Iterable, Iterator, Mapping
 
 ENV_NAMES = ("KEY", "TOKEN", "SECRET", "PASSWORD")
+NO_SECRET = re.compile(r"GIT_CONFIG_KEY_\d+")        # the name of a git setting, such as safe.directory
 ENV_CHARS = 12          # a shorter value is found in ordinary text too
 VALUE_CHARS = 128       # how much of a value is looked at
 STEP = 65_536           # a long text is searched in pieces, because a search lets no other thread run until it ends
@@ -62,6 +63,9 @@ _PLACEHOLDER = re.compile(r"(?<![a-z])your[-_]|x{4}|\.{3}|\*{4}|^os\.environ|^pr
 _LETTER, _DIGIT = re.compile(r"[^\W\d_]"), re.compile(r"\d")
 # new_token_v2, self.auth2.token: words of code, where a key has digits all over
 _CODE = re.compile(r"[^\W\d]*+\d{0,3}+[^\W\d]*+(?:\??\.[^\W\d]*+\d{0,3}+[^\W\d]*+){0,64}")
+# But not when capitals, small letters and digits are mixed between two of its _ or dots: a random value nearly always
+# has such a part, and code seldom.
+_JUMBLED = re.compile(r"(?<![^\W_])(?=[^\W\d_]*\d)(?=[^\W_]*[A-Z])[^\W_]*[a-z]")
 
 # gemini-3.5-flash-lite, src/widgets2/index.tsx, https://example.com/keys:
 # words, with a small number at most at their end
@@ -72,7 +76,8 @@ _MOMENT = re.compile(r"\d{4}-\d\d-\d\d(?:T\d\d:\d\d[\d:.]*(?:Z|[+-]\d\d:?\d\d)?)
 
 def secret_values(env: Mapping[str, str]) -> tuple[str, ...]:
     """The values that must not be in any text that leaves. Never print or log them."""
-    values = {value.strip() for name, value in env.items() if any(part in name.upper() for part in ENV_NAMES)}
+    values = {value.strip() for name, value in env.items()
+              if any(part in name.upper() for part in ENV_NAMES) and not NO_SECRET.fullmatch(name.upper())}
     return tuple(value for value in values if len(value) >= ENV_CHARS)
 
 
@@ -122,7 +127,7 @@ def _sets_secret(text: str, named: re.Match) -> bool:
         # NAME=value alone at the end of a line is how settings are written, whatever the value looks like.
         setting = not named["space"] and named["sets"] == "=" and after in ("", "\r", "\n")
         words = value.rstrip(".:?!*`|")
-        if not setting and ("_" in words or "." in words) and _CODE.fullmatch(words):
+        if not setting and ("_" in words or "." in words) and _CODE.fullmatch(words) and not _JUMBLED.search(words):
             return False
         # A password can be a few words, which a key never is.
         if not setting and (_MOMENT.fullmatch(words) or not named["chosen"] and _WORDS.fullmatch(words)):
