@@ -1,6 +1,7 @@
 """What a model reads about a project, and the check of the source numbers in what it answers."""
 import re
 import time
+from datetime import datetime, timezone
 from pathlib import Path
 
 import pytest
@@ -113,7 +114,8 @@ def test_the_passages_stand_before_the_question_between_marked_lines():
 
 
 def test_the_notes_are_a_source_like_any_other():
-    lines = [{"heading": heading, "text": text, "at": "2027-01-02T12:00:00+00:00", "quote": "never shown"}
+    at = datetime(2027, 1, 2, 12).astimezone(timezone.utc).isoformat()       # noon here, so Jan 2 wherever this runs
+    lines = [{"heading": heading, "text": text, "at": at, "quote": "never shown"}
              for heading, text in (("decisions", "Use SQLite"), ("decisions", "No cloud"), ("steps", "Write tests"))]
     source = notes_source(lines, 3)
 
@@ -122,6 +124,17 @@ def test_the_notes_are_a_source_like_any_other():
                       "last_line": 5, "page": None, "heading": "", "text": text, "cells": False}
     assert NOTES_PLACE == "notes" and set(source) == set(number([hit()], {"p1": "Files"})[0])
     assert f"passage [3] ===\nNotes: Project notes, lines 1-5\n{text}\n===" in question_with_sources("q", [source])
+
+
+def test_the_line_above_the_passages_names_the_notes_only_when_they_are_there():
+    files, notes = number([hit()], {"p1": "Notes"}), notes_source([], 2)        # a place can be called Notes too
+
+    def first_line(sources):
+        return re.sub(r"[0-9a-f]{8}", "MARK", question_with_sources("q", sources).split("\n")[0])
+
+    assert first_line(files) == "Passages from the project's files, each between two lines marked MARK:"
+    for sources in ([*files, notes], [notes]):
+        assert first_line(sources) == "Passages from the project's files and notes, each between two lines marked MARK:"
 
 
 def test_each_request_has_another_mark():

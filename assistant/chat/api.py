@@ -417,9 +417,8 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
 
     def chat_of(message_id: str, project_id: str) -> str:
         """The chat the message is in, if that is in this project."""
-        with _missing_is_404(ValueError):
-            chat_id = store.path_to(message_id)[-1]["chat_id"]
-        if store.chat_row(chat_id)["project_id"] != project_id:
+        chat_id = store.chat_of(message_id)
+        if chat_id is None or store.chat_row(chat_id)["project_id"] != project_id:
             raise HTTPException(404)
         return chat_id
 

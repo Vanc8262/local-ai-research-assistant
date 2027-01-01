@@ -88,7 +88,8 @@ def sent_chars(source: dict) -> int:
 
 def question_with_sources(question: str, sources: list[dict]) -> str:
     mark = secrets.token_hex(MARK_BYTES)
-    return "\n\n".join([f"Passages from the project's files, each between two lines marked {mark}:",
+    origin = "files and notes" if any(source.get("place_id") == NOTES_PLACE for source in sources) else "files"
+    return "\n\n".join([f"Passages from the project's {origin}, each between two lines marked {mark}:",
                         *(_passage(source, mark) for source in sources),
                         f"Question: {question}"])
 

@@ -1,5 +1,6 @@
 """The notes page of a project: its lines, its versions, and what is refused."""
 import traceback
+from datetime import datetime, timezone
 
 import pytest
 
@@ -169,7 +170,9 @@ def test_a_line_may_have_exactly_the_limit(store, project):
 
 def test_the_model_reads_the_used_headings_with_their_dates():
     assert as_read([]) == ""
-    at = "2027-01-{:02}T12:00:00.000000+00:00".format
+    def at(day):        # noon here, so it is that day wherever the test runs
+        return datetime(2027, 1, day, 12).astimezone(timezone.utc).isoformat(timespec="microseconds")
+
     lines = [{**line("Use SQLite"), "at": at(1)}, {**line("No cloud"), "at": at(12)},
              {**line("Write the tests", "steps"), "at": at(2)}]
     assert as_read(lines) == ("Decisions\n- Use SQLite (Jan 1)\n- No cloud (Jan 12)\n"

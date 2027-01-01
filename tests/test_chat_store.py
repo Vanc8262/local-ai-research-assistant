@@ -956,6 +956,13 @@ def test_deleting_a_chat_takes_its_words_out_of_every_version(path):
     store.close()
 
 
+def test_the_chat_of_a_message(store):
+    chat = store.create_chat()["id"]
+    for message in store.add_turn(chat, None, "one", {"model": "m"}, "r"):
+        assert store.chat_of(message["id"]) == chat
+    assert store.chat_of("missing") is None
+
+
 def test_moving_a_chat_drops_its_draft(store):
     project, other = (store.create_project(name, "", "", [])["id"] for name in "PQ")
     chat, neighbour = store.create_chat(project)["id"], store.create_chat(project)["id"]

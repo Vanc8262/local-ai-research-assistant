@@ -925,6 +925,39 @@ async def test_notes_count_towards_the_length_of_a_chat(double, store, make):
     await double.stop(send(double, "x" * room, **without)["reply"]["id"])
 
 
+async def test_notes_count_after_a_measured_answer_too(double, store, make):
+    """That answer can be from before the notes were written."""
+    project, chat = make(a_md="one")
+    _, old = store.add_turn(chat, None, "one", {"model": GEMMA}, "old")
+    store.add_event(old["id"], "text", {"text": "x" * 300})
+    store.finish(old["id"], "done", prompt_tokens=10_000, completion_tokens=100)
+    lines = store.add_notes(project["id"], [note(f"{n}" + "x" * 250) for n in range(20)])["lines"]
+    notes = math.ceil(sent_chars(notes_source(lines, 1)) / 3)
+    added = math.ceil((len(system_prompt(PROMPT, project)) - len(PROMPT)) / 3)
+    room = (32768 - 4096 - 10_100 - PASSAGE_CHARS // 3 - notes - added) * 3
+    with pytest.raises(Refused, match="too_long"):
+        send(double, "z" * (room + 1), chat=chat, parent=old["id"])
+    await double.stop(send(double, "z" * room, chat=chat, parent=old["id"])["reply"]["id"])
+
+
+@pytest.mark.parametrize("fails, scope, error", [
+    (True, None, "The project's files could not be searched."),
+    (False, {"use": "picked", "places": [], "files": [["x", "a.md"]]},
+     "The chosen files are no longer in this project.")])
+async def test_notes_do_not_hide_that_the_files_could_not_be_used(double, store, make, projects, monkeypatch, says,
+                                                                  fails, scope, error):
+    project, chat = make(a_md="one")
+    store.add_notes(project["id"], [note("Plant in May")])
+    asked = await says("In May [1].")
+    if fails:
+        async def fail(*args):
+            raise RuntimeError
+        monkeypatch.setattr(projects, "search", fail)
+    message = await answer(double, "one", chat=chat, scope=scope)
+    assert (message["state"], message["error"], message["content"], message["sources"]) == ("error", error, "", [])
+    assert asked == [] and double.server.loads == []
+
+
 async def test_an_answer_reads_the_notes_as_they_were_when_it_was_asked(double, store, make, says):
     """Their length was checked then."""
     project, chat = make(beans_md="Beans want warm soil.")

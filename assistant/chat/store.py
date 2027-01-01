@@ -342,6 +342,10 @@ class Store:
         row = self._db.execute("SELECT * FROM messages WHERE request_id = ?", (request_id,)).fetchone()
         return self._message(row) if row else None
 
+    def chat_of(self, message_id: str) -> str | None:
+        row = self._db.execute("SELECT chat_id FROM messages WHERE id = ?", (message_id,)).fetchone()
+        return row["chat_id"] if row else None
+
     def path_to(self, message_id: str) -> list[dict]:
         path = []
         while message_id is not None:
