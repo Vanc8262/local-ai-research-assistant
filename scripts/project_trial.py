@@ -9,7 +9,7 @@ project. C sends none, and the model lists, searches and reads by itself. `run` 
 ports of their own and with a throwaway checkout and data folder. It can be stopped, and the same command goes on
 from there. `blind` writes the answers in a random order without their setup or model. `score` takes the scores
 given to those and applies the rule that was signed off before the trial. The test questions run only with
---kind test.
+--kind test, and only into a folder named project-trial-official, so that a second full run is a visible choice.
 """
 from __future__ import annotations
 
@@ -45,9 +45,10 @@ from check_project_search import check_names, git, holds  # noqa: E402
 from check_project_search import remove as remove_checkout  # noqa: E402
 
 from assistant.chat.api import MAX_INSTRUCTIONS  # noqa: E402
-from assistant.chat.engine import CHARS_PER_TOKEN, PROMPT, REPLY_TOKENS  # noqa: E402
+from assistant.chat.engine import PROMPT, REPLY_TOKENS  # noqa: E402
 from assistant.chat.grounding import (  # noqa: E402
     FOUND,
+    NO_FILES,
     NOT_FOUND,
     PASSAGE_CHARS,
     _prose,
@@ -77,20 +78,24 @@ TEST_ANSWERED, TEST_UNANSWERED = 20, 6
 CLEARLY = 6                 # so many more right answers, and one setup beats another
 SERVER_PORT, FIRST_MODEL_PORT = 1246, 10121
 GPU_MB = 1536               # more in use than this means that something else is on the graphics card
+OFFICIAL = "project-trial-official"         # the name of the folder that the test questions run into
 ANSWER_S = 300.0
 TRIES = 2                   # a broken answer is asked again once
-BROKEN_IN_A_ROW = 3         # then it is not one answer that broke
+BROKEN_IN_A_ROW = 3         # of one model and setup: then it is not one answer that broke
 STEPS, SEARCH_HITS, READ_LINES, LIST_NAMES = 6, 4, 120, 200
+NEW_CHARS_PER_TOKEN = 2     # careful: what the server has not counted yet may be code or numbers
 SPARE_TOKENS = 300          # of the window, for what stands around the text that is read
 HEAD_CHARS = 600            # the lines around one piece of text, a long path in them
 ANSWERS, QUESTIONS, TO_SCORE, KEY, RESULT = "answers.jsonl", "questions.toml", "to_score.md", "key.json", "result.md"
 
 ALL = {"use": "all"}
-NO_SUCH_FILE = "There is no such file or folder in this project."
+NO_SUCH_FILE = ("There is no such file or folder in this project. Take a path as list_files shows it: with an empty "
+                "folder it lists the top.")
 NO_ROOM = "There is no room to read more. Answer from the passages you have."
 UNREADABLE = "That tool call could not be read. Write it again, or answer from the passages you have."
 NO_STEPS = "No tool calls are left."
 ANSWER_NOW = "You have no tool calls left. Answer the question now, from the passages you have."
+FROM_TOOLS = "You read only what your tools return. You cannot search the web or change anything."     # for NO_FILES
 ABOUT_TOOLS = (
     "No passages are given yet. Get them with your tools: list_files shows the names in a folder, search_files finds "
     f"passages, and read_file reads a part of a file. You have at most {STEPS} tool calls in all. The passages they "
@@ -98,6 +103,10 @@ ABOUT_TOOLS = (
 # What llama-server says when the model's own text is no proper tool call, now and in older builds. That is the
 # model's step. Its other errors, such as a template it cannot use, are faults of the trial and must show as such.
 BAD_CALL = re.compile(r"model produced output|failed to parse input", re.I)
+
+# A tool call that the model wrote into its answer, in one of the usual forms.
+PLAIN_CALL = re.compile(r"<\|?tool_call|<function=|(?:\b|call:)(?:list_files|search_files|read_file)[({]"
+                        r"|\"name\"\s*:\s*\"(?:list_files|search_files|read_file)\"")
 
 
 def _tool(name: str, about: str, required: list[str], **arguments: tuple[str, str]) -> dict:
@@ -143,7 +152,7 @@ class Tools:
         if call.name not in known:
             text, ok = f"There is no such tool. The tools are {', '.join(known)}.", False
         elif arguments is None:
-            text, ok = "The arguments were not a JSON object.", False
+            text, ok = 'The arguments were not a JSON object. Write them like {"words": "nightly backup"}.', False
         else:
             text, ok = await getattr(self, call.name)(arguments, room)
         self.steps.append({"tool": call.name if call.name in known else "unknown", "ok": ok})
@@ -152,8 +161,9 @@ class Tools:
     async def list_files(self, arguments: dict, room: int) -> tuple[str, bool]:
         folder = arguments.get("folder") or ""
         if not isinstance(folder, str):
-            return "folder must be a text.", False
-        folder = self._inside(folder).removesuffix("/") + "/" if folder not in ("", ".", "./") else ""
+            return "folder must be a text. Leave it empty for the top folder.", False
+        inside = self._inside(folder)
+        folder = inside.removesuffix("/") + "/" if inside not in ("", ".") else ""
         names = {folder + rest.partition("/")[0] + "/" * ("/" in rest)
                  for rest in (path.removeprefix(folder) for path in self.trial.listed if path.startswith(folder))}
         if not names:
@@ -171,7 +181,7 @@ class Tools:
             return "words must be a text with the words to look for.", False
         found = (await self.trial.search(words))[:SEARCH_HITS]
         if not found:
-            return "Nothing was found.", True
+            return "Nothing was found. Try other words, or look at the names with list_files.", True
         new = []
         for n, source in enumerate(found, len(self.sources) + 1):
             if len(_passages([*new, {**source, "n": n}])) > room:
@@ -181,10 +191,12 @@ class Tools:
         return (_passages(new), True) if new else (NO_ROOM, False)
 
     async def read_file(self, arguments: dict, room: int) -> tuple[str, bool]:
-        path, first = arguments.get("path"), arguments.get("first_line", 1)
+        path, first = arguments.get("path"), arguments.get("first_line")
         if not isinstance(path, str) or not path:
-            return "path must be a text with the file's path.", False
-        if isinstance(first, str) and first.strip().isdecimal():
+            return "path must be a text with the file's path. list_files shows the names.", False
+        if first is None:
+            first = 1
+        elif isinstance(first, str) and first.strip().isdecimal() or isinstance(first, float) and first.is_integer():
             first = int(first)
         if type(first) is not int or first < 1:         # True is an int too
             return "first_line must be a whole number from 1.", False
@@ -196,7 +208,7 @@ class Tools:
             return "This is not a text file. search_files may find passages of it.", False
         lines = NEWLINE.split(text)
         if first > len(lines):
-            return f"The file has only {len(lines)} lines.", False
+            return f"The file has only {len(lines)} lines. Start at one of them.", False
         room -= HEAD_CHARS
         if room <= 0:
             return NO_ROOM, False
@@ -217,10 +229,13 @@ class Tools:
         return f"{_passages([source])}\n\nThe file has {len(lines)} lines.{note}", True
 
     def _inside(self, path: str) -> str:
-        """The path as the listing writes it. It is only looked up there, so none can lead out of the project."""
+        """The path as the listing writes it, without the project's name, which passages show in front of it. It is
+        only looked up there, so none can lead out of the project."""
         path = path.strip().replace("\\", "/").removeprefix("./")
-        known = path in self.trial.listed
-        return path if known else path.removeprefix(f"{self.trial.place}/")
+        if any(file == path or file.startswith(f"{path.removesuffix('/')}/") for file in self.trial.listed):
+            return path
+        found = re.fullmatch(rf"{re.escape(self.trial.place)}(?:[:/]\s*(.*))?", path)
+        return (found[1] or "") if found else path
 
 
 def _arguments(call: ToolCall) -> dict | None:
@@ -247,7 +262,7 @@ class Trial:
         self.listed = listed            # the files of the project's listing by their path
         self.systems = {"A": system_prompt(PROMPT.read_text(encoding="utf-8"), project),
                         "B": system_prompt(PROMPT.read_text(encoding="utf-8"), {**project, "instructions": brief})}
-        self.systems["C"] = f"{self.systems['A']}\n\n{ABOUT_TOOLS}"
+        self.systems["C"] = f"{self.systems['A'].replace(NO_FILES, FROM_TOOLS, 1)}\n\n{ABOUT_TOOLS}"
         self.found: tuple = (None, [], 0.0)     # the last question searched for, its passages, and the seconds
         self.http = httpx.AsyncClient(headers={"Authorization": f"Bearer {server.key}"}, trust_env=False,
                                       timeout=httpx.Timeout(ANSWER_S, connect=10.0))
@@ -301,14 +316,15 @@ class Trial:
                 continue
             results.append(result)
             if last or not result.tool_calls:
-                return _record(result, started, began, tools.sources, tools.steps, results)
+                return {**_record(result, started, began, tools.sources, tools.steps, results),
+                        "looks_like_call": bool(PLAIN_CALL.search(result.content))}
             await self._use_tools(model, messages, tools, result)
 
     async def _use_tools(self, model: ChatModel, messages: list[dict], tools: Tools, result: ChatResult) -> None:
         """Adds the model's calls and what they gave to the messages."""
         for index, call in enumerate(result.tool_calls):
             call.id = f"call_{len(messages)}_{index}"       # some servers give none, or the same ones each time
-        sent = assistant_message(result)
+        sent = {**assistant_message(result), "content": ""}
         for call in sent["tool_calls"]:         # the server refuses a history with a call it cannot read
             function = call["function"]
             function["name"] = function["name"] or "unknown"
@@ -316,11 +332,11 @@ class Trial:
                 function["arguments"] = "{}"
         if result.prompt_tokens is None or result.completion_tokens is None:
             chars = sum(len(json.dumps(message)) for message in [*messages, sent]) + len(json.dumps(TOOLS))
-            used = math.ceil(chars / CHARS_PER_TOKEN)
+            used = math.ceil(chars / NEW_CHARS_PER_TOKEN)
         else:
             used = result.prompt_tokens + result.completion_tokens
         messages.append(sent)
-        room = (model.card.context - REPLY_TOKENS - SPARE_TOKENS - used) * CHARS_PER_TOKEN
+        room = (model.card.context - REPLY_TOKENS - SPARE_TOKENS - used) * NEW_CHARS_PER_TOKEN
         for call in result.tool_calls:
             text = NO_STEPS if len(tools.steps) >= STEPS else await tools.use(call, min(room, PASSAGE_CHARS))
             room -= len(text)
@@ -390,6 +406,9 @@ def run(args: argparse.Namespace) -> None:
         raise SystemExit("--out must be outside the repo, because it holds the questions and the answers")
     if (out / KEY).exists():
         raise SystemExit(f"{out / KEY} exists: the answers are being scored, so none is added")
+    if args.kind == "test" and out.name != OFFICIAL:
+        raise SystemExit(f"The test questions run only into a folder named {OFFICIAL}, not {out.name}: a second full "
+                         "run has to be a visible choice")
     questions = of_kind(text, args.kind)
     if len(brief.decode("utf-8-sig").strip()) > MAX_INSTRUCTIONS:
         raise SystemExit(f"The brief is longer than the {MAX_INSTRUCTIONS} characters that the page takes")
@@ -471,7 +490,7 @@ async def ask_all(args: argparse.Namespace, settings: Settings, now: dict, quest
             add_line(answers, {"settings": {**now, "shared_names": shared}})
         trial = Trial(server, projects, project, {file.path: file for file in listing.files}, brief, settings.seed)
         await server.start()
-        in_a_row, by_id = 0, {model.id: model for model in models}
+        in_a_row, by_id = Counter(), {model.id: model for model in models}
         total = len(now["models"]) * len(questions) * len(now["setups"])
         for count, (name, question, setup, again) in enumerate(todo, total - len(todo) + 1):
             refuse_if_chat_runs(settings)       # Van can have opened it meanwhile
@@ -480,11 +499,14 @@ async def ask_all(args: argparse.Namespace, settings: Settings, now: dict, quest
             add_line(answers, {"model": name, "setup": setup, "question": question["id"], "again": again, **found})
             said = f"broken: {found['broken']}" if "broken" in found else f"{found['total_s']:.1f} s"
             print(f"{count}/{total}  {name}  {setup}  {question['id']}  {said}", flush=True)
-            in_a_row = in_a_row + 1 if "broken" in found else 0
-            if in_a_row:
-                await server.loaded()           # raises when the server is gone, so that the others keep their tries
-            if in_a_row == BROKEN_IN_A_ROW:
-                raise SystemExit(f"{in_a_row} answers broke in a row, so the run stops. The same command goes on")
+            if "broken" not in found:
+                in_a_row[name, setup] = 0
+                continue
+            await server.loaded()               # raises when the server is gone, so that the others keep their tries
+            in_a_row[name, setup] += 1
+            if in_a_row[name, setup] == BROKEN_IN_A_ROW:
+                raise SystemExit(f"{name}, setup {setup}: {BROKEN_IN_A_ROW} answers broke in a row, so the run stops. "
+                                 "Find the fault first: the same command goes on, but asks each only once more")
     except ServerError as error:
         print_tail("llama-swap.log", read_log(data), {server.key: "<key>"})
         raise SystemExit(f"The run stops, the model server has a problem: {error} (Its log is above, and the same "
@@ -675,6 +697,8 @@ def score(folder: Path, file: Path) -> None:
         counts[model, setup]["broken"] += "broken" in records[-1]
     again = sum(len(records) > 1 for records in tries.values())
     broken = sum(count["broken"] for count in counts.values())
+    calls = [f"{model} {sum(one.get('looks_like_call', False) for one in answered.get((model, 'C'), []))}"
+             for model in settings["models"]]
     lines = [f"# Result, {settings['kind']} questions", "",
              "| Model | Setup | Right | Wrong | Declined | Broken | First word, s | In all, s | Tokens read |",
              "| --- | --- | --- | --- | --- | --- | --- | --- | --- |"]
@@ -685,7 +709,9 @@ def score(folder: Path, file: Path) -> None:
         lines.append(f"| {' | '.join(cells)} |")
     lines += ["", "Times and tokens are medians.",
               f"{again} answer{'s were' if again != 1 else ' was'} asked again after a fault, and {broken} stayed "
-              "broken. A broken answer does not count as right.", "", *verdict(settings, counts)]
+              "broken. A broken answer does not count as right.",
+              f"Answers of C that look like a tool call written as plain text: {', '.join(calls)}. They are scored as "
+              "they are.", "", *verdict(settings, counts)]
     text = "\n".join(lines) + "\n"
     (folder / RESULT).write_text(text, encoding="utf-8")
     print(text)
@@ -738,25 +764,35 @@ def verdict(settings: dict, counts: dict[tuple, Counter]) -> list[str]:
     if settings["kind"] != "test":
         return ["These are practice questions, so there is no verdict."]
 
-    def more(model: str, one: str, other: str) -> int:
-        return counts[model, one]["right"] - counts[model, other]["right"]
+    def leads(model: str, one: str, other: str) -> tuple[int, int]:
+        """How many more `one` has right, at the least and at the most: a broken answer could have been right."""
+        lead = counts[model, one]["right"] - counts[model, other]["right"]
+        return lead - counts[model, other]["broken"], lead + counts[model, one]["broken"]
 
     models = settings["models"]
-    beaten = [model for model in models if more(model, "C", "A") >= CLEARLY]
+    beaten = [model for model in models if leads(model, "C", "A")[0] >= CLEARLY]
     lines = [f"One setup beats another on a model only with at least {CLEARLY} more right answers.", ""]
     if beaten:
         lines.append(f"**H is rejected: C beats A on {' and '.join(beaten)}.**")
-    else:
+    elif all(leads(model, "C", "A")[1] < CLEARLY for model in models):
         lines.append("**H holds: C does not beat A on either model, so the plain search stays.**")
+    else:
+        lines.append("**There is no verdict on H: the broken answers could change it.**")
     for title, one, other, better in (("A against C", "A", "C", "was clearly better"),
                                       ("B against A, for which nothing was expected", "B", "A", "beats")):
         lines += ["", f"{title}:"]
         for model in models:
-            ahead, behind = (one, other) if more(model, one, other) > 0 else (other, one)
-            lead = more(model, ahead, behind)
-            clear = f"{ahead} {better}{f' {behind}' if better == 'beats' else ''}" if lead >= CLEARLY else \
-                "no clear difference"
-            lines.append(f"- {model}: {clear} ({one} {counts[model, one]['right']}, "
+            least, most = leads(model, one, other)
+            missing = [counts[model, setup]["broken"] for setup in (one, other)]
+            if (least >= CLEARLY, least > -CLEARLY) != (most >= CLEARLY, most > -CLEARLY):
+                said = (f"no verdict, {sum(missing)} answer{'s are' if sum(missing) != 1 else ' is'} missing "
+                        f"({one} {missing[0]}, {other} {missing[1]})")
+            elif -CLEARLY < least < CLEARLY:
+                said = "no clear difference"
+            else:
+                ahead, behind = (one, other) if least > 0 else (other, one)
+                said = f"{ahead} beats {behind}" if better == "beats" else f"{ahead} {better}"
+            lines.append(f"- {model}: {said} ({one} {counts[model, one]['right']}, "
                          f"{other} {counts[model, other]['right']} right)")
     return lines
 

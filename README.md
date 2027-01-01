@@ -506,7 +506,7 @@ The script searches a temporary checkout of that commit and removes it afterward
 
 `scripts/project_trial.py` compares three ways to answer such questions: the app's search alone, the search with a written brief, and a model that searches by itself. Each question then also needs `facts`, a list of what a right answer says.
 Close the chat first, then run `python scripts\project_trial.py run QUESTIONS.toml --repo PATH --brief BRIEF.md --out FOLDER`. It loads both chat models, and the same command goes on after a stop.
-Afterwards `blind FOLDER` writes the answers to score without saying which way or model wrote them, and `score FOLDER SCORES.csv` counts them and gives the result.
+The `test` questions run only with `--kind test` into a folder named `project-trial-official`. Afterwards `blind FOLDER` writes the answers to score without saying which way or model wrote them, and `score FOLDER SCORES.csv` counts them and gives the result.
 
 ### Use the chat from your phone or laptop
 

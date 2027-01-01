@@ -3,6 +3,7 @@
 FAKE_SCRIPT names a JSON list, and each chat request takes the next reply in it. After the last one comes DEFAULT.
   {"text": "..."}                     an answer
   {"calls": [["name", "arguments"]]}  tool calls, with the arguments as the raw text a model would write
+  {"text": "...", "calls": [], "wait": 0.5}   both, and that many seconds between the text and what follows
   {"error": "..."}                    an error in the stream
   {"status": 500, "error": "..."}     an error instead of a stream
   {"hang": true}                      nothing, until this server is stopped
@@ -44,6 +45,7 @@ class Handler(fake.Handler):
         else:
             for word in reply.get("text", "").split(" "):
                 self._event(delta={"content": word + " "})
+            time.sleep(reply.get("wait", 0))
             for index, (name, arguments) in enumerate(reply.get("calls", [])):
                 half = len(arguments) // 2
                 self._event(delta={"tool_calls": [{"index": index, "id": f"id{index}", "type": "function",

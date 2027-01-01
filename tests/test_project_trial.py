@@ -69,7 +69,7 @@ class Desk:
 
     def __init__(self, tmp_path, repo, monkeypatch):
         self.tmp, self.repo, self.patch = tmp_path, repo, monkeypatch
-        self.out, self.temp = tmp_path / "out", tmp_path / "temp"
+        self.out, self.temp = tmp_path / "project-trial-official", tmp_path / "temp"
         self.temp.mkdir()
         self.asked_file = tmp_path / "asked.jsonl"
         self.brief = tmp_path / "brief.md"
@@ -168,7 +168,10 @@ def test_asks_each_model_every_question_in_every_setup(desk, capsys):
     system = first["messages"][0]["content"]
     assert BRIEF not in system
     assert second["messages"][0]["content"] == f"{system}\n\nInstructions for this project:\n{BRIEF}"
-    assert third["messages"][0]["content"].startswith(system)
+    may_not = "You read only the passages you are given. You cannot search the web or run anything."
+    may = "You read only what your tools return. You cannot search the web or change anything."
+    assert third["messages"][0]["content"] == f"{system.replace(may_not, may)}\n\n{trial.ABOUT_TOOLS}"
+    assert may_not in system and may_not not in third["messages"][0]["content"]
     assert third["messages"][1]["content"] == f"Question: {ASKS['walrus'][0]}"
     assert {tool["function"]["name"] for tool in third["tools"]} == {"list_files", "search_files", "read_file"}
 
@@ -218,12 +221,13 @@ def test_after_six_steps_comes_one_request_without_tools(desk):
         call("list_files"), {"calls": [["", "{}"]]}, {"calls": [["read_file", '{"path": "docs/wal']]},
         {"error": "The model produced output that does not match the expected peg-native format"},
         call("search_files", words=" "),
-        {"calls": [["list_files", "{}"], ["list_files", "{}"]]}, {"text": "Done."}])
+        {"text": "I look.", "calls": [["list_files", "{}"], ["list_files", "{}"]]}, {"text": "Done."}])
 
     *with_tools, last = desk.asked()
     assert len(with_tools) == 6 and all("tools" in body for body in with_tools) and "tools" not in last
     assert last["messages"][-1]["role"] == "user" and "no tool calls left" in last["messages"][-1]["content"]
     assert "No tool calls are left" in last["messages"][-2]["content"]
+    assert all(m["content"] == "" for m in last["messages"] if m.get("tool_calls"))
     sent = [c["function"]["arguments"] for m in last["messages"] for c in m.get("tool_calls", [])]
     assert all(isinstance(json.loads(arguments), dict) for arguments in sent)     # the server refuses others
     answer, = desk.answers()
@@ -240,9 +244,11 @@ def test_a_file_outside_the_listing_is_no_such_file(desk, path):
     assert tools.sources == []
 
 
-@pytest.mark.parametrize("path", ["docs/walrus.md", "./docs/walrus.md", "docs\\walrus.md", "harbour/docs/walrus.md"])
-def test_reads_a_listed_file_by_the_ways_to_write_its_name(desk, path):
-    text, ok = asyncio.run(trial.Tools(asked_trial(desk)).read_file({"path": path, "first_line": "1"}, 9000))
+@pytest.mark.parametrize("path", ["docs/walrus.md", "./docs/walrus.md", "docs\\walrus.md", "harbour/docs/walrus.md",
+                                  "harbour: docs/walrus.md", "harbour:docs/walrus.md"])
+@pytest.mark.parametrize("first", ["1", 1.0, None, 1])
+def test_reads_a_listed_file_by_the_ways_to_write_its_name(desk, path, first):
+    text, ok = asyncio.run(trial.Tools(asked_trial(desk)).read_file({"path": path, "first_line": first}, 9000))
     assert ok and "nineteen hours" in text
 
 
@@ -259,7 +265,12 @@ def asked_trial(desk):
 
 def test_lists_names_only_and_says_when_there_are_more(desk):
     tools = trial.Tools(asked_trial(desk))
-    assert asyncio.run(tools.list_files({}, 9000)) == ("README.md\ndocs/\nfiller/\nmany/", True)
+    for folder in ("", None, ".", "harbour", "harbour/", "harbour:"):
+        assert asyncio.run(tools.list_files({"folder": folder}, 9000)) == ("README.md\ndocs/\nfiller/\nmany/", True)
+    assert asyncio.run(tools.list_files({}, 9000))[1]
+    for folder in ("harbour/docs", "harbour: docs/"):
+        assert "docs/walrus.md" in asyncio.run(tools.list_files({"folder": folder}, 9000))[0]
+    assert "empty folder" in trial.NO_SUCH_FILE
     text, ok = asyncio.run(tools.list_files({"folder": "many/"}, 9000))
     assert ok and len(text.splitlines()) == 201 and text.endswith("10 more are not shown.")
     for folder in ("..", "/", "nowhere", "docs/walrus.md"):
@@ -268,6 +279,7 @@ def test_lists_names_only_and_says_when_there_are_more(desk):
 
 @pytest.mark.parametrize("arguments", [{}, {"path": 7}, {"path": "docs/long.txt", "first_line": 0},
                                        {"path": "docs/long.txt", "first_line": "x"},
+                                       {"path": "docs/long.txt", "first_line": 1.5},
                                        {"path": "docs/long.txt", "first_line": True},
                                        {"path": "docs/long.txt", "first_line": 999}])
 def test_a_read_that_makes_no_sense_gets_a_short_error(desk, arguments):
@@ -343,9 +355,114 @@ def test_stops_when_the_server_is_gone(desk):
     assert [("broken" in a) for a in desk.answers()] == [False, True]       # the others keep both their tries
 
 
+def test_stops_when_one_setup_keeps_breaking(desk):
+    fine, broken = {"text": "Fine."}, {"status": 400, "error": "Unable to generate parser for this template."}
+    with pytest.raises(SystemExit, match=f"{GEMMA}, setup C.*in a row"):
+        desk.run("--models", GEMMA, script=[fine, fine, broken] * 3)
+    assert [a["setup"] for a in desk.answers() if "broken" in a] == ["C"] * 3
+
+
+def test_broken_answers_of_different_setups_are_not_in_a_row(desk):
+    fine, broken = {"text": "Fine."}, {"status": 500, "error": "x"}
+    assert desk.run("--models", GEMMA, script=[broken] * 3 + [fine] * 3 + [broken] * 3) == 0
+
+
+def test_the_chat_opened_in_mid_run_stops_it(desk, monkeypatch, request):
+    add_line = trial.add_line
+
+    def open_the_chat(file, value):
+        add_line(file, value)
+        if "answer" in value:
+            chat = socket.create_server(("127.0.0.1", desk.chat_port))
+            request.addfinalizer(chat.close)
+
+    monkeypatch.setattr(trial, "add_line", open_the_chat)
+    with pytest.raises(SystemExit, match="the chat is running"):
+        desk.run("--models", GEMMA)
+    assert len(desk.answers()) == len(desk.asked()) == 1
+
+
+def test_b_takes_what_the_search_for_a_gave(desk, monkeypatch):
+    searched, search = [], trial.Projects.search
+
+    async def count(self, project_id, texts, *rest):
+        searched.append(texts[0])
+        if texts[0] == ASKS["walrus"][0]:
+            await asyncio.sleep(0.3)
+        return await search(self, project_id, texts, *rest)
+
+    monkeypatch.setattr(trial.Projects, "search", count)
+    desk.ask(WALRUS)
+    desk.run("--models", GEMMA, "--setups", "A", "B")
+    assert searched.count(ASKS["walrus"][0]) == 1
+    assert all(a["first_word_s"] >= 0.3 for a in desk.answers())     # the time it took counts for both
+
+
+def test_c_gets_at_most_four_passages_for_a_search(desk):
+    desk.ask({"filler": ("nothing of note", [], [])})
+    desk.run("--models", GEMMA, "--setups", "A", "C", script=[
+        {"text": "x"}, call("search_files", words="nothing of note"), {"text": "y"}])
+    a, c = desk.answers()
+    assert len(a["sources"]) > 4 and len(c["sources"]) == 4
+    assert c["sources"] == a["sources"][:4]
+
+
+def test_the_first_word_of_c_is_the_final_answers(desk):
+    desk.ask(WALRUS)
+    desk.run(*ONE_C, script=[{"text": "I look.", "calls": [["list_files", "{}"]], "wait": 0.5},
+                             {"text": "Nineteen.", "wait": 0.5}])
+    answer, = desk.answers()
+    assert 0.5 <= answer["first_word_s"] <= answer["total_s"] - 0.5
+
+
+def test_the_time_limit_is_for_all_steps_together(desk, monkeypatch):
+    monkeypatch.setattr(trial, "ANSWER_S", 1.0)
+    desk.ask(WALRUS)
+    desk.run(*ONE_C, script=[{"calls": [["list_files", "{}"]], "wait": 0.4}] * 5)
+    assert [a.get("broken") for a in desk.answers()] == ["time-out"] and len(desk.asked()) == 3
+
+
+@pytest.mark.parametrize("text, looks", [
+    ('<tool_call>{"name": "x"}', True), ("<|tool_call>call:read_file{path:x}", True), ("read_file(path='a.md')", True),
+    ('{"name": "search_files", "arguments": {}}', True), ("<function=list_files>", True),
+    ("The reader uses read_file to open it.", False), ("Nineteen hours [1].", False)])
+def test_marks_an_answer_that_is_a_tool_call_in_plain_text(text, looks):
+    assert bool(trial.PLAIN_CALL.search(text)) == looks
+
+
+def test_stores_a_tool_call_in_plain_text_as_the_answer(desk):
+    desk.ask(WALRUS)
+    desk.run(*ONE_C, script=[{"text": "read_file(path='a.md')"}])
+    answer, = desk.answers()
+    assert answer["answer"] == "read_file(path='a.md')" and answer["looks_like_call"] is True
+
+
+def test_git_removes_the_checkout_out_of_reach_of_ctrl_c(desk, monkeypatch):
+    seen, run = {}, subprocess.run
+
+    def watch(command, **how):
+        if "worktree" in command:
+            seen[command[command.index("worktree") + 1]] = how.get("start_new_session"), how.get("creationflags")
+        return run(command, **{**how, "creationflags": 0})
+
+    checks = sys.modules["check_project_search"]
+    monkeypatch.setattr(checks.subprocess, "CREATE_NEW_PROCESS_GROUP", 512, raising=False)
+    monkeypatch.setattr(checks.subprocess, "run", watch)
+    desk.ask(WALRUS)
+    desk.run("--models", GEMMA, "--setups", "A")
+    assert seen["remove"] == (True, 512) and seen["add"] == (False, 0)
+
+
+def test_the_official_run_has_a_folder_of_its_own(desk):
+    desk.ask(ASKS, "test")
+    desk.out = desk.tmp / "second"
+    with pytest.raises(SystemExit, match="project-trial-official"):
+        desk.run("--kind", "test")
+
+
 def test_stops_after_three_broken_in_a_row(desk):
     with pytest.raises(SystemExit, match="in a row"):
-        desk.run("--models", GEMMA, script=[{"status": 500, "error": "x"}] * 9)
+        desk.run("--models", GEMMA, "--setups", "A", script=[{"status": 500, "error": "x"}] * 9)
     assert len(desk.answers()) == 3
 
 
@@ -529,6 +646,38 @@ def test_the_rule_at_its_border(tmp_path, right, says, not_says, capsys):
     assert all(word in result for word in says), result
     assert not any(word in result for word in not_says), result
     assert result in capsys.readouterr().out
+
+
+def broke(setup, count, model=GEMMA):
+    return [(model, setup, f"q{26 - n:02}") for n in range(count)]      # the last ones, which are not right anyway
+
+
+@pytest.mark.parametrize("right, broken, says, not_says", [
+    ({}, broke("C", 6), ["There is no verdict on H", f"{GEMMA}: no verdict, 6 answers are missing (A 0, C 6)",
+                         f"{QWEN}: no clear difference"], ["H holds", "rejected"]),
+    ({}, broke("C", 5), ["H holds", f"{GEMMA}: no clear difference"], ["no verdict"]),
+    ({(GEMMA, "C"): 16}, broke("A", 1), ["There is no verdict on H", "1 answer is missing (A 1, C 0)"], ["rejected"]),
+    ({(GEMMA, "C"): 17}, broke("A", 1), [f"H is rejected: C beats A on {GEMMA}."], ["no verdict on H"]),
+    ({(QWEN, "C"): 16}, broke("C", 6), [f"H is rejected: C beats A on {QWEN}.", f"{GEMMA}: no verdict, 6"], ["holds"]),
+    ({(GEMMA, "A"): 16}, broke("C", 1), ["H holds", f"{GEMMA}: no verdict, 1 answer is missing"], ["clearly better"]),
+    ({(GEMMA, "B"): 15}, broke("B", 1), ["H holds", f"{GEMMA}: no verdict, 1 answer is missing (B 1, A 0)"], []),
+])
+def test_no_verdict_that_broken_answers_could_change(tmp_path, right, broken, says, not_says):
+    folder = tmp_path / "out"
+    result = score(folder, finished(folder, right, broken=broken))
+    assert all(word in result for word in says), result
+    assert not any(word in result for word in not_says), result
+
+
+def test_the_result_counts_tool_calls_in_plain_text(tmp_path):
+    folder = tmp_path / "out"
+    scores = finished(folder, {})
+    file = folder / "answers.jsonl"
+    lines = [json.loads(line) for line in file.read_text(encoding="utf-8").splitlines()]
+    for line in [line for line in lines[1:] if line["setup"] == "C" and line["model"] == QWEN][:3]:
+        line["looks_like_call"] = True
+    file.write_text("".join(json.dumps(line) + "\n" for line in lines), encoding="utf-8")
+    assert f"tool call written as plain text: {GEMMA} 0, {QWEN} 3." in score(folder, scores)
 
 
 def test_the_table_counts_right_wrong_declined_and_broken(tmp_path):
