@@ -1,4 +1,5 @@
 """Which files a project's folders and repos offer, and what is never offered."""
+import hashlib
 import os
 import shlex
 import subprocess
@@ -448,6 +449,49 @@ def test_a_repo_that_lacks_its_ignore_rules_is_not_read_and_fetches_nothing(tmp_
     assert listing.problems == LACKS_PARTS
     git(folder, "ls-files", "-co", "--exclude-standard")
     assert objects(folder) != before, "git no longer fetches here, so the test shows nothing"
+
+
+def test_a_real_partial_clone_that_lacks_its_ignore_rules_says_so(tmp_path, data):
+    """Some versions of git then fail as they do where there is no repo at all."""
+    origin = repo(tmp_path / "origin", "keep/a.md", "docs/b.md")
+    write(origin, "docs/.gitignore", text="private.md\n")
+    git(origin, "add", ".")
+    git(origin, "commit", "-q", "-m", "second")
+    git(origin, "config", "uploadpack.allowFilter", "true")
+    folder = tmp_path / "app"
+    git(tmp_path, "clone", "-q", "--filter=blob:none", "--sparse", origin.as_uri(), str(folder))
+    git(folder, "sparse-checkout", "set", "keep")
+    assert paths(list_files([place(folder)], data)) == ["keep/a.md"]
+    write(folder, "docs/new.md")
+    before = objects(folder)
+    listing = list_files([place(folder)], data)
+    assert listing.files == [] and listing.problems == LACKS_PARTS
+    assert objects(folder) == before
+
+
+def test_lost_ignore_rules_count_in_a_working_tree_that_starts_further_up(tmp_path, data, home):
+    """A setting can put the top of the working tree above the folder that holds .git."""
+    folder = partial_clone(tmp_path, home, "a.md", "docs/b.md", ".gitignore")
+    lose(folder, ".gitignore")
+    (folder / ".git").rename(folder / "docs" / ".git")
+    git(folder / "docs", "config", "core.worktree", str(folder))
+    write(folder, "docs/new.md")
+    listing = list_files([place(folder / "docs")], data)
+    assert listing.files == [] and listing.problems == LACKS_PARTS
+
+
+def test_a_made_up_ignore_file_above_the_repo_is_not_looked_at(tmp_path, data, monkeypatch):
+    """Also where a second repo lies around the first."""
+    folder = repo(repo(tmp_path / "outer", "o.md") / "app", "a.md", "xx/.gitignore")
+    git(folder, "update-index", "--skip-worktree", "xx/.gitignore")
+    write(folder, "new.md")
+    index = folder / ".git" / "index"
+    made_up = index.read_bytes()[:-20].replace(b"xx/.gitignore", b"../.gitignore")
+    index.write_bytes(made_up + hashlib.sha1(made_up).digest())
+    looked, lstat = [], os.lstat
+    monkeypatch.setattr(chat_places.os, "lstat", lambda path, **kw: looked.append(str(path)) or lstat(path, **kw))
+    assert paths(list_files([place(folder)], data)) == ["a.md", "new.md"]
+    assert not [path for path in looked if ".." in path]
 
 
 def test_a_new_repo_in_a_repo_that_lacks_its_ignore_rules_is_not_read(tmp_path, data, home):

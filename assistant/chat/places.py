@@ -360,16 +360,15 @@ def _check_ignore_rules(folder: Path, tracked: list[tuple[str, ...]], new: list[
     for name in new:
         while name := name.rpartition("/")[0]:
             around.add(name)
-    up = ".."
-    for parent in folder.parents:
-        if not _in_a_working_tree(parent):
-            break
-        around.add(up)
-        up += "/.."
-    away = {git_object for mark, _, git_object, _, name in tracked
-            if mark in ("S", "s")       # skip-worktree. Git goes by no rules when the person deleted the file.
-            and name.rpartition("/")[0] in around and name.rpartition("/")[2] == ".gitignore"
-            and not _is_file(folder / name)}
+    # "S" or "s" is skip-worktree. Git goes by no rules when the person deleted the file.
+    rules = [(name.rpartition("/")[0], git_object) for mark, _, git_object, _, name in tracked
+             if mark in ("S", "s") and name.rpartition("/")[2] == ".gitignore"]
+    if any(inside.startswith("..") for inside, _ in rules):
+        # Git says how far up its top is: a made-up index can name files above it, where nothing may be looked at.
+        up = _git(folder, "rev-parse", "--show-cdup").decode("ascii", "replace").count("../")
+        around.update("/".join([".."] * steps) for steps in range(1, up + 1))
+    away = {git_object for inside, git_object in rules
+            if inside in around and not _is_file(folder / inside / ".gitignore")}
     if away:
         found = _git(folder, "cat-file", "--batch-check", given="\n".join(sorted(away)).encode() + b"\n")
         if any(line.endswith(b" missing") for line in found.splitlines()):
@@ -405,10 +404,15 @@ def _git(folder: Path, *args: str, fine: tuple[int, ...] = (0,), given: bytes = 
         raise PlaceRefused("slow") from None
     except OSError:
         raise PlaceRefused("no_git") from None
-    if done.returncode not in fine:
-        raise PlaceRefused("owner" if b"dubious ownership" in done.stderr else "not_repo")
-    # Git goes on without an ignore file it could not fetch, and would then offer what that file leaves out.
-    # Newer versions do not say so, which is why _check_ignore_rules looks as well.
-    if b"fatal:" in done.stderr or b"lazy fetching disabled" in done.stderr:
+    failed = done.returncode not in fine
+    if failed and b"dubious ownership" in done.stderr:
+        raise PlaceRefused("owner")
+    # Without an ignore file it could not fetch, git fails, or goes on and would then offer what that file leaves
+    # out. Newer versions do not say so, which is why _check_ignore_rules looks as well.
+    if any(words in done.stderr for words in (b"lazy fetching disabled", b"from promisor remote")):
+        raise PlaceRefused("partial")
+    if failed:
+        raise PlaceRefused("not_repo")
+    if b"fatal:" in done.stderr:
         raise PlaceRefused("partial")
     return done.stdout
