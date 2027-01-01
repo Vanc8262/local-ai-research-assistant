@@ -4,7 +4,7 @@ import { labelOf, number } from "./format";
 import { Meter } from "./Meter";
 import { LineForm, MAX_LINE, oneLine } from "./SaveNote";
 import { isAdding, isIdle, type Passing, passing } from "./states";
-import type { Draft, DraftLine, NoteLine, Status } from "./types";
+import type { Draft, DraftLine, Status } from "./types";
 import { HEADINGS } from "./useNotes";
 import { useNotesDraft } from "./useNotesDraft";
 import type { Pick, Unsent } from "./useUnsent";
@@ -20,11 +20,8 @@ const REMOVAL_FLAGS: typeof FLAGS = {
   order: "The reason to remove it reads like an order to the model. Check it.",
   hidden: "Hidden characters were taken out of the reason.",
 };
-/** Whose line a removal takes off the page. */
-const WROTE: Record<NoteLine["by"], string> = { you: "You wrote this line.", model: "Written by the model.",
-  both: "Written by the model, changed by you." };
-const wroteOf = ({ by, said }: NonNullable<DraftLine["old"]>) =>
-  (by === "you" && said === "model" ? "You saved this line from the model's answer." : by && WROTE[by]);
+/** Whose line a removal takes off the page. The app offers none of the person's own. */
+const WROTE = { model: "Written by the model.", both: "Written by the model, changed by you." };
 const CHECK = "Check your notes: the lines may have been saved.";
 
 type Props = {
@@ -364,6 +361,7 @@ type RowProps = {
 function Row({ line, pick, textId, takesKeyboard, onPick, onEdit, onClosed, onOpen }: RowProps) {
   const heading = pick.heading ?? line.heading;
   const text = line.action === "remove" ? `Remove: ${line.old!.text}` : pick.text ?? line.text;
+  const wrote = line.old?.by;
   const form = pick.editing;
   // As the app would refuse it on saving, when the line is closed and its form is gone.
   const wrong = !form ? null : !oneLine(form.text) ? "Write something in the line first."
@@ -390,7 +388,7 @@ function Row({ line, pick, textId, takesKeyboard, onPick, onEdit, onClosed, onOp
           <p className="muted note-about">{HEADINGS[heading]}</p>
         </>
       )}
-      {line.action === "remove" && line.old!.by && <p>{wroteOf(line.old!)}</p>}
+      {line.action === "remove" && wrote && wrote !== "you" && <p>{WROTE[wrote]}</p>}
       {line.flags.map((flag) => <p key={flag} className="warn">{(line.action === "remove" ? REMOVAL_FLAGS : FLAGS)[flag]}</p>)}
       {line.action === "remove" && <p>Because of the new line above:</p>}
       <p className="muted note-about">{line.role === "user" ? "You said" : "The model said"}</p>

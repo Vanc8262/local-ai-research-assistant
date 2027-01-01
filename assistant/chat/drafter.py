@@ -109,8 +109,8 @@ class Drafter:
 
     def save(self, chat_id: str, picked: list[dict]) -> tuple[int, int]:
         """Puts the picked lines {"id", "heading", "text"} on the page in one version, and ends the draft. Returns how
-        many lines came to the page and how many went. Only a "remove" takes one away. Everything else about a line
-        comes from the draft. KeyError when there is none."""
+        many lines came to the page and how many went. Only a "remove" takes one away, and never one that the person
+        wrote. Everything else about a line comes from the draft. KeyError when there is none."""
         draft = self.store.draft(chat_id)
         if draft is None:
             raise KeyError(chat_id)
@@ -120,9 +120,9 @@ class Drafter:
         if any(pick["id"] not in drafted for pick in picked):       # of a draft from before
             raise _refusal("changed")
         page = self.store.notes(draft["project_id"])["lines"]
-        on_page = {line["id"]: line["text"] for line in page}
+        models = {line["id"]: line["text"] for line in page if line["by"] != "you"}
         going = [line["old"] for line in (drafted[pick["id"]] for pick in picked) if line["action"] == "remove"]
-        removed = {old["id"] for old in going if on_page.get(old["id"]) == old["text"]}     # not one changed since
+        removed = {old["id"] for old in going if models.get(old["id"]) == old["text"]}      # not one changed since
         standing = {(line["heading"], line["text"]) for line in page if line["id"] not in removed}
         added, saved = [], 0
         for pick in picked:
@@ -163,7 +163,8 @@ class Drafter:
                 raise Ended
             raise _refusal("stopped")
         task.result()
-        text = recap_text(answers[0])
+        # Without a next step to name, a model makes one up or says that there is none.
+        text = recap_text(answers[0], 2 if any(line["heading"] == "steps" for line in lines) else 1)
         if not text:
             raise _refusal("no_answer")
         return text
@@ -196,8 +197,9 @@ class Drafter:
         lines, repeated = without_repeats(lines, known)
         kept = lines[-MAX_DRAFT:]           # later decisions overrule earlier ones
         dropped += repeated + len(lines) - len(kept)
-        if known and kept and problem is None:
-            kept = await self._compare(known, kept, ask)
+        open_to_change = [line for line in known if line["by"] != "you"]       # never one that the person wrote
+        if open_to_change and kept and problem is None:
+            kept = await self._compare(open_to_change, kept, ask)
             surplus = max(0, len(kept) - MAX_DRAFT)         # removals came with it, and they give way to new lines
             for row in [line for line in reversed(kept) if line["action"] == "remove"][:surplus]:
                 kept.remove(row)

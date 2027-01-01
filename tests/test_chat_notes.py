@@ -512,18 +512,18 @@ def test_the_lines_are_numbered_for_comparing(new):
 
 def test_an_old_line_that_is_replaced_or_done_comes_as_a_removal(new):
     old = [*known("Use SQLite", "No cloud"), *known("Write the store", heading="steps")]
-    old[1] |= {"by": "both", "said": "model"}
-    old[2] |= {"id": "k3", "by": "model", "said": "model"}
+    old[0]["by"], old[1]["by"] = "model", "both"
+    old[2] |= {"id": "k3", "by": "model"}
     files, cloud = new
     assert compared(changes((1, 1, "replace"), (2, 2, "replace"), (3, 1, "remove")), old, new) == [
         files,
         {**files, "action": "remove", "heading": "decisions", "text": "Use SQLite",
-         "old": {"id": "k1", "text": "Use SQLite", "by": "you", "said": None}},
+         "old": {"id": "k1", "text": "Use SQLite", "by": "model"}},
         {**files, "action": "remove", "heading": "steps", "text": "Write the store",
-         "old": {"id": "k3", "text": "Write the store", "by": "model", "said": "model"}},
+         "old": {"id": "k3", "text": "Write the store", "by": "model"}},
         cloud,
         {**cloud, "action": "remove", "heading": "decisions", "text": "No cloud",
-         "old": {"id": "k2", "text": "No cloud", "by": "both", "said": "model"}}]
+         "old": {"id": "k2", "text": "No cloud", "by": "both"}}]
 
 
 def test_a_removal_says_when_only_the_model_said_it():

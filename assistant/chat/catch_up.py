@@ -29,11 +29,6 @@ SENTENCE_END = re.compile(
     "".join(rf"(?<!\b{form})" for form in SHORT_FORMS)
     + r"(?<!^\d)(?!(?<=\b[Nn]o)\.\s+\d)[.!?…][\"'”’)\]*_]*\s+(?=[^\sa-z]|(?!e\.g|i\.e)[\w./\\-]*\w\.[a-z])"
     r"|[。！？]\s*|\s*\n\s*", re.M)
-# A whole sentence that only says that there is no next step. The prompt asks to leave it out, and small models write it.
-NO_NEXT_STEP = re.compile(
-    r"(?:[-*•]\s+|\d[.)]\s+)?(?:\*\*)?(?:there (?:is|are) no (?:next|further) steps?(?: (?:listed|given|mentioned))?"
-    r"|no (?:next|further) steps?(?: (?:is|are) (?:listed|given|mentioned))?)(?: in (?:the|your) notes)?"
-    r"(?:\*\*)?[.!]?(?:\*\*)?\s*", re.I)
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 LAST_SECOND = 253_402_300_799       # of the year 9999, where Python's dates end
 
@@ -139,9 +134,8 @@ def _fitted(texts: list[str]) -> list[str]:
     return fitted
 
 
-def recap_text(answer: str) -> str:
-    """The first two sentences of what came back, or one when the second only says that there is no next step."""
+def recap_text(answer: str, sentences: int) -> str:
+    """The first sentences of what came back."""
     answer = answer.strip()
-    ends = [*(end.end() for end in SENTENCE_END.finditer(answer)), len(answer), len(answer)]
-    first, second = ends[:2]
-    return shortened(answer[:first if NO_NEXT_STEP.fullmatch(answer, first, second) else second], MAX_RECAP)
+    ends = [end.end() for end in SENTENCE_END.finditer(answer)]
+    return shortened(answer[:ends[sentences - 1]] if len(ends) >= sentences else answer, MAX_RECAP)

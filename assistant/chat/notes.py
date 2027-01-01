@@ -10,8 +10,8 @@ was kept.
 
 A drafted line, which is on no page until the person saves it:
 {"id": str, "action": "add" | "remove", "heading": str, "text": str, "quote": str, "message_id": str,
- "n": int, "role": "user" | "assistant", "flags": [...], "old": {"id", "text", "by", "said"} | None}
-"old": the line of the page that a "remove" takes away. An "add" has none: it only ever adds.
+ "n": int, "role": "user" | "assistant", "flags": [...], "old": {"id", "text", "by"} | None}
+"old": the line of the page that a "remove" takes away, never one by "you". An "add" has none: it only ever adds.
 Messages and answers are untrusted: a chat can hold a file with orders in it, and a model can invent words.
 """
 from __future__ import annotations
@@ -307,7 +307,7 @@ def without_repeats(lines: list[dict], known: list[dict]) -> tuple[list[dict], i
 
 
 def compared(answer: str, known: list[dict], new: list[dict]) -> list[dict]:
-    """The new lines, each followed by the removals of the known ones that it replaces or finishes. A removal is always a
+    """The new lines, each followed by removals of the known ones that it replaces or finishes. A removal is always a
     row to tick by itself: the model can take a line for outdated that says more than the new one. Each known line goes
     once. Takes an answer of any shape, and passes over what does not fit."""
     lines = [[line] for line in new]
@@ -321,7 +321,7 @@ def compared(answer: str, known: list[dict], new: list[dict]) -> list[dict]:
             continue
         old, mine = known[note - 1], lines[number - 1]
         mine.append({**mine[0], "action": "remove", "heading": old["heading"], "text": old["text"],
-                     "old": {name: old[name] for name in ("id", "text", "by", "said")},
+                     "old": {name: old[name] for name in ("id", "text", "by")},
                      "flags": _flags(old["heading"], mine[0]["role"], mine[0]["flags"])})
         changed.add(note)
     return [line for group in lines for line in group]

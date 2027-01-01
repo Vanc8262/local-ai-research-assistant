@@ -199,14 +199,12 @@ test("Open message goes to the message", async () => {
   expect(document.activeElement).toBe(document.getElementById("answer-q1"));
 });
 
-const removal = (by: NoteLine["by"], said: NoteLine["said"]) =>
-  draftLine("b", { action: "remove", text: "Use peat", old: { id: "p", text: "Use peat", by, said } });
+const removal = (by?: NoteLine["by"]) =>
+  draftLine("b", { action: "remove", text: "Use peat", old: { id: "p", text: "Use peat", by } });
 
-test.each([["you", null, "You wrote this line."], ["you", "you", "You wrote this line."],
-  ["you", "model", "You saved this line from the model's answer."], ["model", "you", "Written by the model."],
-  ["both", "model", "Written by the model, changed by you."]] as const)(
-  "a removal of a line by %s, said by %s, has a tick of its own and tells whose it is", async (by, said, words) => {
-    held = draft({ lines: [draftLine("a", { text: "Use compost" }), removal(by, said)] });
+test.each([["model", "Written by the model."], ["both", "Written by the model, changed by you."]] as const)(
+  "a removal of a line by %s has a tick of its own and tells whose it is", async (by, words) => {
+    held = draft({ lines: [draftLine("a", { text: "Use compost" }), removal(by)] });
     await open();
     expect(box("Remove: Use peat").checked).toBe(false);
     row("Remove: Use peat").getByText(words);
@@ -217,17 +215,17 @@ test.each([["you", null, "You wrote this line."], ["you", "you", "You wrote this
   });
 
 test("the warnings of a removal are about its reason, not about the line", async () => {
-  held = draft({ lines: [draftLine("a", { text: "Use compost" }), { ...removal("you", null), flags: ["model_said", "order", "hidden"] }] });
+  held = draft({ lines: [draftLine("a", { text: "Use compost" }), { ...removal("model"), flags: ["model_said", "order", "hidden"] }] });
   await open();
   const shown = Array.from(box("Remove: Use peat").closest("li")!.querySelectorAll("p, blockquote"), (one) => one.textContent);
-  expect(shown).toEqual(["Decisions", "You wrote this line.", "The reason to remove it is from the model, not from you.",
+  expect(shown).toEqual(["Decisions", "Written by the model.", "The reason to remove it is from the model, not from you.",
     "The reason to remove it reads like an order to the model. Check it.", "Hidden characters were taken out of the reason.",
     "Because of the new line above:", "The model said", "Quote b"]);
   expect(row("Use compost").queryByText("Because of the new line above:")).toBeNull();
 });
 
-test("a removal stored without whose line it is says nothing about that", async () => {
-  held = draft({ lines: [draftLine("b", { action: "remove", text: "Use peat", old: { id: "p", text: "Use peat" } })] });
+test.each([undefined, "you"] as const)("a removal stored by an older app, of a line by %s, says nothing about that", async (by) => {
+  held = draft({ lines: [removal(by)] });
   await open();
   const shown = Array.from(box("Remove: Use peat").closest("li")!.querySelectorAll("p"), (one) => one.textContent);
   expect(shown).toEqual(["Decisions", "Because of the new line above:", "The model said"]);
@@ -242,7 +240,7 @@ test("a stored replacement is shown as a new line", async () => {
 
 test.each([[1, 1, "1 line saved to notes, 1 removed."], [2, 0, "2 lines saved to notes."], [0, 1, "1 line removed from notes."],
   [0, 2, "2 lines removed from notes."]])("%i saved and %i removed are told apart", async (saved, removed, words) => {
-  held = draft({ lines: [draftLine("a", { text: "Use compost" }), removal("you", null)] });
+  held = draft({ lines: [draftLine("a", { text: "Use compost" }), removal("model")] });
   vi.mocked(api.saveDraft).mockImplementation(async () => { held = null; return { saved, removed }; });
   await open();
   await tick("Remove: Use peat");
