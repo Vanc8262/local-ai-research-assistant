@@ -1,5 +1,6 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ApiError, getProject, pickFolder, type ProjectBody } from "./api";
+import { PublicMark } from "./GoPublic";
 import type { OpenProject, ProjectPlace } from "./types";
 
 const MAX_INSTRUCTIONS = 4_000; // characters, and the others as in api.py too
@@ -39,6 +40,7 @@ function sent({ kind, path, data_files, was }: DraftPlace): ProjectBody["places"
 export function ProjectDialog({ id, onSave, onClosed }: Props) {
   const [draft, setDraft] = useState<Draft | null>(() => (id === null ? NEW() : null)); // null until it has arrived
   const [heading, setHeading] = useState(id === null ? "New project" : "Edit project");
+  const [isPublic, setIsPublic] = useState(false);
   const [trouble, setTrouble] = useState<Trouble | null>(null); // of the last save or load
   const [pickTrouble, setPickTrouble] = useState<Trouble | null>(null); // of the folder window
   const [changed, setChanged] = useState<{ text: string } | null>(null); // meanwhile, until it is loaded again
@@ -77,6 +79,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
       const found = await getProject(project);
       setDraft(draftOf(found));
       setHeading(`Edit ${found.name}`);
+      setIsPublic(found.privacy === "public");
       setPickTrouble(null);
       setChanged(null);
       toFocus.current = () => name.current;
@@ -187,6 +190,10 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
     const tooLong = count > MAX_INSTRUCTIONS;
     return (
       <form className="dialog-step" ref={form} onSubmit={(event) => event.preventDefault()}>
+        {isPublic && (
+          <p className="problem">This project is public. What you save here may leave this PC with the next question: the name, topic and
+            instructions, and the files of its repos that are on GitHub.</p>
+        )}
         <div className="dialog-step" inert={saving || loading}>
           <label className="details-field">
             <span>Name</span>
@@ -242,7 +249,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
     <dialog className="dialog" ref={dialog} aria-labelledby={headingId} onClose={onClosed}>
       <div className="dialog-inside">
         <div className="dialog-head">
-          <h2 className="dialog-heading" id={headingId}>{heading}</h2>
+          <h2 className="dialog-heading" id={headingId}>{heading}<PublicMark privacy={isPublic ? "public" : "private"} /></h2>
           <button type="button" className="button" onClick={() => dialog.current?.close()}>Close</button>
         </div>
         <div className="dialog-body">

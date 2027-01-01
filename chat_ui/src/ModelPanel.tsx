@@ -1,10 +1,11 @@
 import { count, gigabytes } from "./format";
+import { type Answerer, isGoogle } from "./google";
 import { ROLE_ID } from "./ModelState";
 import { isIdle } from "./states";
 import type { Model, Status } from "./types";
 
 type Props = {
-  model: Model | undefined; // the chosen one
+  model: Answerer | undefined; // the chosen one
   status: Status | null; // null while the app cannot be reached: an old number would be wrong
   onFree: () => void;
 };
@@ -17,11 +18,11 @@ export function ModelPanel({ model, status, onFree }: Props) {
         <section className="model-about" aria-labelledby="model-about">
           <h2 id="model-about" className="app-side-heading">Model</h2>
           <p><strong>{model.label}</strong></p>
-          <p id={ROLE_ID}>{role(model)}</p>
+          <p id={ROLE_ID}>{isGoogle(model) ? "Runs on Google's servers" : role(model)}</p>
           {model.note && <p className="muted">{model.note}</p>}
         </section>
       )}
-      {status && <Memory status={status} onFree={onFree} />}
+      {status && !(model && isGoogle(model)) && <Memory status={status} onFree={onFree} />}
     </>
   );
 }

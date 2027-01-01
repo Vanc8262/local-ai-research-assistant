@@ -1,8 +1,8 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { readSoFar } from "./format";
 import { Markdown } from "./Markdown";
-import { originOf, SearchedFiles, Sources, WithSources } from "./Sources";
-import { endNote, isRunning, stateText } from "./states";
+import { HeldBack, originOf, SearchedFiles, Sources, WithSources } from "./Sources";
+import { AT_GOOGLE, endNote, isRunning, stateText } from "./states";
 import type { Message, Scope } from "./types";
 import type { Read } from "./useReply";
 
@@ -12,12 +12,13 @@ type Props = {
   estimate: number | null;
   read?: Read | null; // of the project's files, for the running answer
   busy?: boolean;
+  byGoogle?: boolean; // one of Google's models writes it
   onWithoutFiles?: () => void;
   children?: ReactNode;
 };
 
 /** One answer: what the model said, how far it is or why it ended early, and what it is based on. */
-export function Reply({ message, label, estimate, read, busy, onWithoutFiles, children }: Props) {
+export function Reply({ message, label, estimate, read, busy, byGoogle = false, onWithoutFiles, children }: Props) {
   const running = isRunning(message);
   const note = running ? null : endNote(message);
   const text = usePaced(message.content, running);
@@ -39,21 +40,28 @@ export function Reply({ message, label, estimate, read, busy, onWithoutFiles, ch
       {/* The status line at the end of the conversation says this to a screen reader. */}
       {running && !text && (
         <p className="reply-state" aria-hidden="true">
-          {stateText(message, label, estimate)}
+          {stateText(message, label, estimate, byGoogle)}
           {read && <>{" "}<span className="project-count muted">{readSoFar(read.done, read.of)}</span></>}
         </p>
       )}
       <WithSources key={message.id} message={message}>
         {text && <div className="answer"><Markdown text={text} sent={sent} onCited={setCited} /></div>}
+        {running && text && byGoogle && <p className="reply-state" aria-hidden="true">{AT_GOOGLE}</p>}
         {note && <p className="reply-note">{note}</p>}
+        {!running && message.sent_out > 0 && (
+          <p className="muted">{text ? `Answered by ${label} on Google's servers` : "Sent to Google's servers"}</p>
+        )}
         {named.length > 0 ? <p className="muted">{originOf(named)}</p>
           : text && !notFound && !notKnownYet && <p className="muted">From the model's memory, unchecked</p>}
         {(fromFiles || notFound) && <Sources message={message} cited={cited} />}
       </WithSources>
       <SearchedFiles searched={message.searched} notFound={notFound} />
+      {notFound && message.searched.held_back !== undefined && <HeldBack message={message} />}
       {notFound && !running && onWithoutFiles && (
         <div className="actions">
-          <button type="button" className="button" disabled={busy} onClick={onWithoutFiles}>Answer without the files</button>
+          <button type="button" className="button" disabled={busy} onClick={onWithoutFiles}>
+            {byGoogle ? "Ask Google without the files" : "Answer without the files"}
+          </button>
         </div>
       )}
       {children}

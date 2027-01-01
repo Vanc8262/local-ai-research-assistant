@@ -1,27 +1,29 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CompareConfirm } from "./Compare";
+import { type Answerer, nameOf } from "./google";
 import { Steps } from "./Steps";
-import type { Message, Model } from "./types";
+import type { Message } from "./types";
 
 const COPIED_MS = 2_000;
 
 type Props = {
   message: Message;
-  others: Model[]; // the installed models that did not write this answer
+  others: Answerer[]; // the models that did not write this answer and can be asked here
+  retryLabel: string | null; // null when its own model cannot be asked here
   at: number;
   of: number;
   busy: boolean;
   save?: ReactNode; // to the project's notes
-  hasAnswerFrom: (model: Model) => boolean;
+  hasAnswerFrom: (model: Answerer) => boolean;
   onStep: (to: number) => void;
-  onRetry: (model?: Model) => void; // on its own model when none is given
-  onCompare: (model: Model) => void;
+  onRetry: (model?: Answerer) => void; // on its own model when none is given
+  onCompare: (model: Answerer) => void;
 };
 
 /** What can be done with an answer that has ended. */
-export function AnswerActions({ message, others, at, of, busy, save, hasAnswerFrom, onStep, onRetry, onCompare }: Props) {
+export function AnswerActions({ message, others, retryLabel, at, of, busy, save, hasAnswerFrom, onStep, onRetry, onCompare }: Props) {
   const [picking, setPicking] = useState<"retry" | "compare" | null>(null);
-  const [asking, setAsking] = useState<Model | null>(null);
+  const [asking, setAsking] = useState<Answerer | null>(null);
   const [about, setAbout] = useState(message.id);
   if (about !== message.id) { // another answer took this place
     setAbout(message.id);
@@ -39,7 +41,7 @@ export function AnswerActions({ message, others, at, of, busy, save, hasAnswerFr
     setPicking(picking === list ? null : list);
   }
 
-  function choose(what: "retry" | "compare", model: Model) {
+  function choose(what: "retry" | "compare", model: Answerer) {
     setPicking(null);
     (what === "retry" ? retryButton : compareButton).current?.focus(); // the pressed one goes away, and it can be refused
     if (what === "retry") onRetry(model);
@@ -60,11 +62,11 @@ export function AnswerActions({ message, others, at, of, busy, save, hasAnswerFr
       <div className="actions">
         {message.content && <CopyButton key={message.id} text={message.content} />}
         {save}
-        <button type="button" className="button" disabled={busy} onClick={() => onRetry()}>Retry</button>
+        {retryLabel && <button type="button" className="button" disabled={busy} onClick={() => onRetry()}>{retryLabel}</button>}
         {only && (
           <button type="button" className="button" ref={retryButton} disabled={busy} {...listProps("retry")}
             onClick={() => onOther("retry")}>
-            Retry on {several ? "another model" : only.label}
+            Retry on {several ? "another model" : nameOf(only)}
           </button>
         )}
         {only && whole && (
@@ -77,7 +79,7 @@ export function AnswerActions({ message, others, at, of, busy, save, hasAnswerFr
         <div className="actions" role="group" aria-label={picking === "retry" ? "Retry on" : "Compare with"}>
           <span className="muted">{picking === "retry" ? "Retry on" : "Compare with"}</span>
           {others.map((model) => (
-            <button type="button" className="button" key={model.id} onClick={() => choose(picking, model)}>{model.label}</button>
+            <button type="button" className="button" key={model.id} onClick={() => choose(picking, model)}>{nameOf(model)}</button>
           ))}
         </div>
       )}

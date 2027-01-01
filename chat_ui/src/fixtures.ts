@@ -1,6 +1,6 @@
 /* Example data and small helpers for the tests. */
 import { fireEvent, screen } from "@testing-library/react";
-import type { Adding, CatchUp, Chat, Device, Draft, DraftLine, Message, Model, NoteLine, NotePage, OpenChat, OpenProject, PlaceChanges, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
+import type { Adding, CatchUp, Chat, CloudModel, Device, Draft, DraftLine, Message, Model, NoteLine, NotePage, OpenChat, OpenProject, PlaceChanges, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
   Status } from "./types";
 
 export function model(id: string, label: string, changes: Partial<Model> = {}): Model {
@@ -13,9 +13,13 @@ export function model(id: string, label: string, changes: Partial<Model> = {}): 
 export const qwen = model("qwen", "Qwen3.5 9B", { state: "ready" });
 export const gemma = model("gemma", "Gemma 4 E4B", { leans: ["Quick chat", "Coordinator"], estimate_s: 13.6 });
 
+export const lite: CloudModel = { id: "gemini-3.5-flash-lite", label: "Gemini 3.5 Flash-Lite",
+  note: "Quick. Free from Google, up to a limit.", can_think: true, ready: true };
+export const helium: CloudModel = { ...lite, id: "gemini-helium", label: "Gemini Helium", note: "Free from Google, up to a limit." };
+
 export function status(changes: Partial<Status> = {}): Status {
   return {
-    models: [gemma, qwen], missing: [], default_model: "gemma", running: null, loading: null,
+    models: [gemma, qwen], cloud: [], missing: [], default_model: "gemma", running: null, loading: null,
     loading_for_s: null, last_error: null, gpu: { used_mb: 7987, total_mb: 12288 }, idle_s: 900, revision: 1,
     adding: null, working: null, ...changes,
   };
@@ -59,14 +63,14 @@ export function fakeDialogs() {
 }
 
 export function chat(id: string, title: string, changes: Partial<Chat> = {}): Chat {
-  return { id, title, project_id: null, created_at: "2026-12-30T10:00:00+00:00", updated_at: "2026-12-30T10:00:00+00:00",
+  return { id, title, project_id: null, privacy: "private", created_at: "2026-12-30T10:00:00+00:00", updated_at: "2026-12-30T10:00:00+00:00",
     running: false, ...changes };
 }
 
 export function message(id: string, parent_id: string | null, changes: Partial<Message> = {}): Message {
   return {
     id, parent_id, chat_id: "1", role: "assistant", preset: null, content: `Text of ${id}`, reasoning: "", state: "done",
-    source_label: "memory", mark: "local", model: "qwen", thinking: false, settings: {}, prompt_tokens: 1204,
+    source_label: "memory", mark: "local", sent_out: 0, model: "qwen", thinking: false, settings: {}, prompt_tokens: 1204,
     completion_tokens: 356, load_s: 16.6, read_s: 0.31, total_s: 24.25, finish_reason: "stop", error: null,
     request_id: null, created_at: "2026-12-30T10:00:00+00:00", sources: [], searched: {}, ...changes,
   };
@@ -76,12 +80,12 @@ export const question = (id: string, parent_id: string | null, content = `Text o
   message(id, parent_id, { role: "user", content, model: null });
 
 export function openChat(messages: Message[], active_leaf = messages.at(-1)?.id ?? null): OpenChat {
-  return { ...chat("1", "First"), privacy: "private", role: null, active_leaf, messages };
+  return { ...chat("1", "First"), role: null, active_leaf, messages };
 }
 
 export function project(id: string, name: string, changes: Partial<Project> = {}): Project {
-  return { id, name, topic: "", created_at: "2026-12-30T10:00:00+00:00", updated_at: "2026-12-30T10:00:00+00:00", chats: 0,
-    ...changes };
+  return { id, name, topic: "", created_at: "2026-12-30T10:00:00+00:00", updated_at: "2026-12-30T10:00:00+00:00",
+    privacy: "private", chats: 0, ...changes };
 }
 
 export const index = (changes: Partial<ProjectIndex> = {}): ProjectIndex =>
@@ -91,7 +95,7 @@ export const index = (changes: Partial<ProjectIndex> = {}): ProjectIndex =>
 export function openProject(id: string, name: string, changes: Partial<OpenProject> = {}): OpenProject {
   return {
     id, name, topic: "What grows where", created_at: "2026-12-30T10:00:00+00:00", updated_at: "2026-12-30T10:00:00+00:00",
-    instructions: "Answer in English.", index: index(),
+    privacy: "private", shown: "hash 1", instructions: "Answer in English.", index: index(),
     places: [{ id: "f", kind: "folder", name: "notes", data_files: false, path: "C:\\Users\\van\\notes" },
       { id: "r", kind: "repo", name: "app 2", data_files: true, path: "D:\\code\\app" }],
     ...changes,

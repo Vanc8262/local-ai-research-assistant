@@ -1,13 +1,15 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ApiError, deleteEmptyChat, getChat, isConnection, retryMessage, sendMessage, stopMessage, updateChat } from "./api";
+import { ApiError, deleteEmptyChat, getChat, isConnection, makeChatPrivate, makeChatPublic, retryMessage, sendMessage, stopMessage, updateChat } from "./api";
 import { isAdding, isIdle, isRunning, type Passing, passing } from "./states";
 import { newestLeaf } from "./tree";
-import type { Message, OpenChat, Scope, Status } from "./types";
+import type { Message, OpenChat, Privacy, Scope, Status } from "./types";
 import { useOldEnds, useReply } from "./useReply";
 import { placeOf, type Tried } from "./useUnsent";
 
 const MAX_TEXT = 400_000; // characters in one message, as in api.py
 const DELETED = "This chat was deleted in another window.";
+/** Something became private since this page heard of it. */
+const PRIVATE_NOW = ["cloud_private", "private_project"];
 const TOO_LONG = "This message is too long. Shorten it, or split it into parts.";
 
 export type Question = { text: string; parentId: string | null; model: string; think: boolean; scope?: Scope };
@@ -148,7 +150,7 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
         say(error.message);
         if (why) passes.current.set(say, why);
       }
-      if (why) calls.onChanged();
+      if (why || PRIVATE_NOW.includes(error.code)) calls.onChanged();
       return null;
     }
   }
@@ -222,6 +224,13 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
 
   const stop = () => attempt(async () => { if (answering) finish(await stopMessage(answering.id)); });
 
+  /** Makes a chat without a question public or private. */
+  const setPrivacy = (privacy: Privacy) => attempt(async () => {
+    const { id, messages } = newest.current!;
+    take(await (privacy === "public" ? makeChatPublic(id, messages.length) : makeChatPrivate(id)));
+    calls.onChanged();
+  });
+
   /** Shows the branch this message is on, at the point where it was last continued. True if that worked. */
   const show = (messageId: string) => attempt(async () => {
     if (!newest.current) return false;
@@ -243,6 +252,6 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
   return {
     chat, messages, answering: messages.find(({ id }) => id === answering?.id) ?? null, estimate: live?.estimate ?? null,
     read: live?.read ?? null, ended,
-    problem, loadProblem, forgetProblem: () => setProblem(null), reload, send, retry, stop, show,
+    problem, loadProblem, forgetProblem: () => setProblem(null), reload, send, retry, stop, show, setPrivacy,
   };
 }

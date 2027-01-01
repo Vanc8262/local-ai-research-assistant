@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import { ChatRow, type ChatCalls, ListHead, OptionsButton } from "./ChatList";
+import { PublicMark } from "./GoPublic";
 import type { Chat, Project } from "./types";
 
 type Props = ChatCalls & {
@@ -64,7 +65,7 @@ type RowProps = {
   onDelete: () => void;
 };
 
-function ProjectRow({ project: { id, name }, isCurrent, canChange, onOpen, onEdit, onDelete }: RowProps) {
+function ProjectRow({ project: { id, name, privacy }, isCurrent, canChange, onOpen, onEdit, onDelete }: RowProps) {
   const [panel, setPanel] = useState<"options" | "delete" | null>(null);
   const optionsButton = useRef<HTMLButtonElement>(null);
 
@@ -79,7 +80,7 @@ function ProjectRow({ project: { id, name }, isCurrent, canChange, onOpen, onEdi
       <div className="chat-row-line">
         <button type="button" id={`project-${id}`} className="chat-row-open project-open" aria-current={isCurrent ? "page" : undefined}
           title={name} onClick={onOpen}>
-          <Folder /><span className="chat-row-title">{name}</span>
+          <Folder /><span className="chat-row-title">{name}</span><PublicMark privacy={privacy} />
         </button>
         {canChange && (
           <OptionsButton label={`Options for project ${name}`} button={optionsButton} isOpen={panel !== null}

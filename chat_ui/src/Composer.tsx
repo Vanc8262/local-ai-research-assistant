@@ -11,6 +11,8 @@ export type Places = { words: HTMLElement | null; actions: HTMLElement | null };
 type Props = Places & {
   draft: string;
   label: string | null; // the model that will answer, or null when there is none
+  where?: string | null; // where the question goes, in a public project
+  toGoogle?: boolean;
   blocked: string | null; // why nothing can be asked, such as no model
   files?: ReactNode; // the button that says which files are used, in a project
   think: boolean | null; // null for a model that cannot
@@ -26,7 +28,7 @@ type Props = Places & {
 };
 
 /** What a chat puts in the message box. While an answer is under way, Stop takes the place of Send. */
-export function Composer({ words, actions, draft, label, blocked, files, think, answering, waitingFor = null, problem, focusFirst, box,
+export function Composer({ words, actions, draft, label, where, toGoogle = false, blocked, files, think, answering, waitingFor = null, problem, focusFirst, box,
   onDraft, onThink, onSend, onStop }: Props) {
   const clickedAt = useRef(-Infinity); // on Send
   const canSend = blocked === null && !answering && waitingFor === null;
@@ -54,7 +56,7 @@ export function Composer({ words, actions, draft, label, blocked, files, think, 
         <>
           {problem && <p className="problem" role="alert">{problem}</p>}
           {waitingFor && <p className="next">{waitingFor}</p>}
-          <label className={blocked ? "next" : "muted"} htmlFor="question-box">{blocked ?? `Ask ${label}`}</label>
+          <label className={blocked || toGoogle ? "next" : "muted"} htmlFor="question-box">{blocked ?? (where ? `Ask ${label}. ${where}` : `Ask ${label}`)}</label>
           <textarea id="question-box" className="writing" ref={box} value={draft} readOnly={sending} autoFocus={focusFirst}
             onChange={(event) => onDraft(event.target.value)} onKeyDown={onKeyDown} />
         </>, words)}

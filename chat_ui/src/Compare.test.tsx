@@ -11,7 +11,7 @@ const press = (name: string) => fireEvent.click(screen.getByRole("button", { nam
 
 function actions(others: Model[], hasAnswer = false, changes: Partial<Message> = {}) {
   const calls = { onStep: vi.fn(), onRetry: vi.fn(), onCompare: vi.fn() };
-  render(<AnswerActions message={message("a", "q", changes)} others={others} at={0} of={1} busy={false}
+  render(<AnswerActions message={message("a", "q", changes)} others={others} retryLabel="Retry" at={0} of={1} busy={false}
     hasAnswerFrom={() => hasAnswer} {...calls} />);
   return calls;
 }
@@ -71,7 +71,8 @@ test("an answer that ended early offers Retry, but no comparison", () => {
 });
 
 test("a side that is tried again takes the keyboard, also the first one", () => {
-  const props = { labelOf: (id: string | null) => `Model ${id}`, estimate: null, busy: false, onContinue: vi.fn(), onRetry: vi.fn(),
+  const props = { labelOf: (id: string | null) => `Model ${id}`, byGoogle: () => false, retryLabel: () => "Retry", estimate: null, busy: false,
+    onContinue: vi.fn(), onRetry: vi.fn(),
     onWithoutFiles: vi.fn(), read: null, below: { current: null } };
   const b = message("b", "q", { model: "gemma" });
   const { rerender } = render(<SideBySide answers={[message("a", "q"), b]} {...props} />);
@@ -94,7 +95,7 @@ test.each([
   const box = document.createElement("div");
   box.id = "box";
   render(<><p className="question" /><SideBySide answers={[message("a", "q"), message("b", "q", { model: "gemma" })]}
-    labelOf={(id) => `Model ${id}`} estimate={null} busy={false} onContinue={vi.fn()} onRetry={vi.fn()}
+    labelOf={(id) => `Model ${id}`} byGoogle={() => false} retryLabel={() => "Retry"} estimate={null} busy={false} onContinue={vi.fn()} onRetry={vi.fn()}
     onWithoutFiles={vi.fn()} read={null} below={{ current: box }} /></>);
   expect(scrolled.at(-1)).toBe(shown);
   vi.restoreAllMocks();
@@ -105,7 +106,7 @@ test("each side can be continued, and one that failed can be tried again", () =>
   const answers = [message("a", "q"), message("b", "q", { model: "gemma", state: "error", error: "It broke.", content: "" })];
   const onContinue = vi.fn();
   const onRetry = vi.fn();
-  render(<SideBySide answers={answers} labelOf={(id) => `Model ${id}`} estimate={null} busy={false} onContinue={onContinue}
+  render(<SideBySide answers={answers} labelOf={(id) => `Model ${id}`} byGoogle={() => false} retryLabel={() => "Retry"} estimate={null} busy={false} onContinue={onContinue}
     onRetry={onRetry} onWithoutFiles={vi.fn()} read={null} below={{ current: null }} />);
   const side = (name: string) => within(screen.getByRole("region", { name }));
   fireEvent.click(side("Model gemma").getByRole("button", { name: "Continue from this one" }));

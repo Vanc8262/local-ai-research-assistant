@@ -10,13 +10,14 @@ import { LookSetting } from "./LookSetting";
 import { ModelPanel } from "./ModelPanel";
 import { ModelPicker } from "./ModelPicker";
 import { ModelState } from "./ModelState";
+import { findModel, isGoogle, usable } from "./google";
 import { isOutside } from "./outside";
 import { PairGate } from "./PairGate";
 import { ProjectDialog } from "./ProjectDialog";
 import { Projects } from "./Projects";
 import { RemoteDialog } from "./Remote";
 import { atWork, isAdding, isIdle, type Passing, passing } from "./states";
-import type { OpenChat, Status } from "./types";
+import type { OpenChat, Privacy, Status } from "./types";
 import { useChatList } from "./useChatList";
 import { useNarrow } from "./useNarrow";
 import { useOpenChat } from "./useOpenChat";
@@ -43,6 +44,8 @@ function ChatPage() {
   const [note, setNote] = useState<Note | null>(null); // about the last thing done here
   const [selected, setSelected] = useState<string | null>(null); // the model for the next question
   const [think, setThink] = useState(false);
+  const [answering, setAnswering] = useState<string | null>(null); // the model that writes in the open chat
+  const [privateNext, setPrivateNext] = useState<string[]>([]); // public projects whose next chat was chosen to be private
   const { id: openId, view, made, ...place } = useOpenChat();
   const unsent = useUnsent();
   const [dialog, setDialog] = useState(false);
@@ -55,11 +58,12 @@ function ChatPage() {
   const newProject = useRef<string | null>(null); // its start screen comes once the dialog is closed
   const removing = useRef<string | null>(null); // the chat or project that is being deleted here
   const moved = useRef<string | null>(null); // the chat whose row comes back in another list
-  const making = useRef<{ project: string | null; chat: Promise<OpenChat> } | null>(null);
+  const making = useRef<{ project: string | null; isPublic: boolean; chat: Promise<OpenChat> } | null>(null);
   const main = useRef<HTMLElement>(null);
   const frame = useRef<HTMLDivElement>(null);
   const box = useRef<HTMLTextAreaElement>(null);
   const [words, setWords] = useState<HTMLElement | null>(null); // where the open chat puts its parts, see Composer
+  const [above, setAbove] = useState<HTMLElement | null>(null);
   const [actions, setActions] = useState<HTMLElement | null>(null);
   const [howMade, setHowMade] = useState<HTMLElement | null>(null);
   const toFocus = useRef<typeof main | typeof box | null>(null);
@@ -71,8 +75,21 @@ function ChatPage() {
     // before must not undo a pick. Never the default: Van chooses.
     const before = known?.models.filter(({ state }) => state !== "off").map(({ id }) => id) ?? [];
     const started = atWork(status.models.filter(({ id }) => !before.includes(id)));
-    if (started) setSelected(started.id);
-    else if (!status.models.some(({ id }) => id === selected)) setSelected(atWork(status.models)?.id ?? null);
+    const wanted = findModel(status, selected); // one of Google's needs no graphics card, so it stays
+    if (started && !(wanted && isGoogle(wanted))) setSelected(started.id);
+    else if (!wanted) setSelected(atWork(status.models)?.id ?? null);
+  }
+
+  // A chat is public only when the app said so, and its project too.
+  const openRow = openId === null ? null : chats?.find(({ id }) => id === openId) ?? (made?.id === openId ? made : undefined);
+  const projectId = openId === null ? place.project : openRow?.project_id ?? null;
+  const inPublicProject = projects?.find(({ id }) => id === projectId)?.privacy === "public";
+  const privacy: Privacy | null = openRow === undefined || (projectId !== null && projects === null) ? null
+    : inPublicProject && (openRow ? openRow.privacy === "public" : !privateNext.includes(projectId!)) ? "public" : "private";
+  const isPublic = privacy === "public";
+
+  function chooseKind(kind: Privacy) {
+    setPrivateNext((old) => [...old.filter((id) => id !== projectId), ...(kind === "private" ? [projectId!] : [])]);
   }
 
   /** Run one request and show what went wrong, if anything did. */
@@ -161,8 +178,8 @@ function ChatPage() {
   /** In the project whose start screen is open. While one is being made there, whoever asks gets that same one. */
   function makeChat(): Promise<OpenChat> {
     const { project } = place;
-    if (making.current?.project !== project) {
-      const mine = { project, chat: createChat(project).finally(() => { if (making.current === mine) making.current = null; }) };
+    if (making.current?.project !== project || making.current.isPublic !== isPublic) {
+      const mine = { project, isPublic, chat: (isPublic ? createChat(project, true) : createChat(project)).finally(() => { if (making.current === mine) making.current = null; }) };
       making.current = mine;
     }
     return making.current!.chat;
@@ -171,6 +188,7 @@ function ChatPage() {
   /** The start screen becomes the new chat. */
   function openMade(chat: OpenChat) {
     unsent.move(startOf(chat.project_id), chat.id);
+    setPrivateNext((old) => old.filter((id) => id !== chat.project_id));
     place.adopt(chat);
     reloadChats();
   }
@@ -332,9 +350,9 @@ function ChatPage() {
         </header>
         <main className="app-main" ref={main} tabIndex={-1}>
           <Conversation key={view} chatId={openId} made={made} title={chats?.find((chat) => chat.id === openId)?.title}
-            startIn={place.project} projects={projects} status={known} offline={offline} model={selected} think={think}
-            places={{ words, actions, howMade }} main={main} frame={frame} box={box} unsent={unsent}
-            onThink={setThink} onModel={setSelected} onMake={makeChat} onMade={openMade} onChanged={changed} onGone={gone}
+            startIn={place.project} projects={projects} status={known} offline={offline} privacy={privacy} model={selected} think={think}
+            places={{ above, words, actions, howMade }} main={main} frame={frame} box={box} unsent={unsent}
+            onThink={setThink} onKind={chooseKind} onAnswering={setAnswering} onModel={setSelected} onMake={makeChat} onMade={openMade} onChanged={changed} onGone={gone}
             onProjectGone={projectGone} onOpenMessage={openMessage} onOpenChat={show}
             wanted={wanted?.chatId === openId ? wanted.messageId : null}
             onWanted={(found) => { setWanted(null); if (!found) noMessage(); }} />
@@ -343,20 +361,22 @@ function ChatPage() {
               <AddingNotice adding={status.adding} onDismiss={dismissAdded}
                 onCancel={() => attempt(async () => { await cancelAdding(); refresh(); })} />
             )}
+            <div className="ask-above" ref={setAbove} />
             <div className="ask-box" onClick={clickBox}>
               <div className="ask-words" ref={setWords} />
               <div className="ask-controls">
-                <ModelPicker status={known} offline={offline} selected={selected} addButton={addButton} onPick={pick}
+                <ModelPicker status={known} offline={offline} selected={selected} inPublicProject={inPublicProject} isPublic={isPublic}
+                  answering={answering} addButton={addButton} onPick={pick}
                   onAdd={outside ? null : () => showDialog(true)} />
                 <div className="ask-actions" ref={setActions} />
               </div>
             </div>
-            <ModelState status={status} offline={offline} selected={selected} />
+            <ModelState status={status} offline={offline} selected={selected} isPublic={isPublic} answering={answering} />
           </div>
         </main>
       </div>
       <div key="side" className="app-side">
-        <ModelPanel model={known?.models.find(({ id }) => id === selected)} status={status}
+        <ModelPanel model={usable(known, selected, isPublic)} status={status}
           onFree={() => attempt(async () => { await freeModel(); refresh(); })} />
         <div ref={setHowMade} />
       </div>

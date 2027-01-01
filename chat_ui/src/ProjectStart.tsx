@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ApiError, refreshProject } from "./api";
 import { CatchUp, useCatchUp } from "./CatchUp";
 import { readSoFar } from "./format";
+import { ProjectPrivacy } from "./GoPublic";
 import { Meter } from "./Meter";
 import { Notes } from "./Notes";
 import { isOutside } from "./outside";
@@ -58,6 +59,7 @@ export function ProjectStart({ id, status, offline, model, reason, asking, onCha
   return (
     <section className="project-start" aria-label="About this project">
       {topic && <p className="plain">{topic}</p>}
+      <ProjectPrivacy key={`${id} privacy`} project={project} offline={revision === undefined} onChanged={() => { reload(); onChanged(); }} />
       {catchUp.found?.chat && (
         <CatchUp key={id} projectId={id} found={{ ...catchUp.found, chat: catchUp.found.chat }} status={status} offline={offline}
           model={model} reason={reason} asking={asking} onChanged={onChanged} onOpenMessage={onOpenMessage} onOpenChat={onOpenChat} />

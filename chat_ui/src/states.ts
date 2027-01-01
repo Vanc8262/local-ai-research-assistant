@@ -7,12 +7,16 @@ const RUNNING: MessageState[] = ["waiting", "searching", "loading", "reading", "
 
 export const isRunning = (message: Message) => RUNNING.includes(message.state);
 
-export function stateText(message: Message, label: string, estimate: number | null): string {
+/** While Google's servers answer. */
+export const AT_GOOGLE = "Google's servers are answering";
+
+export function stateText(message: Message, label: string, estimate: number | null, byGoogle = false): string {
   if (message.state === "waiting") return "Getting ready";
   if (message.state === "searching") return "Searching the files";
   if (message.state === "loading") {
     return `Loading ${label}, ${estimate === null ? "not timed yet" : `usually about ${count(estimate, "second")}`}`;
   }
+  if (byGoogle) return AT_GOOGLE;
   if (message.state === "reading") return "Reading the conversation";
   return message.content ? "Writing the answer" : "Thinking before it answers";
 }

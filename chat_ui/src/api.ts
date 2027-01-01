@@ -122,11 +122,17 @@ export const listDevices = (signal?: AbortSignal) => request<Device[]>("GET", "/
 export const removeDevice = (id: string) => request<null>("DELETE", `/api/devices/${encodeURIComponent(id)}`);
 
 export const listChats = () => request<Chat[]>("GET", "/api/chats");
-export const createChat = (projectId: string | null = null) =>
-  request<OpenChat>("POST", "/api/chats", projectId === null ? undefined : { project_id: projectId });
+/** A public one only in a public project. */
+export const createChat = (projectId: string | null = null, isPublic = false) =>
+  request<OpenChat>("POST", "/api/chats", projectId === null ? undefined : { project_id: projectId, ...(isPublic && { public: true }) });
 export const getChat = (id: string) => request<OpenChat>("GET", chatPath(id));
 export const updateChat = (id: string, changes: { title?: string; active_leaf?: string; project_id?: string | null }) =>
   request<OpenChat>("PATCH", chatPath(id), changes);
+export const makeChatPrivate = (id: string) => request<OpenChat>("PUT", `${chatPath(id)}/privacy`, { public: false });
+/** On the desktop only. `seen` is how many messages the page knows, on all branches: with another number it is refused as
+    "chat_changed". */
+export const makeChatPublic = (id: string, seen: number) =>
+  request<OpenChat>("PUT", `${chatPath(id)}/privacy`, { public: true, seen });
 /** Says something only when the deleted text is not off the disk yet. */
 export const deleteChat = (id: string) => request<{ message: string } | null>("DELETE", chatPath(id));
 
@@ -137,6 +143,11 @@ const projectPath = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
 
 export const listProjects = () => request<Project[]>("GET", "/api/projects");
 export const getProject = (id: string, signal?: AbortSignal) => request<OpenProject>("GET", projectPath(id), undefined, signal);
+export const makeProjectPrivate = (id: string) => request<OpenProject>("PUT", `${projectPath(id)}/privacy`, { public: false });
+/** On the desktop only. `shown` came with the words that were read: when they are others by now it is refused as
+    "shown_changed". */
+export const makeProjectPublic = (id: string, shown: string | undefined) =>
+  request<OpenProject>("PUT", `${projectPath(id)}/privacy`, { public: true, shown });
 /** Waits for the first reading of the files, which can take minutes. */
 export const listFiles = (id: string) => request<ProjectFile[]>("GET", `${projectPath(id)}/files`);
 

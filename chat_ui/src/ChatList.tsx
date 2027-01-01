@@ -1,5 +1,6 @@
 import { type FormEvent, type KeyboardEvent, type RefObject, useRef, useState } from "react";
-import type { Chat, Project } from "./types";
+import { PublicMark } from "./GoPublic";
+import type { Chat, Privacy, Project } from "./types";
 
 /** What can be done with a chat, in a project or not. */
 export type ChatCalls = {
@@ -81,7 +82,7 @@ type RowProps = ChatCalls & { chat: Chat; isCurrent: boolean; projects: Project[
 export function ChatRow({ chat, isCurrent, projects, onOpen, onRename, onMove, onDelete }: RowProps) {
   const [panel, setPanel] = useState<"options" | "rename" | "move" | "delete" | null>(null);
   const optionsButton = useRef<HTMLButtonElement>(null);
-  const places = [{ id: null, name: "No project" }, ...projects ?? []];
+  const places: { id: string | null; name: string; privacy?: Privacy }[] = [{ id: null, name: "No project" }, ...projects ?? []];
   const inPlace = places.find(({ id }) => id === chat.project_id);
 
   function close() {
@@ -140,7 +141,7 @@ export function ChatRow({ chat, isCurrent, projects, onOpen, onRename, onMove, o
         <div className="chat-row-panel is-column" role="group" aria-label={`Move ${chat.title} to`}>
           {places.map((place) => (
             <button key={place.id} type="button" className="button" aria-pressed={place === inPlace}
-              autoFocus={place === (inPlace ?? places[0])} onClick={() => move(place.id)}>{place.name}</button>
+              autoFocus={place === (inPlace ?? places[0])} onClick={() => move(place.id)}>{place.name}<PublicMark privacy={place.privacy} /></button>
           ))}
           <button type="button" className="button" onClick={close}>Cancel</button>
         </div>

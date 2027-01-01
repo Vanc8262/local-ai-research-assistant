@@ -372,3 +372,13 @@ test("more than 10 lines that start with a list mark get a hint", async () => {
   type("Instructions (optional)", [...marks, "-"].map((mark) => `${mark} rule`).join("\n"));
   screen.getByText(hint);
 });
+
+test("a public project says that new words and repos may leave with the next question, a private one does not", async () => {
+  await open("p");
+  expect(screen.queryByText(/^This project is public/)).toBeNull();
+  cleanup();
+  vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden", { privacy: "public" }));
+  await open("p");
+  screen.getByRole("dialog", { name: "Edit Garden Public" });
+  screen.getByText(/^This project is public\. What you save here may leave this PC with the next question/);
+});

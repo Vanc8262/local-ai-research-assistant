@@ -13,6 +13,15 @@ export type Model = {
   last_used: string | null;
 };
 
+/** One of Google's models. It can be used only in a public chat. */
+export type CloudModel = {
+  id: string;
+  label: string;
+  note: string;
+  can_think: boolean;
+  ready: boolean; // false without a key
+};
+
 export type MissingModel = { id: string; label: string; reason: string };
 
 export type Problem = { code: string; message: string };
@@ -43,6 +52,7 @@ export type Looked = { repo: string; revision: string; license: string; files: H
 
 export type Status = {
   models: Model[];
+  cloud: CloudModel[];
   missing: MissingModel[];
   default_model: string;
   running: { message_id: string; chat_id: string } | null;
@@ -79,6 +89,9 @@ export type Device = {
   this_device: boolean;
 };
 
+/** What is private never leaves the PC. A chat is public only in a public project. */
+export type Privacy = "private" | "public";
+
 /** A row of the project list. */
 export type Project = {
   id: string;
@@ -86,6 +99,7 @@ export type Project = {
   topic: string;
   created_at: string;
   updated_at: string;
+  privacy: Privacy;
   chats: number;
 };
 
@@ -111,6 +125,7 @@ export type ProjectIndex = {
 /** One project opened. */
 export type OpenProject = Omit<Project, "chats"> & {
   instructions?: string; // on the desktop only
+  shown?: string; // there too: stands for the words above, and goes back when the project is made public
   places: ProjectPlace[];
   index: ProjectIndex;
 };
@@ -226,6 +241,7 @@ export type Searched = {
   whole: boolean; // the model was given everything there is
   scope: Scope;
   missing?: number; // of the picked places and files, how many are gone
+  held_back?: number; // in a public chat: files that were not used, because they may not leave the PC
 };
 
 /** A row of the chat list. */
@@ -233,6 +249,7 @@ export type Chat = {
   id: string;
   title: string;
   project_id: string | null;
+  privacy: Privacy;
   created_at: string;
   updated_at: string;
   running: boolean;
@@ -252,7 +269,8 @@ export type Message = {
   reasoning: string;
   state: MessageState;
   source_label: string | null;
-  mark: "local" | "cloud";
+  mark: "local" | "cloud"; // where it may go. An answer that is still running has "local" until it ends
+  sent_out: number; // requests for it that left the PC; 0 while it runs
   model: string | null;
   thinking: boolean;
   settings: Record<string, unknown>;
@@ -274,7 +292,7 @@ export type OpenChat = {
   id: string;
   title: string;
   project_id: string | null;
-  privacy: "private" | "public";
+  privacy: Privacy;
   role: string | null;
   active_leaf: string | null;
   created_at: string;

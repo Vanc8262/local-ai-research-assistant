@@ -69,6 +69,21 @@ test("a chat is made in a project, or in none", async () => {
   expect(fetch.mock.calls.map(([, options]) => options?.body)).toEqual(['{"project_id":"p"}', undefined]);
 });
 
+test("what is public is only asked for when it is meant", async () => {
+  const fetch = answer(200, {});
+  await api.createChat("p", true);
+  await api.makeProjectPublic("p", "94996ac4");
+  await api.makeProjectPrivate("p");
+  await api.makeChatPublic("c", 2);
+  await api.makeChatPrivate("c");
+  expect(fetch.mock.calls.map(([path, options]) => [options!.method, path, JSON.parse(options!.body as string)])).toEqual([
+    ["POST", "/api/chats", { project_id: "p", public: true }],
+    ["PUT", "/api/projects/p/privacy", { public: true, shown: "94996ac4" }],
+    ["PUT", "/api/projects/p/privacy", { public: false }],
+    ["PUT", "/api/chats/c/privacy", { public: true, seen: 2 }],
+    ["PUT", "/api/chats/c/privacy", { public: false }]]);
+});
+
 test("the files of a project are read again on request", async () => {
   const fetch = answer(202);
   await api.refreshProject("a");

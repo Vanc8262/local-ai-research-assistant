@@ -8,8 +8,8 @@ import type { Message } from "./types";
 vi.mock("./outside", () => ({ isOutside: vi.fn(() => false) }));
 afterEach(cleanup);
 
-function rows(changes: Partial<Message> = {}) {
-  render(<HowMade message={message("a", "q", changes)} label="Qwen3.5 9B" />);
+function rows(changes: Partial<Message> = {}, byGoogle = false) {
+  render(<HowMade message={message("a", "q", changes)} label="Qwen3.5 9B" byGoogle={byGoogle} />);
   return Object.fromEntries([...document.querySelectorAll("dl > div")].map((row) =>
     [row.querySelector("dt")!.textContent, row.querySelector("dd")!.textContent]));
 }
@@ -45,4 +45,15 @@ test("on a phone or laptop it ran on the desktop", () => {
 test("in a project it says how many files were searched", () => {
   expect(rows()).not.toHaveProperty("Files searched");
   expect(rows({ searched: searched({ files: 4_120 }) })["Files searched"]).toBe("4,120");
+});
+
+test("an answer by Google says where it ran and how many requests went out, and only what is true of it", () => {
+  expect(rows({ load_s: null, sent_out: 2 }, true)).toEqual({
+    Model: "Qwen3.5 9B", "Ran on": "Google's servers", Thinking: "Off", "Reading time": "0.3 seconds",
+    "Total time": "24.3 seconds", Tokens: "1,204 read, 356 written", "Requests sent out": "2",
+  });
+  cleanup();
+  expect(rows({ state: "writing" }, true)).toMatchObject({ "Ran on": "Google's servers", "Requests sent out": "Not finished yet" });
+  cleanup();
+  expect(rows({ sent_out: 0 }, true)).toMatchObject({ "Ran on": "Nothing was sent", "Requests sent out": "0" });
 });

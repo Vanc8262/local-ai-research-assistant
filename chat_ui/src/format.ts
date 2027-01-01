@@ -58,7 +58,7 @@ export function timeLeft(ms: number): string {
 
 /** The name of a model, also of one that has been removed since. */
 export function labelOf(id: string | null, status: Status | null): string {
-  const known = [...(status?.models ?? []), ...(status?.missing ?? [])].find((model) => model.id === id);
+  const known = [...(status?.models ?? []), ...(status?.cloud ?? []), ...(status?.missing ?? [])].find((model) => model.id === id);
   return known?.label ?? id ?? "Unknown model";
 }
 
