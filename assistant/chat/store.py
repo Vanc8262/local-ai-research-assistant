@@ -1,4 +1,5 @@
-"""chat.db: the only place prompts and answers are kept, and the projects they belong to.
+"""chat.db: the only place prompts and answers are kept, and the projects they belong to
+with their notes.
 
 Messages form a tree (a retry or an edit adds a sibling), so nothing said is overwritten. While a
 reply runs, its text is in `events`; finish() joins it into the message and drops the events.
@@ -18,7 +19,9 @@ from contextlib import contextmanager, suppress
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-VERSION = 3
+from .notes import MAX_QUOTE, NoteRefused, arranged, line_text, shortened, tidy
+
+VERSION = 4
 DESKTOP, REMOTE = "desktop", "remote"       # a browser on this PC, and a phone or laptop that was paired
 NEW_TITLE = "New chat"
 TITLE_LENGTH = 60
@@ -32,6 +35,8 @@ REPLY_COLUMNS = {"model", "thinking", "settings", "preset", "source_label", "mar
 FINISH_COLUMNS = {"prompt_tokens", "completion_tokens", "load_s", "read_s", "total_s", "finish_reason",
                   "error", "source_label", "sources", "searched"}
 JSON_COLUMNS = ("sources", "searched")      # given to finish() as Python values
+DRAFT_COLUMNS = {"state", "done", "lines", "silent", "dropped", "problem"}
+DRAFT_JSON = ("lines", "silent")            # given to change_draft() as Python values
 
 # Version 1. A new file gets it too, and is then changed like an old one, so the two cannot differ.
 SCHEMA = """
@@ -77,6 +82,17 @@ TO_VERSION_3 = (
     "ALTER TABLE messages ADD COLUMN searched TEXT NOT NULL DEFAULT '{}'",
     "PRAGMA user_version = 3",
 )
+TO_VERSION_4 = (
+    "CREATE TABLE note_pages (project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
+    " number INTEGER NOT NULL, at TEXT NOT NULL, lines TEXT NOT NULL, PRIMARY KEY (project_id, number))",
+    "CREATE TABLE drafts (chat_id TEXT PRIMARY KEY REFERENCES chats(id) ON DELETE CASCADE,"
+    " project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE, leaf_id TEXT NOT NULL,"
+    " model TEXT NOT NULL, state TEXT NOT NULL CHECK (state IN ('running', 'ready', 'failed')),"
+    " done INTEGER NOT NULL DEFAULT 0, parts INTEGER NOT NULL DEFAULT 0, lines TEXT NOT NULL DEFAULT '[]',"
+    " silent TEXT NOT NULL DEFAULT '[]', dropped INTEGER NOT NULL DEFAULT 0, problem TEXT, at TEXT NOT NULL)",
+    "PRAGMA user_version = 4",
+)
+DRAFT_CUT_SHORT = "The app was closed before the draft was ready."
 
 
 class StoreError(RuntimeError):
@@ -116,8 +132,9 @@ class Store:
             self._db.executescript(SCHEMA)
         if version < VERSION:
             with self._transaction():
-                for change in (TO_VERSION_2 if version < 2 else ()) + TO_VERSION_3:
-                    self._db.execute(change)
+                for before, changes in ((2, TO_VERSION_2), (3, TO_VERSION_3), (4, TO_VERSION_4)):
+                    for change in changes if version < before else ():
+                        self._db.execute(change)
         for old, kept in copies.items():
             if old != version:              # the one just made, or used again, stays for this start
                 _delete_when_old(kept)
@@ -171,6 +188,106 @@ class Store:
         return {**dict(row), "places": [{**dict(place), "data_files": bool(place["data_files"])}
                                         for place in places]}
 
+    # A project's notes. Each change saves the whole page again under the next number, so any can be undone.
+
+    def notes(self, project_id: str) -> dict:
+        row = self._db.execute("SELECT number, at, lines FROM note_pages WHERE project_id = ?"
+                               " ORDER BY number DESC LIMIT 1", (project_id,)).fetchone()
+        return _note_page(row) if row else {"number": 0, "at": None, "lines": []}
+
+    def add_notes(self, project_id: str, lines: list[dict], remove: set[str] = frozenset()) -> dict:
+        """Adds the lines and removes those with the ids in `remove`, all in one version or not at all."""
+        self._check_project(project_id)
+        page, now = self.notes(project_id), self._now()
+        kept = [line for line in page["lines"] if line["id"] not in remove]
+        added = [{"id": uuid.uuid4().hex, "heading": line["heading"], "text": line_text(line["text"]),
+                  "by": line["by"], "said": line["said"], "at": now, "chat_id": line["chat_id"],
+                  "message_id": line["message_id"], "quote": tidy(line["quote"], MAX_QUOTE)} for line in lines]
+        return self._save_notes(project_id, page, kept + added, now)
+
+    def change_note(self, project_id: str, line_id: str, *, old_text: str, heading: str, text: str) -> dict:
+        """`old_text` is what the person saw: a line that reads differently by now is not overwritten."""
+        text = line_text(text)
+        page, now = self.notes(project_id), self._now()
+        old = next((line for line in page["lines"] if line["id"] == line_id), None)
+        if old is None or old["text"] != old_text:
+            raise NoteRefused("changed")
+        new = {**old, "heading": heading}
+        if text != old["text"]:
+            new.update(text=text, at=now, by="both" if old["by"] == "model" else old["by"])
+        if heading == old["heading"]:
+            lines = [new if line is old else line for line in page["lines"]]
+        else:                   # it is the newest under its new heading
+            lines = [line for line in page["lines"] if line is not old] + [new]
+        return self._save_notes(project_id, page, lines, now)
+
+    def remove_note(self, project_id: str, line_id: str) -> dict:
+        page = self.notes(project_id)
+        return self._save_notes(project_id, page, [line for line in page["lines"] if line["id"] != line_id],
+                                self._now())
+
+    def note_versions(self, project_id: str) -> list[dict]:
+        rows = self._db.execute("SELECT number, at, lines FROM note_pages WHERE project_id = ?"
+                                " ORDER BY number DESC", (project_id,))
+        return [{"number": row["number"], "at": row["at"], "count": len(json.loads(row["lines"]))} for row in rows]
+
+    def note_version(self, project_id: str, number: int) -> dict | None:
+        row = self._db.execute("SELECT number, at, lines FROM note_pages WHERE project_id = ? AND number = ?",
+                               (project_id, number)).fetchone()
+        return _note_page(row) if row else None
+
+    def restore_notes(self, project_id: str, number: int) -> dict:
+        """Saves that version's lines as a new version, so this can be undone too."""
+        version = self.note_version(project_id, number)
+        if version is None:
+            raise ValueError("there is no such version of the notes")
+        return self._save_notes(project_id, self.notes(project_id), version["lines"], self._now())
+
+    # Drafts of notes. A chat has one at most. `at` tells it from the one before, whose place it took.
+
+    def add_draft(self, chat_id: str, leaf_id: str, model: str, parts: int) -> dict:
+        """A draft that is being made, for the notes of the project the chat is in now."""
+        self._db.execute("INSERT OR REPLACE INTO drafts (chat_id, project_id, leaf_id, model, state, parts, at)"
+                         " SELECT id, project_id, ?, ?, 'running', ?, ? FROM chats WHERE id = ?",
+                         (leaf_id, model, parts, self._now(), chat_id))
+        self.revision += 1
+        return self.draft(chat_id)
+
+    def draft(self, chat_id: str) -> dict | None:
+        """With "behind" when the chat shows another end by now than the one that was drafted."""
+        row = self._db.execute("SELECT * FROM drafts WHERE chat_id = ?", (chat_id,)).fetchone()
+        if row is None:
+            return None
+        return {**dict(row), **{column: json.loads(row[column]) for column in DRAFT_JSON},
+                "behind": self.shown_leaf(chat_id) != row["leaf_id"]}
+
+    def waiting_drafts(self, project_id: str) -> list[dict]:
+        """The project's drafts that are ready and not yet saved or thrown away, newest first."""
+        rows = self._db.execute("SELECT d.chat_id, c.title, d.lines FROM drafts d JOIN chats c ON c.id = d.chat_id"
+                                " WHERE d.project_id = ? AND d.state = 'ready' ORDER BY d.at DESC, d.rowid", (project_id,))
+        return [{"chat_id": row["chat_id"], "title": row["title"], "lines": len(json.loads(row["lines"]))}
+                for row in rows.fetchall()]
+
+    def change_draft(self, draft: dict, **columns) -> bool:
+        """Whether that same draft was still being made. If not, nothing changes."""
+        if unknown := set(columns) - DRAFT_COLUMNS:
+            raise ValueError(f"a draft cannot set {sorted(unknown)}")
+        columns.update({column: json.dumps(columns[column]) for column in DRAFT_JSON if column in columns})
+        sets = ", ".join(f"{column} = ?" for column in columns)     # names from the checked set above
+        changed = self._db.execute(f"UPDATE drafts SET {sets} WHERE chat_id = ? AND at = ? AND state = 'running'",
+                                   (*columns.values(), draft["chat_id"], draft["at"])).rowcount > 0
+        self.revision += changed
+        return changed
+
+    def delete_draft(self, chat_id: str) -> None:
+        self.revision += self._db.execute("DELETE FROM drafts WHERE chat_id = ?", (chat_id,)).rowcount
+
+    def save_draft(self, draft: dict, lines: list[dict], remove: set[str]) -> None:
+        """add_notes() and the end of the draft, both or neither."""
+        with self._transaction():
+            self.add_notes(draft["project_id"], lines, remove)
+            self.delete_draft(draft["chat_id"])
+
     # Chats
 
     def create_chat(self, project_id: str | None = None) -> dict:
@@ -187,7 +304,10 @@ class Store:
     def move_chat(self, chat_id: str, project_id: str | None) -> None:
         if project_id is not None:
             self._check_project(project_id)
-        self._db.execute("UPDATE chats SET project_id = ? WHERE id = ?", (project_id, chat_id))
+        with self._transaction():
+            self._db.execute("UPDATE chats SET project_id = ? WHERE id = ?", (project_id, chat_id))
+            # A draft is for the notes of the project the chat was in.
+            self._db.execute("DELETE FROM drafts WHERE chat_id = ? AND project_id IS NOT ?", (chat_id, project_id))
         self.revision += 1
 
     def list_chats(self) -> list[dict]:
@@ -213,6 +333,11 @@ class Store:
         chat["active_leaf"] = self._newest_leaf(chat_id, chat["active_leaf"])     # older versions could leave another
         return {**chat, "messages": [self._message(row) for row in rows.fetchall()]}
 
+    def shown_leaf(self, chat_id: str) -> str | None:
+        """The last message of the branch the chat shows. None without a message, or a chat."""
+        chat = self.chat_row(chat_id)
+        return self._newest_leaf(chat_id, chat["active_leaf"]) if chat else None
+
     def rename_chat(self, chat_id: str, title: str) -> None:
         self._db.execute("UPDATE chats SET title = ? WHERE id = ?", (title, chat_id))
         self.revision += 1
@@ -225,7 +350,10 @@ class Store:
         self.revision += 1
 
     def delete_chat(self, chat_id: str) -> None:
-        self._db.execute("DELETE FROM chats WHERE id = ?", (chat_id,))
+        """Lines saved from it stay in the notes, without the chat's own words."""
+        with self._transaction():
+            self._forget_in_notes(chat_id)
+            self._db.execute("DELETE FROM chats WHERE id = ?", (chat_id,))
         self.revision += 1
         self._clear_deleted("chat")
 
@@ -241,7 +369,7 @@ class Store:
             self._check_in_chat(chat_id, parent_id)
         with self._transaction():
             first = not self._db.execute("SELECT 1 FROM messages WHERE chat_id = ?", (chat_id,)).fetchone()
-            title = " ".join(text.split())[:TITLE_LENGTH]
+            title = shortened(text, TITLE_LENGTH)
             if first and title and chat["title"] == NEW_TITLE:
                 self.rename_chat(chat_id, title)
             user_id = self._insert_message(chat_id, parent_id, "user", content=text, state="done")
@@ -265,6 +393,26 @@ class Store:
     def by_request(self, request_id: str) -> dict | None:
         row = self._db.execute("SELECT * FROM messages WHERE request_id = ?", (request_id,)).fetchone()
         return self._message(row) if row else None
+
+    def chat_of(self, message_id: str) -> str | None:
+        row = self._db.execute("SELECT chat_id FROM messages WHERE id = ?", (message_id,)).fetchone()
+        return row["chat_id"] if row else None
+
+    def role_of(self, message_id: str) -> str:
+        return self._db.execute("SELECT role FROM messages WHERE id = ?", (message_id,)).fetchone()["role"]
+
+    def last_question(self, project_id: str) -> dict | None:
+        """The newest in any of the project's chats."""
+        row = self._db.execute("SELECT m.id FROM messages m JOIN chats c ON c.id = m.chat_id"
+                               " WHERE c.project_id = ? AND m.role = 'user'"
+                               " ORDER BY m.created_at DESC, m.rowid DESC LIMIT 1", (project_id,)).fetchone()
+        return self._find(row["id"]) if row else None
+
+    def last_answer(self, question_id: str) -> dict | None:
+        """The newest answer to the question that says something."""
+        row = self._db.execute("SELECT id FROM messages WHERE parent_id = ? AND role = 'assistant' AND content != ''"
+                               " ORDER BY rowid DESC LIMIT 1", (question_id,)).fetchone()
+        return self._find(row["id"]) if row else None
 
     def path_to(self, message_id: str) -> list[dict]:
         path = []
@@ -441,6 +589,25 @@ class Store:
                              (place_id, project_id, place["kind"], place["name"], place["path"],
                               bool(place["data_files"]), position))
 
+    def _save_notes(self, project_id: str, page: dict, lines: list[dict], at: str) -> dict:
+        """The next version after `page`, or `page` itself when nothing is different."""
+        lines = arranged(lines)
+        if lines == page["lines"]:
+            return page
+        number = page["number"] + 1
+        self._db.execute("INSERT INTO note_pages (project_id, number, at, lines) VALUES (?, ?, ?, ?)",
+                         (project_id, number, at, json.dumps(lines)))
+        self.revision += 1
+        return {"number": number, "at": at, "lines": lines}
+
+    def _forget_in_notes(self, chat_id: str) -> None:
+        """In every version, and in every project: the chat may have been moved since."""
+        rows = self._db.execute("SELECT rowid, lines FROM note_pages WHERE instr(lines, ?)", (chat_id,)).fetchall()
+        for row in rows:
+            lines = [{**line, "quote": "", "chat_id": None, "message_id": None}
+                     if line["chat_id"] == chat_id else line for line in json.loads(row["lines"])]
+            self._db.execute("UPDATE note_pages SET lines = ? WHERE rowid = ?", (json.dumps(lines), row["rowid"]))
+
     def _used(self, chat_id: str, at: str) -> None:
         """A chat's activity is its project's too."""
         self._db.execute("UPDATE projects SET updated_at = ? WHERE id ="
@@ -455,11 +622,14 @@ class Store:
         return not self._db.execute("PRAGMA wal_checkpoint(TRUNCATE)").fetchone()[0]
 
     def _recover(self) -> None:
-        """A reply still running when the file was last closed will never finish: keep what it said."""
+        """A reply still running when the file was last closed will never finish: keep what it said. Nor will a
+        draft."""
         marks = ", ".join("?" * len(RUNNING))
         rows = self._db.execute(f"SELECT id FROM messages WHERE state IN ({marks})", RUNNING).fetchall()
         for row in rows:
             self.finish(row["id"], "interrupted")
+        self._db.execute("UPDATE drafts SET state = 'failed', problem = ? WHERE state = 'running'",
+                         (DRAFT_CUT_SHORT,))
 
     @contextmanager
     def _transaction(self):
@@ -532,6 +702,11 @@ class Store:
         self._used(chat_id, now)
         self.revision += 1
         return message_id
+
+
+def _note_page(row: sqlite3.Row) -> dict:
+    """A line from before "said" was kept has None there."""
+    return {**dict(row), "lines": [{"said": None, **line} for line in json.loads(row["lines"])]}
 
 
 def _delete_when_old(copy: Path) -> None:

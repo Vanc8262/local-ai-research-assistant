@@ -30,6 +30,17 @@ export function dayOf(time: string): string {
   return day.toLocaleDateString("en-US", { month: "long", day: "numeric", ...year });
 }
 
+/** "4:05 PM" */
+export const timeOf = (time: string) => new Date(time).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+
+/** "3:40 PM" today, "Tuesday, 3:40 PM" within the last week, and before that the date. */
+export function sinceWhen(time: string): string {
+  const day = (of: Date) => new Date(of.getFullYear(), of.getMonth(), of.getDate()).getTime();
+  const ago = Math.round((day(new Date()) - day(new Date(time))) / DAY); // rounded: a day can have 23 or 25 hours
+  if (ago <= 0) return timeOf(time);
+  return ago < 7 ? `${new Date(time).toLocaleDateString("en-US", { weekday: "long" })}, ${timeOf(time)}` : dayOf(time);
+}
+
 /** When a device was last used. The app notes that once a minute. */
 export function lastUsed(time: string | null): string {
   if (time === null) return "Not used yet";

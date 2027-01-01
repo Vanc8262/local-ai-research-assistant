@@ -1,6 +1,6 @@
 /* Example data and small helpers for the tests. */
 import { fireEvent, screen } from "@testing-library/react";
-import type { Adding, Chat, Device, Message, Model, OpenChat, OpenProject, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
+import type { Adding, CatchUp, Chat, Device, Draft, DraftLine, Message, Model, NoteLine, NotePage, OpenChat, OpenProject, PlaceChanges, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
   Status } from "./types";
 
 export function model(id: string, label: string, changes: Partial<Model> = {}): Model {
@@ -17,7 +17,7 @@ export function status(changes: Partial<Status> = {}): Status {
   return {
     models: [gemma, qwen], missing: [], default_model: "gemma", running: null, loading: null,
     loading_for_s: null, last_error: null, gpu: { used_mb: 7987, total_mb: 12288 }, idle_s: 900, revision: 1,
-    adding: null, ...changes,
+    adding: null, working: null, ...changes,
   };
 }
 
@@ -104,6 +104,34 @@ export const file = (place_id: string, path: string, place = place_id): ProjectF
 export const source = (n: number, changes: Partial<Source> = {}): Source =>
   ({ n, place_id: "r", place: "app", path: "README.md", first_line: 10, last_line: 40, page: null, heading: null, cells: false,
     text: `Passage ${n}`, ...changes });
+
+/** A line of a project's notes. */
+export const noteLine = (id: string, changes: Partial<NoteLine> = {}): NoteLine =>
+  ({ id, heading: "decisions", text: `Line ${id}`, by: "you", said: null, at: "2026-12-30T10:00:00+00:00", chat_id: null, message_id: null,
+    quote: "", ...changes });
+
+export const notePage = (lines: NoteLine[] = [], number = lines.length ? 1 : 0): NotePage =>
+  ({ number, at: number ? "2026-12-30T10:00:00+00:00" : null, lines, room: 6_000 });
+
+/** What a project was left at: a question of Tuesday, December 29, 3:40 PM here. */
+export function catchUp(changes: Partial<CatchUp> = {}): CatchUp {
+  const at = new Date(2026, 11, 29, 15, 40).toISOString();
+  return { since: at, chat: { id: "1", title: "First", message_id: "q1", question: "When do I dig?", at }, state: [],
+    steps: [], drafts: [], ...changes };
+}
+
+export const placeChanges = (id: string, name: string, changes: Partial<PlaceChanges> = {}): PlaceChanges =>
+  ({ id, name, kind: "repo", commits: [], more_commits: 0, files: [], more_files: 0, problem: null, ...changes });
+
+/** A line that a model drafted. */
+export const draftLine = (id: string, changes: Partial<DraftLine> = {}): DraftLine =>
+  ({ id, action: "add", heading: "decisions", text: `Line ${id}`, quote: `Quote ${id}`, message_id: "a1", n: 2, role: "assistant",
+    flags: [], old: null, ...changes });
+
+/** A chat's draft of notes, ready unless said otherwise. */
+export const draft = (changes: Partial<Draft> = {}): Draft =>
+  ({ chat_id: "1", project_id: "p", leaf_id: "a1", model: "qwen", state: "ready", done: 1, parts: 1, dropped: 0, problem: null,
+    at: "2026-12-30T10:00:00+00:00", behind: false, lines: [], silent: [], ...changes });
 
 export const searched = (changes: Partial<Searched> = {}): Searched =>
   ({ files: 412, places: ["app", "docs"], problems: [], whole: false, scope: { use: "all" }, ...changes });

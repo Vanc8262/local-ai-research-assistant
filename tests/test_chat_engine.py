@@ -1,6 +1,7 @@
 """The chat engine: one load or reply at a time, which goes on whether or not a page is watching."""
 import asyncio
 import gc
+import json
 import logging
 import math
 import socket
@@ -16,10 +17,12 @@ import httpx
 import psutil
 import pytest
 
+import fake_model
 from assistant.cards import load_cards
 from assistant.chat import engine as chat_engine, project_index
 from assistant.chat.engine import Engine, Refused
-from assistant.chat.grounding import NOT_FOUND, PASSAGE_CHARS, system_prompt
+from assistant.chat.grounding import (NOT_FOUND, PASSAGE_CHARS, notes_source, question_with_sources, sent_chars,
+                                      system_prompt)
 from assistant.chat.models import find_models
 from assistant.chat.projects import Projects
 from assistant.chat.server import LOAD_S, ModelServer, ServerError
@@ -841,6 +844,133 @@ async def test_a_chat_without_a_project_sends_what_it_sent_before(start, make):
     assert "scope" not in body
 
 
+def note(text, heading="decisions"):
+    return {"heading": heading, "text": text, "by": "you", "said": None, "chat_id": None, "message_id": None,
+            "quote": ""}
+
+
+@pytest.fixture
+async def says(double):
+    """Has the model give this answer. The list it returns gets the messages of each request."""
+    async def says(text):
+        asked = []
+
+        def model(request):
+            asked.append(json.loads(request.content)["messages"])
+            return httpx.Response(200, content=fake_model.sse({"content": text}))
+        await double._client.close()
+        double._client = AsyncChatClient(double.server.base_url, "", transport=httpx.MockTransport(model))
+        double.server.hold.set()
+        return asked
+    return says
+
+
+async def test_an_answer_can_cite_the_notes(double, store, make, says):
+    project, chat = make(beans_md="Beans want warm soil.")
+    lines = store.add_notes(project["id"], [note("Plant in May"), note("Buy seeds", "steps")])["lines"]
+    asked = await says("In May [2].")
+    message = await answer(double, "When?", chat=chat)
+    assert (message["content"], message["source_label"]) == ("In May [2].", "files")
+    assert [source["path"] for source in message["sources"]] == ["beans.md", "Project notes"]
+    assert message["sources"][1] == notes_source(lines, 2)
+    assert message["searched"]["files"] == 1 and message["searched"]["places"] == ["Garden"]
+    [[system, question]] = asked
+    assert system["content"] == system_prompt(PROMPT, project)
+    assert f"Notes: Project notes, lines 1-4\n{notes_source(lines, 2)['text']}\n" in question["content"]
+    store.remove_note(project["id"], lines[0]["id"])
+    assert store.path_to(message["id"])[-1]["sources"] == message["sources"]        # it keeps what it read
+
+
+async def test_notes_alone_are_asked_when_no_file_fits(double, store, make, says):
+    project, chat = make(long_md=FILLER)
+    lines = store.add_notes(project["id"], [note("Plant in May")])["lines"]
+    asked = await says("In May [1].")
+    message = await answer(double, "xylophone", chat=chat)
+    assert (message["content"], message["source_label"]) == ("In May [1].", "files")
+    assert message["sources"] == [notes_source(lines, 1)] and message["searched"]["files"] == 1
+    assert len(asked) == 1
+
+
+async def test_without_notes_the_request_is_unchanged(double, store, make, says, monkeypatch):
+    monkeypatch.setattr("assistant.chat.grounding.secrets.token_hex", lambda size: "abcd1234")
+    project, chat = make(beans_md="Beans want warm soil.")
+    saved = store.add_notes(project["id"], [note("Plant in May")])["lines"][0]
+    store.remove_note(project["id"], saved["id"])           # a page that was emptied is no page
+    asked = await says("Warm [1].")
+    message = await answer(double, "beans", chat=chat)
+    assert [source["path"] for source in message["sources"]] == ["beans.md"]
+    assert asked == [[{"role": "system", "content": system_prompt(PROMPT, project)},
+                      {"role": "user", "content": question_with_sources("beans", message["sources"])}]]
+
+
+async def test_no_files_means_no_notes_either(double, store, make, says):
+    project, chat = make(beans_md="Beans want warm soil.")
+    store.add_notes(project["id"], [note("Plant in May")])
+    asked = await says("Hello.")
+    message = await answer(double, "beans", chat=chat, scope={"use": "none"})
+    assert (message["sources"], message["searched"], message["source_label"]) == ([], {}, "memory")
+    assert asked == [[{"role": "system", "content": PROMPT}, {"role": "user", "content": "beans"}]]
+
+
+async def test_notes_count_towards_the_length_of_a_chat(double, store, make):
+    project, chat = make(a_md="one")
+    lines = store.add_notes(project["id"], [note(f"{n}" + "x" * 250) for n in range(20)])["lines"]
+    notes = math.ceil(sent_chars(notes_source(lines, 1)) / 3)
+    assert notes * 3 > 20 * 250
+    room = (32768 - 4096 - PASSAGE_CHARS // 3 - notes) * 3 - len(system_prompt(PROMPT, project))
+    with pytest.raises(Refused, match="too_long"):
+        send(double, "x" * (room + 1), chat=chat)
+    await double.stop(send(double, "x" * room, chat=chat)["reply"]["id"])
+    without = {"chat": chat, "scope": {"use": "none"}}
+    room = (32768 - 4096) * 3 - len(PROMPT)
+    await double.stop(send(double, "x" * room, **without)["reply"]["id"])
+
+
+async def test_notes_count_after_a_measured_answer_too(double, store, make):
+    """That answer can be from before the notes were written."""
+    project, chat = make(a_md="one")
+    _, old = store.add_turn(chat, None, "one", {"model": GEMMA}, "old")
+    store.add_event(old["id"], "text", {"text": "x" * 300})
+    store.finish(old["id"], "done", prompt_tokens=10_000, completion_tokens=100)
+    lines = store.add_notes(project["id"], [note(f"{n}" + "x" * 250) for n in range(20)])["lines"]
+    notes = math.ceil(sent_chars(notes_source(lines, 1)) / 3)
+    added = math.ceil((len(system_prompt(PROMPT, project)) - len(PROMPT)) / 3)
+    room = (32768 - 4096 - 10_100 - PASSAGE_CHARS // 3 - notes - added) * 3
+    with pytest.raises(Refused, match="too_long"):
+        send(double, "z" * (room + 1), chat=chat, parent=old["id"])
+    await double.stop(send(double, "z" * room, chat=chat, parent=old["id"])["reply"]["id"])
+
+
+@pytest.mark.parametrize("fails, scope, error", [
+    (True, None, "The project's files could not be searched."),
+    (False, {"use": "picked", "places": [], "files": [["x", "a.md"]]},
+     "The chosen files are no longer in this project.")])
+async def test_notes_do_not_hide_that_the_files_could_not_be_used(double, store, make, projects, monkeypatch, says,
+                                                                  fails, scope, error):
+    project, chat = make(a_md="one")
+    store.add_notes(project["id"], [note("Plant in May")])
+    asked = await says("In May [1].")
+    if fails:
+        async def fail(*args):
+            raise RuntimeError
+        monkeypatch.setattr(projects, "search", fail)
+    message = await answer(double, "one", chat=chat, scope=scope)
+    assert (message["state"], message["error"], message["content"], message["sources"]) == ("error", error, "", [])
+    assert asked == [] and double.server.loads == []
+
+
+async def test_an_answer_reads_the_notes_as_they_were_when_it_was_asked(double, store, make, says):
+    """Their length was checked then."""
+    project, chat = make(beans_md="Beans want warm soil.")
+    lines = store.add_notes(project["id"], [note("Plant in May")])["lines"]
+    await says("In May [2].")
+    double.server.hold.clear()
+    reply = send(double, "When?", chat=chat)["reply"]
+    store.add_notes(project["id"], [note("x" * 300)])
+    double.server.hold.set()
+    assert (await end_of(double, reply))["sources"][1] == notes_source(lines, 2)
+
+
 async def test_deleting_a_project_while_it_answers(start, store, projects, make):
     engine = await start()
     project, chat = make(a_md="one")
@@ -889,6 +1019,170 @@ async def test_deleting_the_chat_while_its_project_is_read(double, store, projec
     await until(lambda: projects.state(project["id"])["state"] == "ready")
     await double.idle()
     assert (await double.status())["running"] is None and double.server.loads == []
+
+
+# -- a job: a draft or a recap -----------------------------------------------------------
+
+
+NOTES = "Gemma 4 E4B is still writing notes. Wait for it, or stop it."
+SCHEMA = {"type": "object", "properties": {"lines": {"type": "array"}}}
+
+
+def start_job(engine, work=None, *, kind="draft", model=GEMMA, project="p", chat="c"):
+    async def wait(ask):
+        await asyncio.Event().wait()
+    return engine.start_job(kind, project, chat, model, work or wait)
+
+
+async def test_a_job_loads_its_model_and_asks_it(start, store, caplog):
+    engine = await start()
+    async with httpx.AsyncClient(trust_env=False, headers={"Authorization": f"Bearer {engine.server.key}"}) as client:
+        await client.post(f"{engine.server.base_url.removesuffix('/v1')}/fake/answers", json=['{"lines": []}', "die"])
+    said, errors, bodies = [], [], []
+
+    async def work(ask):
+        for schema in (SCHEMA, None, SCHEMA):
+            try:
+                said.append(await ask([{"role": "user", "content": "secret words"}], 77, schema))
+            except ServerError as exc:
+                errors.append((exc.code, str(exc)))
+            bodies.append(await sent_body(engine))
+    await start_job(engine, work)
+    body, plain, _ = bodies
+    assert said == ['{"lines": []}', f"{GEMMA}: secret words"]
+    assert errors == [("model_stopped", "The model stopped answering.")]
+    assert (body["model"], body["max_tokens"]) == (GEMMA, 77)
+    assert body["chat_template_kwargs"] == {"enable_thinking": False}
+    assert body["response_format"] == {"type": "json_schema", "json_schema": {"name": "notes", "schema": SCHEMA}}
+    assert rows(store, "SELECT message_id, model, destination, outcome FROM calls") == [
+        (None, GEMMA, "this PC", outcome) for outcome in ("ok", "ok", "error")]
+    assert len(rows(store, "SELECT * FROM loads")) == 1 and engine.busy == set()
+    assert "response_format" not in plain and "secret" not in caplog.text
+
+
+async def test_nothing_else_starts_while_a_job_runs(double, store):
+    double.server.model = GEMMA
+    old = store.add_turn(chat := store.create_chat()["id"], None, "one", {"model": GEMMA}, "old")[1]
+    store.finish(old["id"], "done")
+    for kind, text in (("draft", NOTES), ("recap", "Gemma 4 E4B is still writing a recap. Wait for it, or stop it.")):
+        task = start_job(double, kind=kind)
+        for model in (GEMMA, QWEN):
+            refused("busy", text, send, double, chat=store.create_chat()["id"], model=model)
+            refused("busy", text, double.retry, old["id"], model, False, "again")
+            refused("busy", text, double.load, model)
+            refused("busy", text, start_job, double, model=model)
+        with pytest.raises(Refused) as caught:
+            await double.free()
+        assert (caught.value.code, caught.value.message) == ("busy", text)
+        await double.stop_job()
+        assert (await asyncio.wait({task}))[0] and task.cancelled()
+    assert len(store.get_chat(chat)["messages"]) == 2
+
+
+async def test_a_job_is_refused_like_a_question(double, store):
+    refused("unknown_model", "That model is not installed.", start_job, double, model="nope")
+    reply = send(double, "What is a mutex?")["reply"]
+    refused("busy", 'Gemma 4 E4B is still answering in "What is a mutex?". Wait for it, or stop it.', start_job, double)
+    await double.stop(reply["id"])
+    double.load(QWEN)
+    refused("busy", "Qwen3.5 9B is still loading.", start_job, double)
+    double._restarting = True
+    refused("restarting", "The model server is starting again with the new model. Try again in a few seconds.",
+            start_job, double)
+    double._restarting = False
+    await double.close()
+    refused("closing", "The app is closing.", start_job, double)
+    assert (await double.status())["working"] is None
+
+
+async def test_status_shows_a_job_and_its_load(double):
+    task = start_job(double, kind="recap", chat=None)
+    await until(lambda: double.server.loads)
+    status = await double.status()
+    assert status["working"] == {"kind": "recap", "project_id": "p", "chat_id": None, "model": GEMMA}
+    assert (status["loading"], status["running"]) == (GEMMA, None) and status["loading_for_s"] >= 0
+    assert double.busy == {task}            # so a new model waits for it
+    double.server.hold.set()
+    await until(lambda: double.server.model)
+    status = await double.status()
+    assert status["loading"] is None and status["working"]
+    await double.stop_job()
+    assert (await double.status())["working"] is None
+    await double.stop_job()                 # harmless
+    await double.idle()
+
+
+async def test_a_job_waits_for_a_load_of_its_model(double):
+    done = []
+
+    async def work(ask):
+        done.append(double.server.model)
+    double.load(GEMMA)
+    await until(lambda: double.server.loads)
+    task = start_job(double, work)
+    await asyncio.sleep(0.01)
+    status = await double.status()
+    assert status["loading"] == GEMMA and status["working"]
+    double.server.hold.set()
+    await task
+    assert done == [GEMMA] and double.server.loads == [GEMMA] and double.busy == set()
+
+
+async def test_a_job_whose_model_does_not_load_never_works(double):
+    for by_itself in (True, False):
+        double.server.error = ServerError("load_failed", label="Gemma 4 E4B")
+        double.server.hold.clear()
+        if by_itself:
+            double.load(GEMMA)
+        task = start_job(double, lambda ask: pytest.fail("worked"))
+        double.server.hold.set()
+        with pytest.raises(ServerError, match="did not load"):
+            await task
+        assert (await double.status())["working"] is None and double.busy == set()
+
+
+async def test_a_question_after_a_stopped_job_waits_for_its_end(double):
+    double.server.unload_hold.clear()
+    start_job(double)
+    await until(lambda: double.server.loads)
+    await double.stop_job()
+    double.server.hold.set()
+    reply = send(double, model=QWEN)["reply"]
+    await asyncio.sleep(0.01)
+    assert double.server.loads == [GEMMA]
+    double.server.unload_hold.set()
+    await end_of(double, reply)
+    assert double.server.steps == [f"load {GEMMA}", "gave up", f"load {QWEN}"]
+
+
+async def test_a_job_that_fails_or_never_starts_leaves_the_engine_free(double):
+    double.server.model = GEMMA
+
+    async def work(ask):
+        raise RuntimeError
+    with pytest.raises(RuntimeError):
+        await start_job(double, work)
+    assert (await double.status())["working"] is None
+    start_job(double)
+    await double.stop_job()         # before its first step
+    await double.idle()
+    task = start_job(double)
+    task.cancel()
+    await double.idle()
+    await start_job(double, work=nothing_to_do)
+
+
+async def nothing_to_do(ask):
+    pass
+
+
+async def test_close_ends_a_job(double):
+    task = start_job(double)
+    await until(lambda: double.server.loads)
+    with anyio.fail_after(1):
+        await double.close()
+    assert task.cancelled() and double.server.steps == [f"load {GEMMA}", "gave up"]
+    assert (await double.status())["working"] is None
 
 
 # -- stopping ----------------------------------------------------------------------
@@ -1263,7 +1557,7 @@ async def test_status_shows_what_runs(double, store, catalog):
                     "context": 32768, "state": "off", "estimate_s": 13.6, "last_used": None}],
         "missing": [{"id": QWEN, "label": "Qwen3.5 9B", "reason": "model file not found"}],
         "default_model": GEMMA, "running": None, "loading": None, "loading_for_s": None, "last_error": None,
-        "gpu": None, "idle_s": 900}
+        "gpu": None, "idle_s": 900, "working": None}
     reply = send(double)["reply"]
     await until(lambda: state_of(double, reply["id"]) == "loading")
     status = await double.status()

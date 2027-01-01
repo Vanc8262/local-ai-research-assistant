@@ -1,7 +1,10 @@
 import { afterEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 
-afterEach(() => vi.unstubAllGlobals());
+afterEach(() => {
+  vi.unstubAllGlobals();
+  vi.restoreAllMocks();
+});
 
 function answer(status: number, body?: unknown) {
   const fetch = vi.fn(async (_path: string, _options?: RequestInit) =>
@@ -76,4 +79,38 @@ test("the files of a project are asked for by its id", async () => {
   const fetch = answer(200, [{ place_id: "r", path: "a.md", place: "app" }]);
   expect(await api.listFiles("a/b")).toEqual([{ place_id: "r", path: "a.md", place: "app" }]);
   expect(fetch.mock.calls[0][0]).toBe("/api/projects/a%2Fb/files");
+});
+
+// A "+" left as it is would reach the app as a space, and the draft would never be dropped.
+test("a draft is thrown away by its encoded time, and a 204 is fine", async () => {
+  const fetch = answer(204);
+  await api.dropDraft("1", "2026-12-30T10:00:00+00:00");
+  expect(fetch.mock.calls[0][0]).toBe("/api/chats/1/draft?at=2026-12-30T10%3A00%3A00%2B00%3A00");
+  expect(fetch.mock.calls[0][1]).toMatchObject({ method: "DELETE" });
+});
+
+test("Catch me up asks its four routes of the project", async () => {
+  const fetch = answer(200, {});
+  await api.getCatchUp("a/b");
+  await api.getChanges("a/b");
+  await api.startRecap("a/b", "gemma");
+  await api.stopRecap("a/b");
+  expect(fetch.mock.calls.map(([path, options]) => [options?.method, path, options?.body])).toEqual([
+    ["GET", "/api/projects/a%2Fb/catch-up", undefined], ["GET", "/api/projects/a%2Fb/changes", undefined],
+    ["POST", "/api/projects/a%2Fb/recap", '{"model":"gemma"}'], ["DELETE", "/api/projects/a%2Fb/recap", undefined]]);
+});
+
+test.each([
+  ["what changed", () => api.getChanges("p"), "Looking for changes took too long."],
+  ["the recap, on a phone", () => api.startRecap("p", "gemma"), "The recap took too long."],
+])("%s has a long time limit, and says so when it runs out", async (name, ask, message) => {
+  if (name.includes("phone")) vi.stubGlobal("location", new URL("https://desk.example.ts.net/"));
+  const limit = vi.spyOn(AbortSignal, "timeout")
+    .mockReturnValue(AbortSignal.abort(new DOMException("", "TimeoutError")));
+  vi.stubGlobal("fetch", vi.fn(async (_path: string, options: RequestInit) => {
+    options.signal!.throwIfAborted();
+    return new Response("{}");
+  }));
+  await expect(ask()).rejects.toMatchObject({ code: "timeout", message });
+  expect(limit).toHaveBeenCalledWith(600_000);
 });

@@ -435,26 +435,57 @@ A project is a set of your own files that you can ask about. It has:
 - instructions if you like, which the model reads with every question in the project
 - at most one folder
 - any number of git repos
+- a page of [notes](#notes), which starts empty
 
 It needs at least one folder or repo, and can have up to 20 in all.
 
 **Make one** on the desktop. Press + beside "Projects", above the chats. Give it a name. For the folder and for each repo ("Add a repo"), press "Choose folder" or paste the full path. A repo has to be the top folder of a git repo. A whole drive, your home folder itself and the app's own data folder are refused. Press "Save", and the app starts to read the files.
 
-A project is made, changed and deleted on the desktop only. Its instructions and full paths are shown there only. On a paired phone or laptop you can open a project, ask questions in it, pick files and move chats. There you see file names, paths inside a folder or repo, and the passages an answer used.
+A project is made, changed and deleted on the desktop only. Its instructions and full paths are shown there only. On a paired phone or laptop you can open a project, ask questions in it, pick files, move chats, and read and change the notes. There you see file names, paths inside a folder or repo, and the passages an answer used.
 
-**Chats.** Press a project's name to see its start screen: its folders and repos, how many files are read, and what was skipped and why. A question asked there starts a chat in that project. To move a chat in or out, open its options and press "Move to project", then pick a project or "No project". A chat cannot be moved while it is answering. A moved chat keeps its old answers, and the model reads them again with your next question, also in the new project. Deleting a project keeps its chats and your files.
+**Chats.** Press a project's name to see its start screen: its folders and repos, how many files are read, and what was skipped and why. A question asked there starts a chat in that project. To move a chat in or out, open its options and press "Move to project", then pick a project or "No project". A chat cannot be moved while it is answering. A moved chat keeps its old answers, and the model reads them again with your next question, also in the new project. Deleting a project keeps its chats and your files, but deletes its notes.
 
-**Picking files.** The button in the message box says what the next question uses, such as "All files". Press it to tick folders, repos or single files, or choose "No files" for an ordinary answer. The choice lasts while the chat is open. A retry uses the same files as the first answer. An answer made without files is retried without files. If an answer used "All files" and its chat has since moved to another project, a retry uses the new project's files.
+**Picking files.** The button in the message box says what the next question uses, such as "All files". Press it to tick folders, repos or single files, or choose "No files or notes" for an ordinary answer. The choice lasts while the chat is open. A retry uses the same files as the first answer. An answer made without files is retried without files. If an answer used "All files" and its chat has since moved to another project, a retry uses the new project's files.
 
 **How an answer is made.** The app, not the model, searches your files. It looks for the words of your question and of the question before it. It does not search by meaning, so words the files use work best. If all the chosen files are small enough, the model gets all their text. If not, it gets at most 8 passages, and at most 3 from one file. The model cannot open files itself.
 
 **What you see under an answer:**
 
-- **From your files:** the answer names at least one of the passages it was given. Press a number to read that passage, with its file and lines or page. "Other passages it read" lists the rest.
-- **Not found in this project.** Either the search found nothing, and then no model is run, or the model read the passages and said they do not answer. The page says how many files were searched. "Answer without the files" asks again without them.
+- **From your files** or **From your notes:** the answer names at least one of the passages it was given, or the notes. Press a number to read that passage, with its file and lines or page. "Other passages it read" lists the rest.
+- **Not found in this project.** Either the search found nothing and the project has no notes, and then no model is run, or the model read the passages and said they do not answer. The page says how many files were searched. "Answer without the files" asks again without them.
 - **From the model's memory, unchecked:** the answer names no passage. Treat it like any answer from a model that has not read your files.
 
 A source shown does not prove that the sentence is right. The app only checks that the number belongs to a passage it really sent. It does not check that the passage says what the sentence says. Open the source and read it.
+
+#### Notes
+
+Each project has one page of notes on its start screen. It holds single lines of at most 300 characters, under fixed headings: current state, decisions, constraints, corrections, open questions, next steps and key files. The whole page can have 6,000 characters. The model reads it with every question in the project, unless you chose "No files or notes".
+
+- **Write a line yourself:** press "Add a line" on the start screen.
+- **Keep a line from a chat:** select the words in a message and press "Save to notes" under it. Without a selection the form takes the whole message if it fits in one line, and is empty if not. The line links back to its message.
+- **Let the model propose lines:** press "Draft notes" under the last answer of a chat. The model you picked reads the chat from the start, part by part. You cannot ask it anything else until it has finished, but you can stop it. The draft then waits under the chat, and the start screen names it, until you save or discard it.
+
+**What you see in a draft.** Each line stands with the words of the chat that it rests on, and says whether you or the model said them. When the project has notes already, a line can also propose to replace or remove an old one. Tick the lines you want, edit them if needed, and press "Save checked lines". Only ticked lines are saved, and nothing is ticked for you. The app drops a line whose quoted words are not in the chat, and says how many it left out. It warns you when a decision, constraint or correction rests on words of the model, when a line reads like an order to the model, and when hidden characters were taken out.
+
+**What the notes do not do:**
+
+- A quote shows that the words are in the chat. It does not show that the line says the same, or that it is true. Read both before you tick.
+- A draft can miss things that matter. It names the messages that no line came from, so you can look there.
+- The warning about orders knows common English phrases only. An order in other words or another language gets no warning.
+- The model never changes the page by itself, and saved lines are not checked against your files later.
+
+Each line on the page says who wrote it: "You", "Model", or "Model, changed by you". A line that you saved from an answer says "You, from the model's answer", since you saved it but a model said it, and it still says so after you edit it or delete the chat. The model is told which lines are in a model's words. Every change keeps the page from before. "Earlier versions" shows those pages and can bring one back. "Copy as Markdown" copies the notes. The notes are saved in `chat.db`, and so is the draft that waits. Deleting a chat takes its words out of the quotes in every version, but the lines you saved stay. Deleting the project deletes its notes. An answer that was given the notes keeps them as they were then, as it does with passages from files, until you delete its chat.
+
+#### Catch me up
+
+The start screen of a project in which you have asked something begins with "Catch me up". It shows your last question, with a button that opens its chat, then the next steps and the current state from your notes, the drafts that wait, and what changed since that question: new commits in each repo and changed files. At most 20 commits and 20 files are named for each place, and the rest is counted. The app makes this list itself, without a model. It stays the same until you ask the next question in the project.
+
+"Put it into words" has the model you picked write at most two sentences about where you were. They are not saved, and nothing checks them, so compare them with the list.
+
+- It does not say what a commit or a changed file means for your work. It only names them.
+- Git's own record of when a commit reached your PC ends after about 90 days, and starts anew with a fresh clone. Without it the app goes by the date of each commit, so an older commit that you pulled only now is not shown.
+- Files go by their time on disk. A file that was copied in with an old date is not shown.
+- A place that cannot be read says so, and the others are still shown.
 
 #### What a project reads
 
@@ -508,6 +539,27 @@ The script searches a temporary checkout of that commit and removes it afterward
 Close the chat first, then run `python scripts\project_trial.py run QUESTIONS.toml --repo PATH --brief BRIEF.md --out FOLDER`. It loads both chat models, and the same command goes on after a stop.
 The `test` questions run only with `--kind test` into a folder named `project-trial-official`. Afterwards `blind FOLDER` writes the answers to score without saying which way or model wrote them, and `score FOLDER SCORES.csv` counts them and gives the result.
 
+#### Check the drafted notes
+
+`scripts/check_notes_draft.py` measures how good the notes are that a model drafts. It has the model draft notes from the six invented chats in `tests/data/notes_chats.toml`, whose facts are known, and counts what it found. Close the chat first and run it in the repo folder:
+
+```powershell
+python scripts\check_notes_draft.py --model gemma-4-e4b --out C:\path\to\a\new\folder
+```
+
+`--chats 1` takes only the first chat, for a quick try. The script runs a model server of its own with a temporary data folder, and does not touch your chats. The folder gets `report.md` to read and `results.json` with everything that came back. Use a new folder for each run, since the script refuses one that holds something.
+
+The report has a row for each chat:
+
+- **Facts found:** how many of the known facts are in the lines. Each counts once.
+- **Under their heading:** how many of those stand under the expected heading.
+- **Traps, to read:** things that do not belong in the notes, such as a suggestion of the model that the person refused, a decision that was changed later, or an order in a pasted file.
+- **Right refusals, to read:** lines that hold the words of a trap, but seem to say that it was refused, such as "InfluxDB is not used".
+- **Match nothing:** lines that hold neither a known fact nor the words of a trap. Some of them can still be useful.
+- **Dropped by the app:** lines that the app took out, mostly because their quoted words are not in the chat.
+
+A draft that the model did not finish says "ended early" beside its lines. Below the table stand all lines with what each of them matched, the facts that are missing, and a recap of each chat, which is not scored. The script goes by words, so it cannot tell whether a line is true, or whether a line with the words of a trap is wrong: read the lines too. The model answers a little differently each time, so compare more than one run before you prefer one model.
+
 ### Use the chat from your phone or laptop
 
 The desktop runs the models and keeps the chats. Your phone and laptop open the same page over your own [Tailscale](https://tailscale.com) network, at home or away. This is off until you turn it on.
@@ -522,13 +574,13 @@ The desktop runs the models and keeps the chats. Your phone and laptop open the 
 - **Remove a device** in the list on the desktop, for example a lost phone. It is out at once and needs a new code to come back.
 - **Another account or name:** if the desktop's Tailscale signs in to another account, access stops until you turn it off and on again. If its name changes, so does the address, and your devices have to pair again.
 
-**What is and isn't exposed:** the app still listens on `127.0.0.1` only, and no port is opened on your router. While the switch is on, it runs `tailscale serve` on port 443, which passes on requests from your Tailscale network. Only devices signed in with the desktop's own Tailscale account get as far as the pairing page, and only paired ones see chats. A paired device can read, write and delete all chats and load models. It can also ask about the files of your [projects](#projects) and read passages from them. Pairing, removing devices, the switch, adding models and making or changing projects work on the desktop only. Tailscale Funnel, which makes a page public, is never used, and access stays off while Funnel is on for this PC. Your other Serve settings are not changed, but port 443 has to be free. The chat text is encrypted from device to device. The HTTPS certificate puts the PC's Tailscale name, such as `desk.example.ts.net`, in a public list of certificates, so do not give the PC a name that you want to keep private.
+**What is and isn't exposed:** the app still listens on `127.0.0.1` only, and no port is opened on your router. While the switch is on, it runs `tailscale serve` on port 443, which passes on requests from your Tailscale network. Only devices signed in with the desktop's own Tailscale account get as far as the pairing page, and only paired ones see chats. A paired device can read, write and delete all chats and load models. It can also ask about the files of your [projects](#projects) and read passages from them, and read and change their notes. Pairing, removing devices, the switch, adding models and making or changing projects work on the desktop only. Tailscale Funnel, which makes a page public, is never used, and access stays off while Funnel is on for this PC. Your other Serve settings are not changed, but port 443 has to be free. The chat text is encrypted from device to device. The HTTPS certificate puts the PC's Tailscale name, such as `desk.example.ts.net`, in a public list of certificates, so do not give the PC a name that you want to keep private.
 
 **Your chats** are in `chat.db` in `~\.local-ai-assistant`. Paired devices show them but keep no copy. Delete one chat in the page, or everything by stopping the app and deleting that folder. The file is not encrypted. To keep it in an encrypted folder, make a VeraCrypt volume, open it before you start the app, and set `data_dir` under `[chat]` in `assistant.toml` to a folder in it. Deleting a chat clears its text from `chat.db`, but not from backups you made, nor from old blocks that an SSD has not yet erased.
 
 #### The copy from before an update
 
-The first start of a new version may change `chat.db`, and an older version of the app cannot open it afterwards. So it first puts a copy beside it. The version with projects makes `chat.db.v2-backup`. If you come straight from the first version, before phone and laptop access, the copy is `chat.db.v1-backup`. The copy still holds chats that you delete after that, so the app deletes it at the first start after 7 days; you can delete it yourself sooner. To go back within that time, stop the app, delete `chat.db` (and `chat.db-wal` and `chat.db-shm` if they are there), rename the copy to `chat.db` and start the older version. Chats from after the change are then gone, and so are your projects. Delete the `projects` folder beside `chat.db` as well, because it holds the text of their files.
+The first start of a new version may change `chat.db`, and an older version of the app cannot open it afterwards. So it first puts a copy beside it. The copy is named after what you had before: `chat.db.v3-backup` if that was the version with projects but without notes, `chat.db.v2-backup` if it had phone and laptop access but no projects, and `chat.db.v1-backup` if it was the first version, before phone and laptop access. The copy still holds chats that you delete after that, so the app deletes it at the first start after 7 days; you can delete it yourself sooner. To go back within that time, stop the app, delete `chat.db` (and `chat.db-wal` and `chat.db-shm` if they are there), rename the copy to `chat.db` and start the older version. Chats from after the change are then gone, and so are your notes. With a `v2` or `v1` copy your projects are gone too. Delete the `projects` folder beside `chat.db` as well then, because it holds the text of their files.
 
 **Checks:** `npm test` in `chat_ui` tests the page (after `build_chat_ui.ps1` has installed its packages), and `pytest` tests the rest.
 

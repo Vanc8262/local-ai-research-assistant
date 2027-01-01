@@ -63,8 +63,19 @@ def paths(hits):
     return [hit.path for hit in hits]
 
 
+def held(index):
+    return [(file["place_id"], file["path"]) for file in index.files()]
+
+
 def skip(path, why, place_id="p1"):
     return {"place_id": place_id, "path": path, "why": why}
+
+
+def test_the_files_are_given_with_when_they_changed(index, folder):
+    write(folder, a_md="apples")
+    os.utime(folder / "a.md", ns=(1, 1_798_800_000_123_456_700))
+    refresh(index, files := found(folder))
+    assert index.files() == [{"place_id": "p1", "path": "a.md", "changed_ns": files[0].changed_ns}]
 
 
 # -- what is read ----------------------------------------------------------------------
@@ -105,7 +116,7 @@ def test_a_deleted_file_is_not_found_any_more(index, folder, tmp_path):
     (folder / "b.md").unlink()
     assert refresh(index, found(folder)) == {"files": 1, "skipped": []}
     assert index.search(["bananas"], 8) == []
-    assert index.files() == [{"place_id": "p1", "path": "a.md"}]
+    assert held(index) == [("p1", "a.md")]
     index.close()
     left = (tmp_path / "projects" / "one.db").read_bytes()
     assert b"Zanzibarian" not in left
@@ -189,7 +200,7 @@ def test_files_of_two_places_with_one_path_are_kept_apart(index, tmp_path):
     for name in ("one", "two"):
         write((tmp_path / name).resolve(), a_md=f"apples of {name}")
     refresh(index, found((tmp_path / "one").resolve(), "p1") + found((tmp_path / "two").resolve(), "p2"))
-    assert index.files() == [{"place_id": "p1", "path": "a.md"}, {"place_id": "p2", "path": "a.md"}]
+    assert held(index) == [("p1", "a.md"), ("p2", "a.md")]
     assert [(hit.place_id, hit.text) for hit in index.search(["two"], 8)] == [("p2", "apples of two")]
     refresh(index, found((tmp_path / "two").resolve(), "p2"))       # the first is on a drive that is off
     assert [hit.place_id for hit in index.search(["apples"], 8)] == ["p2"]
@@ -293,7 +304,7 @@ def test_why_a_pdf_gave_no_text_is_remembered(index, folder, monkeypatch, why):
     expected = {"files": 1, "skipped": [skip("b.pdf", why)]}
     assert refresh(index, found(folder)) == refresh(index, found(folder)) == expected
     assert calls == ["b.pdf"]
-    assert index.files() == [{"place_id": "p1", "path": "a.md"}]
+    assert held(index) == [("p1", "a.md")]
     assert paths(index.everything()) == ["a.md"]
     assert refresh(index, found(folder), again=True) == expected
     assert len(calls) == 2

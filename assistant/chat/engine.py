@@ -1,4 +1,4 @@
-"""Runs one model load or one reply at a time, as tasks of the server.
+"""Runs one model load, one reply or one job at a time, as tasks of the server. A job is a draft of notes or a recap.
 
 A page only watches: it can leave, come back or be two tabs, and the reply goes on. Everything is used from
 the app's event loop. What must not interleave (check, store, start) therefore has no await in it.
@@ -9,11 +9,12 @@ import asyncio
 import logging
 import math
 import time
-from collections.abc import AsyncIterator, Coroutine
+from collections.abc import AsyncIterator, Awaitable, Callable, Coroutine
 from contextlib import aclosing, contextmanager
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
+from typing import Literal
 
 from ..client import AsyncChatClient, ChatResult
 from ..config import ChatSettings, Tier
@@ -23,7 +24,9 @@ from .grounding import (
     NOT_FOUND,
     PASSAGE_CHARS,
     label,
+    notes_source,
     question_with_sources,
+    sent_chars,
     system_prompt,
     without_numbers,
 )
@@ -47,6 +50,7 @@ NOT_SEARCHED = "The project's files could not be searched."
 PICKS_GONE = "The chosen files are no longer in this project."
 REFUSALS = {
     "answering": '{label} is still answering in "{title}". Wait for it, or stop it.',
+    "working": "{label} is still writing {what}. Wait for it, or stop it.",
     "loading": "{label} is still loading.",
     "too_long": "This chat is too long for {label}. Start a new chat, or edit an earlier message.",
     "moved_on": "This chat has moved on in another window. It is up to date now, and your text is still in the box.",
@@ -56,6 +60,9 @@ REFUSALS = {
     "closing": "The app is closing.",
     "restarting": "The model server is starting again with the new model. Try again in a few seconds.",
 }
+
+JOBS = {"draft": "notes", "recap": "a recap"}       # what each kind of job writes
+Ask = Callable[[list[dict], int, dict | None], Awaitable[str]]      # messages, max_tokens, and a schema for the answer
 
 log = logging.getLogger(__name__)
 
@@ -77,7 +84,7 @@ class _Reply:
     chat_id: str
     model: ChatModel
     think: bool
-    project: dict | None = None     # the one whose files it answers from
+    project: dict | None = None     # the one whose files and notes it answers from
     scope: dict | None = None       # which of them
     sources: list[dict] = field(default_factory=list)
     searched: dict | None = None    # once the search has ended
@@ -109,6 +116,17 @@ class _Load:
     error: Exception | None = None
 
 
+@dataclass(eq=False)
+class _Job:
+    """A draft or a recap that runs."""
+    kind: str
+    project_id: str
+    chat_id: str | None
+    model: ChatModel
+    task: asyncio.Task | None = None
+    loading_since: float | None = None      # while its model loads
+
+
 class Engine:
     def __init__(self, store: Store, server: ModelServer, catalog: Catalog, chat: ChatSettings,
                  projects: Projects | None = None) -> None:
@@ -121,6 +139,7 @@ class Engine:
         self._client = AsyncChatClient(server.base_url, server.key)
         self._reply: _Reply | None = None
         self._load: _Load | None = None
+        self._job: _Job | None = None
         self._ending: set[asyncio.Task] = set()     # cancelled work and unloads: the next load waits for them
         self._unloading: asyncio.Task | None = None
         self._closing = False
@@ -210,6 +229,23 @@ class Engine:
             self._abandon(self._reply, "stopped")
         return self._settled(message_id)
 
+    def start_job(self, kind: Literal["draft", "recap"], project_id: str, chat_id: str | None, model_id: str,
+                  work: Callable[[Ask], Awaitable[None]]) -> asyncio.Task:
+        """Loads the model, then runs work(ask). Refused like a question. What goes wrong is the task's exception:
+        nothing else tells of it."""
+        self._refuse_if_unavailable()
+        model = self._model(model_id)
+        self._refuse_if_busy(model)
+        self._last_error = None
+        job = self._job = _Job(kind, project_id, chat_id, model)
+        job.task = self._start_task(self._run_job(job, work))
+        job.task.add_done_callback(lambda task: self._forget_job(job))
+        return job.task
+
+    async def stop_job(self) -> None:
+        """Ends the job at once. Harmless when none runs."""
+        self._give_up_job()
+
     async def free(self) -> None:
         """Takes the model off the graphics card. A load under way is given up."""
         self._refuse_if_unavailable()
@@ -221,7 +257,7 @@ class Engine:
         await asyncio.shield(self._unloading)       # it goes on if the page that asked leaves
 
     async def idle(self) -> None:
-        """Returns once no load, reply or unload is under way. Look at `busy` again then: a new one can start
+        """Returns once no load, reply, job or unload is under way. Look at `busy` again then: a new one can start
         before the caller goes on."""
         while busy := self.busy:
             await asyncio.wait(busy)
@@ -229,8 +265,8 @@ class Engine:
 
     @property
     def busy(self) -> set[asyncio.Task]:
-        """The loads, replies and unloads under way."""
-        return {work.task for work in (self._reply, self._load) if work} | self._ending
+        """The loads, replies, jobs and unloads under way."""
+        return {work.task for work in (self._reply, self._load, self._job) if work} | self._ending
 
     async def change_models(self, catalog: Catalog) -> None:
         """Starts the model server again with these models. Call it when idle: it takes no load or question
@@ -247,6 +283,7 @@ class Engine:
         self._closing = True
         if self._reply:
             self._abandon(self._reply, "interrupted")
+        self._give_up_job()
         self._give_up_load()
         if self._gpu_task:
             self._gpu_task.cancel()
@@ -294,9 +331,9 @@ class Engine:
                 ready = await self.server.loaded()
             down = False
         except TimeoutError:
-            down, error = True, _problem(ServerError("server_down"))
+            down, error = True, problem(ServerError("server_down"))
         except Exception as exc:
-            down, error = True, _problem(exc)
+            down, error = True, problem(exc)
         if self._restarting:                # it is down on purpose
             down, error = False, self._last_error
         # No await from here on, so the parts belong together.
@@ -305,6 +342,8 @@ class Engine:
             loading, since = self._load.model.id, self._load.started
         elif self._reply and self._reply.loading_since is not None:
             loading, since = self._reply.model.id, self._reply.loading_since
+        elif self._job and self._job.loading_since is not None:
+            loading, since = self._job.model.id, self._job.loading_since
         if down or loading == ready:        # a load of the model that is already there has nothing to do
             loading = since = None
         last_used = {}
@@ -321,6 +360,8 @@ class Engine:
                         for card_id, reason in self.catalog.missing.items()],
             "default_model": self.chat.default_model,
             "running": {"message_id": self._reply.id, "chat_id": self._reply.chat_id} if self._reply else None,
+            "working": {"kind": self._job.kind, "project_id": self._job.project_id, "chat_id": self._job.chat_id,
+                        "model": self._job.model.id} if self._job else None,
             "loading": loading,
             "loading_for_s": round(time.perf_counter() - since, 3) if since is not None else None,
             "last_error": error,
@@ -377,25 +418,31 @@ class Engine:
             raise _refusal("restarting")
 
     def _refuse_if_answering(self) -> None:
+        """Or while a job runs: then the model has no time for anything else either."""
         if self._reply:
             chat = self.store.chat_row(self._reply.chat_id)
             raise _refusal("answering", label=self._reply.model.chat.label,
                            title=chat["title"] if chat else "a deleted chat")
+        if self._job:
+            raise _refusal("working", label=self._job.model.chat.label, what=JOBS[self._job.kind])
 
     def _refuse_if_busy(self, model: ChatModel) -> None:
-        """A load of this same model is no obstacle: the reply waits for it."""
+        """A load of this same model is no obstacle: the reply or job waits for it."""
         self._refuse_if_answering()
         if self._load and self._load.model.id != model.id:
             raise _refusal("loading", label=self._load.model.chat.label)
 
     def _files_for(self, chat_id: str, scope: dict | None) -> tuple[dict | None, dict | None]:
-        """The project to answer from, if any, and the scope to keep, which only a chat in a project has."""
+        """The project to answer from, if any, with its notes as they are now, and the scope to keep, which only a chat
+        in a project has."""
         project_id = self.store.chat_row(chat_id)["project_id"]
         project = self.store.project(project_id) if self.projects and project_id else None
         if project is None:
             return None, None
         scope = scope or {"use": "all"}
-        return (None if scope["use"] == "none" else project), scope
+        if scope["use"] == "none":
+            return None, scope
+        return {**project, "notes": self.store.notes(project_id)["lines"]}, scope
 
     def _refuse_if_too_long(self, path: list[dict], model: ChatModel, think: bool, project: dict | None) -> None:
         if self._tokens(path, project) + _limit(model, think) > model.card.context:
@@ -404,10 +451,12 @@ class Engine:
     def _tokens(self, path: list[dict], project: dict | None) -> int:
         """An estimate: what the server counted for the last measured reply, plus the text after it. The
         reply's own count includes its reasoning, which is not sent back, and the server's its passages. With a
-        project, room is kept for the passages that are not found yet, and for what the project adds to the prompt:
-        the measured reply can be from before it had that."""
+        project, room is kept for its notes, for the passages that are not found yet, and for what the project adds to
+        the prompt: the measured reply can be from before it had that."""
         chars = 0
         passages = math.ceil(PASSAGE_CHARS / CHARS_PER_TOKEN) if project else 0
+        if project and project["notes"]:
+            passages += math.ceil(sent_chars(notes_source(project["notes"], 1)) / CHARS_PER_TOKEN)
         added = math.ceil((len(self._system_prompt(project)) - len(self._prompt)) / CHARS_PER_TOKEN)
         for message in reversed(path):
             if message["role"] == "assistant" and None not in (message["prompt_tokens"],
@@ -437,7 +486,7 @@ class Engine:
             await self._ensure(load.model)
         except Exception as exc:
             load.error = exc
-            self._last_error = _problem(exc)
+            self._last_error = problem(exc)
 
     async def _ensure(self, model: ChatModel) -> float:
         seconds = await self.server.ensure(model.id)
@@ -482,6 +531,43 @@ class Engine:
         if self._load is load:
             self._load = None
 
+    # -- a job -------------------------------------------------------------------
+
+    async def _run_job(self, job: _Job, work: Callable[[Ask], Awaitable[None]]) -> None:
+        await self._wait_for_ending()
+        if load := self._load:              # of this model, or the job would have been refused
+            await asyncio.wait({load.task})
+            if load.error:
+                raise load.error
+        job.loading_since = time.perf_counter()
+        await self._ensure(job.model)
+        job.loading_since = None
+        await work(partial(self._ask, job.model))
+
+    async def _ask(self, model: ChatModel, messages: list[dict], max_tokens: int, schema: dict | None) -> str:
+        """The model's answer, without thinking. With a schema, the server holds the model to that form of JSON."""
+        extra = model.body(False)
+        if schema:
+            extra["response_format"] = {"type": "json_schema", "json_schema": {"name": "notes", "schema": schema}}
+        tier, result = Tier("chat", "local", self.server.base_url, model.id), ChatResult()
+        async with aclosing(stream(self._client, tier, messages, marks=["local"], max_tokens=max_tokens,
+                                   extra_body=extra, result=result, log_call=self.store.log_call)) as deltas:
+            async for _ in deltas:
+                pass
+        if result.error:
+            log.error("A job's request ended early: %s", result.error)      # AsyncChatClient keeps text out of it
+            raise ServerError("model_stopped")
+        return result.content
+
+    def _give_up_job(self) -> None:
+        if job := self._job:
+            self._job = None
+            self._cancel(job.task)
+
+    def _forget_job(self, job: _Job) -> None:
+        if self._job is job:
+            self._job = None
+
     # -- a reply -----------------------------------------------------------------
 
     def _start_reply(self, stored: dict, path: list[dict], model: ChatModel, think: bool,
@@ -501,7 +587,7 @@ class Engine:
             await self._load_for(reply)
             await self._stream(reply, path)
         except Exception as exc:
-            self._finish(reply, "error", _problem(exc)["message"])
+            self._finish(reply, "error", problem(exc)["message"])
             return
         if reply.result.error:
             log.error("A reply ended early: %s", reply.result.error)       # AsyncChatClient keeps text out of it
@@ -514,7 +600,8 @@ class Engine:
             self._finish(reply, "done")
 
     async def _search(self, reply: _Reply, path: list[dict]) -> None:
-        """Finds the passages for the question. When there are none, or it fails, that is the end of the reply."""
+        """Finds the passages for the question, and adds the project's notes. When there is neither, or the search
+        fails, that is the end of the reply."""
         def add(**progress: int) -> None:
             self._add_event(reply, "state", {"state": "searching", "model": reply.model.id, **progress})
 
@@ -525,7 +612,7 @@ class Engine:
             try:
                 add(done=done, of=of)
             except Exception as exc:        # the chat was deleted, or the disk is full
-                self._abandon(reply, "error", _problem(exc)["message"])
+                self._abandon(reply, "error", problem(exc)["message"])
 
         add()
         # With the question before it, or "make that shorter" would find nothing.
@@ -540,6 +627,8 @@ class Engine:
                 _log(exc)
             self._finish(reply, "error", NOT_SEARCHED)
             return
+        if notes := reply.project["notes"]:
+            reply.sources = [*reply.sources, notes_source(notes, len(reply.sources) + 1)]
         if not reply.sources:
             self._add_event(reply, "text", {"text": NOT_FOUND})
             self._finish(reply, "done")
@@ -590,7 +679,7 @@ class Engine:
         try:
             self._save_group(reply)
         except Exception as exc:            # the chat was deleted, or the disk is full
-            self._abandon(reply, "error", _problem(exc)["message"])
+            self._abandon(reply, "error", problem(exc)["message"])
 
     def _add_event(self, reply: _Reply, kind: str, data: dict) -> None:
         """Saved first, then shown."""
@@ -646,7 +735,7 @@ class Engine:
 
 
 def _refusal(reason: str, **names: str) -> Refused:
-    code = "busy" if reason in ("answering", "loading") else reason
+    code = "busy" if reason in ("answering", "working", "loading") else reason
     return Refused(code, REFUSALS[reason].format(**names))
 
 
@@ -671,7 +760,7 @@ def _limit(model: ChatModel, think: bool) -> int:
     return THINK_TOKENS if model.mode(think).thinking else REPLY_TOKENS
 
 
-def _problem(exc: Exception) -> dict:
+def problem(exc: Exception) -> dict:
     """An error as the page shows it. Only a ServerError's text is known to hold nothing private."""
     if isinstance(exc, ServerError):
         return {"code": exc.code, "message": str(exc)}

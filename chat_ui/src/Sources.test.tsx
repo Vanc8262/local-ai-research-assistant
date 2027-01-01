@@ -229,3 +229,22 @@ test("while it searches it says so, with how far that is when known", () => {
   rerender(<Reply message={searching} label="Qwen3.5 9B" estimate={null} read={{ done: 120, of: 4000 }} />);
   expect(container.querySelector(".reply-state")!.textContent).toBe("Searching the files 120 of 4,000 read");
 });
+
+test("the project's notes are a source without lines", () => {
+  show(from("Wet [3].", { sources: [source(3, { place_id: "notes", place: "Notes", path: "Project notes", first_line: 1, last_line: 5 })] }));
+  button("3 Project notes");
+  button("Source 3, Project notes");
+});
+
+const notes = (n: number) => source(n, { place_id: "notes", place: "Notes", path: "Project notes" });
+
+test.each([
+  ["Wet [3].", [notes(3)], "From your notes"],
+  ["Wet [1] [3].", [source(1), notes(3)], "From your files and notes"],
+  ["Wet [3].", [source(1), notes(3)], "From your notes"],
+  ["Wet [1].", [source(1), notes(3)], "From your files"],
+])("where an answer is from: %s", (text, sources, label) => {
+  show(from(text, { sources }));
+  screen.getByText(label, { selector: "p" });
+  screen.getByRole("list", { name: label });
+});

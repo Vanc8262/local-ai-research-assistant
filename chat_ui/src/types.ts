@@ -53,7 +53,11 @@ export type Status = {
   idle_s: number;
   adding: Adding | null;
   revision: number; // another one after each change to a chat, in whatever window
+  working: Job | null;
 };
+
+/** A draft of notes or a recap that a model is making. */
+export type Job = { kind: "draft" | "recap"; project_id: string; chat_id: string | null; model: string };
 
 /** Access for phone and laptop, as the desktop sees it. */
 export type PairingCode = { code: string; expires_at: string };
@@ -118,6 +122,88 @@ export type Scope =
   | { use: "all" }
   | { use: "none" }
   | { use: "picked"; places: string[]; files: [string, string][] };
+
+/** A line of a project's notes, under one of the headings in useNotes.ts. "both": the model's line, with words that the
+    person changed. */
+export type NoteLine = {
+  id: string;
+  heading: NoteHeading;
+  text: string;
+  by: "you" | "model" | "both";
+  said: "you" | "model" | null; // whose message it came from, also when that is gone; null for a typed line
+  at: string;
+  chat_id: string | null; // of the message it was saved from, while that chat is there
+  message_id: string | null;
+  quote: string;
+};
+
+export type NoteHeading = "state" | "decisions" | "constraints" | "corrections" | "questions" | "steps" | "files";
+
+/** A project's notes page, or an earlier version of it. */
+export type NotePage = { number: number; at: string | null; lines: NoteLine[]; room: number;
+  drafts?: WaitingDraft[] }; // sent only when the page is asked for
+
+/** A chat whose draft of notes is ready. `lines` says how many it has. */
+export type WaitingDraft = { chat_id: string; title: string; lines: number };
+
+/** Where a project was left off. Without a question `since` and `chat` are null. */
+export type CatchUp = {
+  since: string | null;
+  chat: { id: string; title: string; message_id: string; question: string; at: string } | null; // of the last question
+  state: NoteLine[];
+  steps: NoteLine[];
+  drafts: WaitingDraft[];
+};
+
+/** What changed in one folder or repo since the last question. `problem` follows the place's name. */
+export type PlaceChanges = {
+  id: string;
+  name: string;
+  kind: ProjectPlace["kind"];
+  commits: { hash: string; at: string; title: string }[];
+  more_commits: number;
+  files: string[];
+  more_files: number;
+  problem: string | null;
+};
+
+export type Changes = { since: string | null; places: PlaceChanges[] };
+
+/** A model's two sentences about where a project was left off. */
+export type Recap = { text: string; model: string };
+
+/** A line that a model drafted from a chat. `old` is the line of the page that it replaces or removes. */
+export type DraftLine = {
+  id: string;
+  action: "add" | "replace" | "remove";
+  heading: NoteHeading;
+  text: string;
+  quote: string;
+  message_id: string;
+  n: number; // of the message, from 1 on the drafted branch
+  role: Message["role"];
+  flags: ("model_said" | "order" | "hidden")[];
+  old: { id: string; text: string } | null;
+};
+
+/** A chat's draft of notes. `lines` and `silent` come once it is ready. */
+export type Draft = {
+  chat_id: string;
+  project_id: string;
+  leaf_id: string;
+  model: string;
+  state: "running" | "ready" | "failed";
+  done: number; // of the parts; all of them while the lines are compared with the page
+  parts: number;
+  dropped: number;
+  problem: string | null;
+  at: string; // tells it from the draft before
+  behind: boolean; // the chat has gone on since
+  lines: DraftLine[];
+  silent: { first: number; last: number; message_id: string }[]; // messages that no line came from
+};
+
+export type NoteVersion = { number: number; at: string; count: number };
 
 /** A passage that the model was given, with the number it was given under. */
 export type Source = {

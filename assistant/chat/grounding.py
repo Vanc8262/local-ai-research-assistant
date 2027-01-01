@@ -9,10 +9,12 @@ import re
 import secrets
 from collections import deque
 
+from .notes import as_read
 from .project_index import Hit
 
 PASSAGES, PASSAGE_CHARS = 8, 24_000     # what a search is asked for, and the most a question carries
 NOT_FOUND = "Not found in this project."
+NOTES_PLACE = "notes"       # no place has this id: theirs are made by the store
 RULES = (
     "Answer from the numbered passages. Put the number of each passage you used in square brackets after the "
     "sentence, such as [2].\n"
@@ -65,16 +67,29 @@ def number(hits: list[Hit], names: dict[str, str]) -> list[dict]:
         source = {"n": n, "place_id": hit.place_id, "place": names[hit.place_id], "path": hit.path,
                   "first_line": hit.first_line, "last_line": hit.last_line, "page": hit.page,
                   "heading": hit.heading, "text": hit.text, "cells": hit.cells}
-        chars += len(_passage(source, "0" * 2 * MARK_BYTES)) + 2        # and the blank line after it
+        chars += sent_chars(source)
         if sources and chars > PASSAGE_CHARS:
             break
         sources.append(source)
     return sources
 
 
+def notes_source(lines: list[dict], n: int) -> dict:
+    """The project's notes page as source number n."""
+    text = as_read(lines)
+    return {"n": n, "place_id": NOTES_PLACE, "place": "Notes", "path": "Project notes", "first_line": 1,
+            "last_line": text.count("\n") + 1, "page": None, "heading": "", "text": text, "cells": False}
+
+
+def sent_chars(source: dict) -> int:
+    """What a source adds to the question, with its marks."""
+    return len(_passage(source, "0" * 2 * MARK_BYTES)) + 2        # and the blank line after it
+
+
 def question_with_sources(question: str, sources: list[dict]) -> str:
     mark = secrets.token_hex(MARK_BYTES)
-    return "\n\n".join([f"Passages from the project's files, each between two lines marked {mark}:",
+    origin = "files and notes" if any(source.get("place_id") == NOTES_PLACE for source in sources) else "files"
+    return "\n\n".join([f"Passages from the project's {origin}, each between two lines marked {mark}:",
                         *(_passage(source, mark) for source in sources),
                         f"Question: {question}"])
 

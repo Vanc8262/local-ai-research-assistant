@@ -13,6 +13,9 @@ The first word of the last user message steers the reply:
   hang   never sends anything
 Any other message is echoed after the model's id. POST /fake/last returns the last chat request's body.
 
+A request with a schema gets the next of the answers that POST /fake/answers was given as a list, in one
+piece. "die" and "hang" among them do the same as above, and without an answer left the reply is empty.
+
 Environment: FAKE_LOAD_S, seconds a load takes (0.05). FAKE_LOAD_FAILS=1, every load answers 502.
 """
 from __future__ import annotations
@@ -86,6 +89,7 @@ class Handler(BaseHTTPRequestHandler):
     protocol_version = "HTTP/1.1"
     models: Models
     last: dict = {}
+    answers: list[str] = []
 
     def do_GET(self) -> None:
         self._route()
@@ -111,6 +115,9 @@ class Handler(BaseHTTPRequestHandler):
             return self._chat(json.loads(body))
         if self.command == "POST" and self.path == "/fake/last":
             return self._json(200, Handler.last)
+        if self.command == "POST" and self.path == "/fake/answers":
+            Handler.answers = json.loads(body)
+            return self._json(200, {})
         self._json(404, {"error": "not found"})
 
     def _load(self, model: str) -> None:
@@ -128,6 +135,9 @@ class Handler(BaseHTTPRequestHandler):
         if not self.models.load(model):
             return self._json(502, {"error": "upstream command exited prematurely"})
         text = next((m["content"] for m in reversed(body["messages"]) if m["role"] == "user"), "")
+        by_schema = "response_format" in body
+        if by_schema:
+            text = Handler.answers.pop(0) if Handler.answers else ""
         how = (text.split() or [""])[0].lower()
         if how == "hang":
             while True:                     # until this server is stopped
@@ -141,9 +151,9 @@ class Handler(BaseHTTPRequestHandler):
         if how in ("think", "silent"):
             for word in ("Let ", "me ", "think."):
                 self._event(delta={"reasoning_content": word})
-        words = [] if how == "silent" else re.findall(r"\S+\s*", f"{model}: {text}")
+        words = [] if how == "silent" else [text] if by_schema else re.findall(r"\S+\s*", f"{model}: {text}")
         for count, word in enumerate(words):
-            if how == "die" and count == 2:
+            if how == "die" and count == (0 if by_schema else 2):
                 self.close_connection = True        # no last chunk: the client sees a broken reply
                 return
             self._event(delta={"content": word})

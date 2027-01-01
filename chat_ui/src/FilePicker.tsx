@@ -67,7 +67,7 @@ function FileDialog({ project, problem, scope, onScope, onClosed }: DialogProps)
           <div className="dialog-step">
             <div className="actions">
               <button type="button" className="button" aria-pressed={scope.use === "all"} onClick={() => onScope({ use: "all" })}>All files</button>
-              <button type="button" className="button" aria-pressed={scope.use === "none"} onClick={() => onScope({ use: "none" })}>No files</button>
+              <button type="button" className="button" aria-pressed={scope.use === "none"} onClick={() => onScope({ use: "none" })}>No files or notes</button>
             </div>
             {!project && (problem ? <p className="problem" role="alert">{problem}</p>
               : <p className="muted" role="status">Opening the project.</p>)}

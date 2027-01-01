@@ -39,7 +39,7 @@ const check = (name: string | RegExp) => screen.getByRole<HTMLInputElement>("che
 const search = async (value: string) => { fireEvent.change(screen.getByRole("searchbox"), { target: { value } }); await wait(); };
 async function open(start?: Scope) {
   render(<Kept start={start} />);
-  button(start?.use === "none" ? "Files to use: No files" : "Files to use: All files").focus();
+  button(start?.use === "none" ? "Files to use: No files or notes" : "Files to use: All files").focus();
   await press(document.activeElement!.getAttribute("aria-label") ?? document.activeElement!.textContent!);
 }
 
@@ -55,12 +55,12 @@ test("nothing is asked until the list is opened, which has a search box, each pl
   for (const name of ["notes Folder", "app 2 Repo", "notes/soil.md", "app 2/README.md"]) expect(check(name).checked).toBe(true);
 });
 
-test("All files and No files tick and clear everything", async () => {
+test("All files and No files or notes tick and clear everything", async () => {
   await open();
-  await press("No files");
+  await press("No files or notes");
   expect(onScope).toHaveBeenLastCalledWith({ use: "none" });
   expect(screen.getAllByRole<HTMLInputElement>("checkbox").some(({ checked }) => checked)).toBe(false);
-  expect(button("No files").getAttribute("aria-pressed")).toBe("true");
+  expect(button("No files or notes").getAttribute("aria-pressed")).toBe("true");
   await press("All files");
   expect(onScope).toHaveBeenLastCalledWith({ use: "all" });
   expect(screen.getAllByRole<HTMLInputElement>("checkbox").every(({ checked }) => checked)).toBe(true);

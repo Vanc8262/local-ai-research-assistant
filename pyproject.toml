@@ -22,7 +22,7 @@ build-backend = "setuptools.build_meta"
 include = ["bench*", "assistant*"]
 
 [tool.setuptools.package-data]
-"assistant.chat" = ["prompt.md"]
+"assistant.chat" = ["prompt.md", "draft_prompt.md", "recap_prompt.md"]
 bench = ["data/*.json", "data/code_tasks/*/*"]
 
 [tool.pytest.ini_options]

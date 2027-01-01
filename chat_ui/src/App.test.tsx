@@ -305,6 +305,15 @@ test("a chat deleted here is not called deleted in another window, also when tha
   expect(screen.queryByRole("alert")).toBeNull();
 });
 
+test("deleting a chat asks for the status at once", async () => {
+  await open();
+  await press("Options for Second");
+  await press("Delete");
+  const before = vi.mocked(api.getStatus).mock.calls.length;
+  await press("Delete");
+  expect(vi.mocked(api.getStatus).mock.calls.length).toBe(before + 1);
+});
+
 test("a delete that could not clear the disk says so until it is dismissed", async () => {
   await open();
   vi.mocked(api.deleteChat).mockResolvedValue({ message: "The old text will be cleared later." });

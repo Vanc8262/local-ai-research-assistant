@@ -159,7 +159,8 @@ class ProjectIndex:
 
     def files(self) -> list[dict]:
         with self._noting_damage():
-            return [{"place_id": file["place_id"], "path": file["path"]} for file in self._chosen().values()]
+            return [{name: file[name] for name in ("place_id", "path", "changed_ns")}
+                    for file in self._chosen().values()]
 
     def close(self) -> None:
         self._broken = False        # or a refresh would open it again

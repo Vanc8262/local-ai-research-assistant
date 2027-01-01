@@ -22,9 +22,12 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from starlette.exceptions import HTTPException
 
 from .add_model import Adder
+from .catch_up import left_off
+from .drafter import Drafter
 from .engine import WENT_WRONG, Engine, Refused
 from .locks import (CLOSING, COOKIE, COOKIE_S, LINK_PATH, OUTSIDE_COOKIE, PAIR_PATH, START_PATH, TOO_LONG, Lock,
                     Locks, PairRefused, plain_page, problem)
+from .notes import HEADINGS, MAX_DRAFT, MAX_PAGE, SAID, NoteRefused
 from .pick_folder import FolderWindow
 from .places import MAX_FILES, PlaceRefused, _same, check_place
 from .projects import Ended, Projects
@@ -151,6 +154,42 @@ class ProjectBody(_Body):
         return self
 
 
+class NoteChange(_Body):
+    heading: Literal[*HEADINGS]
+    text: str                   # the store tidies it and says what is wrong with it
+    old_text: str               # what the person saw
+
+
+class NewNote(_Body):
+    """Who wrote or said it is not for the page to say, so a "by" or "said" is refused like any other extra."""
+    heading: Literal[*HEADINGS]
+    text: str
+    message_id: str | None      # the message it was saved from
+    quote: str                  # the words marked there
+
+
+class ByModel(_Body):
+    """Asks for a draft or a recap."""
+    model: str
+
+
+class DraftedLine(_Body):
+    """What the person can change in it. The rest is the app's to know."""
+    id: str
+    heading: Literal[*HEADINGS]
+    text: str
+
+
+class PickedLines(_Body):
+    lines: list[DraftedLine] = Field(min_length=1, max_length=MAX_DRAFT)
+
+    @model_validator(mode="after")
+    def has_each_once(self) -> PickedLines:
+        if len({line.id for line in self.lines}) < len(self.lines):
+            raise ValueError("a line twice")
+        return self
+
+
 class PlaceProblem(ValueError):
     """What is wrong with one of the places sent, by its position from 0. The exception's own text is just the
     code."""
@@ -184,7 +223,7 @@ class FromHub(_Body):
 
 
 def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote: Remote,
-               projects: Projects, window: FolderWindow, page_dir: Path) -> FastAPI:
+               projects: Projects, drafter: Drafter, window: FolderWindow, page_dir: Path) -> FastAPI:
     # FastAPI can send request details, the link's token among them, to a server named in the environment.
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False,
                   telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False})
@@ -382,6 +421,8 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
             if store.project(project_id) is not None:
                 raise
             return JSONResponse({"message": CLEARED_LATER})
+        finally:
+            await drafter.stop_if_gone()
         return Response(status_code=204)
 
     @app.get("/api/projects/{project_id}/files")
@@ -394,6 +435,93 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
         open_project(project_id)
         projects.refresh_soon(project_id, again=True)
         return Response(status_code=202)
+
+    # A project's notes
+
+    def shown_notes(page: dict) -> dict:
+        return {**page, "room": MAX_PAGE - sum(len(line["text"]) for line in page["lines"])}
+
+    def chat_of(message_id: str, project_id: str) -> str:
+        """The chat the message is in, if that is in this project."""
+        chat_id = store.chat_of(message_id)
+        if chat_id is None or store.chat_row(chat_id)["project_id"] != project_id:
+            raise HTTPException(404)
+        return chat_id
+
+    def refuse_unknown_version(project_id: str, number: int) -> None:
+        open_project(project_id)
+        if not 0 < number <= store.notes(project_id)["number"]:     # also one too large for SQLite
+            raise HTTPException(404)
+
+    @app.get("/api/projects/{project_id}/notes")
+    async def get_notes(project_id: str) -> Response:
+        open_project(project_id)
+        return JSONResponse({**shown_notes(store.notes(project_id)), "drafts": store.waiting_drafts(project_id)})
+
+    @app.post("/api/projects/{project_id}/notes")
+    async def add_note(project_id: str, note: NewNote) -> Response:
+        open_project(project_id)
+        chat_id = None if note.message_id is None else chat_of(note.message_id, project_id)
+        # Words of a chat go when the chat is deleted. Without their message nobody would know which.
+        quote = note.quote if chat_id else ""
+        line = {"heading": note.heading, "text": note.text, "by": "you",
+                "said": SAID[store.role_of(note.message_id)] if chat_id else None, "chat_id": chat_id,
+                "message_id": note.message_id, "quote": quote}
+        return JSONResponse(shown_notes(store.add_notes(project_id, [line])), 201)
+
+    @app.patch("/api/projects/{project_id}/notes/{line_id}")
+    async def change_note(project_id: str, line_id: str, change: NoteChange) -> Response:
+        open_project(project_id)
+        return JSONResponse(shown_notes(store.change_note(
+            project_id, line_id, old_text=change.old_text, heading=change.heading, text=change.text)))
+
+    @app.delete("/api/projects/{project_id}/notes/{line_id}")
+    async def remove_note(project_id: str, line_id: str) -> Response:
+        open_project(project_id)
+        return JSONResponse(shown_notes(store.remove_note(project_id, line_id)))
+
+    @app.get("/api/projects/{project_id}/notes/versions")
+    async def note_versions(project_id: str) -> Response:
+        open_project(project_id)
+        return JSONResponse(store.note_versions(project_id))
+
+    @app.get("/api/projects/{project_id}/notes/versions/{number}")
+    async def note_version(project_id: str, number: int) -> Response:
+        refuse_unknown_version(project_id, number)
+        return JSONResponse(shown_notes(store.note_version(project_id, number)))
+
+    @app.post("/api/projects/{project_id}/notes/versions/{number}/restore")
+    async def restore_notes(project_id: str, number: int) -> Response:
+        refuse_unknown_version(project_id, number)
+        return JSONResponse(shown_notes(store.restore_notes(project_id, number)))
+
+    # Where the person left off in it
+
+    @app.get("/api/projects/{project_id}/catch-up")
+    async def catch_up(project_id: str) -> Response:
+        open_project(project_id)
+        return JSONResponse(left_off(store, project_id))
+
+    @app.get("/api/projects/{project_id}/changes")
+    async def changes(project_id: str) -> Response:
+        """Apart from the rest, because reading the files and asking git can take long."""
+        open_project(project_id)
+        question = store.last_question(project_id)
+        since = question and question["created_at"]
+        with _missing_is_404(KeyError):
+            return JSONResponse({"since": since, "places": await projects.changes(project_id, since) if since else []})
+
+    @app.post("/api/projects/{project_id}/recap")
+    async def recap(project_id: str, body: ByModel) -> Response:
+        open_project(project_id)
+        with _missing_is_404(KeyError):
+            return JSONResponse({"text": await drafter.recap(project_id, body.model), "model": body.model})
+
+    @app.delete("/api/projects/{project_id}/recap")
+    async def stop_recap(project_id: str) -> Response:
+        open_project(project_id)
+        await drafter.stop_recap(project_id)
+        return Response(status_code=204)
 
     @app.post("/api/folders/pick")
     async def pick_folder() -> Response:
@@ -436,6 +564,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
                 store.set_leaf(chat_id, changes.active_leaf)
         if moved:
             store.move_chat(chat_id, changes.project_id)
+            await drafter.stop_if_gone()
         if changes.title is not None:
             store.rename_chat(chat_id, changes.title.strip())
         return JSONResponse(open_chat(chat_id))
@@ -454,7 +583,37 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
             if store.get_chat(chat_id) is not None:
                 raise
             return JSONResponse({"message": CLEARED_LATER})
+        finally:
+            await drafter.stop_if_gone()
         return Response(status_code=204)
+
+    # A draft of notes from a chat
+
+    def refuse_unknown_chat(chat_id: str) -> None:
+        if store.chat_row(chat_id) is None:
+            raise HTTPException(404)
+
+    @app.post("/api/chats/{chat_id}/draft")
+    async def start_draft(chat_id: str, body: ByModel) -> Response:
+        with _missing_is_404(KeyError):
+            return JSONResponse(drafter.start(chat_id, body.model), 202)
+
+    @app.get("/api/chats/{chat_id}/draft")
+    async def get_draft(chat_id: str) -> Response:
+        refuse_unknown_chat(chat_id)
+        return JSONResponse(drafter.shown(chat_id))
+
+    @app.delete("/api/chats/{chat_id}/draft")
+    async def drop_draft(chat_id: str, at: str | None = None) -> Response:
+        """`at` is that of the draft the page shows: another window can have started the next one."""
+        refuse_unknown_chat(chat_id)
+        await drafter.stop(chat_id, at)
+        return Response(status_code=204)
+
+    @app.post("/api/chats/{chat_id}/draft/save")
+    async def save_draft(chat_id: str, body: PickedLines) -> Response:
+        with _missing_is_404(KeyError):
+            return JSONResponse({"saved": drafter.save(chat_id, [line.model_dump() for line in body.lines])})
 
     # Messages
 
@@ -520,6 +679,10 @@ def _add_error_replies(app: FastAPI) -> None:
     @app.exception_handler(Refused)
     async def refused(request: Request, exc: Refused) -> Response:
         return problem(409, exc.code, exc.message)
+
+    @app.exception_handler(NoteRefused)
+    async def note_refused(request: Request, exc: NoteRefused) -> Response:
+        return problem(422 if exc.code in ("empty", "too_long") else 409, exc.code, exc.message)
 
     @app.exception_handler(PairRefused)
     async def not_paired(request: Request, exc: PairRefused) -> Response:

@@ -2,7 +2,7 @@
 import { isOutside } from "./outside";
 import { forgetKey, keyAccepted, keyRefused, pageKey } from "./pageKey";
 import { type Ending, followStream, type StreamEvent } from "./stream";
-import type { Chat, Device, Found, Looked, Message, OpenChat, OpenProject, PairingCode, Project, ProjectFile, ProjectPlace, Remote,
+import type { CatchUp, Changes, Chat, Device, Draft, Found, Looked, Message, NoteHeading, NotePage, NoteVersion, OpenChat, OpenProject, PairingCode, Project, ProjectFile, ProjectPlace, Recap, Remote,
   Scope, Status } from "./types";
 
 export class ApiError extends Error {
@@ -16,6 +16,7 @@ export class ApiError extends Error {
 export const isConnection = (error: ApiError) => ["offline", "signed_out", "not_paired"].includes(error.code);
 
 const OUTSIDE_TIMEOUT_MS = 60_000; // a phone that slept can wait forever on a dead connection, with the message box locked
+const SLOW_TIMEOUT_MS = 600_000;
 const unreachable = () => new ApiError("offline", isOutside()
   ? "Can't reach your desktop. It may be off or asleep, or Tailscale may be off on this device."
   : "The app is not running. Start it on your PC, then reload this page.", 0);
@@ -56,7 +57,8 @@ async function withKey(path: string, options: Options, kind = "application/json"
   return response;
 }
 
-async function request<T>(method: string, path: string, body?: object, signal?: AbortSignal): Promise<T> {
+/** `late` is said when a time limit of its own runs out: the app was reached, and may still be at work. */
+async function request<T>(method: string, path: string, body?: object, signal?: AbortSignal, late?: string): Promise<T> {
   const headers: Record<string, string> = {};
   if (method !== "GET") headers["Content-Type"] = "application/json"; // the API refuses changes without it
   const options: Options = { method, headers };
@@ -69,7 +71,7 @@ async function request<T>(method: string, path: string, body?: object, signal?: 
     response = await withKey(path, options);
     text = await response.text();
   } catch {
-    throw unreachable();
+    throw late && signal?.aborted ? new ApiError("timeout", late, 0) : unreachable();
   }
   if (response.status === 401) {
     throw isOutside() ? new ApiError("not_paired", "Pair this device with a code from your desktop.", 401)
@@ -137,6 +139,40 @@ export const listProjects = () => request<Project[]>("GET", "/api/projects");
 export const getProject = (id: string, signal?: AbortSignal) => request<OpenProject>("GET", projectPath(id), undefined, signal);
 /** Waits for the first reading of the files, which can take minutes. */
 export const listFiles = (id: string) => request<ProjectFile[]>("GET", `${projectPath(id)}/files`);
+
+const notesPath = (id: string) => `${projectPath(id)}/notes`;
+const notePath = (id: string, line: string) => `${notesPath(id)}/${encodeURIComponent(line)}`;
+
+export const getNotes = (id: string, signal?: AbortSignal) => request<NotePage>("GET", notesPath(id), undefined, signal);
+export const addNote = (id: string, line: { heading: NoteHeading; text: string; message_id: string | null; quote: string }) =>
+  request<NotePage>("POST", notesPath(id), line);
+/** `old_text` is the line as it was shown: one that reads differently by now is refused as "changed". */
+export const changeNote = (id: string, line: string, change: { old_text: string; heading: NoteHeading; text: string }) =>
+  request<NotePage>("PATCH", notePath(id, line), change);
+export const removeNote = (id: string, line: string) => request<NotePage>("DELETE", notePath(id, line));
+export const noteVersions = (id: string) => request<NoteVersion[]>("GET", `${notesPath(id)}/versions`);
+export const noteVersion = (id: string, number: number) => request<NotePage>("GET", `${notesPath(id)}/versions/${number}`);
+export const restoreNotes = (id: string, number: number) => request<NotePage>("POST", `${notesPath(id)}/versions/${number}/restore`);
+
+const draftPath = (chatId: string) => `${chatPath(chatId)}/draft`;
+
+export const getDraft = (chatId: string, signal?: AbortSignal) => request<Draft | null>("GET", draftPath(chatId), undefined, signal);
+export const startDraft = (chatId: string, model: string) => request<Draft>("POST", draftPath(chatId), { model });
+/** Stops it too. Nothing happens when the chat has another draft by now than the one of `at`. */
+export const dropDraft = (chatId: string, at: string) =>
+  request<null>("DELETE", `${draftPath(chatId)}?at=${encodeURIComponent(at)}`);
+export const saveDraft = (chatId: string, lines: { id: string; heading: NoteHeading; text: string }[]) =>
+  request<{ saved: number }>("POST", `${draftPath(chatId)}/save`, { lines });
+
+export const getCatchUp = (id: string, signal?: AbortSignal) =>
+  request<CatchUp>("GET", `${projectPath(id)}/catch-up`, undefined, signal);
+/** Both wait: for the first reading of the files, or for the model. A recap can be stopped on the desktop, so only a
+    phone gives up on one by itself. */
+export const getChanges = (id: string) => request<Changes>("GET", `${projectPath(id)}/changes`, undefined,
+  AbortSignal.timeout(SLOW_TIMEOUT_MS), "Looking for changes took too long.");
+export const startRecap = (id: string, model: string) => request<Recap>("POST", `${projectPath(id)}/recap`, { model },
+  isOutside() ? AbortSignal.timeout(SLOW_TIMEOUT_MS) : undefined, "The recap took too long.");
+export const stopRecap = (id: string) => request<null>("DELETE", `${projectPath(id)}/recap`);
 
 // On the desktop only
 /** A place with an `id` is one the project has. Sent with the path it came with, it is not checked again. */

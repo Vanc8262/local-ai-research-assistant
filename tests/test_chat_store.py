@@ -51,6 +51,23 @@ PRAGMA user_version = 2;
 """
 
 
+# What version 3 added, before notes.
+VERSION_3 = VERSION_2 + """
+CREATE TABLE projects (id TEXT PRIMARY KEY, name TEXT NOT NULL, topic TEXT NOT NULL,
+    instructions TEXT NOT NULL, created_at TEXT NOT NULL, updated_at TEXT NOT NULL);
+CREATE TABLE places (id TEXT PRIMARY KEY, project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,
+    kind TEXT NOT NULL CHECK (kind IN ('folder', 'repo')), name TEXT NOT NULL, path TEXT NOT NULL,
+    data_files INTEGER NOT NULL CHECK (data_files IN (0, 1)), position INTEGER NOT NULL);
+ALTER TABLE messages ADD COLUMN sources TEXT NOT NULL DEFAULT '[]';
+ALTER TABLE messages ADD COLUMN searched TEXT NOT NULL DEFAULT '{}';
+INSERT INTO projects VALUES ('p1', 'Thesis', 'birds', 'Be brief.', '2026-12-31', '2026-12-31');
+INSERT INTO places VALUES ('l1', 'p1', 'folder', 'notes', '/somewhere/notes', 0, 0);
+UPDATE chats SET project_id = 'p1';
+UPDATE messages SET sources = '[{"n": 1}]', searched = '{"files": 2}' WHERE id = 'm2';
+PRAGMA user_version = 3;
+"""
+
+
 @pytest.fixture
 def path(tmp_path):
     return tmp_path / "data" / "chat.db"
@@ -193,15 +210,21 @@ def test_parent_must_be_in_the_same_chat(store):
         store.path_to("missing")
 
 
-def test_title_is_first_60_characters_on_one_line(store):
+def test_a_title_is_the_start_of_the_first_question_up_to_a_word(store):
     chat = store.create_chat()
     assert chat["title"] == "New chat"
     _, reply = turn(store, chat["id"], "  first line\n\nsecond\tline " + "x" * 80)
     title = store.get_chat(chat["id"])["title"]
-    assert title == ("first line second line " + "x" * 80)[:60]
+    assert title == "first line second line…"
     turn(store, chat["id"], "later", parent=reply["id"])
     turn(store, chat["id"], "edited first message")
     assert store.get_chat(chat["id"])["title"] == title
+    for text, title in (("When do I plant the beans if the last frost comes late in the spring?",
+                         "When do I plant the beans if the last frost comes late in…"),
+                        ("y" * 60, "y" * 60), ("y" * 61, "y" * 59 + "…")):
+        other = store.create_chat()["id"]
+        turn(store, other, text)
+        assert store.get_chat(other)["title"] == title
     renamed = store.create_chat()
     store.rename_chat(renamed["id"], "My name")
     turn(store, renamed["id"])
@@ -544,7 +567,7 @@ def test_a_version_1_file_is_changed_and_keeps_everything(version_1):
         assert store.load_estimate("gemma-4-e4b") == 14.0
         device = store.device_for("old token")
         assert (device["id"], device["kind"]) == ("d1", "desktop") and store.is_page_key("d1", "old key")
-        assert store._db.execute("PRAGMA user_version").fetchone()[0] == 3
+        assert store._db.execute("PRAGMA user_version").fetchone()[0] == 4
         store.set_setting("remote", "on")
         store.close()
 
@@ -560,7 +583,7 @@ def test_a_changed_file_has_the_tables_of_a_new_one(version_1, tmp_path):
     changed.close(), new.close()
 
 
-@pytest.mark.parametrize("in_the_way", ["settings", "places"])     # a table of version 2, and one of version 3
+@pytest.mark.parametrize("in_the_way", ["settings", "places", "drafts"])     # a table of each later version
 def test_a_change_of_version_that_fails_leaves_the_file_as_it_was(version_1, in_the_way):
     other = sqlite3.connect(version_1)
     other.execute(f"CREATE TABLE {in_the_way} (in_the_way TEXT)")
@@ -601,6 +624,7 @@ def test_a_copy_of_version_1_is_kept_beside_the_changed_file(version_1, monkeypa
         older.setattr(chat_store, "VERSION", 1)
         older.setattr(chat_store, "TO_VERSION_2", ())
         older.setattr(Store, "_keep_copy", lambda *args: None)
+        older.setattr(Store, "_recover", lambda self: None)     # that app has no drafts to look for
         opened = Store(version_1)       # read as that app would: it knows no column of a later version
         assert opened._db.execute("SELECT content FROM messages WHERE id = 'm2'").fetchone()[0] == "hello"
         opened.close()
@@ -714,7 +738,7 @@ def version_of(path):
     return rows_of(path, "pragma_user_version")[0][0]
 
 
-def test_version_2_becomes_3_and_keeps_every_chat(version_2):
+def test_version_2_becomes_4_and_keeps_every_chat(version_2):
     old_columns = [row[1] for row in rows_of(version_2, "pragma_table_info('messages')")]
     chats, messages = rows_of(version_2, "chats"), rows_of(version_2, "messages")
     store = Store(version_2)
@@ -722,7 +746,7 @@ def test_version_2_becomes_3_and_keeps_every_chat(version_2):
     assert [(m["content"], m["sources"], m["searched"]) for m in saved] == [("hi", [], {}), ("hello", [], {})]
     assert store.get_setting("remote") == "on" and store.list_projects() == []
     store.close()
-    assert version_of(version_2) == 3
+    assert version_of(version_2) == 4
     assert rows_of(version_2, "chats") == chats
     assert rows_of(version_2, "messages", ", ".join(old_columns)) == messages
     copy = version_2.with_name("chat.db.v2-backup")
@@ -730,9 +754,9 @@ def test_version_2_becomes_3_and_keeps_every_chat(version_2):
     assert not backup_of(version_2).exists()
 
 
-def test_version_1_goes_to_3_in_one_start(version_1):
+def test_version_1_goes_to_4_in_one_start(version_1):
     Store(version_1).close()
-    assert version_of(version_1) == 3 and version_of(backup_of(version_1)) == 1
+    assert version_of(version_1) == 4 and version_of(backup_of(version_1)) == 1
     assert not version_1.with_name("chat.db.v2-backup").exists()
 
 
@@ -883,3 +907,135 @@ def test_a_searching_reply_is_interrupted_at_the_next_start(path):
     assert second.get_chat(chat)["messages"][1]["state"] == "interrupted"
     assert not second.list_chats()[0]["running"]
     second.close()
+
+
+def test_version_3_becomes_4_and_keeps_everything(path):
+    path.parent.mkdir(parents=True)
+    old = sqlite3.connect(path)
+    old.executescript(VERSION_3)
+    old.close()
+    tables = ("projects", "places", "chats", "messages")
+    before = [rows_of(path, table) for table in tables]
+    store = Store(path)
+    assert store.notes("p1") == {"number": 0, "at": None, "lines": []}
+    store.close()
+    copy = path.with_name("chat.db.v3-backup")
+    assert version_of(path) == 4 and version_of(copy) == 3
+    assert [rows_of(path, table) for table in tables] == before == [rows_of(copy, table) for table in tables]
+    assert not backup_of(path).exists() and not path.with_name("chat.db.v2-backup").exists()
+
+
+def note(text, chat_id=None, message_id=None, quote=""):
+    return {"heading": "decisions", "text": text, "by": "you", "said": chat_id and "model", "chat_id": chat_id,
+            "message_id": message_id, "quote": quote}
+
+
+def add_draft(store, chat_id, project_id, state="ready", lines="[]"):
+    store._db.execute("INSERT INTO drafts (chat_id, project_id, leaf_id, model, state, lines, at)"
+                      " VALUES (?, ?, 'm', 'gemma-4-e4b', ?, ?, '2027-01-01')", (chat_id, project_id, state, lines))
+
+
+def drafts(store):
+    return [dict(row) for row in store._db.execute("SELECT * FROM drafts ORDER BY rowid")]
+
+
+def test_deleting_a_chat_takes_its_words_out_of_every_version(path):
+    marker = "zebrafinch-marker"
+    store = Store(path)
+    project, other = (store.create_project(name, "", "", [])["id"] for name in "PQ")
+    gone, kept = store.create_chat(project)["id"], store.create_chat(project)["id"]
+    store.add_notes(project, [note("one", gone, "m1", marker), note("two", kept, "m2", "kept-quote")])
+    page = store.add_notes(project, [note("three")])
+    store.move_chat(gone, other)            # its lines stay where they were saved
+    store.add_notes(other, [note("four", gone, "m3", marker)])
+    add_draft(store, gone, other, lines=f'["{marker}"]')
+    assert marker.encode() in file_bytes(path)
+
+    store.delete_chat(gone)
+    one, two, three = store.notes(project)["lines"]
+    assert one == {**page["lines"][0], "quote": "", "chat_id": None, "message_id": None}
+    assert one["said"] == "model"           # which holds no words of the chat
+    assert [two, three] == page["lines"][1:]
+    assert store.note_version(project, 1)["lines"] == [one, two]
+    assert [v["number"] for v in store.note_versions(project)] == [2, 1]
+    assert store.notes(other)["lines"][0]["quote"] == "" and drafts(store) == []
+    assert marker.encode() not in file_bytes(path)
+    store.close()
+
+
+def test_the_chat_of_a_message(store):
+    chat = store.create_chat()["id"]
+    for message in store.add_turn(chat, None, "one", {"model": "m"}, "r"):
+        assert store.chat_of(message["id"]) == chat
+        assert store.role_of(message["id"]) == message["role"]
+    assert store.chat_of("missing") is None
+
+
+def test_the_last_question_of_a_project_and_its_answer(store):
+    project = store.create_project("Garden", "", "", [])["id"]
+    assert store.last_question(project) is None
+    first, second = (store.create_chat(project)["id"] for _ in range(2))
+    question, reply = store.add_turn(second, None, "one", {"model": "m"}, "r1")
+    store.add_event(reply["id"], "text", {"text": "said"})
+    assert store.last_answer(question["id"]) is None        # it is still being written
+    store.finish(reply["id"], "done")
+    store.finish(store.add_retry(reply["id"], {"model": "m"}, "r2")["id"], "error")
+    assert store.last_question(project) == question
+    assert store.last_answer(question["id"])["content"] == "said"
+    newer = store.add_turn(first, None, "two", {"model": "m"}, "r3")[0]
+    assert store.last_question(project) == newer
+    store.move_chat(first, None)
+    assert store.last_question(project) == question
+
+
+def test_moving_a_chat_drops_its_draft(store):
+    project, other = (store.create_project(name, "", "", [])["id"] for name in "PQ")
+    chat, neighbour = store.create_chat(project)["id"], store.create_chat(project)["id"]
+    add_draft(store, neighbour, project)
+    for target in (other, None):
+        store.move_chat(chat, project)
+        add_draft(store, chat, project)
+        store.move_chat(chat, project)      # it is there already
+        assert [d["chat_id"] for d in drafts(store)] == [neighbour, chat]
+        store.move_chat(chat, target)
+        assert [d["chat_id"] for d in drafts(store)] == [neighbour]
+
+
+def test_waiting_drafts_are_the_ready_ones_of_a_project(store):
+    project, other = (store.create_project(name, "", "", [])["id"] for name in "PQ")
+    first, second, running, failed = (store.create_chat(project)["id"] for _ in range(4))
+    store.rename_chat(first, "Beds")
+    add_draft(store, first, project, lines='[{"id": "a"}, {"id": "b"}]')
+    add_draft(store, second, project)
+    add_draft(store, running, project, "running")
+    add_draft(store, failed, project, "failed")
+    add_draft(store, store.create_chat(other)["id"], other)
+    assert store.waiting_drafts(project) == [{"chat_id": first, "title": "Beds", "lines": 2},
+                                             {"chat_id": second, "title": "New chat", "lines": 0}]
+
+
+def test_a_running_draft_is_failed_at_the_next_start(path):
+    store = Store(path)
+    project = store.create_project("P", "", "", [])["id"]
+    for state in ("running", "ready"):
+        add_draft(store, store.create_chat(project)["id"], project, state)
+    store.close()
+    store = Store(path)
+    assert [(d["state"], d["problem"]) for d in drafts(store)] == [
+        ("failed", "The app was closed before the draft was ready."), ("ready", None)]
+    store.close()
+
+
+def test_deleting_a_project_deletes_its_notes(path):
+    marker = "zebrafinch-marker"
+    store = Store(path)
+    project, other = (store.create_project(name, "", "", [])["id"] for name in "PQ")
+    chat = store.create_chat(project)["id"]
+    store.add_notes(project, [note(marker, chat, "m1", marker)])
+    add_draft(store, chat, project)
+    page = store.add_notes(other, [note("kept")])
+    store.delete_project(project)
+    assert store.note_versions(project) == [] and drafts(store) == []
+    assert store.notes(other) == page and store.chat_row(chat)["project_id"] is None
+    assert marker.encode() not in file_bytes(path)
+    store.close()

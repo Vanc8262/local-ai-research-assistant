@@ -196,19 +196,22 @@ button:disabled { cursor: not-allowed; }
 .log-inside { position: relative; display: flex; flex-direction: column; gap: 26px; max-width: 760px; margin: 0 auto;
   padding: 32px 24px; }
 .question { display: flex; flex-direction: column; align-items: flex-end; gap: 8px; scroll-margin-top: 14px; }
+.question:focus { outline: none; }
 .question.is-edited { align-items: stretch; }
+.question > .actions:has(> .note-form) { align-self: stretch; }
 .question-text { max-width: 80%; padding: 12px 18px; border-radius: 18px 18px 4px 18px; background: var(--panel); white-space: pre-wrap;
   overflow-wrap: anywhere; }
-.question .actions { justify-content: flex-end; }
-.question.is-edited .actions { justify-content: flex-start; }
+.question > .actions { justify-content: flex-end; }
+.question.is-edited > .actions { justify-content: flex-start; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.is-unseen { visibility: hidden; }
 .steps { display: flex; align-items: center; gap: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .steps-button { display: grid; place-items: center; width: 44px; padding: 0; }
-.reply { min-width: 0; display: flex; flex-direction: column; gap: 12px; }
+.reply { min-width: 0; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 14px; }
 .reply:focus { outline: none; }
 .reply-state { color: var(--accent); }
 .reply-note { align-self: flex-start; padding-left: 12px; border-left: 3px solid var(--warn); color: var(--warn); overflow-wrap: anywhere; }
-.thinking summary, .project-skipped summary, .other-sources summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--muted); cursor: pointer; }
+.thinking summary, .project-skipped summary, .other-sources summary, .changes summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--muted); cursor: pointer; }
 .thinking p { padding-left: 14px; border-left: 1px solid var(--line); }
 .confirm { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--panel); }
 
@@ -351,6 +354,42 @@ button.file:hover { border-color: var(--edge); background: var(--panel); }
 .pick-files .check { padding: 5px 0; line-height: 1.4; }
 .check span { min-width: 0; overflow-wrap: anywhere; }
 .check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
+
+/* A project's notes, and the form that a line is written in: on the start screen, or under a message */
+.notes, .notes-group, .notes-version, .note-form { display: flex; flex-direction: column; }
+.notes { gap: 12px; }
+.notes:focus { outline: none; }
+.notes-heading { font-size: 17px; }
+.notes-group { gap: 8px; }
+.notes-group-heading { color: var(--muted); font-size: 15px; }
+.notes-version { gap: 12px; }
+.note-line { gap: 6px; }
+.note-about { font-size: 15px; }
+.note-form { gap: 10px; padding: 14px 16px; border-radius: 12px; background: var(--panel); text-align: left; }
+.note-line .note-form { padding: 0; background: none; }
+.actions > .note-form { flex: 1 0 100%; order: 1; } /* under all the buttons */
+.actions > .is-under { flex: 1 0 100%; order: 2; text-align: left; }
+
+/* "Catch me up", at the top of a project's start screen */
+.recap { display: flex; flex-direction: column; gap: 6px; }
+.catch-up { gap: 18px; }
+.catch-up > .notes-heading + p { margin-top: -12px; } /* the time belongs to the heading */
+.recap:empty { margin-top: -18px; } /* or the gap around it would show twice */
+.catch-up-lines, .changes ul { display: flex; flex-direction: column; gap: 4px; padding-left: 20px; overflow-wrap: anywhere; }
+.changes ul + ul { margin-top: 10px; }
+.changes-hint { display: block; }
+.changes summary strong { color: var(--text); }
+.notes-group:focus { outline: none; }
+
+/* A draft of notes, under the last message of a project's chat */
+.draft-place { display: flex; flex-direction: column; gap: 12px; }
+.draft-place:focus { outline: none; }
+.draft .check { width: auto; align-items: flex-start; padding: 10px 0; line-height: 1.45; }
+.draft .check input { margin-top: 1px; }
+.draft .note-line .note-form { margin-bottom: 4px; }
+.draft .notes-heading { scroll-margin-top: 14px; }
+.draft .notes-heading:focus { outline: none; }
+.draft-quote { margin: 0; padding-left: 12px; border-left: 3px solid var(--line); color: var(--muted); }
 
 /* Phone and laptop, on the desktop */
 .remote-open { flex: none; padding: 0 14px 14px; }

@@ -42,6 +42,12 @@ const SourceList = ({ sources, name }: { sources: Source[]; name: string }) => (
   <ul className="actions source-list" aria-label={name}>{sources.map(({ n }) => <li key={n}><SourceButton n={n} /></li>)}</ul>
 );
 
+/** What the passages that an answer names are from. */
+export function originOf(named: Source[]): string {
+  const notes = named.filter(({ place_id }) => place_id === "notes").length;
+  return notes === 0 ? "From your files" : notes === named.length ? "From your notes" : "From your files and notes";
+}
+
 type Props = {
   message: Message; // one that is from the files, or for which nothing was found
   cited: number[];
@@ -55,7 +61,7 @@ export function Sources({ message: { sources }, cited }: Props) {
   const shown = sources.find(({ n }) => n === opened?.n);
   return (
     <>
-      {named.length > 0 && <SourceList sources={named} name="From your files" />}
+      {named.length > 0 && <SourceList sources={named} name={originOf(named)} />}
       {others.length > 0 && (
         <details className="other-sources">
           <summary>Other passages it read</summary>
@@ -90,8 +96,9 @@ function Passage({ id, source, onClose }: { id: string; source: Source; onClose:
   );
 }
 
-/** "app/README.md, lines 10 to 40" */
-function nameOf({ place, path, page, cells, first_line: first, last_line: last }: Source): string {
+/** "app/README.md, lines 10 to 40", or "Project notes" */
+function nameOf({ place_id, place, path, page, cells, first_line: first, last_line: last }: Source): string {
+  if (place_id === "notes") return path; // "Project notes", whose lines are no lines of a file
   const unit = cells ? "cell" : "line";
   const where = page !== null ? `page ${page}` : first === last ? `${unit} ${first}` : `${unit}s ${first} to ${last}`;
   return `${place}/${path}, ${where}`;
