@@ -22,6 +22,7 @@ def gpu_snapshot() -> dict | None:
         out = subprocess.run(
             ["nvidia-smi", f"--query-gpu={','.join(GPU_FIELDS)}", "--format=csv,noheader,nounits"],
             capture_output=True, text=True, timeout=10, check=True,
+            creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0),
         ).stdout.strip().splitlines()[0]
         name, total, used, free, util, temp = [part.strip() for part in out.split(",")]
         return {"gpu": name, "vram_total_mb": int(total), "vram_used_mb": int(used),
