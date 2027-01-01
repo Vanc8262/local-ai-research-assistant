@@ -93,6 +93,7 @@ class ProjectIndex:
         self._file = Path(file)
         self._file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         self._broken = False        # whether the next refresh has to build a new file
+        self.built = 0              # how often it began anew, and so has read every file again
         try:
             self._open()
         except (sqlite3.DatabaseError, UnicodeDecodeError) as exc:
@@ -159,8 +160,15 @@ class ProjectIndex:
 
     def files(self) -> list[dict]:
         with self._noting_damage():
-            return [{name: file[name] for name in ("place_id", "path", "changed_ns")}
+            return [{name: file[name] for name in ("place_id", "path", "size", "changed_ns")}
                     for file in self._chosen().values()]
+
+    def passages(self, place_id: str, path: str) -> list[Hit]:
+        """All of one file, in order."""
+        with self._noting_damage():
+            file = self._db.execute(f"SELECT * FROM files WHERE place_id = ? AND path = ? AND {HAS_TEXT}",
+                                    (place_id, path)).fetchone()
+            return list(self._hits(file, "file_id = ?", file["id"], 0.0)) if file else []
 
     def close(self) -> None:
         self._broken = False        # or a refresh would open it again
@@ -198,6 +206,7 @@ class ProjectIndex:
         _delete(self._file)
         self._open()
         self._broken = False
+        self.built += 1
 
     @contextmanager
     def _noting_damage(self) -> Iterator[None]:

@@ -11,21 +11,25 @@ import re
 import sqlite3
 import threading
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Iterable, Mapping
 from contextlib import suppress
 from dataclasses import dataclass, field
 from functools import partial
 from pathlib import Path
 from queue import SimpleQueue
 
+from . import published
 from .catch_up import commits_since, files_since
 from .grounding import PASSAGES, number
-from .places import PlaceRefused, list_files, trouble
+from .outside import Blocked, Outside
+from .places import PlaceRefused, list_files, place_root, trouble
 from .project_index import UNREADABLE, ProjectIndex, _delete
+from .published import Look, github_name
 from .store import Store
 
 PROGRESS_S = 0.5        # how often progress is told: the engine saves each step
 END_S = 2.0             # how long deleting a project, or closing, waits for a thread to end
+MAX_HELD = 500          # how many files that stay here are listed. The rest is counted
 THREAD = "project files"
 BESIDE = ("-journal", "-wal", "-shm")       # what SQLite may leave beside a database
 INDEX_FILE = re.compile(rf"([0-9a-f]{{32}})\.db(?:{'|'.join(BESIDE)})?")
@@ -34,6 +38,7 @@ DAMAGE = (sqlite3.DatabaseError, UnicodeDecodeError)        # what a damaged ind
 log = logging.getLogger(__name__)
 
 Progress = Callable[[int, int], None]       # files read, and of how many
+File = tuple[str, str]      # the id of its place, and its path in there
 
 
 class Ended(RuntimeError):
@@ -60,7 +65,8 @@ class _Worker:
         self._waiting: set[asyncio.Future] = set()
         self._stopping = threading.Event()
         self._delete_file = False
-        self._index: ProjectIndex | None = None         # used on the thread only
+        self._index: ProjectIndex | None = None         # used on the thread only, as is the next one
+        self._looks: dict[Path, tuple[tuple, Look]] = {}        # each file's facts, and what was seen then
         threading.Thread(target=self._work, name=THREAD, daemon=True).start()
 
     # -- on the event loop -------------------------------------------------------------
@@ -111,8 +117,8 @@ class _Worker:
         with suppress(RuntimeError):            # the app has ended meanwhile
             self._loop.call_soon_threadsafe(call, *args)
 
-    def refresh(self, places: list[dict], again: bool, stop: threading.Event, progress: Progress) -> dict | None:
-        """The index's answer, with the files it holds as `held` and the places' `problems`. None when stopped."""
+    def _now_and_then(self, progress: Progress) -> Progress:
+        """Tells it on the event loop, though not of each file."""
         told = float("-inf")
 
         def tell(done: int, of: int) -> None:
@@ -121,6 +127,10 @@ class _Worker:
                 told = time.monotonic()
                 self._tell(progress, done, of)
 
+        return tell
+
+    def refresh(self, places: list[dict], again: bool, stop: threading.Event, progress: Progress) -> dict | None:
+        """The index's answer, with the files it holds as `held` and the places' `problems`. None when stopped."""
         def stopped() -> bool:
             return stop.is_set() or self._stopping.is_set()
 
@@ -129,7 +139,7 @@ class _Worker:
             return None
         if self._index is None:         # not in __init__: it can fail, and is then tried again
             self._index = ProjectIndex(self._file)
-        found = self._index.refresh(listing, tell, stopped, again)
+        found = self._index.refresh(listing, self._now_and_then(progress), stopped, again)
         return None if stopped() else {**found, "held": self._index.files(), "problems": listing.problems}
 
     def search(self, texts: list[str], only: set[tuple[str, str]], places: set[str],
@@ -140,6 +150,50 @@ class _Worker:
             if len(sources) == len(hits):       # their headers can be too much where the text alone is not
                 return sources, True
         return number(self._index.search(texts, PASSAGES, only, places), names), False
+
+    def look(self, places: list[dict], files: Iterable[File], progress: Progress | None = None
+             ) -> dict[File, Look | None]:
+        """Each of the files as it is now, or None where that is not what the index holds. Only a file that
+        changed since the last look is read: to scan one for keys takes longer than to put it into the index."""
+        held = {(file["place_id"], file["path"]): (file["size"], file["changed_ns"]) for file in self._index.files()}
+        roots, looks, unread = {}, {}, []
+        for place in places:
+            with suppress(PlaceRefused):
+                roots[place["id"]] = place_root(place, self._data_dir)
+        for file in files:
+            looks[file] = None
+            if file in held and file[0] in roots:
+                full = roots[file[0]] / file[1]
+                # Taken before the file is read, so that a change meanwhile has it read again.
+                known = published.facts(full), *held[file], self._index.built
+                before, seen = self._looks.get(full, (None, None))
+                if before == known:
+                    looks[file] = seen
+                else:
+                    unread.append((file, full, known))
+        tell = self._now_and_then(progress) if progress else lambda done, of: None
+        for done, (file, full, known) in enumerate(unread):
+            if self._stopping.is_set():
+                raise Ended
+            tell(done, len(unread))
+            looks[file] = published.look(full, file[1], *held[file], self._index.passages(*file))
+            if looks[file]:             # else it may only be in use just now, so it is tried again
+                self._looks[full] = known, looks[file]
+        return looks
+
+    def look_with_names(self, places: list[dict], files: Iterable[File], progress: Progress | None
+                        ) -> tuple[dict, dict]:
+        """The same, and what each repo is called on GitHub."""
+        return self.look(places, files, progress), {
+            place["id"]: github_name(Path(place["path"])) for place in places if place["kind"] == "repo"}
+
+    def search_allowed(self, texts: list[str], places: list[dict], allowed: dict[File, Look],
+                       names: dict[str, str]) -> tuple[list[dict], bool, int]:
+        """A search of the files that are still as they were when they were allowed, and how many those are. No
+        refresh can come in between, as it would run on this same thread."""
+        now = self.look(places, allowed)
+        only = {file for file, seen in allowed.items() if now[file] == seen}
+        return *self.search(texts, only, set(), names), len(only)
 
 
 @dataclass(eq=False)
@@ -157,22 +211,34 @@ class _Project:
     watchers: list[Progress] = field(default_factory=list)
 
 
+@dataclass(frozen=True)
+class _Seen:
+    """What decides which files may leave, as far as it takes time to find out."""
+    places: list[dict]                      # as they were when the files were looked at
+    looks: dict[File, Look | None]
+    names: dict[str, tuple[str, str] | None]            # each repo on GitHub, by its place's id
+    trees: dict[str, Mapping[str, str] | None]          # and what is in it, if it is public
+
+
 class Projects:
     """Used from the app's event loop. A project that does not exist is a KeyError."""
 
-    def __init__(self, store: Store, data_dir: Path) -> None:
+    def __init__(self, store: Store, data_dir: Path, outside: Outside | None = None) -> None:
+        """Without `outside` nobody can say what is public, so no file may leave the PC."""
         self._store = store
         self._data_dir = Path(data_dir)
+        self._outside = outside
         self._folder = self._data_dir / "projects"
         self._projects: dict[str, _Project] = {}
         self._closing = False
         self._delete_left_over()
 
-    async def search(self, project_id: str, texts: list[str], scope: dict,
-                     progress: Progress) -> tuple[list[dict], dict]:
+    async def search(self, project_id: str, texts: list[str], scope: dict, progress: Progress,
+                     outside: bool = False) -> tuple[list[dict], dict]:
         """The numbered sources for the question, texts[0], and what was searched. The index is brought up to date
         first. Who stops waiting leaves that running. PicksGone when files were picked and none is there any more;
-        of those that are gone beside others, `missing` in what was searched is the number."""
+        of those that are gone beside others, `missing` in what was searched is the number. With `outside` only files
+        that may leave the PC are searched, and `held_back` is how many more there are."""
         for last in (False, True):
             try:
                 project = await self._refreshed(project_id, progress)
@@ -184,8 +250,13 @@ class Projects:
                 problems = [one for one in project.found["problems"] if one["place_id"] in wanted]
                 if scope["use"] == "picked" and not used and not problems:
                     raise PicksGone
-                sources, whole = await project.worker.run(
-                    partial(project.worker.search, texts, only, places, names))
+                held_back = 0
+                if outside:
+                    sources, whole, count = await self._search_allowed(project_id, project, texts, used, progress)
+                    held_back = len(used) - count
+                else:
+                    sources, whole = await project.worker.run(
+                        partial(project.worker.search, texts, only, places, names))
                 break
             except DAMAGE:              # the next refresh builds the index again
                 if last:
@@ -194,9 +265,10 @@ class Projects:
         searched = wanted - {one["place_id"] for one in problems} | {file["place_id"] for file in used}
         missing = _missing(scope, names, used, problems)
         return sources, {
-            "files": len(used), "places": [name for place_id, name in names.items() if place_id in searched],
-            "problems": _problems(problems, names), "whole": whole, "scope": scope,
-            **({"missing": missing} if missing else {})}
+            "files": len(used) - held_back,
+            "places": [name for place_id, name in names.items() if place_id in searched],
+            "problems": _problems(problems, names), "whole": whole and not held_back, "scope": scope,
+            **({"missing": missing} if missing else {}), **({"held_back": held_back} if outside else {})}
 
     def refresh_soon(self, project_id: str, again: bool = False) -> None:
         """In the background, after making or changing a project. `again` also tries the PDFs that gave no text,
@@ -268,6 +340,58 @@ class Projects:
         return [{**shown[place["id"]], "name": now[key]} for place in places
                 if (key := (place["id"], place["kind"], place["path"])) in now]
 
+    async def may_leave(self, project_id: str) -> set[File]:
+        """The files that may leave the PC, after a refresh. None of a private project."""
+        self._places(project_id)
+        if not self._is_open(project_id):
+            return set()
+        project = await self._refreshed(project_id)
+        return set(self._allowed(project_id, await self._see(project_id, project, _files(project))))
+
+    async def leaving(self, project_id: str) -> dict:
+        """What the page shows of that: each place with how many files may leave, and the files that GitHub does not
+        have. Of those a release lets some leave, and they stand first, so that it can always be taken back."""
+        project = await self._refreshed(project_id)
+        seen = await self._see(project_id, project, _files(project), every_repo=True)
+        allowed, released = self._allowed(project_id, seen), {}
+        for *file, sha in self._store.released(project_id):
+            released.setdefault(tuple(file), set()).add(sha)
+        places, held = [], []
+        for place in self._unchanged(project_id, seen):
+            place_id, tree = place["id"], seen.trees.get(place["id"])
+            files = [file for file in seen.looks if file[0] == place_id]
+            count = sum(file in allowed for file in files)
+            github = "public" if tree is not None else "unknown" if seen.names.get(place_id) else "no"
+            places.append({"id": place_id, "name": place["name"], "kind": place["kind"], "github": github,
+                           "may_leave": count, "held_back": len(files) - count})
+            held += [{"place_id": place_id, "path": file[1], **about} for file in sorted(files)
+                     if (about := _why_held(file, place["kind"], seen.looks[file], tree, released))]
+        held.sort(key=lambda row: not row["released"])
+        return {"places": places, "held": held[:MAX_HELD], "more": max(0, len(held) - MAX_HELD)}
+
+    async def release(self, project_id: str, files: Iterable[File]) -> list[File]:
+        """Lets these files leave the PC with the content they have now, and no later one. Gives those it did not
+        release: with a key in them, or not there as the index has read them. ValueError for a private project."""
+        asked = {(place_id, path) for place_id, path in files}
+        project = await self._refreshed(project_id)
+        seen = await self._see(project_id, project, asked & _files(project), ask=False)
+        # No await from here on, so each place still has the folder that was looked at when this is stored.
+        same = {place["id"] for place in self._unchanged(project_id, seen)}
+        if self._store.project(project_id)["privacy"] != "public":
+            raise ValueError("the project is private")
+        good = {file: look.sha for file, look in seen.looks.items() if look and not look.key and file[0] in same}
+        if good:
+            others = {row for row in self._store.released(project_id) if row[:2] not in good}
+            self._store.set_released(project_id, others | {(*file, sha) for file, sha in good.items()})
+        return sorted(asked - set(good))
+
+    def unrelease(self, project_id: str, files: Iterable[File]) -> None:
+        """Takes that back, whatever the files hold by now. What is on GitHub may still leave."""
+        self._places(project_id)
+        asked = {(place_id, path) for place_id, path in files}
+        released = self._store.released(project_id)
+        self._store.set_released(project_id, {row for row in released if row[:2] not in asked})
+
     async def delete(self, project_id: str) -> None:
         """Deletes the project and its index. The project goes first, so that nothing can start to read it again.
         What cannot be deleted of the index now goes when its thread ends, or else at the next start."""
@@ -303,6 +427,64 @@ class Projects:
         if project is None:
             raise KeyError(project_id)
         return project["places"]
+
+    def _is_open(self, project_id: str) -> bool:
+        """Whether anything of it may leave at all: it is public, and there is a way out."""
+        project = self._store.project(project_id)
+        return self._outside is not None and project is not None and project["privacy"] == "public"
+
+    def _unchanged(self, project_id: str, seen: _Seen) -> list[dict]:
+        """The places that still are what they were. One can get another folder and keep its id."""
+        before = _to_read(seen.places)
+        return [place for place in self._places(project_id) if _to_read([place])[0] in before]
+
+    async def _see(self, project_id: str, project: _Project, files: set[File], *, every_repo: bool = False,
+                   ask: bool = True, progress: Progress | None = None) -> _Seen:
+        """Looks at the files on the project's thread, and then asks GitHub about the repos they are in. Not for a
+        private project."""
+        places = self._places(project_id)
+        looks, names = await project.worker.run(
+            partial(project.worker.look_with_names, places, files, progress))
+
+        async def tree(name: tuple[str, str]) -> Mapping[str, str] | None:
+            try:
+                return await self._outside.repo_tree(project_id, *name)
+            except Blocked:             # it became private just now
+                return None
+
+        trees = {}
+        if ask and self._is_open(project_id):
+            used = {place_id for place_id, _ in files}
+            wanted = {place_id: name for place_id, name in names.items() if name and (every_repo or place_id in used)}
+            trees = dict(zip(wanted, await asyncio.gather(*map(tree, wanted.values()))))
+        return _Seen(places, looks, names, trees)
+
+    def _allowed(self, project_id: str, seen: _Seen) -> dict[File, Look]:
+        """The files that may leave by what the store says at this moment."""
+        if not self._is_open(project_id):
+            return {}
+        same = {place["id"] for place in self._unchanged(project_id, seen)}
+        released = self._store.released(project_id)
+        return {(place_id, path): look for (place_id, path), look in seen.looks.items()
+                if look and not look.key and place_id in same
+                and (published.on_github(path, look, seen.trees.get(place_id))
+                     or (place_id, path, look.sha) in released)}
+
+    async def _search_allowed(self, project_id: str, project: _Project, texts: list[str],
+                              used: list[dict], progress: Progress) -> tuple[list[dict], bool, int]:
+        """The sources from those of the files that may leave, whether that is all of them, and how many there are."""
+        if not self._is_open(project_id):
+            return [], False, 0
+        seen = await self._see(project_id, project, {(file["place_id"], file["path"]) for file in used},
+                               progress=progress)
+        names = {place["id"]: place["name"] for place in seen.places}
+        allowed = self._allowed(project_id, seen)
+        while True:
+            found = await project.worker.run(
+                partial(project.worker.search_allowed, texts, seen.places, allowed, names))
+            before, allowed = allowed, self._allowed(project_id, seen)
+            if allowed == before:       # or it was taken back, or the project became private, during the search
+                return found
 
     def _project(self, project_id: str) -> _Project:
         if self._closing:
@@ -416,6 +598,27 @@ async def _ended(workers: list[_Worker]) -> None:
 def _to_read(places: list[dict]) -> list[tuple]:
     """What of the places decides which files are read. Not their names."""
     return [(place["id"], place["kind"], place["path"], place["data_files"]) for place in places]
+
+
+def _files(project: _Project) -> set[File]:
+    """Those that the last refresh left."""
+    return {(file["place_id"], file["path"]) for file in project.found["held"]}
+
+
+def _why_held(file: File, kind: str, look: Look | None, tree: Mapping[str, str] | None,
+              released: dict[File, set[str]]) -> dict | None:
+    """Why the file is not public on GitHub, and whether it is released as it is now. None if it is public."""
+    _, path = file
+    if look is None or look.key:
+        return {"why": "key" if look else "changed", "released": False}
+    if published.on_github(path, look, tree):
+        return None
+    now = look.sha in released.get(file, ())
+    if tree and path in tree or file in released and not now:
+        why = "changed"         # since it was pushed, or released
+    else:
+        why = "folder" if kind == "folder" else "not_on_github"
+    return {"why": why, "released": now}
 
 
 def _chosen(scope: dict, names: dict[str, str]) -> tuple[set[tuple[str, str]], set[str]]:

@@ -75,7 +75,15 @@ def test_the_files_are_given_with_when_they_changed(index, folder):
     write(folder, a_md="apples")
     os.utime(folder / "a.md", ns=(1, 1_798_800_000_123_456_700))
     refresh(index, files := found(folder))
-    assert index.files() == [{"place_id": "p1", "path": "a.md", "changed_ns": files[0].changed_ns}]
+    assert index.files() == [{"place_id": "p1", "path": "a.md", "size": 6, "changed_ns": files[0].changed_ns}]
+
+
+def test_the_passages_of_one_file(index, folder):
+    write(folder, a_md="apples\n\n" + "pears " * 400, b_md="bananas")
+    refresh(index, found(folder) + found(folder, "p2"))
+    passages = index.passages("p1", "a.md")
+    assert {(one.place_id, one.path) for one in passages} == {("p1", "a.md")} and len(passages) == 2
+    assert index.passages("p1", "c.md") == index.passages("p3", "a.md") == []
 
 
 # -- what is read ----------------------------------------------------------------------
