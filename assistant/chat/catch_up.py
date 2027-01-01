@@ -21,8 +21,8 @@ MAX_READ = 6_000            # characters of messages in a recap's request, besid
 MAX_RECAP, RECAP_TOKENS = 400, 200
 RECAP_PROMPT = Path(__file__).with_name("recap_prompt.md").read_text(encoding="utf-8").strip()
 LEFT_OUT = "\n[...]\n"
-# The end of a sentence or a line, but not of "3.5", the "1." of a list or a usual short form. "No." is one only before a
-# number. What comes next starts with no small letter, unless it is a file's name. Chinese and Japanese put no space
+# The end of a sentence or a line, but not of "3.5", the "1." of a list or a usual short form. "No." is one only before
+# a number. What comes next starts with no small letter, unless it is a file's name. Chinese and Japanese put no space
 # after a sentence.
 SHORT_FORMS = ("e\\.g", "i\\.e", "etc", "vs", "cf", "approx", "Dr", "Mr", "Mrs", "Ms", "Prof", "St")
 SENTENCE_END = re.compile(

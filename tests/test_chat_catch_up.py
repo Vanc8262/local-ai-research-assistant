@@ -471,7 +471,7 @@ async def test_what_is_deleted_while_git_runs(chat, browser, files, pulled, aske
         assert problem(reply) == ((404, "not_found") if what == "project" else (503, "closing"))
 
 
-async def test_a_place_that_gets_another_folder_while_git_runs_is_left_out(browser, files, pulled, tmp_path, asked, held):
+async def test_a_place_with_another_folder_by_now_is_left_out(browser, files, pulled, tmp_path, asked, held):
     """What was read of the old folder is not said of the new one, which has the same id."""
     made = await make_project(browser, place(files("notes", a_md="Beans")), place(str(pulled), "repo"))
     await asked(made["id"])
