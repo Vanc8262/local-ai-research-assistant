@@ -644,7 +644,7 @@ def test_a_stopped_refresh_leaves_a_usable_index(index, folder):
     write(folder, a_md="apples", b_md="bananas")
     refresh(index, found(folder))
     # Other lengths than before: on Windows two writes can get the same time, and then only the size tells.
-    write(folder, a_md="cherries", b_md="ripe damsons")
+    write(folder, a_md="cherries", b_md="plums")
     (folder / "c.md").write_text("elderberries")
     done = []
     result = refresh(index, found(folder), progress=lambda count, of: done.append(count), stopped=lambda: 1 in done)
@@ -652,7 +652,7 @@ def test_a_stopped_refresh_leaves_a_usable_index(index, folder):
     assert paths(index.search(["apples bananas"], 8)) == ["a.md", "b.md"]
     assert index.search(["cherries"], 8) == []
     refresh(index, found(folder))
-    assert paths(index.search(["cherries damsons elderberries"], 8)) == ["a.md", "b.md", "c.md"]
+    assert paths(index.search(["cherries plums elderberries"], 8)) == ["a.md", "b.md", "c.md"]
 
 
 def test_a_refresh_that_breaks_off_changes_nothing(index, folder):
