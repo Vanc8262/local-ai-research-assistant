@@ -11,8 +11,10 @@ was kept.
 
 A drafted line, which is on no page until the person saves it:
 {"id": str, "action": "add" | "remove", "heading": str, "text": str, "quote": str, "message_id": str,
- "n": int, "role": "user" | "assistant", "flags": [...], "old": {"id", "text", "by"} | None}
+ "n": int, "role": "user" | "assistant", "flags": [...], "old": {"id", "text", "by"} | None,
+ "mark": "local" | "cloud"}
 "old": the line of the page that a "remove" takes away, never one by "you". An "add" has none: it only ever adds.
+"mark": "cloud" when all it was drafted from may leave the PC.
 Messages and answers are untrusted: a chat can hold a file with orders in it, and a model can invent words.
 """
 from __future__ import annotations
@@ -157,13 +159,17 @@ def arranged(lines: list[dict]) -> list[dict]:
     return list(page.values())
 
 
-def as_read(lines: list[dict]) -> str:
-    """The page as the model reads it, with which lines are in a model's words."""
+def as_read(lines: list[dict], words_only: bool = False) -> str:
+    """The page as the model reads it, with which lines are in a model's words. With `words_only` it says neither that
+    nor the day: when a line is released, only its words are."""
     rows, heading = [], None
     for line in lines:
         if line["heading"] != heading:
             heading = line["heading"]
             rows.append(HEADINGS[heading])
+        if words_only:
+            rows.append(f"- {line['text']}")
+            continue
         day = datetime.fromisoformat(line["at"]).astimezone()       # the day it was for the person
         whose = ", by the model" if line["said"] == "model" or line["by"] != "you" else ""
         rows.append(f"- {line['text']} ({day:%b} {day.day}{whose})")

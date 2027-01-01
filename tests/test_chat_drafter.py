@@ -142,7 +142,7 @@ async def test_a_draft_goes_part_by_part_and_waits(drafter, store, project, mode
     first, second = draft["lines"]
     assert first == {"id": first["id"], "action": "add", "heading": "decisions", "text": "Plant in May",
                      "quote": "plant beans in May", "message_id": ids[0], "n": 1, "role": "user", "flags": [],
-                     "old": None}
+                     "old": None, "mark": "local"}
     assert (second["message_id"], second["n"], second["role"], second["flags"]) == (
         ids[3], 4, "assistant", ["model_said"]) and second["id"] != first["id"]
     assert draft["silent"] == [{"first": 2, "last": 3, "message_id": ids[1]}]
@@ -648,3 +648,76 @@ async def test_a_draft_says_when_the_chat_went_on(ready, drafter, store, project
     talk(store, project, "And then?", "Water", chat=chat, parent=draft["leaf_id"])
     assert drafter.shown(chat) == {**draft, "behind": True}
     assert drafter.save(chat, picked(draft, 0)) == (1, 0)
+
+
+# -- in a public project ----------------------------------------------------------------
+
+
+def turn(store, chat, mark="cloud"):
+    _, reply = store.add_turn(chat, None, "We plant beans in May", {"model": GEMMA, "mark": mark},
+                              f"turn{next(numbers)}", question_mark=mark)
+    store.add_event(reply["id"], "text", {"text": "Good"})
+    store.finish(reply["id"], "done")
+
+
+@pytest.fixture
+def public(store, project):
+    store.set_project_privacy(project, True)
+    return project
+
+
+def marks_of(store, project):
+    return {line["text"]: line["mark"] for line in store.notes(project)["lines"]}
+
+
+async def draft_and_save(drafter, model, chat, between=lambda: None):
+    model.says(lines(line("Plant in May", "plant beans in May")), changes())
+    drafter.start(chat, GEMMA)
+    draft = await ended(drafter, chat)
+    between()
+    drafter.save(chat, picked(draft, 0))
+
+
+async def test_a_public_chats_draft_shows_the_model_only_what_may_leave(drafter, store, public, model):
+    page = store.add_notes(public, [{**note("The cellar code is under the mat"), "by": "model"},
+                                    {**note("Beans are green"), "by": "model", "mark": "cloud"}])["lines"]
+    chat = store.create_chat(public, public=True)["id"]
+    turn(store, chat)
+    await draft_and_save(drafter, model, chat)
+    assert len(model.asked) == 2            # the draft, and what it replaces
+    assert all("Beans are green" in str(body) and "cellar" not in str(body) for body in model.asked)
+    assert marks_of(store, public) == {page[0]["text"]: "local", "Beans are green": "cloud", "Plant in May": "cloud"}
+
+
+async def test_a_private_chats_draft_reads_all_and_stays(drafter, store, public, model):
+    store.add_notes(public, [note("The cellar code is under the mat")])
+    chat = store.create_chat(public)["id"]
+    turn(store, chat)
+    await draft_and_save(drafter, model, chat, lambda: store.release_chat(chat, seen=2))
+    assert "cellar" in str(model.asked[0])
+    assert marks_of(store, public)["Plant in May"] == "local"       # also though the chat is public by now
+
+
+@pytest.mark.parametrize("goes", ["chat", "project"])
+async def test_lines_saved_after_going_private_stay(drafter, store, public, model, goes):
+    chat = store.create_chat(public, public=True)["id"]
+    turn(store, chat)
+    await draft_and_save(drafter, model, chat, lambda: store.make_chat_private(chat) if goes == "chat"
+                         else store.set_project_privacy(public, False))
+    assert marks_of(store, public) == {"Plant in May": "local"}
+
+
+async def test_lines_from_a_message_that_stays_do_too(drafter, store, public, model):
+    chat = store.create_chat(public, public=True)["id"]
+    turn(store, chat, mark="local")
+    await draft_and_save(drafter, model, chat)
+    assert marks_of(store, public) == {"Plant in May": "local"}
+
+
+async def test_drafts_and_recaps_never_use_a_cloud_model(drafter, store, public, model):
+    chat = store.create_chat(public, public=True)["id"]
+    turn(store, chat)
+    refused("local_only", "Pick a model on your PC for this.", drafter.start, chat, "gemini-3.5-flash-lite")
+    with pytest.raises(Refused, match="local_only"):
+        await drafter.recap(public, "gemini-3.5-flash-lite")
+    assert model.asked == [] and drafter.shown(chat) is None

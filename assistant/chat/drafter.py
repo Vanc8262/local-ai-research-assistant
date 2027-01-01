@@ -67,8 +67,10 @@ class Drafter:
         if not any(message["role"] == "assistant" and message["content"].strip() for message in path):
             raise _refusal("nothing_to_draft")
         parts = parts_of(path)
+        public = chat["privacy"] == "public"
+        mark = "cloud" if public and all(message["mark"] == "cloud" for message in path) else "local"
         task = self.engine.start_job("draft", chat["project_id"], chat_id, model_id,
-                                     lambda ask: self._make(draft, path, parts, ask))
+                                     lambda ask: self._make(draft, path, parts, ask, public, mark))
         try:            # the job takes its first step only after this
             draft = self.store.add_draft(chat_id, leaf, model_id, len(parts))
         except BaseException:
@@ -110,7 +112,8 @@ class Drafter:
     def save(self, chat_id: str, picked: list[dict]) -> tuple[int, int]:
         """Puts the picked lines {"id", "heading", "text"} on the page in one version, and ends the draft. Returns how
         many lines came to the page and how many went. Only a "remove" takes one away, and never one that the person
-        wrote. Everything else about a line comes from the draft. KeyError when there is none."""
+        wrote. Everything else about a line comes from the draft. It may leave the PC if its draft was made from a
+        public chat that still is one. KeyError when there is none."""
         draft = self.store.draft(chat_id)
         if draft is None:
             raise KeyError(chat_id)
@@ -124,6 +127,7 @@ class Drafter:
         going = [line["old"] for line in (drafted[pick["id"]] for pick in picked) if line["action"] == "remove"]
         removed = {old["id"] for old in going if models.get(old["id"]) == old["text"]}      # not one changed since
         standing = {(line["heading"], line["text"]) for line in page if line["id"] not in removed}
+        public = self.store.chat_row(chat_id)["privacy"] == "public"
         added, saved = [], 0
         for pick in picked:
             line = drafted[pick["id"]]
@@ -132,7 +136,8 @@ class Drafter:
             text = line_text(pick["text"])
             added.append({"heading": pick["heading"], "text": text, "chat_id": chat_id,
                           "by": "model" if text == line["text"] else "both", "said": SAID[line["role"]],
-                          "message_id": line["message_id"], "quote": line["quote"]})
+                          "message_id": line["message_id"], "quote": line["quote"],
+                          "mark": "cloud" if public and line.get("mark") == "cloud" else "local"})
             saved += (pick["heading"], text) not in standing        # the page holds the same line once
             standing.add((pick["heading"], text))
         self.store.save_draft(draft, added, removed)
@@ -176,11 +181,13 @@ class Drafter:
 
     # -- the job -----------------------------------------------------------------
 
-    async def _make(self, draft: dict, path: list[dict], parts: list[list[dict]], ask: Ask) -> None:
+    async def _make(self, draft: dict, path: list[dict], parts: list[list[dict]], ask: Ask,
+                    public: bool, mark: str) -> None:
+        """`public` and `mark` are of the chat as it was when the draft began."""
         lines, dropped, problem = [], 0, None
         for done, part in enumerate(parts, 1):
             try:
-                answer = await ask(draft_messages(part, self._known(draft)), PART_TOKENS, DRAFT_SCHEMA)
+                answer = await ask(draft_messages(part, self._known(draft, public)), PART_TOKENS, DRAFT_SCHEMA)
             except Exception as exc:
                 if not lines:
                     raise
@@ -193,7 +200,7 @@ class Drafter:
             dropped += bad
             if not self.store.change_draft(draft, done=done):       # deleted or moved meanwhile
                 return
-        known = self._known(draft)          # as it is now: the person can have saved a line since
+        known = self._known(draft, public)          # as it is now: the person can have saved a line since
         lines, repeated = without_repeats(lines, known)
         kept = lines[-MAX_DRAFT:]           # later decisions overrule earlier ones
         dropped += repeated + len(lines) - len(kept)
@@ -205,7 +212,7 @@ class Drafter:
                 kept.remove(row)
             dropped += surplus
         self.store.change_draft(draft, state="ready", problem=problem, dropped=dropped, silent=silent(path, kept),
-                                lines=[{"id": uuid.uuid4().hex, **line} for line in kept])
+                                lines=[{"id": uuid.uuid4().hex, **line, "mark": mark} for line in kept])
 
     async def _compare(self, known: list[dict], lines: list[dict], ask: Ask) -> list[dict]:
         """The lines with the removals of known ones that they bring. Without an answer there are none."""
@@ -216,8 +223,11 @@ class Drafter:
             _log(exc)
             return lines
 
-    def _known(self, draft: dict) -> list[dict]:
-        return self.store.notes(draft["project_id"])["lines"]
+    def _known(self, draft: dict, public: bool) -> list[dict]:
+        """The lines the model is shown. What it writes in a public chat's draft may leave the PC, so there only those
+        that may leave too."""
+        lines = self.store.notes(draft["project_id"])["lines"]
+        return [line for line in lines if line["mark"] == "cloud"] if public else lines
 
     def _ended(self, draft: dict, task: asyncio.Task) -> None:
         if self._running and self._running[1] is task:

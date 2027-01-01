@@ -623,12 +623,14 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
         if len(ask.text) > MAX_TEXT:
             return problem(413, "too_large", TOO_LONG)
         with _missing_is_404(KeyError):
+            await engine.scan(ask.model, ask.text)
             return JSONResponse(engine.send(chat_id, ask.parent_id, ask.text, ask.model, ask.think,
                                             ask.request_id, ask.follow, ask.files()))
 
     @app.post("/api/messages/{message_id}/retry")
     async def retry(message_id: str, ask: Ask) -> Response:
         with _missing_is_404(KeyError):
+            await engine.scan(ask.model, message_id=message_id)
             return JSONResponse(engine.retry(message_id, ask.model, ask.think, ask.request_id, ask.files()))
 
     @app.post("/api/messages/{message_id}/stop")

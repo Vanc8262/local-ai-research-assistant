@@ -502,6 +502,13 @@ async def test_huge_message_is_refused(chat, browser):
     assert problem(await browser.change("POST", path, question("x" * 400_000))) == (409, "too_long")
 
 
+async def test_a_long_question_for_gemini_is_scanned_for_keys_first(chat, browser):
+    chat_id = await new_chat(browser)
+    asked = {**question("AKIA" + "A" * 16 + " word" * 20_000), "model": "gemini-3.5-flash-lite"}
+    assert problem(await browser.change("POST", f"/api/chats/{chat_id}/messages", asked)) == (409, "cloud_key_found")
+    assert (await browser.get(f"/api/chats/{chat_id}")).json()["messages"] == []
+
+
 async def test_body_limit_counts_what_arrives(chat, browser):
     """Content-Length can be missing or wrong. Reading stops at the limit."""
     given = []

@@ -35,7 +35,7 @@ RUNNING = ("waiting", "searching", "loading", "reading", "writing")
 FINISHED = ("done", "stopped", "error", "interrupted")
 REPLY_COLUMNS = {"model", "thinking", "settings", "preset", "source_label", "mark"}
 FINISH_COLUMNS = {"prompt_tokens", "completion_tokens", "load_s", "read_s", "total_s", "finish_reason",
-                  "error", "source_label", "sources", "searched"}
+                  "error", "source_label", "sources", "searched", "mark"}
 JSON_COLUMNS = ("sources", "searched")      # given to finish() as Python values
 DRAFT_COLUMNS = {"state", "done", "lines", "silent", "dropped", "problem"}
 DRAFT_JSON = ("lines", "silent")            # given to change_draft() as Python values

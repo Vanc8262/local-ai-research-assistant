@@ -2,6 +2,9 @@
 
 A page only watches: it can leave, come back or be two tabs, and the reply goes on. Everything is used from
 the app's event loop. What must not interleave (check, store, start) therefore has no await in it.
+
+In a public chat a model reads only what may leave the PC, also one that runs here: its answer can be sent out later as
+part of the chat. What is sent goes through outside.py, which looks at all of it again.
 """
 from __future__ import annotations
 
@@ -16,13 +19,14 @@ from functools import partial
 from pathlib import Path
 from typing import Literal
 
-from ..client import AsyncChatClient, ChatResult
+from ..client import AsyncChatClient, ChatResult, Delta
 from ..config import ChatSettings, Tier
 from ..gateway import stream
 from ..sysmon import gpu_snapshot
 from .grounding import (
     NOT_FOUND,
     PASSAGE_CHARS,
+    cloud_prompt,
     label,
     notes_source,
     question_with_sources,
@@ -31,13 +35,17 @@ from .grounding import (
     without_numbers,
 )
 from .models import Catalog, ChatModel
+from .outside import CLOUD_MODELS, Blocked, CloudModel, Outside, Part
 from .projects import Ended, PicksGone, Projects
+from .secrets_scan import holds_key
 from .server import LOAD_S, ModelServer, ServerError
 from .store import FINISHED, RUNNING, Store
 
 PROMPT = Path(__file__).with_name("prompt.md")
 REPLY_TOKENS = 4096
 THINK_TOKENS = 8192         # with Think, whose reasoning counts too
+CLOUD_TOKENS, CLOUD_THINK_TOKENS = 8192, 32_768     # Google's models also think without Think, and it counts
+SCAN_CHARS = 50_000         # a longer question is searched for keys on a thread: see scan()
 CHARS_PER_TOKEN = 3         # low on purpose: better refused early than cut by the server
 SENT_CHARS_PER_TOKEN = 5    # high on purpose: what an earlier question's passages took at the least
 GROUP_S = 0.05              # text that arrives within this time is saved and shown together
@@ -58,7 +66,21 @@ REFUSALS = {
     "empty": "Write a message first.",
     "unknown_model": "That model is not installed.",
     "closing": "The app is closing.",
+    "cloud_private": "{label} can only be used in a public chat of a public project.",
+    "cloud_held_back": "This chat holds messages that stay on this PC. Start a new public chat to ask {label}.",
+    "cloud_no_key": "Set GEMINI_API_KEY on the desktop, then start the chat again, to use {label}.",
+    "cloud_key_found": "This looks like it holds a key or a password, so it was not sent. Take it out and ask again.",
+    "local_only": "Pick a model on your PC for this.",
     "restarting": "The model server is starting again with the new model. Try again in a few seconds.",
+}
+# What the answer says when outside.py sent nothing, by its code.
+BLOCKED = {
+    "private_project": REFUSALS["cloud_private"],
+    "private_chat": REFUSALS["cloud_private"],
+    "held_back": REFUSALS["cloud_held_back"],
+    "no_key": REFUSALS["cloud_no_key"],
+    "key_found": "Something in this chat, in the project's own text or in its notes looks like a key or a password, so "
+                 "nothing was sent to {label}.",
 }
 
 JOBS = {"draft": "notes", "recap": "a recap"}       # what each kind of job writes
@@ -82,9 +104,12 @@ class _Reply:
     """A reply that runs. Readers keep this object, so they get the last events after it has ended too."""
     id: str
     chat_id: str
-    model: ChatModel
+    model: ChatModel | CloudModel
     think: bool
     project: dict | None = None     # the one whose files and notes it answers from
+    project_id: str | None = None   # the one its chat was in when it began
+    public: bool = False            # whether the chat was public then
+    mark: str = "local"             # "cloud" while all that it is made from may leave the PC
     scope: dict | None = None       # which of them
     sources: list[dict] = field(default_factory=list)
     searched: dict | None = None    # once the search has ended
@@ -129,12 +154,13 @@ class _Job:
 
 class Engine:
     def __init__(self, store: Store, server: ModelServer, catalog: Catalog, chat: ChatSettings,
-                 projects: Projects | None = None) -> None:
+                 projects: Projects | None = None, outside: Outside | None = None) -> None:
         self.store = store
         self.server = server
         self.catalog = catalog
         self.chat = chat
         self.projects = projects
+        self.outside = outside
         self._prompt = PROMPT.read_text(encoding="utf-8")
         self._client = AsyncChatClient(server.base_url, server.key)
         self._reply: _Reply | None = None
@@ -155,14 +181,15 @@ class Engine:
              request_id: str, follow: bool = False, scope: dict | None = None) -> dict:
         """Stores the question and starts its answer. KeyError for a chat or parent that does not exist.
         With `follow`, only if nothing comes after the parent yet: a page that is out of date must not fork.
-        In a project, `scope` says which files it may use: all, unless it says otherwise."""
+        In a project, `scope` says which files it may use: all, unless it says otherwise. Await scan() first."""
         self._refuse_if_unavailable()
         if stored := self.store.by_request(request_id):
             return {"user": self._message(stored["parent_id"]), "reply": stored}
         if not text.strip():
             raise _refusal("empty")
-        model = self._model(model_id)
-        if self.store.chat_row(chat_id) is None:
+        model = self._model(model_id, or_cloud=True)
+        chat = self.store.chat_row(chat_id)
+        if chat is None:
             raise KeyError(chat_id)
         path = self._path_to(parent_id) if parent_id is not None else []
         if path and path[-1]["chat_id"] != chat_id:
@@ -179,21 +206,24 @@ class Engine:
             if not answered or not parent["content"].strip():
                 raise _refusal("needs_retry")
         self._refuse_if_busy(model)
-        path.append({"role": "user", "content": text, "mark": "local"})
-        project, scope = self._files_for(chat_id, scope)
+        path.append({"role": "user", "content": text, "mark": "cloud" if chat["privacy"] == "public" else "local"})
+        self._refuse_if_held_back(model, chat, path)
+        project, scope = self._files_for(chat, scope)
         self._refuse_if_too_long(path, model, think, project)
-        user, reply = self.store.add_turn(chat_id, parent_id, text, _reply_columns(model, think, scope), request_id)
-        self._start_reply(reply, path, model, think, project, scope)
+        user, reply = self.store.add_turn(chat_id, parent_id, text, _reply_columns(model, think, scope), request_id,
+                                          path[-1]["mark"])
+        path[-1] = user             # with the mark it has in the store
+        self._start_reply(reply, path, model, think, project, scope, chat)
         return {"user": user, "reply": reply}
 
     def retry(self, message_id: str, model_id: str, think: bool, request_id: str,
               scope: dict | None = None) -> dict:
         """Starts another answer to the same question, beside the first and from the same files unless `scope` names
-        others. KeyError if that is no answer."""
+        others. KeyError if that is no answer. Await scan() first."""
         self._refuse_if_unavailable()
         if stored := self.store.by_request(request_id):
             return stored
-        model = self._model(model_id)
+        model = self._model(model_id, or_cloud=True)
         *path, old = self._path_to(message_id)
         if old["role"] != "assistant":
             raise KeyError(message_id)
@@ -202,13 +232,26 @@ class Engine:
         self._refuse_if_busy(model)
         # An answer without a scope was made without files, and stays so: beside it, only then can models be compared.
         scope = scope or old["settings"].get("scope") or {"use": "none"}
-        project, scope = self._files_for(old["chat_id"], scope)
+        chat = self.store.chat_row(old["chat_id"])
+        self._refuse_if_held_back(model, chat, path)
+        project, scope = self._files_for(chat, scope)
         if project and _is_gone(scope, project):        # the chat was moved, or the project changed
             scope = {"use": "all"}
         self._refuse_if_too_long(path, model, think, project)
         reply = self.store.add_retry(message_id, _reply_columns(model, think, scope), request_id)
-        self._start_reply(reply, path, model, think, project, scope)
+        self._start_reply(reply, path, model, think, project, scope, chat)
         return reply
+
+    async def scan(self, model_id: str, text: str | None = None, *, message_id: str | None = None) -> None:
+        """Refuses a long question with a key in it to a cloud model: this text, or the one that `message_id` answers.
+        It takes too long for the event loop, so send() and retry() do it only for a short one. Without this the gate
+        still finds the key, but then the question is already stored."""
+        if model_id in self.catalog.models or model_id not in CLOUD_MODELS:
+            return
+        if text is None:
+            text = self._path_to(message_id)[-2:][0]["content"]
+        if len(text) > SCAN_CHARS and await asyncio.to_thread(holds_key, text):
+            raise _refusal("cloud_key_found")
 
     def load(self, model_id: str) -> None:
         """Returns at once. A failure shows in status()."""
@@ -228,6 +271,17 @@ class Engine:
         if self._reply and self._reply.id == message_id:
             self._abandon(self._reply, "stopped")
         return self._settled(message_id)
+
+    def stop_outside(self, project_id: str | None = None, chat_id: str | None = None) -> None:
+        """Ends the cloud answer that runs in this project or chat, at once and keeping its text. For when that became
+        private, was moved or deleted, or a line or file of it was taken back. An answer by a model on this PC goes on,
+        but stays here."""
+        reply = self._reply
+        if reply is None or (reply.chat_id != chat_id and (project_id is None or reply.project_id != project_id)):
+            return
+        reply.mark = "local"
+        if isinstance(reply.model, CloudModel):
+            self._abandon(reply, "stopped")
 
     def start_job(self, kind: Literal["draft", "recap"], project_id: str, chat_id: str | None, model_id: str,
                   work: Callable[[Ask], Awaitable[None]]) -> asyncio.Task:
@@ -356,6 +410,8 @@ class Engine:
                         "note": m.chat.note, "can_think": bool(m.chat.think), "context": m.card.context,
                         "state": "ready" if m.id == ready else "loading" if m.id == loading else "off",
                         "estimate_s": self._estimate(m), "last_used": last_used.get(m.id)} for m in models],
+            "cloud": [{"id": m.id, "label": m.label, "note": m.note, "can_think": m.think != m.plain,
+                       "ready": self.outside.ready} for m in (self.outside.models() if self.outside else ())],
             "missing": [{"id": card_id, "label": self.catalog.labels.get(card_id, card_id), "reason": reason}
                         for card_id, reason in self.catalog.missing.items()],
             "default_model": self.chat.default_model,
@@ -388,10 +444,15 @@ class Engine:
 
     # -- checks ------------------------------------------------------------------
 
-    def _model(self, model_id: str) -> ChatModel:
-        if model_id not in self.catalog.models:
+    def _model(self, model_id: str, or_cloud: bool = False) -> ChatModel | CloudModel:
+        """One on this PC comes first, so that no name can turn it into one that is not."""
+        if model_id in self.catalog.models:
+            return self.catalog.models[model_id]
+        if model_id in CLOUD_MODELS and not or_cloud:
+            raise _refusal("local_only")
+        if model_id not in CLOUD_MODELS or self.outside is None:
             raise _refusal("unknown_model")
-        return self.catalog.models[model_id]
+        return CLOUD_MODELS[model_id]
 
     def _path_to(self, message_id: str) -> list[dict]:
         try:
@@ -421,32 +482,51 @@ class Engine:
         """Or while a job runs: then the model has no time for anything else either."""
         if self._reply:
             chat = self.store.chat_row(self._reply.chat_id)
-            raise _refusal("answering", label=self._reply.model.chat.label,
+            raise _refusal("answering", label=_label(self._reply.model),
                            title=chat["title"] if chat else "a deleted chat")
         if self._job:
             raise _refusal("working", label=self._job.model.chat.label, what=JOBS[self._job.kind])
 
-    def _refuse_if_busy(self, model: ChatModel) -> None:
-        """A load of this same model is no obstacle: the reply or job waits for it."""
+    def _refuse_if_busy(self, model: ChatModel | CloudModel) -> None:
+        """A load of this same model is no obstacle: the reply or job waits for it. Nor is any for a cloud model."""
         self._refuse_if_answering()
-        if self._load and self._load.model.id != model.id:
+        if self._load and self._load.model.id != model.id and not isinstance(model, CloudModel):
             raise _refusal("loading", label=self._load.model.chat.label)
 
-    def _files_for(self, chat_id: str, scope: dict | None) -> tuple[dict | None, dict | None]:
+    def _refuse_if_held_back(self, model: ChatModel | CloudModel, chat: dict, path: list[dict]) -> None:
+        """What outside.py would refuse anyway, as far as it is quick to see, before anything is stored."""
+        if not isinstance(model, CloudModel):
+            return
+        if chat["privacy"] != "public":
+            raise _refusal("cloud_private", label=model.label)
+        if any(message["mark"] != "cloud" for message in path):
+            raise _refusal("cloud_held_back", label=model.label)
+        if not self.outside.ready:
+            raise _refusal("cloud_no_key", label=model.label)
+        if len(path[-1]["content"]) <= SCAN_CHARS and holds_key(path[-1]["content"]):
+            raise _refusal("cloud_key_found")
+
+    def _files_for(self, chat: dict, scope: dict | None) -> tuple[dict | None, dict | None]:
         """The project to answer from, if any, with its notes as they are now, and the scope to keep, which only a chat
-        in a project has."""
-        project_id = self.store.chat_row(chat_id)["project_id"]
+        in a project has. A public chat gets only the lines that may leave the PC."""
+        project_id = chat["project_id"]
         project = self.store.project(project_id) if self.projects and project_id else None
         if project is None:
             return None, None
         scope = scope or {"use": "all"}
         if scope["use"] == "none":
             return None, scope
-        return {**project, "notes": self.store.notes(project_id)["lines"]}, scope
+        return {**project, "notes": self._notes(project_id, chat["privacy"] == "public")}, scope
 
-    def _refuse_if_too_long(self, path: list[dict], model: ChatModel, think: bool, project: dict | None) -> None:
-        if self._tokens(path, project) + _limit(model, think) > model.card.context:
-            raise _refusal("too_long", label=model.chat.label)
+    def _notes(self, project_id: str, public: bool) -> list[dict]:
+        lines = self.store.notes(project_id)["lines"]
+        return [line for line in lines if line["mark"] == "cloud"] if public else lines
+
+    def _refuse_if_too_long(self, path: list[dict], model: ChatModel | CloudModel, think: bool,
+                            project: dict | None) -> None:
+        context = model.context if isinstance(model, CloudModel) else model.card.context
+        if self._tokens(path, project) + _limit(model, think) > context:
+            raise _refusal("too_long", label=_label(model))
 
     def _tokens(self, path: list[dict], project: dict | None) -> int:
         """An estimate: what the server counted for the last measured reply, plus the text after it. The
@@ -468,8 +548,9 @@ class Engine:
             chars += len(message["content"])
         return passages + math.ceil((chars + len(self._system_prompt(project))) / CHARS_PER_TOKEN)
 
-    def _system_prompt(self, project: dict | None) -> str:
-        return system_prompt(self._prompt, project) if project else self._prompt
+    def _system_prompt(self, project: dict | None, cloud: bool = False) -> str:
+        usual = cloud_prompt(self._prompt) if cloud else self._prompt
+        return system_prompt(usual, project) if project else usual
 
     def _estimate(self, model: ChatModel) -> float | None:
         """Seconds a load of this model usually takes."""
@@ -570,10 +651,13 @@ class Engine:
 
     # -- a reply -----------------------------------------------------------------
 
-    def _start_reply(self, stored: dict, path: list[dict], model: ChatModel, think: bool,
-                     project: dict | None, scope: dict | None) -> None:
+    def _start_reply(self, stored: dict, path: list[dict], model: ChatModel | CloudModel, think: bool,
+                     project: dict | None, scope: dict | None, chat: dict) -> None:
         self._last_error = None
-        reply = self._reply = _Reply(stored["id"], stored["chat_id"], model, think, project, scope)
+        public = chat["privacy"] == "public"
+        mark = "cloud" if public and all(message["mark"] == "cloud" for message in path) else "local"
+        reply = self._reply = _Reply(stored["id"], chat["id"], model, think, project, chat["project_id"], public, mark,
+                                     scope)
         reply.task = self._start_task(self._run_reply(reply, path))
         # Whatever ends the task, even before its first step, the message must not stay "running".
         reply.task.add_done_callback(lambda task: self._finish(reply, "interrupted"))
@@ -581,19 +665,30 @@ class Engine:
     async def _run_reply(self, reply: _Reply, path: list[dict]) -> None:
         try:
             if reply.project:
+                # On a thread, as a cloud model can be given a very long chat. And before the search, so that what may
+                # leave is looked up as late as can be.
+                path = await asyncio.to_thread(_without_old_numbers, path)
                 await self._search(reply, path)
                 if reply.over:
                     return
-            await self._load_for(reply)
+            if not isinstance(reply.model, CloudModel):
+                await self._load_for(reply)
             await self._stream(reply, path)
+        except Blocked as blocked:          # outside.py has logged it
+            self._finish(reply, "error", BLOCKED[blocked.code].format(label=_label(reply.model)))
+            return
         except Exception as exc:
             self._finish(reply, "error", problem(exc)["message"])
             return
         if reply.result.error:
             log.error("A reply ended early: %s", reply.result.error)       # AsyncChatClient keeps text out of it
-            too_long = reply.result.error == "HTTP 400"     # our estimate was too low
-            self._finish(reply, "error", REFUSALS["too_long"].format(label=reply.model.chat.label) if too_long
-                         else "The model stopped answering.")
+            if isinstance(reply.model, CloudModel):
+                error = self.outside.trouble(reply.result, reply.model.id)
+            elif reply.result.error == "HTTP 400":      # our estimate was too low
+                error = REFUSALS["too_long"].format(label=_label(reply.model))
+            else:
+                error = "The model stopped answering."
+            self._finish(reply, "error", error)
         elif not reply.result.content.strip():
             self._finish(reply, "error", "The model gave no answer.")
         else:
@@ -618,7 +713,8 @@ class Engine:
         # With the question before it, or "make that shorter" would find nothing.
         texts = [message["content"] for message in reversed(path) if message["role"] == "user"][:2]
         try:
-            reply.sources, reply.searched = await self.projects.search(reply.project["id"], texts, reply.scope, show)
+            reply.sources, reply.searched = await self.projects.search(reply.project["id"], texts, reply.scope, show,
+                                                                       outside=reply.public)
         except PicksGone:
             self._finish(reply, "error", PICKS_GONE)
             return
@@ -627,34 +723,55 @@ class Engine:
                 _log(exc)
             self._finish(reply, "error", NOT_SEARCHED)
             return
-        if notes := reply.project["notes"]:
-            reply.sources = [*reply.sources, notes_source(notes, len(reply.sources) + 1)]
+        if "held_back" not in reply.searched:       # only a search of what may leave says this
+            reply.mark = "local"
+        notes = reply.project["notes"]
+        if reply.public:            # a line that was taken back or changed during the search is left out
+            now = self._notes(reply.project["id"], public=True)
+            notes = [line for line in notes if line in now]
+        if notes:
+            reply.sources = [*reply.sources, notes_source(notes, len(reply.sources) + 1, words_only=reply.public)]
         if not reply.sources:
             self._add_event(reply, "text", {"text": NOT_FOUND})
             self._finish(reply, "done")
 
     async def _stream(self, reply: _Reply, path: list[dict]) -> None:
-        if reply.project:
-            *earlier, question = path
-            path = [*({**m, "content": without_numbers(m["content"])} if m["role"] == "assistant" else m
-                      for m in earlier),
-                    {**question, "content": question_with_sources(question["content"], reply.sources)}]
-        history = [m for m in path if m["role"] == "user" or m["content"].strip()]
-        messages = [{"role": "system", "content": self._system_prompt(reply.project)},
-                    *({"role": m["role"], "content": m["content"]} for m in history)]      # never the reasoning
-        tier = Tier("chat", "local", self.server.base_url, reply.model.id)
+        parts = self._parts(reply, path)
         ready = time.perf_counter()
         self._add_event(reply, "state", {"state": "reading", "model": reply.model.id})
-        async with aclosing(stream(self._client, tier, messages, marks=[m["mark"] for m in history],
-                                   max_tokens=_limit(reply.model, reply.think),
-                                   extra_body=reply.model.body(reply.think), result=reply.result,
-                                   log_call=partial(self.store.log_call, message_id=reply.id))) as deltas:
+        async with aclosing(self._ask_for(reply, parts)) as deltas:
             async for delta in deltas:
                 if reply.read_s is None:
                     reply.read_s = time.perf_counter() - ready
                     self._add_event(reply, "state", {"state": "writing", "model": reply.model.id})
                 self._add_text(reply, "reasoning", delta.reasoning)
                 self._add_text(reply, "text", delta.text)
+
+    def _parts(self, reply: _Reply, path: list[dict]) -> list[Part]:
+        """What the model reads, each part with where it may go: a message as the store marks it, and with passages only
+        as far as those may go too. Never the reasoning."""
+        *earlier, question = path
+        content, mark = question["content"], question["mark"]
+        if reply.project:
+            content = question_with_sources(content, reply.sources, name_places=not reply.public)
+            if reply.mark != "cloud":
+                mark = "local"
+        # The app's own words, with those of the project that making it public released.
+        about = "cloud" if reply.project is None or reply.project["privacy"] == "public" else "local"
+        cloud = isinstance(reply.model, CloudModel)
+        return [Part("system", self._system_prompt(reply.project, cloud), about),
+                *(Part(m["role"], m["content"], m["mark"]) for m in earlier
+                  if m["role"] == "user" or m["content"].strip()),
+                Part("user", content, mark)]
+
+    def _ask_for(self, reply: _Reply, parts: list[Part]) -> AsyncIterator[Delta]:
+        most = _limit(reply.model, reply.think)
+        if isinstance(reply.model, CloudModel):
+            return self.outside.stream(reply.chat_id, reply.model.id, parts, reply.think, most, reply.result, reply.id)
+        return stream(self._client, Tier("chat", "local", self.server.base_url, reply.model.id),
+                      [{"role": part.role, "content": part.content} for part in parts],
+                      marks=[part.mark for part in parts], max_tokens=most, extra_body=reply.model.body(reply.think),
+                      result=reply.result, log_call=partial(self.store.log_call, message_id=reply.id))
 
     def _add_text(self, reply: _Reply, kind: str, text: str) -> None:
         """Holds text back for up to GROUP_S, so a fast model does not write the database for every token."""
@@ -709,12 +826,18 @@ class Engine:
                 reply.id, state, error=error, finish_reason=result.finish_reason,
                 prompt_tokens=result.prompt_tokens, completion_tokens=result.completion_tokens,
                 load_s=_round(reply.load_s), read_s=_round(reply.read_s),
-                total_s=_round(time.perf_counter() - reply.started), **found)
+                total_s=_round(time.perf_counter() - reply.started), mark=self._mark_of(reply), **found)
             reply.end = {"seq": len(reply.events) + 1, "kind": "end", "data": message}
         reply.over = True
         if self._reply is reply:
             self._reply = None
         reply.wake_readers()
+
+    def _mark_of(self, reply: _Reply) -> str:
+        """Of an answer that ends. Until then the store has "local", so one that is cut off stays here."""
+        chat = self.store.chat_row(reply.chat_id)
+        still = chat and chat["privacy"] == "public" and chat["project_id"] == reply.project_id
+        return reply.mark if still else "local"
 
     # -- tasks -------------------------------------------------------------------
 
@@ -747,16 +870,30 @@ def _is_gone(scope: dict, project: dict) -> bool:
     return bool(picked) and picked.isdisjoint(place["id"] for place in project["places"])
 
 
-def _reply_columns(model: ChatModel, think: bool, scope: dict | None) -> dict:
+def _without_old_numbers(path: list[dict]) -> list[dict]:
+    """The numbers in earlier answers were for other passages."""
+    return [{**m, "content": without_numbers(m["content"])} if m["role"] == "assistant" else m for m in path]
+
+
+def _reply_columns(model: ChatModel | CloudModel, think: bool, scope: dict | None) -> dict:
     """What the message remembers about how it was asked for."""
-    settings = {**model.body(think), "max_tokens": _limit(model, think)}
+    if isinstance(model, CloudModel):
+        body, thinking = model.think if think else model.plain, think and model.think != model.plain
+    else:
+        body, thinking = model.body(think), model.mode(think).thinking
+    settings = {**body, "max_tokens": _limit(model, think)}
     if scope:
         settings["scope"] = scope
-    return {"model": model.id, "thinking": model.mode(think).thinking, "source_label": "memory",
-            "settings": settings}
+    return {"model": model.id, "thinking": thinking, "source_label": "memory", "settings": settings}
 
 
-def _limit(model: ChatModel, think: bool) -> int:
+def _label(model: ChatModel | CloudModel) -> str:
+    return model.label if isinstance(model, CloudModel) else model.chat.label
+
+
+def _limit(model: ChatModel | CloudModel, think: bool) -> int:
+    if isinstance(model, CloudModel):
+        return CLOUD_THINK_TOKENS if think else CLOUD_TOKENS
     return THINK_TOKENS if model.mode(think).thinking else REPLY_TOKENS
 
 
