@@ -61,6 +61,43 @@ test("a chat outside a project has no such button", async () => {
   expect(screen.queryByRole("button", { name: "Save to notes" })).toBeNull();
 });
 
+test("stepping between answers keeps one Copy button and one Save to notes, for the answer shown", async () => {
+  const warned = vi.spyOn(console, "error").mockImplementation(() => {});
+  const writeText = vi.fn(async () => {});
+  vi.stubGlobal("navigator", { clipboard: { writeText } });
+  const versions = [question("q1", null, "When do I dig?"), message("a1", "q1", { content: "In March." }),
+    message("a2", "q1", { content: "In May." }), question("q2", null, "When do I plant?")];
+  stored = { ...openChat(versions, "a2"), project_id: "p" };
+  vi.mocked(api.updateChat).mockImplementation(async (_id, changes) => (stored = { ...stored, ...changes }));
+  await open();
+  const names = () => screen.getAllByRole("button", { name: /^(Copy|Save to notes)$/ }).map(({ textContent }) => textContent);
+  for (const [step, text] of [["Previous", "In March."], ["Next", "In May."], ["Previous", "In March."]]) {
+    await press(screen.getByRole("button", { name: `${step} answer` }));
+    screen.getByText(text);
+    expect(names()).toEqual(["Save to notes", "Copy", "Save to notes"]); // the first is the question's
+    await press(screen.getByRole("button", { name: "Copy" }));
+    expect(writeText).toHaveBeenLastCalledWith(text);
+    await wait(2_000);
+  }
+  await press(screen.getByRole("button", { name: "Next question" }));
+  expect(names()).toEqual(["Save to notes"]);
+  await press(screen.getByRole("button", { name: "Previous question" }));
+  expect(names()).toEqual(["Save to notes", "Copy", "Save to notes"]);
+  expect(warned).not.toHaveBeenCalled();
+  warned.mockRestore();
+  vi.unstubAllGlobals();
+});
+
+test("the button says whether its form is open", async () => {
+  await open();
+  const expanded = () => saveOf("q1").getAttribute("aria-expanded");
+  expect(expanded()).toBe("false");
+  await press(saveOf("q1"));
+  expect(expanded()).toBe("true");
+  await press(saveOf("q1"));
+  expect(expanded()).toBe("false");
+});
+
 test("a short message is the line, and saving says so for 2 seconds", async () => {
   await open();
   await press(saveOf("q1"));

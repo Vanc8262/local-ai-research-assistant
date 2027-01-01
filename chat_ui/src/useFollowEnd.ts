@@ -4,9 +4,10 @@ const NEAR = 40;
 
 /** Keeps the newest text in view, but only while the view is already at the bottom.
  *
- * `area` holds one element with the messages. In a wide window the area scrolls; in a narrow one the page
- * does, and `box` sticks to the bottom of the window, unless the window is too low for that. While `held`, the view stays where it is. `follow` turns
- * following on or off. `rest` ends it and shows an element from its start, unless the view was not following.
+ * `area` holds one element with the messages. In a wide window the area scrolls; in a narrow one the page does, and
+ * `box` sticks to the bottom of the window, unless the window is too low for that. While `held`, the view stays where
+ * it is. `follow` turns following on or off. `rest` ends it and shows an element from its start, unless the view was
+ * not following.
  *
  * An element marked `data-end` stands below the end: it is read by scrolling on into it, so the view follows only up
  * to its top, and a view that has gone past is left where it is.

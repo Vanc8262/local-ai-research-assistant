@@ -211,6 +211,7 @@ function ChatPage() {
   const removeChat = (id: string) => remove(id, deleteChat, () => {
     unsent.forgetChat(id);
     if (id === openId) place.open(null);
+    refresh(); // what its project was left at is another question now
   });
 
   const removeProject = (id: string) => remove(id, deleteProject, () => {

@@ -76,7 +76,8 @@ export function CatchUp({ projectId, found, status, offline, model, reason, aski
     <section className="catch-up notes" aria-labelledby={headingId}>
       <h2 className="notes-heading" id={headingId}>Catch me up</h2>
       <p className="muted">Since {sinceWhen(since!)}</p>
-      <InWords projectId={projectId} status={status} offline={offline} model={model} reason={reason} onChanged={onChanged} />
+      <InWords projectId={projectId} status={status} offline={offline} model={model} reason={reason} question={chat.message_id}
+        onChanged={onChanged} />
       <div className="notes-group">
         <h3 className="notes-group-heading">Where you left off</h3>
         <div className="file note-line">
@@ -106,11 +107,14 @@ function Lines({ heading, lines }: { heading: string; lines: NoteLine[] }) {
   );
 }
 
-type InWordsProps = Pick<Props, "projectId" | "status" | "offline" | "model" | "reason" | "onChanged">;
+type InWordsProps = Pick<Props, "projectId" | "status" | "offline" | "model" | "reason" | "onChanged"> & {
+  question: string; // the id of the last one, which a recap is about
+};
 
 /** The two sentences. They are kept only here, so they go with the start screen. */
-function InWords({ projectId, status, offline, model, reason, onChanged }: InWordsProps) {
-  const [recap, setRecap] = useState<Recap | null>(null);
+function InWords({ projectId, status, offline, model, reason, question, onChanged }: InWordsProps) {
+  const [recap, setRecap] = useState<(Recap & { question: string }) | null>(null);
+  if (recap && recap.question !== question) setRecap(null); // a newer one came, or its chat was deleted
   // The model asked here, until its answer, and the status when it was asked.
   const [writer, setWriter] = useState<{ model: string; before: Status | null } | null>(null);
   const [refusal, setRefusal] = useState<{ text: string; passing: Passing | null } | null>(null);
@@ -175,7 +179,7 @@ function InWords({ projectId, status, offline, model, reason, onChanged }: InWor
     soon.current = window.setTimeout(onChanged, SOON_MS); // in case the app had not taken the job yet
     try {
       const written = await answer;
-      if (shown()) setRecap(written);
+      if (shown()) setRecap({ ...written, question });
     } catch (error) {
       if (shown()) refused(error);
     } finally {
@@ -224,7 +228,7 @@ function InWords({ projectId, status, offline, model, reason, onChanged }: InWor
 }
 
 /** Git and the files can take minutes the first time, so this is asked once for each opening of the start screen, and
-    once more when a question has come after the one that the answer counts from. */
+    once more when the last question is another than the one that the answer counts from. */
 function WhatChanged({ projectId, since, offline, asking }: Pick<Props, "projectId" | "offline" | "asking"> & { since: string }) {
   const [changes, setChanges] = useState<Changes | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
@@ -238,7 +242,7 @@ function WhatChanged({ projectId, since, offline, asking }: Pick<Props, "project
   useEffect(() => {
     if (offline) return;
     if (changes) {
-      if (again.current !== since && Date.parse(changes.since!) < Date.parse(since)) {
+      if (again.current !== since && changes.since !== since) {
         again.current = since;
         setChanges(null);
       }

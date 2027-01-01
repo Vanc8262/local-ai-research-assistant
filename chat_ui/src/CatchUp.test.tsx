@@ -406,6 +406,59 @@ test("a newer question makes what changed be asked for once more, and not again"
   expect(asked()).toBe(2);
 });
 
+test("what changed is asked for once more when the newest chat is deleted, and Since goes back", async () => {
+  const old = held;
+  held = catchUp({ since: LATER });
+  changed = { since: LATER, places: [] };
+  await open(null);
+  held = old;
+  changed = { since: old.since, places: [placeChanges("r", "app", { files: ["a.py"] })] };
+  await next();
+  part().getByText("1 file");
+  expect(asked()).toBe(2);
+  await next();
+  expect(asked()).toBe(2);
+});
+
+test("an answer that stays newer is taken, and not asked for again and again", async () => {
+  const old = held;
+  held = catchUp({ since: LATER });
+  changed = { since: LATER, places: [] };
+  await open(null);
+  held = old;
+  await next();
+  await next();
+  expect(asked()).toBe(2);
+});
+
+test("a recap goes when another question is the last one", async () => {
+  vi.mocked(api.startRecap).mockResolvedValue(recap);
+  await open();
+  await press("Put it into words");
+  await next();
+  part().getByText(recap.text);
+  held = catchUp({ chat: { ...held.chat!, message_id: "q9" } });
+  await next();
+  expect(part().queryByText(recap.text)).toBeNull();
+  await press("Put it into words");
+  part().getByText(recap.text);
+});
+
+test("nor does one show that was asked for about the question before", async () => {
+  const answer = later<Recap>();
+  takes(answer.promise);
+  await open();
+  await press("Put it into words");
+  held = catchUp({ chat: { ...held.chat!, message_id: "q9" } });
+  await next();
+  button("Stop");
+  answer.resolve(recap);
+  await wait();
+  await next({ working: null });
+  button("Put it into words");
+  expect(part().queryByText(recap.text)).toBeNull();
+});
+
 test("an answer that stays older is taken, and not asked for again and again", async () => {
   await open(null);
   held = catchUp({ since: LATER });

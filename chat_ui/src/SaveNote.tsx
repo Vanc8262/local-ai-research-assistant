@@ -132,7 +132,7 @@ export function SaveNote({ projectId, message, unsent }: SaveProps) {
 
   return (
     <>
-      <button type="button" className="button" ref={button} aria-expanded={draft !== null}
+      <button type="button" className="button" ref={button} aria-expanded={draft !== undefined}
         onPointerDown={() => { pressed.current = selected(); }} onMouseDown={(event) => event.preventDefault()} onClick={open}>
         <span aria-live="polite">{saved ? "Saved to notes" : "Save to notes"}</span>
       </button>
