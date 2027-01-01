@@ -504,6 +504,10 @@ files = ["docs/backup.md"]        # any of these counts as right; [] means the r
 
 The script searches a temporary checkout of that commit and removes it afterwards. Keep the questions file out of the repo, or the search would find the questions; the script refuses a file that is in that commit. It runs the `practice` questions, and `--kind test` runs the `test` ones. Change search settings only by the practice questions, so that the test questions stay a fair test.
 
+`scripts/project_trial.py` compares three ways to answer such questions: the app's search alone, the search with a written brief, and a model that searches by itself. Each question then also needs `facts`, a list of what a right answer says.
+Close the chat first, then run `python scripts\project_trial.py run QUESTIONS.toml --repo PATH --brief BRIEF.md --out FOLDER`. It loads both chat models, and the same command goes on after a stop.
+Afterwards `blind FOLDER` writes the answers to score without saying which way or model wrote them, and `score FOLDER SCORES.csv` counts them and gives the result.
+
 ### Use the chat from your phone or laptop
 
 The desktop runs the models and keeps the chats. Your phone and laptop open the same page over your own [Tailscale](https://tailscale.com) network, at home or away. This is off until you turn it on.
