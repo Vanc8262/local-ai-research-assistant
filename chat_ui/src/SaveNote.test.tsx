@@ -256,3 +256,71 @@ test("a question with an unfinished edit gets the keyboard too", async () => {
   expect(document.activeElement).toBe(article("q1"));
   expect(within(article("q1")).getByRole<HTMLTextAreaElement>("textbox").value).toBe("When do I dig?");
 });
+
+// -- leftovers of the review
+
+const heading = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Heading" });
+
+test("while it is being saved the heading is off, also after another chat, and it cannot be sent again", async () => {
+  const sent = later<ReturnType<typeof notePage>>();
+  vi.mocked(api.addNote).mockReturnValue(sent.promise);
+  await open();
+  await press(saveOf("q1"));
+  await save();
+  expect(heading().disabled).toBe(true);
+  await toChat("Other");
+  await toChat("First");
+  expect(heading().disabled).toBe(true);
+  expect(field().readOnly).toBe(true);
+  await save();
+  fireEvent.keyDown(field(), { key: "Enter" });
+  await wait();
+  expect(api.addNote).toHaveBeenCalledTimes(1);
+  sent.resolve(notePage());
+  await wait();
+  expect(line()).toBeNull();
+});
+
+test("a refusal after the chat was left gives the form back", async () => {
+  let refuse!: (error: Error) => void;
+  vi.mocked(api.addNote).mockReturnValueOnce(new Promise((_yes, no) => { refuse = no; }));
+  await open();
+  await press(saveOf("q1"));
+  await save();
+  await toChat("Other");
+  await toChat("First");
+  refuse(new api.ApiError("full", "The notes page is full.", 409));
+  await wait();
+  expect(heading().disabled).toBe(false);
+  await save();
+  expect(api.addNote).toHaveBeenCalledTimes(2);
+});
+
+test("a refusal for a form that was closed and opened again stands outside the new one", async () => {
+  let refuse!: (error: Error) => void;
+  vi.mocked(api.addNote).mockReturnValue(new Promise((_yes, no) => { refuse = no; }));
+  await open();
+  await press(saveOf("q1"));
+  await save();
+  await press(screen.getByRole("button", { name: "Cancel" }));
+  await press(saveOf("q1"));
+  refuse(new api.ApiError("full", "The notes page is full.", 409));
+  await wait();
+  const alert = within(article("q1")).getByRole("alert");
+  expect(alert.textContent).toBe("The notes page is full.");
+  expect(alert.closest(".note-form")).toBeNull();
+  fireEvent.change(field(), { target: { value: "Another" } });
+  await wait();
+  expect(within(article("q1")).queryByRole("alert")).toBeNull();
+});
+
+test("Escape drops an edit from inside the box, not when the box itself has the keyboard", async () => {
+  await open();
+  await press(within(article("q1")).getByRole("button", { name: "Edit" }));
+  fireEvent.keyDown(article("q1"), { key: "Escape" });
+  await wait();
+  const typed = within(article("q1")).getByRole("textbox");
+  fireEvent.keyDown(typed, { key: "Escape" });
+  await wait();
+  expect(within(article("q1")).queryByRole("textbox")).toBeNull();
+});

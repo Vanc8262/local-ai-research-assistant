@@ -155,7 +155,8 @@ export function Notes({ projectId, name, revision, onOpenMessage }: Props) {
           )}
         </div>
       )}
-      {locked && <p className="muted" id={whyId}>Save or cancel the line you are writing first.</p>}
+      {/* Its place is kept while a form is open, so the form does not move down under the typing. */}
+      {form && <p className={locked ? "muted" : "muted is-unseen"} id={whyId}>Save or cancel the line you are writing first.</p>}
       {adding && (
         <LineForm key={adding.key} label="Add a line" text={adding.text} heading={adding.heading} problem={inForm ? problem : null}
           takesKeyboard={pressed.current === adding.key} onText={(text) => { setAdding({ ...adding, text }); forgetProblem(); }}

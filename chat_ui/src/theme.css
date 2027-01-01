@@ -204,6 +204,7 @@ button:disabled { cursor: not-allowed; }
 .question > .actions { justify-content: flex-end; }
 .question.is-edited > .actions { justify-content: flex-start; }
 .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.is-unseen { visibility: hidden; }
 .steps { display: flex; align-items: center; gap: 8px; color: var(--muted); font-variant-numeric: tabular-nums; }
 .steps-button { display: grid; place-items: center; width: 44px; padding: 0; }
 .reply { min-width: 0; display: flex; flex-direction: column; gap: 12px; scroll-margin-top: 14px; }
@@ -367,6 +368,7 @@ button.file:hover { border-color: var(--edge); background: var(--panel); }
 .note-form { gap: 10px; padding: 14px 16px; border-radius: 12px; background: var(--panel); text-align: left; }
 .note-line .note-form { padding: 0; background: none; }
 .actions > .note-form { flex: 1 0 100%; order: 1; } /* under all the buttons */
+.actions > .is-under { flex: 1 0 100%; order: 2; text-align: left; }
 
 /* Phone and laptop, on the desktop */
 .remote-open { flex: none; padding: 0 14px 14px; }

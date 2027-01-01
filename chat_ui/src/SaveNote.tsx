@@ -14,6 +14,7 @@ type FormProps = {
   problem: string | null;
   note?: ReactNode; // what has happened to the line meanwhile
   gone?: boolean; // there is nothing to save to, and the text is only to be read
+  sending?: boolean; // it was sent before the form came back to the page
   takesKeyboard: boolean; // opened by a press just now, not only back on the page
   onText: (text: string) => void;
   onHeading: (heading: NoteHeading) => void;
@@ -22,14 +23,15 @@ type FormProps = {
 };
 
 /** A line and its heading, wherever one is written. */
-export function LineForm({ label, text, heading, problem, note, gone = false, takesKeyboard, onText, onHeading, onSave, onCancel }: FormProps) {
+export function LineForm({ label, text, heading, problem, note, gone = false, sending: sent = false, takesKeyboard, onText, onHeading, onSave, onCancel }: FormProps) {
   const field = useRef<HTMLTextAreaElement>(null);
   useEffect(() => { // a browser starts at the front
     if (!takesKeyboard) return;
     field.current!.focus();
     field.current!.setSelectionRange(text.length, text.length);
   }, []);
-  const { sending, ready, submit, onKeyDown } = useDraft(text, !gone, onSave);
+  const { sending: sendingHere, ready, submit, onKeyDown } = useDraft(text, !gone && !sent, onSave);
+  const sending = sendingHere || sent;
   return (
     <div className="note-form" role="group" aria-label={label}
       onKeyDown={(event) => { if (event.key === "Escape" && !event.nativeEvent.isComposing) onCancel(); }}>
@@ -42,14 +44,15 @@ export function LineForm({ label, text, heading, problem, note, gone = false, ta
       {!gone && (
         <label className="details-field">
           <span>Heading</span>
-          <select className="field dropdown" value={heading} onChange={(event) => onHeading(event.target.value as NoteHeading)}>
+          <select className="field dropdown" value={heading} disabled={sending} onChange={(event) => onHeading(event.target.value as NoteHeading)}>
             {Object.entries(HEADINGS).map(([key, name]) => <option key={key} value={key}>{name}</option>)}
           </select>
         </label>
       )}
       {problem && <p className="problem" role="alert">{problem}</p>}
       <div className="actions">
-        {!gone && <button type="button" className="button is-main" disabled={!ready} onClick={submit}>Save</button>}
+        {!gone && <button type="button" className="button is-main" disabled={!ready && !sent} aria-disabled={sending || undefined}
+          onClick={submit}>Save</button>}
         <button type="button" className="button" onClick={onCancel}>Cancel</button>
       </div>
     </div>
@@ -114,7 +117,10 @@ export function SaveNote({ projectId, message, unsent }: SaveProps) {
   async function save(sent: NoteDraft) {
     const { id, text, heading, quote } = sent;
     asked.current = id;
-    if (!await add({ heading, text, message_id: message.id, quote })) return;
+    unsent.markSending(id, true);
+    const done = await add({ heading, text, message_id: message.id, quote });
+    unsent.markSending(id, false);
+    if (!done) return;
     // Another form can be open here by now, and it stays. So does the keyboard, if this one is not on the page.
     if (latest.current === sent) button.current?.focus();
     unsent.dropNote(place, sent);
@@ -131,10 +137,13 @@ export function SaveNote({ projectId, message, unsent }: SaveProps) {
       </button>
       {draft && (
         <LineForm key={draft.id} label="Save to notes" text={draft.text} heading={draft.heading} takesKeyboard={opening.current}
+          sending={unsent.isSending(draft.id)}
           problem={asked.current === draft.id ? problem : null}
           onText={(text) => { unsent.writeNote(place, { ...draft, text }); forgetProblem(); }}
           onHeading={(heading) => unsent.writeNote(place, { ...draft, heading })} onSave={() => save(draft)} onCancel={close} />
       )}
+      {/* Of a form that was closed meanwhile: the one that is open now did not ask for it. */}
+      {problem && draft?.id !== asked.current && <p className="problem is-under" role="alert">{problem}</p>}
     </>
   );
 }

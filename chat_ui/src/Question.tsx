@@ -69,7 +69,9 @@ function EditBox({ id, draft, busy, blocked, takesKeyboard, onDraft, onCancel, o
   const { sending, ready, submit, onKeyDown } = useDraft(draft, !busy && blocked === null, (changed) => onSend(changed, setProblem));
   return (
     <div className="question is-edited" id={`answer-${id}`} tabIndex={-1} role="group" aria-label="Edit your question"
-      onKeyDown={(event) => { if (event.key === "Escape" && !event.nativeEvent.isComposing) onCancel(); }}>
+      onKeyDown={(event) => { // not when the box itself has the keyboard, as after "Open message"
+        if (event.key === "Escape" && !event.nativeEvent.isComposing && event.target !== event.currentTarget) onCancel();
+      }}>
       <textarea className="field writing" aria-label="Your question" ref={field} value={draft} readOnly={sending} autoFocus={takesKeyboard}
         onChange={(event) => { onDraft(event.target.value); setProblem(null); }} onKeyDown={onKeyDown} />
       {problem && <p className="problem" role="alert">{problem}</p>}

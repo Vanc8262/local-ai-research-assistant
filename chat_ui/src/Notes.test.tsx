@@ -376,3 +376,15 @@ test("the buttons of a line are described by its text, and a removal is said", a
   await press("Remove", row("Water at night"));
   expect(status.textContent).toBe("Line removed.");
 });
+
+test("typing does not push the form down: the sentence has its place from the start", async () => {
+  await open();
+  await press("Add a line");
+  const form = screen.getByRole("group", { name: "Add a line" });
+  const above = form.previousElementSibling!;
+  expect(above.textContent).toBe(WRITING);
+  expect(above.classList).toContain("is-unseen");
+  type("Dig");
+  expect(form.previousElementSibling).toBe(above);
+  expect(above.classList).not.toContain("is-unseen");
+});

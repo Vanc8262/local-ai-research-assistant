@@ -21,6 +21,10 @@ export function useUnsent() {
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [tried] = useState(() => new Map<string, Tried>());
   const [notes, setNotes] = useState<Record<string, NoteDraft>>({}); // by the place of the message
+  const [sending, setSending] = useState<string[]>([]); // the ids of the forms that are on their way to the app
+
+  const markSending = useCallback((id: string, on: boolean) =>
+    setSending((old) => (on ? [...old, id] : old.filter((other) => other !== id))), []);
 
   const writeNote = useCallback((place: string, draft: NoteDraft) => setNotes((old) => ({ ...old, [place]: draft })), []);
 
@@ -58,7 +62,8 @@ export function useUnsent() {
     /** Undefined where nothing is being written. */
     of: (place: string | null): string | undefined => texts[place ?? START],
     noteOf: (place: string): NoteDraft | undefined => notes[place],
-    tried, write, move, drop, forgetChat, writeNote, dropNote,
+    isSending: (id: string) => sending.includes(id),
+    tried, write, move, drop, forgetChat, writeNote, dropNote, markSending,
   };
 }
 
