@@ -19,7 +19,16 @@ from ..client import AsyncChatClient, ChatResult
 from ..config import ChatSettings, Tier
 from ..gateway import stream
 from ..sysmon import gpu_snapshot
+from .grounding import (
+    NOT_FOUND,
+    PASSAGE_CHARS,
+    label,
+    question_with_sources,
+    system_prompt,
+    without_numbers,
+)
 from .models import Catalog, ChatModel
+from .projects import Ended, PicksGone, Projects
 from .server import LOAD_S, ModelServer, ServerError
 from .store import FINISHED, RUNNING, Store
 
@@ -27,12 +36,15 @@ PROMPT = Path(__file__).with_name("prompt.md")
 REPLY_TOKENS = 4096
 THINK_TOKENS = 8192         # with Think, whose reasoning counts too
 CHARS_PER_TOKEN = 3         # low on purpose: better refused early than cut by the server
+SENT_CHARS_PER_TOKEN = 5    # high on purpose: what an earlier question's passages took at the least
 GROUP_S = 0.05              # text that arrives within this time is saved and shown together
 GPU_S = 5.0                 # how long a reading of the graphics card is shown
 GPU_WAIT_S = 1.0            # how long status() waits for a new one
 SERVER_WAIT_S = 2.0         # how long status() waits for the model server
 AFTER_ANY_EVENT = 10**9     # more events than a reply can have
 WENT_WRONG = "Something went wrong in the app."
+NOT_SEARCHED = "The project's files could not be searched."
+PICKS_GONE = "The chosen files are no longer in this project."
 REFUSALS = {
     "answering": '{label} is still answering in "{title}". Wait for it, or stop it.',
     "loading": "{label} is still loading.",
@@ -65,6 +77,10 @@ class _Reply:
     chat_id: str
     model: ChatModel
     think: bool
+    project: dict | None = None     # the one whose files it answers from
+    scope: dict | None = None       # which of them
+    sources: list[dict] = field(default_factory=list)
+    searched: dict | None = None    # once the search has ended
     result: ChatResult = field(default_factory=ChatResult)
     started: float = field(default_factory=time.perf_counter)
     task: asyncio.Task | None = None
@@ -94,11 +110,13 @@ class _Load:
 
 
 class Engine:
-    def __init__(self, store: Store, server: ModelServer, catalog: Catalog, chat: ChatSettings) -> None:
+    def __init__(self, store: Store, server: ModelServer, catalog: Catalog, chat: ChatSettings,
+                 projects: Projects | None = None) -> None:
         self.store = store
         self.server = server
         self.catalog = catalog
         self.chat = chat
+        self.projects = projects
         self._prompt = PROMPT.read_text(encoding="utf-8")
         self._client = AsyncChatClient(server.base_url, server.key)
         self._reply: _Reply | None = None
@@ -115,9 +133,10 @@ class Engine:
     # -- asking ------------------------------------------------------------------
 
     def send(self, chat_id: str, parent_id: str | None, text: str, model_id: str, think: bool,
-             request_id: str, follow: bool = False) -> dict:
+             request_id: str, follow: bool = False, scope: dict | None = None) -> dict:
         """Stores the question and starts its answer. KeyError for a chat or parent that does not exist.
-        With `follow`, only if nothing comes after the parent yet: a page that is out of date must not fork."""
+        With `follow`, only if nothing comes after the parent yet: a page that is out of date must not fork.
+        In a project, `scope` says which files it may use: all, unless it says otherwise."""
         self._refuse_if_unavailable()
         if stored := self.store.by_request(request_id):
             return {"user": self._message(stored["parent_id"]), "reply": stored}
@@ -142,13 +161,16 @@ class Engine:
                 raise _refusal("needs_retry")
         self._refuse_if_busy(model)
         path.append({"role": "user", "content": text, "mark": "local"})
-        self._refuse_if_too_long(path, model, think)
-        user, reply = self.store.add_turn(chat_id, parent_id, text, _reply_columns(model, think), request_id)
-        self._start_reply(reply, path, model, think)
+        project, scope = self._files_for(chat_id, scope)
+        self._refuse_if_too_long(path, model, think, project)
+        user, reply = self.store.add_turn(chat_id, parent_id, text, _reply_columns(model, think, scope), request_id)
+        self._start_reply(reply, path, model, think, project, scope)
         return {"user": user, "reply": reply}
 
-    def retry(self, message_id: str, model_id: str, think: bool, request_id: str) -> dict:
-        """Starts another answer to the same question, beside the first. KeyError if that is no answer."""
+    def retry(self, message_id: str, model_id: str, think: bool, request_id: str,
+              scope: dict | None = None) -> dict:
+        """Starts another answer to the same question, beside the first and from the same files unless `scope` names
+        others. KeyError if that is no answer."""
         self._refuse_if_unavailable()
         if stored := self.store.by_request(request_id):
             return stored
@@ -159,9 +181,14 @@ class Engine:
         if old["state"] in RUNNING:
             self._settled(message_id)
         self._refuse_if_busy(model)
-        self._refuse_if_too_long(path, model, think)
-        reply = self.store.add_retry(message_id, _reply_columns(model, think), request_id)
-        self._start_reply(reply, path, model, think)
+        # An answer without a scope was made without files, and stays so: beside it, only then can models be compared.
+        scope = scope or old["settings"].get("scope") or {"use": "none"}
+        project, scope = self._files_for(old["chat_id"], scope)
+        if project and _is_gone(scope, project):        # the chat was moved, or the project changed
+            scope = {"use": "all"}
+        self._refuse_if_too_long(path, model, think, project)
+        reply = self.store.add_retry(message_id, _reply_columns(model, think, scope), request_id)
+        self._start_reply(reply, path, model, think, project, scope)
         return reply
 
     def load(self, model_id: str) -> None:
@@ -361,21 +388,39 @@ class Engine:
         if self._load and self._load.model.id != model.id:
             raise _refusal("loading", label=self._load.model.chat.label)
 
-    def _refuse_if_too_long(self, path: list[dict], model: ChatModel, think: bool) -> None:
-        if self._tokens(path) + _limit(model, think) > model.card.context:
+    def _files_for(self, chat_id: str, scope: dict | None) -> tuple[dict | None, dict | None]:
+        """The project to answer from, if any, and the scope to keep, which only a chat in a project has."""
+        project_id = self.store.chat_row(chat_id)["project_id"]
+        project = self.store.project(project_id) if self.projects and project_id else None
+        if project is None:
+            return None, None
+        scope = scope or {"use": "all"}
+        return (None if scope["use"] == "none" else project), scope
+
+    def _refuse_if_too_long(self, path: list[dict], model: ChatModel, think: bool, project: dict | None) -> None:
+        if self._tokens(path, project) + _limit(model, think) > model.card.context:
             raise _refusal("too_long", label=model.chat.label)
 
-    def _tokens(self, path: list[dict]) -> int:
+    def _tokens(self, path: list[dict], project: dict | None) -> int:
         """An estimate: what the server counted for the last measured reply, plus the text after it. The
-        reply's own count includes its reasoning, which is not sent back."""
+        reply's own count includes its reasoning, which is not sent back, and the server's its passages. With a
+        project, room is kept for the passages that are not found yet, and for what the project adds to the prompt:
+        the measured reply can be from before it had that."""
         chars = 0
+        passages = math.ceil(PASSAGE_CHARS / CHARS_PER_TOKEN) if project else 0
+        added = math.ceil((len(self._system_prompt(project)) - len(self._prompt)) / CHARS_PER_TOKEN)
         for message in reversed(path):
             if message["role"] == "assistant" and None not in (message["prompt_tokens"],
                                                                message["completion_tokens"]):
                 answer = min(message["completion_tokens"], math.ceil(len(message["content"]) / CHARS_PER_TOKEN))
-                return message["prompt_tokens"] + answer + math.ceil(chars / CHARS_PER_TOKEN)
+                gone = sum(len(source["text"]) for source in message["sources"]) // SENT_CHARS_PER_TOKEN
+                return (max(0, message["prompt_tokens"] - gone) + answer + passages + added
+                        + math.ceil(chars / CHARS_PER_TOKEN))
             chars += len(message["content"])
-        return math.ceil((chars + len(self._prompt)) / CHARS_PER_TOKEN)
+        return passages + math.ceil((chars + len(self._system_prompt(project))) / CHARS_PER_TOKEN)
+
+    def _system_prompt(self, project: dict | None) -> str:
+        return system_prompt(self._prompt, project) if project else self._prompt
 
     def _estimate(self, model: ChatModel) -> float | None:
         """Seconds a load of this model usually takes."""
@@ -439,15 +484,20 @@ class Engine:
 
     # -- a reply -----------------------------------------------------------------
 
-    def _start_reply(self, stored: dict, path: list[dict], model: ChatModel, think: bool) -> None:
+    def _start_reply(self, stored: dict, path: list[dict], model: ChatModel, think: bool,
+                     project: dict | None, scope: dict | None) -> None:
         self._last_error = None
-        reply = self._reply = _Reply(stored["id"], stored["chat_id"], model, think)
+        reply = self._reply = _Reply(stored["id"], stored["chat_id"], model, think, project, scope)
         reply.task = self._start_task(self._run_reply(reply, path))
         # Whatever ends the task, even before its first step, the message must not stay "running".
         reply.task.add_done_callback(lambda task: self._finish(reply, "interrupted"))
 
     async def _run_reply(self, reply: _Reply, path: list[dict]) -> None:
         try:
+            if reply.project:
+                await self._search(reply, path)
+                if reply.over:
+                    return
             await self._load_for(reply)
             await self._stream(reply, path)
         except Exception as exc:
@@ -463,9 +513,45 @@ class Engine:
         else:
             self._finish(reply, "done")
 
+    async def _search(self, reply: _Reply, path: list[dict]) -> None:
+        """Finds the passages for the question. When there are none, or it fails, that is the end of the reply."""
+        def add(**progress: int) -> None:
+            self._add_event(reply, "state", {"state": "searching", "model": reply.model.id, **progress})
+
+        def show(done: int, of: int) -> None:
+            """From the event loop, where no caller would see an error."""
+            if reply.over:
+                return
+            try:
+                add(done=done, of=of)
+            except Exception as exc:        # the chat was deleted, or the disk is full
+                self._abandon(reply, "error", _problem(exc)["message"])
+
+        add()
+        # With the question before it, or "make that shorter" would find nothing.
+        texts = [message["content"] for message in reversed(path) if message["role"] == "user"][:2]
+        try:
+            reply.sources, reply.searched = await self.projects.search(reply.project["id"], texts, reply.scope, show)
+        except PicksGone:
+            self._finish(reply, "error", PICKS_GONE)
+            return
+        except Exception as exc:
+            if not isinstance(exc, Ended):      # deleted meanwhile, which is no fault
+                _log(exc)
+            self._finish(reply, "error", NOT_SEARCHED)
+            return
+        if not reply.sources:
+            self._add_event(reply, "text", {"text": NOT_FOUND})
+            self._finish(reply, "done")
+
     async def _stream(self, reply: _Reply, path: list[dict]) -> None:
+        if reply.project:
+            *earlier, question = path
+            path = [*({**m, "content": without_numbers(m["content"])} if m["role"] == "assistant" else m
+                      for m in earlier),
+                    {**question, "content": question_with_sources(question["content"], reply.sources)}]
         history = [m for m in path if m["role"] == "user" or m["content"].strip()]
-        messages = [{"role": "system", "content": self._prompt},
+        messages = [{"role": "system", "content": self._system_prompt(reply.project)},
                     *({"role": m["role"], "content": m["content"]} for m in history)]      # never the reasoning
         tier = Tier("chat", "local", self.server.base_url, reply.model.id)
         ready = time.perf_counter()
@@ -525,11 +611,16 @@ class Engine:
         with _logged():
             self._save_group(reply)
         with _logged():
+            found = {}
+            if reply.searched is not None:
+                text = "".join(event["data"]["text"] for event in reply.events if event["kind"] == "text")
+                found = {"sources": reply.sources, "searched": reply.searched,
+                         "source_label": label(text, reply.sources)}
             message = self.store.finish(
                 reply.id, state, error=error, finish_reason=result.finish_reason,
                 prompt_tokens=result.prompt_tokens, completion_tokens=result.completion_tokens,
                 load_s=_round(reply.load_s), read_s=_round(reply.read_s),
-                total_s=_round(time.perf_counter() - reply.started))
+                total_s=_round(time.perf_counter() - reply.started), **found)
             reply.end = {"seq": len(reply.events) + 1, "kind": "end", "data": message}
         reply.over = True
         if self._reply is reply:
@@ -559,10 +650,21 @@ def _refusal(reason: str, **names: str) -> Refused:
     return Refused(code, REFUSALS[reason].format(**names))
 
 
-def _reply_columns(model: ChatModel, think: bool) -> dict:
+def _is_gone(scope: dict, project: dict) -> bool:
+    """Whether files were picked, but only in places the project does not have."""
+    if scope["use"] != "picked":
+        return False
+    picked = {*scope["places"], *(place_id for place_id, _ in scope["files"])}
+    return bool(picked) and picked.isdisjoint(place["id"] for place in project["places"])
+
+
+def _reply_columns(model: ChatModel, think: bool, scope: dict | None) -> dict:
     """What the message remembers about how it was asked for."""
+    settings = {**model.body(think), "max_tokens": _limit(model, think)}
+    if scope:
+        settings["scope"] = scope
     return {"model": model.id, "thinking": model.mode(think).thinking, "source_label": "memory",
-            "settings": {**model.body(think), "max_tokens": _limit(model, think)}}
+            "settings": settings}
 
 
 def _limit(model: ChatModel, think: bool) -> int:

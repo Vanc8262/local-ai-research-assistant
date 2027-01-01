@@ -2,10 +2,12 @@
 import { isOutside } from "./outside";
 import { forgetKey, keyAccepted, keyRefused, pageKey } from "./pageKey";
 import { type Ending, followStream, type StreamEvent } from "./stream";
-import type { Chat, Device, Found, Looked, Message, OpenChat, PairingCode, Remote, Status } from "./types";
+import type { Chat, Device, Found, Looked, Message, OpenChat, OpenProject, PairingCode, Project, ProjectFile, ProjectPlace, Remote,
+  Scope, Status } from "./types";
 
 export class ApiError extends Error {
-  constructor(readonly code: string, message: string, readonly status: number) {
+  constructor(readonly code: string, message: string, readonly status: number,
+    readonly place: number | null = null) { // of a project, by its position in the list that was sent
     super(message);
   }
 }
@@ -79,14 +81,15 @@ async function request<T>(method: string, path: string, body?: object, signal?: 
   if (isOutside() && (refusal?.code === "refused" || !refusal)) {
     throw refusal ? new ApiError("offline", NOT_LET_IN, response.status) : unreachable();
   }
-  if (refusal) throw new ApiError(refusal.code, refusal.message, response.status);
+  if (refusal) throw new ApiError(refusal.code, refusal.message, response.status, refusal.place);
   throw new ApiError("failed", "Something went wrong in the app. Try again.", response.status);
 }
 
 /** What every error of the app has, or null when this is none. */
-function refusalIn(data: unknown): { code: string; message: string } | null {
-  const { code, message } = (data ?? {}) as { code?: unknown; message?: unknown };
-  return typeof code === "string" && typeof message === "string" ? { code, message } : null;
+function refusalIn(data: unknown): { code: string; message: string; place: number | null } | null {
+  const { code, message, place } = (data ?? {}) as { code?: unknown; message?: unknown; place?: unknown };
+  if (typeof code !== "string" || typeof message !== "string") return null;
+  return { code, message, place: typeof place === "number" ? place : null };
 }
 
 /** The reply's JSON: null for an empty reply, undefined when it is not JSON. */
@@ -117,9 +120,10 @@ export const listDevices = (signal?: AbortSignal) => request<Device[]>("GET", "/
 export const removeDevice = (id: string) => request<null>("DELETE", `/api/devices/${encodeURIComponent(id)}`);
 
 export const listChats = () => request<Chat[]>("GET", "/api/chats");
-export const createChat = () => request<OpenChat>("POST", "/api/chats");
+export const createChat = (projectId: string | null = null) =>
+  request<OpenChat>("POST", "/api/chats", projectId === null ? undefined : { project_id: projectId });
 export const getChat = (id: string) => request<OpenChat>("GET", chatPath(id));
-export const updateChat = (id: string, changes: { title?: string; active_leaf?: string }) =>
+export const updateChat = (id: string, changes: { title?: string; active_leaf?: string; project_id?: string | null }) =>
   request<OpenChat>("PATCH", chatPath(id), changes);
 /** Says something only when the deleted text is not off the disk yet. */
 export const deleteChat = (id: string) => request<{ message: string } | null>("DELETE", chatPath(id));
@@ -127,8 +131,31 @@ export const deleteChat = (id: string) => request<{ message: string } | null>("D
 /** Refused as "not_empty" when a question has come into it, also from another window. */
 export const deleteEmptyChat = (id: string) => request<{ message: string } | null>("DELETE", `${chatPath(id)}?if_empty=1`);
 
-/** `request_id` is made once per press, so the same send tried twice makes one reply. */
-export type Ask = { model: string; think: boolean; request_id: string };
+const projectPath = (id: string) => `/api/projects/${encodeURIComponent(id)}`;
+
+export const listProjects = () => request<Project[]>("GET", "/api/projects");
+export const getProject = (id: string, signal?: AbortSignal) => request<OpenProject>("GET", projectPath(id), undefined, signal);
+/** Waits for the first reading of the files, which can take minutes. */
+export const listFiles = (id: string) => request<ProjectFile[]>("GET", `${projectPath(id)}/files`);
+
+// On the desktop only
+/** A place with an `id` is one the project has. Sent with the path it came with, it is not checked again. */
+export type ProjectBody = Pick<Project, "name" | "topic"> & {
+  instructions: string;
+  places: (Pick<ProjectPlace, "kind" | "data_files"> & { id?: string; name?: string; path: string })[];
+};
+export const createProject = (body: ProjectBody) => request<OpenProject>("POST", "/api/projects", body);
+export const changeProject = (id: string, body: ProjectBody) => request<OpenProject>("PUT", projectPath(id), body);
+/** Says something only when the deleted text is not off the disk yet. */
+export const deleteProject = (id: string) => request<{ message: string } | null>("DELETE", projectPath(id));
+/** Also tries files again that gave no text. How far it is, the project itself says. */
+export const refreshProject = (id: string) => request<null>("POST", `${projectPath(id)}/refresh`);
+/** Answers once the folder window on the desktop is closed. Null: without a choice. */
+export const pickFolder = () => request<{ path: string | null }>("POST", "/api/folders/pick");
+
+/** `request_id` is made once per press, so the same send tried twice makes one reply. `scope` is for a chat in a project;
+    without it a retry uses the files of the answer before. */
+export type Ask = { model: string; think: boolean; request_id: string; scope?: Scope };
 
 /** With `follow` the app refuses it when something comes after the parent already: this page is out of date. */
 export const sendMessage = (chatId: string, ask: Ask & { text: string; parent_id: string | null; follow: boolean }) =>

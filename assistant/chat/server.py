@@ -384,6 +384,7 @@ class _JobLimits(ctypes.Structure):
 
 
 KILL_ON_JOB_CLOSE = 0x2000          # JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE
+PROCESS_MEMORY = 0x100              # JOB_OBJECT_LIMIT_PROCESS_MEMORY
 EXTENDED_LIMITS = 9                 # JobObjectExtendedLimitInformation
 
 
@@ -402,9 +403,10 @@ def _kernel32():
     return dll
 
 
-def _end_with_this_process(child: subprocess.Popen) -> int | None:
+def _end_with_this_process(child: subprocess.Popen, memory_mb: int | None = None) -> int | None:
     """On Windows, puts the child in a job that Windows ends when this process does, even in a crash, so
-    the model leaves the graphics card. Returns the job's handle. OSError when that fails."""
+    the model leaves the graphics card. With `memory_mb`, the child can also have no more memory than that.
+    Returns the job's handle. OSError when that fails."""
     if sys.platform != "win32":
         return None
     dll = _kernel32()
@@ -412,6 +414,9 @@ def _end_with_this_process(child: subprocess.Popen) -> int | None:
     if not job:
         raise ctypes.WinError(ctypes.get_last_error())
     limits = _JobLimits(LimitFlags=KILL_ON_JOB_CLOSE)
+    if memory_mb:
+        limits.LimitFlags |= PROCESS_MEMORY
+        limits.ProcessMemoryLimit = memory_mb * 1024**2
     if not (dll.SetInformationJobObject(job, EXTENDED_LIMITS, ctypes.byref(limits), ctypes.sizeof(limits))
             and dll.AssignProcessToJobObject(job, int(child._handle))):
         error = ctypes.WinError(ctypes.get_last_error())

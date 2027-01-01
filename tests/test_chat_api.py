@@ -1,5 +1,6 @@
 """The chat app's routes and the locks around them, and one start of the whole app."""
 import asyncio
+import io
 import json
 import logging
 import os
@@ -26,12 +27,14 @@ from starlette.routing import Route
 
 import fake_model
 from assistant.cards import load_cards
-from assistant.chat import api, locks as chat_locks, run
+from assistant.chat import api, locks as chat_locks, pick_folder, run
 from assistant.chat import engine as chat_engine, remote as chat_remote
 from assistant.chat.add_model import Adder, Places
 from assistant.chat.engine import Engine
 from assistant.chat.locks import Locks
 from assistant.chat.models import find_models
+from assistant.chat.pick_folder import FolderWindow
+from assistant.chat.projects import Projects
 from assistant.chat.remote import Remote
 from assistant.chat.server import ModelServer, ServerError
 from assistant.chat.store import Store, StoreError
@@ -109,6 +112,11 @@ def no_tailscale(args, stderr):
     raise FileNotFoundError
 
 
+def window_that(code=""):
+    """The folder window, with a script in its place."""
+    return FolderWindow([sys._base_executable, "-c", f"import sys, time\n{code}"])
+
+
 async def sign_in(client, link):
     """What a browser and the page do with the link: keep the cookie, and send the page key from then on."""
     reply = await client.get(link)
@@ -139,9 +147,12 @@ class LoadedServer:
 
 
 @pytest.fixture
-async def chat(store, catalog, page, anyio_backend):
+async def chat(store, catalog, page, tmp_path, anyio_backend):
     """The app, its parts, and `open()` for a browser. `hold` keeps the model from answering."""
-    engine = Engine(store, LoadedServer(), catalog, ChatSettings())
+    settings = ChatSettings(data_dir=tmp_path / "data")
+    projects = Projects(store, settings.data_dir)
+    engine = Engine(store, LoadedServer(), catalog, settings, projects)
+    window = window_that()
     hold = asyncio.Event()
     hold.set()
 
@@ -157,8 +168,8 @@ async def chat(store, catalog, page, anyio_backend):
         locks = Locks(store, frozenset({HOST}), frozenset({HOME}))
         remote = Remote(ChatSettings(), store, locks, no_tailscale)
         remotes.append(remote)
-        return SimpleNamespace(app=api.create_app(engine, store, locks, no_adder(engine), remote, page_dir),
-                               locks=locks, remote=remote)
+        app = api.create_app(engine, store, locks, no_adder(engine), remote, projects, window, page_dir)
+        return SimpleNamespace(app=app, locks=locks, remote=remote)
 
     async def open_browser(built, signed_in=True):
         client = httpx.AsyncClient(transport=httpx.ASGITransport(built.app), base_url=HOME)
@@ -168,13 +179,16 @@ async def chat(store, catalog, page, anyio_backend):
         return client
 
     built = build()
-    yield SimpleNamespace(**vars(built), engine=engine, store=store, hold=hold, build=build,
+    yield SimpleNamespace(**vars(built), engine=engine, store=store, projects=projects, window=window, hold=hold,
+                          build=build,
                           open=lambda other=built, **how: open_browser(other, **how))
     for client in clients:
         await client.aclose()
     for remote in remotes:
         await remote.close()
+    window.close()
     await engine.close()
+    await projects.close()
 
 
 @pytest.fixture
@@ -682,6 +696,454 @@ async def test_status_and_models(chat, browser):
     await until(lambda: chat.engine.server.model == "qwen3.5-9b")
 
 
+# -- projects ------------------------------------------------------------------------------
+
+
+@pytest.fixture
+def files(tmp_path, monkeypatch):
+    """`files("notes", a_md="text")` makes a folder with files and gives its path. With repo=True it is a git repo."""
+    (tmp_path / "gitconfig").touch()
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(tmp_path / "gitconfig"))
+    monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+
+    def make(name, repo=False, **texts):
+        folder = tmp_path / "files" / name
+        folder.mkdir(parents=True)
+        for file, text in texts.items():
+            (folder / file.replace("_", ".")).write_text(text, encoding="utf-8")
+        if repo:
+            for command in (["init", "-q"], ["add", "."]):
+                subprocess.run(["git", "-C", str(folder), *command], check=True, capture_output=True)
+        return str(folder.resolve())
+    return make
+
+
+def place(path, kind="folder", **changes):
+    return {"kind": kind, "path": path, "data_files": False, **changes}
+
+
+def project(*places, **changes):
+    return {"name": "Garden", "topic": "", "instructions": "", "places": list(places), **changes}
+
+
+async def make_project(browser, *places, **changes):
+    reply = await browser.change("POST", "/api/projects", project(*places, **changes))
+    assert reply.status_code == 201, reply.text
+    return reply.json()
+
+
+async def is_read(chat, project_id):
+    await until(lambda: chat.projects.state(project_id)["state"] != "reading")
+
+
+async def test_a_project_from_start_to_end(chat, browser, files):
+    path = files("notes", a_md="Beans want warm soil.", b_csv="1,2")
+    made = await make_project(browser, place(f' "{path}" '), name="  My\n garden ", topic=" Beans ",
+                              instructions="Be short.\nUse metres.")
+    assert set(made) == {"id", "name", "topic", "instructions", "created_at", "updated_at", "places", "index"}
+    assert (made["name"], made["topic"], made["instructions"]) == ("My garden", "Beans", "Be short.\nUse metres.")
+    [kept] = made["places"]
+    assert kept == {"id": kept["id"], "kind": "folder", "name": "notes", "path": path, "data_files": False}
+    address = f"/api/projects/{made['id']}"
+    await is_read(chat, made["id"])
+    assert (await browser.get(address)).json()["index"] == {
+        "state": "ready", "done": 0, "of": 0, "files": 1, "skipped": [], "problems": []}
+    assert (await browser.get(f"{address}/files")).json() == [
+        {"place_id": kept["id"], "path": "a.md", "place": "notes"}]
+    [row] = (await browser.get("/api/projects")).json()
+    assert set(row) == {"id", "name", "topic", "created_at", "updated_at", "chats"} and row["chats"] == 0
+
+    changed = await browser.change("PUT", address, project({**kept, "name": "Notes", "data_files": True}, name="Yard"))
+    assert changed.status_code == 200
+    assert (changed.json()["name"], changed.json()["topic"], changed.json()["instructions"]) == ("Yard", "", "")
+    assert changed.json()["places"] == [{**kept, "name": "Notes", "data_files": True}]
+    await is_read(chat, made["id"])
+    assert [file["path"] for file in (await browser.get(f"{address}/files")).json()] == ["a.md", "b.csv"]
+
+    chat_id = (await browser.change("POST", "/api/chats", {"project_id": made["id"]})).json()["id"]
+    gone = await browser.change("DELETE", address)
+    assert (gone.status_code, gone.text) == (204, "")
+    assert problem(await browser.get(address)) == (404, "not_found")
+    assert (await browser.get(f"/api/chats/{chat_id}")).json()["project_id"] is None
+    assert sorted(os.listdir(path)) == ["a.md", "b.csv"]
+
+
+async def test_refresh_by_hand_also_tries_what_gave_nothing(chat, browser, files, monkeypatch):
+    made, asked = await make_project(browser, place(files("notes"))), []
+    monkeypatch.setattr(chat.projects, "refresh_soon", lambda *args, **how: asked.append((*args, how)))
+    reply = await browser.change("POST", f"/api/projects/{made['id']}/refresh")
+    assert (reply.status_code, reply.text, asked) == (202, "", [(made["id"], {"again": True})])
+
+
+async def test_unknown_projects_are_404(chat, browser, files):
+    chat_id, path = await new_chat(browser), files("notes")
+    for method, address, body in [
+        ("GET", "/api/projects/x", None), ("GET", "/api/projects/x/files", None), ("DELETE", "/api/projects/x", None),
+        ("PUT", "/api/projects/x", project(place(path))), ("POST", "/api/projects/x/refresh", None),
+        ("POST", "/api/chats", {"project_id": "x"}),
+        ("PATCH", f"/api/chats/{chat_id}", {"title": "t", "project_id": "x"}),
+        ("PATCH", "/api/chats/x", {"project_id": None}),
+    ]:
+        assert problem(await browser.change(method, address, body)) == (404, "not_found"), (method, address)
+    assert [row["title"] for row in chat.store.list_chats()] == ["New chat"]
+
+
+async def test_a_project_needs_a_place(chat, browser):
+    assert problem(await browser.change("POST", "/api/projects", project())) == (422, "bad_request")
+    assert chat.store.list_projects() == []
+
+
+@pytest.mark.parametrize("changes, fits", [
+    ({"name": "x" * 80}, True), ({"name": "x" * 81}, False), ({"name": " "}, False), ({"name": "a\u202eb"}, False),
+    ({"topic": "x" * 300}, True), ({"topic": "x" * 301}, False),
+    ({"instructions": "x" * 4000}, True), ({"instructions": "x" * 4001}, False), ({"instructions": "\ud800"}, False),
+    ({"instructions": None}, False), ({"privacy": "public"}, False)])
+async def test_limits_of_a_projects_texts(chat, browser, files, changes, fits):
+    reply = await browser.change("POST", "/api/projects", project(place(files("notes")), **changes))
+    assert reply.status_code == 201 if fits else problem(reply) == (422, "bad_request")
+    assert len(chat.store.list_projects()) == fits
+
+
+@pytest.mark.parametrize("changes", [
+    {"kind": "drive"}, {"name": "x" * 81}, {"name": "\u200b"}, {"path": 1}, {"path": "x" * 1001}, {"path": "/\ud800"},
+    {"data_files": 1}, {"data_files": None}, {"id": 5}, {"position": 0}])
+async def test_a_place_of_another_shape_is_refused(chat, browser, files, changes):
+    body = project({**place(files("notes")), **changes})
+    assert problem(await browser.change("POST", "/api/projects", body)) == (422, "bad_request")
+
+
+async def test_limits_of_the_number_of_places(chat, browser, files, monkeypatch):
+    repos = [place(files(f"repo {n}"), "repo") for n in range(21)]
+    monkeypatch.setattr(api, "check_place", lambda kind, path, data_dir: Path(path))      # git takes its time
+    assert problem(await browser.change("POST", "/api/projects", project(*repos))) == (422, "bad_request")
+    assert len((await make_project(browser, *repos[:20]))["places"]) == 20
+    two = project(place(repos[0]["path"]), place(repos[1]["path"]))
+    assert problem(await browser.change("POST", "/api/projects", two)) == (422, "bad_request")
+
+
+async def test_several_repos(chat, browser, files):
+    app, site = files("app", repo=True, a_md="one"), files("site", repo=True, b_md="two")
+    made = await make_project(browser, place(files("notes", c_md="three")), place(app, "repo"), place(site, "repo"))
+    assert [(one["kind"], one["name"]) for one in made["places"]] == [
+        ("folder", "notes"), ("repo", "app"), ("repo", "site")]
+    found = (await browser.get(f"/api/projects/{made['id']}/files")).json()
+    assert {(file["place"], file["path"]) for file in found} == {("app", "a.md"), ("site", "b.md"), ("notes", "c.md")}
+
+
+async def test_a_refused_place_says_which_and_why(chat, browser, files):
+    good, plain = place(files("app", repo=True), "repo"), files("plain")
+    data = chat.engine.chat.data_dir
+    data.mkdir(exist_ok=True)
+    for bad, code in [(place(plain, "repo"), "not_repo"), (place(""), "not_absolute"), (place("notes"), "not_absolute"),
+                      (place(plain + "x"), "not_found"), (place(str(data)), "app_data")]:
+        reply = await browser.change("POST", "/api/projects", project(good, bad))
+        assert (reply.status_code, set(reply.json())) == (422, {"code", "message", "place"})
+        assert (reply.json()["code"], reply.json()["place"]) == (code, 1)
+        assert reply.json()["message"].endswith(".") and plain not in reply.json()["message"]
+    assert chat.store.list_projects() == []
+
+
+async def test_the_same_folder_twice_is_refused(chat, browser, files, tmp_path):
+    app = files("app", repo=True, a_md="one")
+    reply = await browser.change("POST", "/api/projects", project(place(app, "repo"), place(app + os.sep, "repo")))
+    assert reply.status_code == 422 and reply.json() == {
+        "code": "twice", "message": "This folder is already in the project.", "place": 1}
+    made = await make_project(browser, place(app), place(app, "repo"))      # as folder, it also gives untracked files
+    [file] = (await browser.get(f"/api/projects/{made['id']}/files")).json()
+    assert file["place_id"] == made["places"][1]["id"]
+
+
+async def test_two_repos_with_one_name_get_two_names(chat, browser, files, tmp_path):
+    first, second, third = [files(f"{owner}/app", repo=True) for owner in "abc"]
+    made = await make_project(browser, place(first, "repo"), place(second, "repo", name=" "))
+    assert [one["name"] for one in made["places"]] == ["app", "app 2"]
+    # A name that is there, or typed, is not changed for one that comes from a folder.
+    body = project(place(third, "repo"), *made["places"])
+    changed = (await browser.change("PUT", f"/api/projects/{made['id']}", body)).json()
+    assert [one["name"] for one in changed["places"]] == ["app 3", "app", "app 2"]
+    body = project(place(first, "repo", name="x" * 80), place(second, "repo", name="X" * 80))
+    changed = (await browser.change("PUT", f"/api/projects/{made['id']}", body)).json()
+    assert [one["name"] for one in changed["places"]] == ["x" * 80, "X" * 78 + " 2"]
+
+
+async def test_editing_keeps_the_ids_of_a_projects_own_places(chat, browser, files):
+    a, b = files("a"), files("b", repo=True)
+    made = await make_project(browser, place(a), place(b, "repo"))
+    other = await make_project(browser, place(a))
+    first, second = made["places"]
+    address = f"/api/projects/{made['id']}"
+    changed = (await browser.change("PUT", address, project(second, place(a)))).json()["places"]
+    assert changed[0] == second and changed[1]["id"] not in (first["id"], second["id"])
+    foreign = other["places"][0]["id"]
+    for body in (project(second, place(a, id=foreign)), project(second, place(a, id=second["id"]))):
+        reply = await browser.change("PUT", address, body)
+        assert (reply.status_code, reply.json()["code"], reply.json()["place"]) == (422, "unknown_place", 1)
+    reply = await browser.change("POST", "/api/projects", project(place(a, id=foreign)))
+    assert (reply.status_code, reply.json()["code"], reply.json()["place"]) == (422, "unknown_place", 0)
+    assert (await browser.get(address)).json()["places"] == changed and len(chat.store.list_projects()) == 2
+
+
+async def test_the_app_answers_while_folders_are_checked(chat, browser, files, monkeypatch):
+    """Git can take 20 seconds. The project may be deleted meanwhile."""
+    made, checking, go_on = await make_project(browser, place(files("notes"))), threading.Event(), threading.Event()
+
+    def slow(kind, path, data_dir):
+        checking.set()
+        assert go_on.wait(10)
+        return Path(path)
+    monkeypatch.setattr(api, "check_place", slow)
+    address = f"/api/projects/{made['id']}"
+    change = asyncio.create_task(browser.change("PUT", address, project(place(made["places"][0]["path"]))))
+    await until(checking.is_set)
+    assert (await browser.change("DELETE", address)).status_code == 204
+    go_on.set()
+    assert problem(await change) == (404, "not_found") and chat.store.list_projects() == []
+
+
+@pytest.mark.parametrize("change", ["name", "topic", "instructions", "places", None])
+async def test_an_edit_does_not_undo_another_that_was_saved_meanwhile(chat, browser, files, monkeypatch, change):
+    made = await make_project(browser, place(files("notes")))
+    new, checking, go_on = files("new"), threading.Event(), threading.Event()
+    address, places = f"/api/projects/{made['id']}", made["places"]
+
+    def slow(kind, path, data_dir):
+        checking.set()
+        assert go_on.wait(10)
+        return Path(path)
+    monkeypatch.setattr(api, "check_place", slow)
+    first = asyncio.create_task(browser.change("PUT", address, project({**places[0], "path": new}, name="First")))
+    await until(checking.is_set)
+    if change:
+        body = project(*places, **({change: "Second"} if change != "places" else {}))
+        if change == "places":
+            body["places"] = [{**places[0], "name": "Second"}]
+        assert (await browser.change("PUT", address, body)).status_code == 200
+    else:                   # a chat in it only changes when it was last used
+        await browser.change("POST", "/api/chats", {"project_id": made["id"]})
+    saved = chat.store.project(made["id"])
+    go_on.set()
+    reply = await first
+    if change:
+        assert reply.status_code == 409 and reply.json() == {
+            "code": "changed", "message": "This project was changed meanwhile. Open it again."}
+        assert chat.store.project(made["id"]) == saved
+    else:
+        assert (reply.status_code, reply.json()["name"], reply.json()["places"][0]["path"]) == (200, "First", new)
+
+
+async def test_a_place_that_is_gone_does_not_block_an_edit(chat, browser, files):
+    """Such as one on a drive that is off."""
+    made = await make_project(browser, place(files("notes")), place(files("app", repo=True), "repo"))
+    address, (folder, repo) = f"/api/projects/{made['id']}", made["places"]
+    for one in (folder, repo):
+        Path(one["path"]).rename(one["path"] + "-away")
+    changed = await browser.change("PUT", address, project(
+        {**folder, "name": None}, {**repo, "data_files": True}, name="Yard"))
+    assert changed.status_code == 200, changed.text
+    assert (changed.json()["name"], changed.json()["places"]) == ("Yard", [folder, {**repo, "data_files": True}])
+    await is_read(chat, made["id"])
+    assert [one["why"] for one in (await browser.get(address)).json()["index"]["problems"]] == ["was not found"] * 2
+    for other in ({**repo, "id": None}, {**repo, "path": repo["path"] + "x"}, {**repo, "kind": "folder"}):
+        reply = await browser.change("PUT", address, project(other))
+        assert (reply.status_code, reply.json()["code"], reply.json()["place"]) == (422, "not_found", 0)
+
+
+async def test_as_many_files_as_a_project_may_have_can_be_picked(chat, browser):
+    picked = {"use": "picked", "places": [], "files": [["x" * 32, f"{n}.md"] for n in range(5000)]}
+    await ask(browser, await new_chat(browser), scope=picked)
+
+
+async def test_a_project_deleted_but_not_yet_cleared(chat, browser, files, monkeypatch):
+    made, delete = await make_project(browser, place(files("notes"))), chat.store.delete_project
+
+    def rows_only(project_id):
+        delete(project_id)
+        raise StoreError("in use")
+    monkeypatch.setattr(chat.store, "delete_project", rows_only)
+    reply = await browser.change("DELETE", f"/api/projects/{made['id']}")
+    assert reply.status_code == 200 and reply.json() == {
+        "message": "Deleted. The old text will be cleared from disk the next time the app starts."}
+    kept = await make_project(browser, place(made["places"][0]["path"]))
+    monkeypatch.setattr(chat.store, "delete_project", lambda project_id: (_ for _ in ()).throw(StoreError("in use")))
+    assert problem(await browser.change("DELETE", f"/api/projects/{kept['id']}")) == (500, "failed")
+
+
+async def test_files_when_the_app_closes(chat, browser, files):
+    made = await make_project(browser, place(files("notes")))
+    await chat.projects.close()
+    assert problem(await browser.get(f"/api/projects/{made['id']}/files")) == (503, "closing")
+
+
+async def test_null_takes_a_chat_out_and_absent_changes_nothing(chat, browser, files):
+    made = await make_project(browser, place(files("notes")))
+    chat_id = await new_chat(browser)
+    address = f"/api/chats/{chat_id}"
+    assert (await browser.get(address)).json()["project_id"] is None
+    for body, project_id in [({"project_id": made["id"]}, made["id"]), ({"title": "Beans"}, made["id"]),
+                             ({}, made["id"]),
+                             ({"project_id": None}, None)]:
+        reply = await browser.change("PATCH", address, body)
+        assert (reply.status_code, reply.json()["project_id"]) == (200, project_id)
+    assert reply.json()["title"] == "Beans"
+
+
+async def test_a_chat_can_be_made_in_a_project(chat, browser, files):
+    made = await make_project(browser, place(files("notes")))
+    for body, project_id in [({"project_id": made["id"]}, made["id"]), ({"project_id": None}, None), ({}, None),
+                             (None, None)]:
+        reply = await browser.change("POST", "/api/chats", body)
+        assert (reply.status_code, reply.json()["project_id"]) == (201, project_id)
+    assert problem(await browser.change("POST", "/api/chats", {"project": "x"})) == (422, "bad_request")
+    assert (await browser.get("/api/projects")).json()[0]["chats"] == 1
+
+
+async def test_a_chat_is_not_moved_while_it_answers(chat, browser, files):
+    made = await make_project(browser, place(files("notes")))
+    chat.hold.clear()
+    chat_id, other = await new_chat(browser), await new_chat(browser)
+    reply = (await ask(browser, chat_id))["reply"]
+    body = {"title": "Beans", "project_id": made["id"]}
+    refused = await browser.change("PATCH", f"/api/chats/{chat_id}", body)
+    assert problem(refused) == (409, "busy")
+    assert refused.json()["message"] == "This chat is still answering. Wait for it, or stop it."
+    row = chat.store.chat_row(chat_id)
+    assert (row["title"], row["project_id"]) == ("hello", None)
+    assert (await browser.change("PATCH", f"/api/chats/{chat_id}", {"title": "Beans"})).status_code == 200
+    assert (await browser.change("PATCH", f"/api/chats/{other}", body)).status_code == 200
+    await browser.change("POST", f"/api/messages/{reply['id']}/stop")
+    assert (await browser.change("PATCH", f"/api/chats/{chat_id}", body)).json()["project_id"] == made["id"]
+
+
+async def test_a_question_names_the_files_it_may_use(chat, browser, files):
+    made = await make_project(browser, place(files("notes", a_md="one", b_md="two")))
+    chat_id = (await browser.change("POST", "/api/chats", {"project_id": made["id"]})).json()["id"]
+    place_id = made["places"][0]["id"]
+    picked = {"use": "picked", "places": [], "files": [[place_id, "b.md"]]}
+    for number, (scope, paths) in enumerate([
+            ({"use": "all"}, ["a.md", "b.md"]), (None, ["a.md", "b.md"]), ({"use": "none"}, []), (picked, ["b.md"]),
+            ({"use": "picked", "places": [place_id], "files": []}, ["a.md", "b.md"])]):
+        reply = (await ask(browser, chat_id, request=f"r{number}", scope=scope))["reply"]
+        assert reply["settings"]["scope"] == (scope or {"use": "all"})
+        end = (await events_of(browser, reply["id"]))[-1][2]
+        assert [source["path"] for source in end["sources"]] == paths
+    again = {"model": GEMMA, "think": False}
+    for request, extra, scope in [("a", {}, picked), ("b", {"scope": None}, picked),
+                                  ("c", {"scope": {"use": "none"}}, {"use": "none"})]:
+        old = next(m for m in chat.store.get_chat(chat_id)["messages"] if m["request_id"] == "r3")
+        body = {**again, "request_id": request, **extra}
+        reply = await browser.change("POST", f"/api/messages/{old['id']}/retry", body)
+        assert (reply.status_code, reply.json()["settings"]["scope"]) == (200, scope)
+        await events_of(browser, reply.json()["id"])
+
+
+@pytest.mark.parametrize("scope", [
+    "all", {}, {"use": "some"}, {"use": "all", "places": []}, {"use": "none", "files": []}, {"use": "picked"},
+    {"use": "picked", "places": []}, {"use": "picked", "places": [1], "files": []},
+    {"use": "picked", "places": ["x" * 65], "files": []}, {"use": "picked", "places": ["x"] * 21, "files": []},
+    {"use": "picked", "places": [], "files": [["x"]]}, {"use": "picked", "places": [], "files": [["x", SECRET, "x"]]},
+    {"use": "picked", "places": [], "files": [["x", None]]},
+    {"use": "picked", "places": [], "files": [["x", "\ud800"]]},
+    {"use": "picked", "places": ["\ud800"], "files": []}, {"use": "picked", "places": [], "files": [["x", "y" * 1001]]},
+    {"use": "picked", "places": [], "files": [["x", "y"]] * 5001},
+    {"use": "picked", "places": [], "files": [], "more": SECRET}])
+async def test_a_scope_of_another_shape_is_refused(chat, browser, scope):
+    chat_id = await new_chat(browser)
+    reply = await browser.change("POST", f"/api/chats/{chat_id}/messages", question(scope=scope))
+    assert problem(reply) == (422, "bad_request") and SECRET not in reply.text
+    again = {"model": GEMMA, "think": False, "request_id": "r2", "scope": scope}
+    assert problem(await browser.change("POST", "/api/messages/x/retry", again)) == (422, "bad_request")
+
+
+async def test_nothing_of_a_project_is_logged(chat, browser, files, caplog, capfd, monkeypatch):
+    caplog.set_level(logging.DEBUG)
+    path = files(SECRET, a_md=SECRET)
+    texts = {"name": SECRET, "topic": SECRET, "instructions": SECRET}
+    made = await make_project(browser, place(path, name=SECRET), **texts)
+    for body in (project(place(path), **{**texts, "instructions": SECRET * 1000}), project(place(path + "x"), **texts),
+                 project({**place(path), SECRET: SECRET}, **texts)):
+        reply = await browser.change("PUT", f"/api/projects/{made['id']}", body)
+        assert reply.status_code == 422 and SECRET not in reply.text
+    monkeypatch.setattr(api, "check_place", lambda kind, path, data_dir: 1 / 0 if path else None)
+    assert problem(await browser.change("POST", "/api/projects", project(place(path), **texts))) == (500, "failed")
+    await browser.change("DELETE", f"/api/projects/{made['id']}")
+    said = "".join(capfd.readouterr()) + caplog.text
+    assert "ZeroDivisionError in the chat app" in said and SECRET not in said
+
+
+# -- the folder window -----------------------------------------------------------------------
+
+
+async def pick(browser):
+    return await browser.change("POST", "/api/folders/pick")
+
+
+async def test_the_folder_window_gives_a_path_or_null(chat, browser):
+    for code, path in [("sys.stdout.buffer.write('C:\\\\Bücher'.encode())", "C:\\Bücher"), ("", None),
+                       ("sys.exit(1)", None),
+                       ("sys.stdout.buffer.write(b'\\xff')", None)]:
+        chat.window._command = window_that(code)._command
+        reply = await pick(browser)
+        assert (reply.status_code, reply.json()) == (200, {"path": path})
+
+
+async def test_one_folder_window_at_a_time_and_it_ends_with_the_app(chat, browser):
+    chat.window._command = window_that("time.sleep(60)")._command
+    first = asyncio.create_task(pick(browser))
+    await until(lambda: chat.window._child)
+    child = chat.window._child
+    refused = await pick(browser)
+    assert problem(refused) == (409, "window_open") and child.poll() is None
+    chat.window.close()
+    assert (await asyncio.wait_for(first, 5)).json() == {"path": None} and child.poll() is not None
+    assert problem(await pick(browser)) == (503, "closing")
+
+
+async def test_a_folder_window_that_is_left_open_ends(chat, browser, monkeypatch):
+    assert pick_folder.OPEN_S == 600
+    monkeypatch.setattr(pick_folder, "OPEN_S", 0.2)
+    chat.window._command = window_that("time.sleep(60)")._command
+    assert (await asyncio.wait_for(pick(browser), 5)).json() == {"path": None}
+    chat.window._command = window_that()._command
+    assert (await pick(browser)).json() == {"path": None}       # and another can be opened
+
+
+async def test_a_folder_window_ends_with_its_request(chat):
+    window = window_that("time.sleep(60)")
+    asking = asyncio.create_task(window.ask())
+    await until(lambda: window._child)
+    child = window._child
+    asking.cancel()
+    await asyncio.wait({asking}, timeout=5)
+    assert asking.cancelled() and child.poll() is not None and window._child is None
+
+
+async def test_the_folder_window_gets_no_secrets(monkeypatch):
+    monkeypatch.setenv("SOME_API_KEY", SECRET)
+    window = window_that("import os; sys.stdout.write(os.environ.get('SOME_API_KEY', 'none'))")
+    assert await window.ask() == "none"
+
+
+@pytest.mark.skipif(sys.platform in ("win32", "darwin"), reason="it would open a real window")
+async def test_without_a_window_system_there_is_no_path(monkeypatch):
+    monkeypatch.delenv("DISPLAY", raising=False)
+    assert await FolderWindow().ask() is None
+
+
+@pytest.mark.parametrize("chosen, said", [("/home/van/Bücher", str(Path("/home/van/Bücher"))), ("", ""), ((), "")])
+def test_the_child_puts_the_window_on_top_and_says_what_was_chosen(monkeypatch, chosen, said):
+    calls, written = [], io.BytesIO()
+
+    class Tk:
+        def __getattr__(self, name):
+            return lambda *args: calls.append((name, *args))
+    dialog = SimpleNamespace(askdirectory=lambda **how: chosen if how["mustexist"] else pytest.fail("not asked for"))
+    monkeypatch.setitem(sys.modules, "tkinter", SimpleNamespace(Tk=Tk, filedialog=dialog))
+    monkeypatch.setitem(sys.modules, "tkinter.filedialog", dialog)
+    monkeypatch.setattr(sys, "stdout", SimpleNamespace(buffer=written))
+    pick_folder._main()
+    assert written.getvalue().decode() == said and ("attributes", "-topmost", True) in calls
+
+
 # -- the page ----------------------------------------------------------------------------
 
 
@@ -770,6 +1232,22 @@ async def test_ctrl_c_ends_an_open_stream_and_everything_else(started, capfd):
     store.close()
     out, err = capfd.readouterr()
     assert out == f"Chat is running. Press Ctrl+C to stop it.\n{home}\n" and err == ""
+
+
+async def test_ctrl_c_ends_the_folder_window(started, monkeypatch):
+    windows = []
+    monkeypatch.setattr(run, "FolderWindow", lambda: windows.append(window_that("time.sleep(60)")) or windows[0])
+    async with started() as app:
+        app.client.headers["Origin"] = f"http://127.0.0.1:{app.settings.port}"
+        await sign_in(app.client, app.link)
+        asking = asyncio.create_task(app.client.post("/api/folders/pick", json={}))
+        await until(lambda: windows[0]._child)
+        child, began = windows[0]._child, time.monotonic()
+        app.stop()
+        await asyncio.wait_for(app.task, 10)
+        assert time.monotonic() - began < 4 and child.poll() is not None
+        await asyncio.wait({asking})
+        assert not asking.exception()
 
 
 async def test_leaving_a_stream_is_quiet_and_a_too_long_body_is_answered(started, capfd):

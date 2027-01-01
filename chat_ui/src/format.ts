@@ -50,3 +50,12 @@ export function labelOf(id: string | null, status: Status | null): string {
   const known = [...(status?.models ?? []), ...(status?.missing ?? [])].find((model) => model.id === id);
   return known?.label ?? id ?? "Unknown model";
 }
+
+/** "1 file", "4,120 files": exact, also 0. */
+export const number = (amount: number, unit: string) => `${amount.toLocaleString("en-US")} ${unit}${amount === 1 ? "" : "s"}`;
+
+/** "app, docs and notes" */
+export const inWords = (names: string[]) => [names.slice(0, -1).join(", "), names.at(-1)].filter(Boolean).join(" and ");
+
+/** "120 of 4,000 read" */
+export const readSoFar = (done: number, of: number) => `${done.toLocaleString("en-US")} of ${of.toLocaleString("en-US")} read`;

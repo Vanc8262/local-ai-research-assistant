@@ -2,9 +2,11 @@
 import asyncio
 import gc
 import logging
+import math
 import socket
 import sqlite3
 import sys
+import threading
 import time
 from contextlib import aclosing
 from pathlib import Path
@@ -15,9 +17,11 @@ import psutil
 import pytest
 
 from assistant.cards import load_cards
-from assistant.chat import engine as chat_engine
+from assistant.chat import engine as chat_engine, project_index
 from assistant.chat.engine import Engine, Refused
+from assistant.chat.grounding import NOT_FOUND, PASSAGE_CHARS, system_prompt
 from assistant.chat.models import find_models
+from assistant.chat.projects import Projects
 from assistant.chat.server import LOAD_S, ModelServer, ServerError
 from assistant.chat.store import Store
 from assistant.client import AsyncChatClient
@@ -81,7 +85,14 @@ def settings(tmp_path):
 
 
 @pytest.fixture
-async def start(store, catalog, settings, monkeypatch):
+async def projects(store, settings, anyio_backend):
+    opened = Projects(store, settings.data_dir)
+    yield opened
+    await opened.close()
+
+
+@pytest.fixture
+async def start(store, catalog, settings, projects, monkeypatch):
     """Starts an engine on the stand-in server, and ends both."""
     running = []
 
@@ -89,7 +100,7 @@ async def start(store, catalog, settings, monkeypatch):
         monkeypatch.setenv("FAKE_LOAD_S", str(load_s))
         monkeypatch.setenv("FAKE_LOAD_FAILS", "1" if fails else "0")
         server = ModelServer(catalog.models, settings, command=FAKE)
-        engine = Engine(store, server, catalog, settings)
+        engine = Engine(store, server, catalog, settings, projects)
         running.append((engine, server))
         await server.start()
         return engine
@@ -147,8 +158,8 @@ class FakeServer:
 
 
 @pytest.fixture
-async def double(store, catalog, settings, anyio_backend):
-    engine = Engine(store, FakeServer(), catalog, settings)
+async def double(store, catalog, settings, projects):
+    engine = Engine(store, FakeServer(), catalog, settings, projects)
     yield engine
     engine.server.unload_hold.set()
     await engine.close()
@@ -157,9 +168,10 @@ async def double(store, catalog, settings, anyio_backend):
 counter = iter(range(10**6))
 
 
-def send(engine, text="hello there", *, chat=None, parent=None, model=GEMMA, think=False, request=None):
+def send(engine, text="hello there", *, chat=None, parent=None, model=GEMMA, think=False, request=None,
+         scope=None):
     chat = chat or engine.store.create_chat()["id"]
-    return engine.send(chat, parent, text, model, think, request or f"r{next(counter)}")
+    return engine.send(chat, parent, text, model, think, request or f"r{next(counter)}", scope=scope)
 
 
 async def events_of(engine, message_id, after=0):
@@ -537,6 +549,346 @@ async def test_leaving_does_not_stop_the_reply(start, store):
     waiting.cancel()
     await until(lambda: state_of(engine, reply["id"]) == "done")
     assert store.path_to(reply["id"])[-1]["content"] == f"{GEMMA}: slow a b"
+
+
+# -- answers from a project's files ----------------------------------------------------
+
+
+FILLER = "\n\n".join(f"Paragraph {n} is about nothing much at all, only to fill the page." for n in range(600))
+
+
+@pytest.fixture
+def make(store, tmp_path):
+    """Makes a project from texts by file name, and a chat in it."""
+    def make(name="Garden", instructions="", **texts):
+        folder = tmp_path / "files" / name
+        folder.mkdir(parents=True)
+        for file, text in texts.items():
+            (folder / file.replace("_", ".")).write_text(text, encoding="utf-8")
+        place = {"kind": "folder", "name": name, "path": str(folder.resolve()), "data_files": False}
+        project = store.create_project(name, "", instructions, [place])
+        return project, store.create_chat(project["id"])["id"]
+    return make
+
+
+@pytest.fixture
+def gate(monkeypatch):
+    """Holds the reading of files until it is set."""
+    gate = threading.Event()
+    read_text = project_index.read_text
+    monkeypatch.setattr(project_index, "read_text", lambda data: gate.wait(10) and read_text(data))
+    yield gate
+    gate.set()
+
+
+def states(events):
+    return [e["data"]["state"] for e in events if e["kind"] in ("state", "end")]
+
+
+async def test_the_model_gets_the_passages_and_the_store_only_the_question(start, store, make):
+    engine = await start()
+    project, chat = make(instructions="Be brief.", beans_md="Beans want warm soil. [1]")
+    reply = send(engine, "When do beans go out? [1]", chat=chat)["reply"]
+    events = await events_of(engine, reply["id"])
+    assert states(events) == ["searching", "searching", "loading", "reading", "writing", "done"]
+    assert events[0]["data"] == {"state": "searching", "model": GEMMA}
+    assert events[1]["data"] == {"state": "searching", "model": GEMMA, "done": 0, "of": 1}
+    [system, question] = (await sent_body(engine))["messages"]
+    assert system == {"role": "system", "content": system_prompt(PROMPT, project)} and "Be brief." in system["content"]
+    assert "Garden: beans.md, line 1\nBeans want warm soil." in question["content"]
+    assert question["content"].endswith("Question: When do beans go out? [1]")
+    asked, message = store.path_to(reply["id"])
+    assert asked["content"] == "When do beans go out? [1]"
+    assert message == events[-1]["data"]
+    [source] = message["sources"]
+    assert (source["n"], source["path"], source["text"]) == (1, "beans.md", "Beans want warm soil. [1]")
+    assert message["searched"] == {"files": 1, "places": ["Garden"], "problems": [], "whole": True,
+                                   "scope": {"use": "all"}}
+    assert message["settings"]["scope"] == {"use": "all"}
+    assert message["source_label"] == "files"           # the stand-in repeats the [1] it was sent
+
+
+async def test_earlier_answers_lose_their_numbers(start, store, make):
+    engine = await start()
+    _, chat = make(beans_md="Beans.")
+    _, old = store.add_turn(chat, None, "one [1]", {"model": GEMMA}, "old")
+    store.add_event(old["id"], "text", {"text": "Warm soil [1]."})
+    store.finish(old["id"], "done")
+    await answer(engine, "beans", chat=chat, parent=old["id"])
+    assert (await sent_body(engine))["messages"][1:3] == [{"role": "user", "content": "one [1]"},
+                                                          {"role": "assistant", "content": "Warm soil."}]
+
+
+async def test_a_follow_up_also_searches_the_question_before(start, make):
+    engine = await start()
+    _, chat = make(beans_md="Beans want warm soil.", long_md=FILLER)
+    first = await answer(engine, "beans", chat=chat)
+    second = await answer(engine, "make that shorter", chat=chat, parent=first["id"])
+    assert [s["path"] for s in second["sources"]] == ["beans.md"] and not second["searched"]["whole"]
+    third = await answer(engine, "xylophone", chat=chat, parent=second["id"])
+    assert third["source_label"] == "not_found"         # only the one before it
+
+
+async def test_nothing_found_loads_no_model(double, store, make):
+    _, chat = make(long_md=FILLER)
+    reply = send(double, "xylophone", chat=chat)["reply"]
+    events = await events_of(double, reply["id"])
+    assert states(events) == ["searching", "searching", "done"] and joined(events) == NOT_FOUND
+    message = events[-1]["data"]
+    assert (message["content"], message["source_label"], message["sources"]) == (NOT_FOUND, "not_found", [])
+    assert message["searched"]["files"] == 1 and message["error"] is None
+    assert double.server.loads == [] and rows(store, "SELECT * FROM calls") == []
+    assert (await double.status())["running"] is None
+
+
+async def test_a_retry_uses_the_same_files(start, store, make):
+    engine = await start()
+    project, chat = make(a_md="one", b_md="two")
+    scope = {"use": "picked", "places": [], "files": [[project["places"][0]["id"], "b.md"]]}
+    old = await answer(engine, "one", chat=chat, scope=scope)
+    again = await end_of(engine, engine.retry(old["id"], GEMMA, False, "again"))
+    for message in (old, again):
+        assert [s["path"] for s in message["sources"]] == ["b.md"]
+        assert message["settings"]["scope"] == message["searched"]["scope"] == scope
+
+
+async def test_scope_none_is_an_ordinary_answer(start, make):
+    engine = await start()
+    _, chat = make(beans_md="Beans want warm soil.")
+    reply = send(engine, "beans", chat=chat, scope={"use": "none"})["reply"]
+    events = await events_of(engine, reply["id"])
+    assert states(events) == ["loading", "reading", "writing", "done"]
+    message = events[-1]["data"]
+    assert (message["sources"], message["searched"], message["source_label"]) == ([], {}, "memory")
+    assert (await sent_body(engine))["messages"] == [{"role": "system", "content": PROMPT},
+                                                     {"role": "user", "content": "beans"}]
+    again = await end_of(engine, engine.retry(reply["id"], GEMMA, False, "again"))
+    assert (again["settings"]["scope"], again["searched"]) == ({"use": "none"}, {})
+
+
+async def test_a_retry_can_be_given_another_scope(start, make):
+    engine = await start()
+    project, chat = make(a_md="one", b_md="two")
+    old = await answer(engine, "one", chat=chat)
+    without = await end_of(engine, engine.retry(old["id"], GEMMA, False, "without", {"use": "none"}))
+    assert (without["settings"]["scope"], without["sources"], without["searched"]) == ({"use": "none"}, [], {})
+    picked = {"use": "picked", "places": [], "files": [[project["places"][0]["id"], "b.md"]]}
+    with_one = await end_of(engine, engine.retry(without["id"], GEMMA, False, "one file", picked))
+    assert with_one["settings"]["scope"] == picked and [s["path"] for s in with_one["sources"]] == ["b.md"]
+
+
+async def test_a_retry_in_another_project_does_not_keep_the_files_picked_in_the_first(start, store, make):
+    engine = await start()
+    (first, chat), (second, _) = make("One", a_md="one"), make("Two", b_md="two")
+    here, there = first["places"][0]["id"], second["places"][0]["id"]
+    picks = [{"use": "picked", "places": [here], "files": []},
+             {"use": "picked", "places": [], "files": [[here, "a.md"]]}]
+    old = [await answer(engine, "one", chat=chat, scope=scope) for scope in picks]
+    store.move_chat(chat, second["id"])
+    for number, message in enumerate(old):
+        again = await end_of(engine, engine.retry(message["id"], GEMMA, False, f"again {number}"))
+        assert again["settings"]["scope"] == again["searched"]["scope"] == {"use": "all"}
+        assert [s["path"] for s in again["sources"]] == ["b.md"]
+    for number, scope in enumerate((
+            {"use": "picked", "places": [here, there], "files": []}, {"use": "picked", "places": [], "files": []})):
+        again = await end_of(engine, engine.retry(old[0]["id"], GEMMA, False, f"kept {number}", scope))
+        assert again["settings"]["scope"] == scope      # one place is still there, or none was picked
+
+
+async def test_a_retry_of_an_answer_without_files_stays_without_them(start, store, make):
+    engine = await start()
+    project, _ = make(beans_md="Beans want warm soil.")
+    chat = store.create_chat()["id"]
+    old = await answer(engine, "beans", chat=chat)
+    store.move_chat(chat, project["id"])
+    again = await end_of(engine, engine.retry(old["id"], GEMMA, False, "again"))
+    assert (again["settings"]["scope"], again["sources"], again["searched"]) == ({"use": "none"}, [], {})
+    assert (await sent_body(engine))["messages"] == [{"role": "system", "content": PROMPT},
+                                                     {"role": "user", "content": "beans"}]
+    asked = await end_of(engine, engine.retry(old["id"], GEMMA, False, "asked", {"use": "all"}))
+    assert asked["settings"]["scope"] == {"use": "all"} and [s["path"] for s in asked["sources"]] == ["beans.md"]
+
+
+async def test_a_retry_outside_a_project_sends_and_stores_what_the_first_answer_did(start, store):
+    engine = await start()
+    old = await answer(engine, "beans")
+    sent = await sent_body(engine)
+    again = await end_of(engine, engine.retry(old["id"], GEMMA, False, "again"))
+    assert await sent_body(engine) == sent
+    assert again["settings"] == old["settings"] and "scope" not in again["settings"]
+
+
+async def test_one_project_never_gets_anothers_passages(start, store, make):
+    engine = await start()
+    secrets = {"One": "alpha-secret", "Two": "beta-secret"}
+    made = {name: make(name, note_md=f"The password is {secret}.") for name, secret in secrets.items()}
+    foreign = made["Two"][0]["places"][0]["id"]
+    for name, other in (("One", "Two"), ("Two", "One")):
+        message = await answer(engine, "What is the password?", chat=made[name][1])
+        for text in (str(message), str(await sent_body(engine))):
+            assert secrets[name] in text and secrets[other] not in text
+    scope = {"use": "picked", "places": [foreign], "files": [[foreign, "note.md"]]}
+    message = await answer(engine, "What is the password?", chat=made["One"][1], scope=scope)
+    assert (message["state"], message["content"], message["sources"]) == ("error", "", [])
+
+
+async def test_a_question_for_files_that_are_gone_says_so(double, store, make, tmp_path, caplog):
+    (first, chat), (second, _) = make("One", a_md="one", b_md="two"), make("Two", c_md="three")
+    here = first["places"][0]["id"]
+    picks = {"use": "picked", "places": [], "files": [[here, "a.md"], [here, "b.md"]]}
+    (tmp_path / "files" / "One" / "a.md").unlink()
+    double.server.model = GEMMA
+    message = await answer(double, "one", chat=chat, scope=picks)
+    assert ([s["path"] for s in message["sources"]], message["searched"]["missing"]) == (["b.md"], 1)
+    store.move_chat(chat, second["id"])
+    caplog.clear()
+    message = await answer(double, "one", chat=chat, scope=picks)
+    assert (message["state"], message["error"]) == ("error", "The chosen files are no longer in this project.")
+    assert (message["content"], message["source_label"], message["searched"]) == ("", "memory", {})
+    assert caplog.text == ""
+
+
+async def test_reading_a_projects_files_does_not_reload_the_page(double, store, projects, make, gate, monkeypatch):
+    monkeypatch.setattr("assistant.chat.projects.PROGRESS_S", 0)
+    _, chat = make(**{f"file{n}_md": "text" for n in range(20)}, long_md=FILLER)
+    reply = send(double, "xylophone", chat=chat)["reply"]
+    await until(lambda: state_of(double, reply["id"]) == "searching")
+    before = store.revision
+    gate.set()
+    events = await events_of(double, reply["id"])
+    assert states(events).count("searching") > 20
+    assert store.revision == before + 1         # its end
+
+
+async def test_stop_while_searching(double, projects, make, gate):
+    project, chat = make(a_md="one", b_md="two")
+    reply = send(double, "one", chat=chat)["reply"]
+    await until(lambda: projects.state(project["id"])["of"])
+    assert state_of(double, reply["id"]) == "searching"
+    started = time.perf_counter()
+    message = await double.stop(reply["id"])
+    assert time.perf_counter() - started < 0.5
+    assert (message["state"], message["error"], message["sources"], message["searched"]) == ("stopped", None, [], {})
+    assert (await double.status())["running"] is None and double.server.loads == []
+    gate.set()
+    await until(lambda: projects.state(project["id"])["state"] == "ready")      # that work is not thrown away
+    assert projects.state(project["id"])["files"] == 2
+
+
+async def test_close_while_searching(double, projects, store, make, gate):
+    project, chat = make(a_md="one")
+    reply = send(double, "one", chat=chat)["reply"]
+    await until(lambda: projects.state(project["id"])["of"])
+    with anyio.fail_after(1):
+        await double.close()
+    assert state_of(double, reply["id"]) == "interrupted"
+
+
+async def test_a_place_that_is_gone_is_named_in_searched(double, make, tmp_path):
+    _, chat = make(a_md="one")
+    (tmp_path / "files" / "Garden").rename(tmp_path / "files" / "Elsewhere")
+    message = await answer(double, "one", chat=chat)
+    assert (message["state"], message["source_label"]) == ("done", "not_found")
+    assert message["searched"] == {"files": 0, "places": [], "whole": False, "scope": {"use": "all"},
+                                   "problems": [{"place": "Garden", "why": "was not found"}]}
+
+
+async def test_the_page_can_ask_for_status_while_a_large_project_is_read(double, projects, make, gate):
+    project, chat = make(**{f"file{n}_md": "text" for n in range(300)})
+    reply = send(double, "text", chat=chat)["reply"]
+    await until(lambda: projects.state(project["id"])["of"] == 300)
+    with anyio.fail_after(1):
+        status = await double.status()
+    assert status["running"] == {"message_id": reply["id"], "chat_id": chat} and status["loading"] is None
+    await double.stop(reply["id"])
+
+
+async def test_two_questions_in_a_row_do_not_count_the_passages_twice(double, store, make):
+    project, chat = make(instructions="Be brief. " * 400, a_md="one")
+    _, old = store.add_turn(chat, None, "one", {"model": GEMMA}, "old")
+    store.add_event(old["id"], "text", {"text": "x" * 300})
+    sources = [{"n": n, "text": "y" * 10_000} for n in (1, 2)]
+    store.finish(old["id"], "done", prompt_tokens=20_000, completion_tokens=100, sources=sources)
+    room = 32768 - 4096 - (20_000 - 4_000 + 100)        # 5 characters a token of those that are not sent again
+    # The old answer can be from before the project's prompt, or its instructions, so that is counted in full.
+    added = math.ceil((len(system_prompt(PROMPT, project)) - len(PROMPT)) / 3)
+    with_files, without = (room - PASSAGE_CHARS // 3 - added) * 3, room * 3
+    for longest, scope in ((with_files, None), (without, {"use": "none"})):
+        with pytest.raises(Refused, match="too_long"):
+            send(double, "z" * (longest + 1), chat=chat, parent=old["id"], scope=scope)
+        await double.stop(send(double, "z" * longest, chat=chat, parent=old["id"], scope=scope)["reply"]["id"])
+
+
+async def test_the_projects_prompt_counts_too(double, store, make):
+    project, chat = make(instructions="Be brief. " * 300, a_md="one")
+    room = (32768 - 4096) * 3 - PASSAGE_CHARS - len(system_prompt(PROMPT, project))
+    with pytest.raises(Refused, match="too_long"):
+        send(double, "x" * (room + 1), chat=chat)
+    await double.stop(send(double, "x" * room, chat=chat)["reply"]["id"])
+
+
+async def test_a_chat_without_a_project_sends_what_it_sent_before(start, make):
+    engine = await start()
+    make(beans_md="Beans want warm soil.")
+    reply = send(engine, "beans [1]", scope={"use": "all"})["reply"]
+    events = await events_of(engine, reply["id"])
+    assert states(events) == ["loading", "reading", "writing", "done"]
+    message = events[-1]["data"]
+    assert (message["sources"], message["searched"], message["source_label"]) == ([], {}, "memory")
+    assert "scope" not in message["settings"]
+    body = await sent_body(engine)
+    assert body["messages"] == [{"role": "system", "content": PROMPT}, {"role": "user", "content": "beans [1]"}]
+    assert "scope" not in body
+
+
+async def test_deleting_a_project_while_it_answers(start, store, projects, make):
+    engine = await start()
+    project, chat = make(a_md="one")
+    reply = send(engine, "one", chat=chat)["reply"]
+    await until_text(engine, reply["id"], GEMMA)
+    await projects.delete(project["id"])
+    message = await end_of(engine, reply)
+    assert (message["state"], len(message["sources"])) == ("done", 1)
+    assert store.chat_row(chat)["project_id"] is None
+    after = await answer(engine, "and now", chat=chat, parent=message["id"])
+    assert (after["state"], after["searched"]) == ("done", {})
+
+
+async def test_deleting_a_project_while_it_is_searched(double, store, projects, make, gate, monkeypatch):
+    monkeypatch.setattr("assistant.chat.projects.END_S", 0.1)
+    project, chat = make(a_md="one")
+    reply = send(double, "one", chat=chat)["reply"]
+    await until(lambda: projects.state(project["id"])["of"])
+    await projects.delete(project["id"])
+    message = await end_of(double, reply)
+    assert (message["state"], message["error"]) == ("error", "The project's files could not be searched.")
+    assert store.get_chat(chat)["messages"][0]["content"] == "one"
+
+
+async def test_a_search_that_fails_says_so_and_logs_no_detail(double, projects, make, monkeypatch, caplog):
+    _, chat = make(a_md="one")
+
+    async def fail(*args):
+        raise RuntimeError("the secret prompt")
+
+    monkeypatch.setattr(projects, "search", fail)
+    message = await answer(double, "one", chat=chat)
+    assert (message["state"], message["error"]) == ("error", "The project's files could not be searched.")
+    assert "RuntimeError" in caplog.text and "secret" not in caplog.text
+    assert double.server.loads == []
+
+
+async def test_deleting_the_chat_while_its_project_is_read(double, store, projects, make, gate, monkeypatch, caplog):
+    """The next word of progress has nowhere to go."""
+    monkeypatch.setattr("assistant.chat.projects.PROGRESS_S", 0)
+    project, chat = make(a_md="one", b_md="two")
+    send(double, "one", chat=chat)
+    await until(lambda: projects.state(project["id"])["of"])
+    store.delete_chat(chat)
+    gate.set()
+    await until(lambda: projects.state(project["id"])["state"] == "ready")
+    await double.idle()
+    assert (await double.status())["running"] is None and double.server.loads == []
 
 
 # -- stopping ----------------------------------------------------------------------
@@ -973,3 +1325,9 @@ async def test_gpu_is_asked_at_most_every_few_seconds(double, monkeypatch):
     monkeypatch.setattr(chat_engine, "GPU_S", 0.0)
     await double.status()
     assert len(asked) == 2
+
+
+def test_the_page_knows_the_words_for_picks_that_are_gone():
+    """It has no code for this error, and goes back to all files when it reads these words."""
+    page = (ROOT / "chat_ui" / "src" / "states.ts").read_text(encoding="utf-8")
+    assert f'"{chat_engine.PICKS_GONE}"' in page

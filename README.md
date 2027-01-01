@@ -390,12 +390,14 @@ Since 2026-12-23 the chat models and referees start with `-lm none` instead of `
 
 A chat page for the models on this PC. It runs a llama-swap of its own on `127.0.0.1:1235`, apart from the bench's. Chat text stays on the PC, except on your own [phone or laptop](#use-the-chat-from-your-phone-or-laptop) once you pair it, while that shows a chat. It uses the models that have a card in [`model_cards/`](model_cards/) and a file in the vault or under `D:\models`.
 
-**Once:** set up the [model server](#model-server), then install the two packages and build the page (needs [Node](https://nodejs.org) 22.22.2 or newer, or 24.15 or newer):
+**Once:** set up the [model server](#model-server), then install the chat's packages and build the page (needs [Node](https://nodejs.org) 22.22.2 or newer, or 24.15 or newer):
 
 ```powershell
 pip install -e ".[app]"
 powershell -ExecutionPolicy Bypass -File scripts\build_chat_ui.ps1     # again after a change to chat_ui
 ```
+
+**After an update:** stop the chat, then run both lines above again. This version needs new packages, to read PDFs. Without them the app does not start and says that packages are missing. The page changed too, so it has to be built again. Read [the copy from before an update](#the-copy-from-before-an-update) first if you may want to go back.
 
 **Each time:**
 
@@ -425,6 +427,83 @@ The page turns off the browser's spell checker and writing suggestions, because 
 - Do not add a model during a benchmark. Copying, hashing and downloading take disk, processor and memory that the bench measures.
 - If the model server does not start with the new model, the old models come back and the reason is in `llama-swap-failed.log` in `~\.local-ai-assistant`.
 
+### Projects
+
+A project is a set of your own files that you can ask about. It has:
+
+- a name, and a topic if you like
+- instructions if you like, which the model reads with every question in the project
+- at most one folder
+- any number of git repos
+
+It needs at least one folder or repo, and can have up to 20 in all.
+
+**Make one** on the desktop. Press + beside "Projects", above the chats. Give it a name. For the folder and for each repo ("Add a repo"), press "Choose folder" or paste the full path. A repo has to be the top folder of a git repo. A whole drive, your home folder itself and the app's own data folder are refused. Press "Save", and the app starts to read the files.
+
+A project is made, changed and deleted on the desktop only. Its instructions and full paths are shown there only. On a paired phone or laptop you can open a project, ask questions in it, pick files and move chats. There you see file names, paths inside a folder or repo, and the passages an answer used.
+
+**Chats.** Press a project's name to see its start screen: its folders and repos, how many files are read, and what was skipped and why. A question asked there starts a chat in that project. To move a chat in or out, open its options and press "Move to project", then pick a project or "No project". A chat cannot be moved while it is answering. A moved chat keeps its old answers, and the model reads them again with your next question, also in the new project. Deleting a project keeps its chats and your files.
+
+**Picking files.** The button in the message box says what the next question uses, such as "All files". Press it to tick folders, repos or single files, or choose "No files" for an ordinary answer. The choice lasts while the chat is open. A retry uses the same files as the first answer. An answer made without files is retried without files. If an answer used "All files" and its chat has since moved to another project, a retry uses the new project's files.
+
+**How an answer is made.** The app, not the model, searches your files. It looks for the words of your question and of the question before it. It does not search by meaning, so words the files use work best. If all the chosen files are small enough, the model gets all their text. If not, it gets at most 8 passages, and at most 3 from one file. The model cannot open files itself.
+
+**What you see under an answer:**
+
+- **From your files:** the answer names at least one of the passages it was given. Press a number to read that passage, with its file and lines or page. "Other passages it read" lists the rest.
+- **Not found in this project.** Either the search found nothing, and then no model is run, or the model read the passages and said they do not answer. The page says how many files were searched. "Answer without the files" asks again without them.
+- **From the model's memory, unchecked:** the answer names no passage. Treat it like any answer from a model that has not read your files.
+
+A source shown does not prove that the sentence is right. The app only checks that the number belongs to a passage it really sent. It does not check that the passage says what the sentence says. Open the source and read it.
+
+#### What a project reads
+
+- **In a repo:** only files that git tracks.
+- **In a folder:** the files in it. Where git is involved, what git ignores is left out. Without git, names that start with a dot are left out, and so are `node_modules`, `venv` and `__pycache__`. A file that is both in the folder and in one of the project's repos is read once, as part of the repo.
+- **Kinds of file:** text, Markdown, code, settings files, web pages, notebooks and PDFs. Word, Excel, PowerPoint and picture files are not read.
+- **Data files** (`.csv`, `.tsv`, `.json`, `.jsonl`): only if you tick "Also read data files (CSV, JSON)" for that folder or repo.
+
+**Never read:**
+
+- names that may hold a password or key: `.env*`, `*.key`, `*.pem`, `*.pfx`, `*.p12`, `*.kdbx`, `id_rsa*`, `id_ed25519*`, `*key*.txt`, `*token*.txt`, `*secret*` and `credentials*`. The page counts them but does not name them. The rule goes by the name only: a password written inside an ordinary file is read.
+- the app's own data folder
+- links that lead to another file or folder
+- files that are only in the cloud, such as some OneDrive files
+
+**Limits:**
+
+- A text file up to 1 MB, a PDF up to 50 MB, and 5,000 files in a project.
+- A very long PDF is only partly read.
+- A PDF without text, such as a scan, is skipped. So is one that needs a password, is damaged or takes too long to read.
+- Instructions up to 4,000 characters. Small models follow a few rules better than many.
+- Network folders are not supported. A path that starts with `\\` is refused. The app may not catch a drive letter that points to a network share, so do not add one.
+
+Your files are only read. Nothing in them is changed, moved or deleted.
+
+**The index.** To search fast, the app keeps one file per project in the `projects` folder of its data folder. That file holds the text of your files and is not encrypted. It is brought up to date before each question, and only changed files are read again. "Read the files again" on the start screen does it at once, and tries skipped PDFs again. A file you delete from disk keeps its text in the index until the project is next used or you press "Read the files again". Deleting the project deletes its index. The passages that an answer used are also saved with that answer in `chat.db`. They stay, even if the file or the project is gone, until you delete the chat.
+
+#### Check the file search
+
+`scripts/check_project_search.py` counts how often the search has the right file among the passages it would send. It needs no model. Run it in the repo folder after the chat is installed:
+
+```powershell
+python scripts\check_project_search.py C:\path\to\questions.toml --repo C:\path\to\a\repo
+```
+
+The questions file names one commit of the repo, then the questions. This one is made up:
+
+```toml
+commit = "1a2b3c4"
+
+[[question]]
+id = "backup-time"
+kind = "practice"                 # "practice" or "test"
+ask = "When does the nightly backup run?"
+files = ["docs/backup.md"]        # any of these counts as right; [] means the repo has no answer
+```
+
+The script searches a temporary checkout of that commit and removes it afterwards. Keep the questions file out of the repo, or the search would find the questions; the script refuses a file that is in that commit. It runs the `practice` questions, and `--kind test` runs the `test` ones. Change search settings only by the practice questions, so that the test questions stay a fair test.
+
 ### Use the chat from your phone or laptop
 
 The desktop runs the models and keeps the chats. Your phone and laptop open the same page over your own [Tailscale](https://tailscale.com) network, at home or away. This is off until you turn it on.
@@ -439,11 +518,13 @@ The desktop runs the models and keeps the chats. Your phone and laptop open the 
 - **Remove a device** in the list on the desktop, for example a lost phone. It is out at once and needs a new code to come back.
 - **Another account or name:** if the desktop's Tailscale signs in to another account, access stops until you turn it off and on again. If its name changes, so does the address, and your devices have to pair again.
 
-**What is and isn't exposed:** the app still listens on `127.0.0.1` only, and no port is opened on your router. While the switch is on, it runs `tailscale serve` on port 443, which passes on requests from your Tailscale network. Only devices signed in with the desktop's own Tailscale account get as far as the pairing page, and only paired ones see chats. A paired device can read, write and delete all chats and load models. Pairing, removing devices, the switch and adding models work on the desktop only. Tailscale Funnel, which makes a page public, is never used, and access stays off while Funnel is on for this PC. Your other Serve settings are not changed, but port 443 has to be free. The chat text is encrypted from device to device. The HTTPS certificate puts the PC's Tailscale name, such as `desk.example.ts.net`, in a public list of certificates, so do not give the PC a name that you want to keep private.
+**What is and isn't exposed:** the app still listens on `127.0.0.1` only, and no port is opened on your router. While the switch is on, it runs `tailscale serve` on port 443, which passes on requests from your Tailscale network. Only devices signed in with the desktop's own Tailscale account get as far as the pairing page, and only paired ones see chats. A paired device can read, write and delete all chats and load models. It can also ask about the files of your [projects](#projects) and read passages from them. Pairing, removing devices, the switch, adding models and making or changing projects work on the desktop only. Tailscale Funnel, which makes a page public, is never used, and access stays off while Funnel is on for this PC. Your other Serve settings are not changed, but port 443 has to be free. The chat text is encrypted from device to device. The HTTPS certificate puts the PC's Tailscale name, such as `desk.example.ts.net`, in a public list of certificates, so do not give the PC a name that you want to keep private.
 
 **Your chats** are in `chat.db` in `~\.local-ai-assistant`. Paired devices show them but keep no copy. Delete one chat in the page, or everything by stopping the app and deleting that folder. The file is not encrypted. To keep it in an encrypted folder, make a VeraCrypt volume, open it before you start the app, and set `data_dir` under `[chat]` in `assistant.toml` to a folder in it. Deleting a chat clears its text from `chat.db`, but not from backups you made, nor from old blocks that an SSD has not yet erased.
 
-**The copy from before phone and laptop access:** the first start of this version changes `chat.db`, and an older version of the app cannot open it afterwards. So it first puts a copy beside it, `chat.db.v1-backup`. The copy still holds chats that you delete after that, so the app deletes it at the first start after 7 days; you can delete it yourself sooner. To go back within that time, stop the app, delete `chat.db` (and `chat.db-wal` and `chat.db-shm` if they are there), rename the copy to `chat.db` and start the older version. Chats from after the change are then gone.
+#### The copy from before an update
+
+The first start of a new version may change `chat.db`, and an older version of the app cannot open it afterwards. So it first puts a copy beside it. The version with projects makes `chat.db.v2-backup`. If you come straight from the first version, before phone and laptop access, the copy is `chat.db.v1-backup`. The copy still holds chats that you delete after that, so the app deletes it at the first start after 7 days; you can delete it yourself sooner. To go back within that time, stop the app, delete `chat.db` (and `chat.db-wal` and `chat.db-shm` if they are there), rename the copy to `chat.db` and start the older version. Chats from after the change are then gone, and so are your projects. Delete the `projects` folder beside `chat.db` as well, because it holds the text of their files.
 
 **Checks:** `npm test` in `chat_ui` tests the page (after `build_chat_ui.ps1` has installed its packages), and `pytest` tests the rest.
 

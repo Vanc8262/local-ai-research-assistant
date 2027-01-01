@@ -18,18 +18,25 @@ from typing import Annotated, Literal
 from fastapi import FastAPI, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import FileResponse, JSONResponse, RedirectResponse, Response, StreamingResponse
-from pydantic import BaseModel, ConfigDict, Field, field_validator
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 from starlette.exceptions import HTTPException
 
 from .add_model import Adder
 from .engine import WENT_WRONG, Engine, Refused
-from .locks import (COOKIE, COOKIE_S, LINK_PATH, OUTSIDE_COOKIE, PAIR_PATH, START_PATH, TOO_LONG, Lock, Locks,
-                    PairRefused, plain_page, problem)
+from .locks import (CLOSING, COOKIE, COOKIE_S, LINK_PATH, OUTSIDE_COOKIE, PAIR_PATH, START_PATH, TOO_LONG, Lock,
+                    Locks, PairRefused, plain_page, problem)
+from .pick_folder import FolderWindow
+from .places import MAX_FILES, PlaceRefused, _same, check_place
+from .projects import Ended, Projects
 from .remote import Remote
 from .server import ServerError
 from .store import DESKTOP, REMOTE, RUNNING, Store, StoreError
 
 MAX_NAME = 60               # characters in a device's name
+MAX_PROJECT_NAME = 80       # characters in a project's name, and in a place's
+MAX_TOPIC, MAX_INSTRUCTIONS = 300, 4000
+MAX_PLACES = 20             # in one project
+MAX_PATH, MAX_ID = 1000, 64
 MAX_TEXT = 400_000          # characters in one message
 BEAT_S = 15.0               # a quiet stream says something this often, so a dead connection is noticed
 DEVICE_NAME = "Browser on this PC"
@@ -37,6 +44,10 @@ BUILD = r"powershell -ExecutionPolicy Bypass -File scripts\build_chat_ui.ps1"
 NOT_BUILT = (f"The page is not built yet. In the project folder, run <code>{BUILD}</code>, then start the "
              "app again.")
 CLEARED_LATER = "Deleted. The old text will be cleared from disk the next time the app starts."
+STILL_ANSWERING = "This chat is still answering. Wait for it, or stop it."
+TWICE = "This folder is already in the project."
+CHANGED = "This project was changed meanwhile. Open it again."
+UNKNOWN_PLACE = "This folder is no longer part of the project. Open the project again."
 # Named here because Windows takes them from the registry, where other programs change them.
 MEDIA_TYPES = {".html": "text/html", ".js": "text/javascript", ".css": "text/css", ".json": "application/json",
                ".webmanifest": "application/manifest+json", ".png": "image/png", ".svg": "image/svg+xml",
@@ -63,31 +74,92 @@ class Pairing(_Body):
     @classmethod
     def can_be_read(cls, name: str) -> str:
         """The desktop's list shows it, and what cannot be seen there could pass for another device."""
-        name = " ".join(name.split())
-        if len(name) > MAX_NAME or not _is_readable(name):
-            raise ValueError("not a name")
-        return name
+        return _tidy(name, MAX_NAME)
 
 
 class Startup(_Body):
     on: bool
 
 
+class NewChat(_Body):
+    project_id: str | None = None
+
+
 class Changes(_Body):
     title: str | None = Field(None, max_length=200, pattern=r"\S")
     active_leaf: str | None = None
+    project_id: str | None = None       # null takes the chat out of its project; left out, it stays
+
+
+class Whole(_Body):
+    use: Literal["all", "none"]
+
+
+class Picked(_Body):
+    """can_be_saved does not look into a list, but pydantic refuses half a character in a text that has a limit."""
+    use: Literal["picked"]
+    places: list[Annotated[str, Field(max_length=MAX_ID)]] = Field(max_length=MAX_PLACES)
+    files: list[Annotated[list[Annotated[str, Field(max_length=MAX_PATH)]], Field(min_length=2, max_length=2)]] = (
+        Field(max_length=MAX_FILES))       # each a place's id and the path in it
 
 
 class Ask(_Body):
     model: str
     think: bool
     request_id: str = Field(min_length=1, max_length=200)
+    # The files of the chat's project to answer from. Left out: all, and for a retry those of the old answer.
+    scope: Annotated[Whole | Picked, Field(discriminator="use")] | None = None
+
+    def files(self) -> dict | None:
+        return self.scope and self.scope.model_dump()
 
 
 class Question(Ask):
     text: str
     parent_id: str | None
     follow: bool = False        # the page means the end of the chat; an edit does not
+
+
+class Place(_Body):
+    id: str | None = None       # of a place the project has already
+    kind: Literal["folder", "repo"]
+    name: str | None = None     # its folder's name, if there is none
+    path: str = Field(max_length=MAX_PATH)
+    data_files: bool
+
+    @field_validator("name")
+    @classmethod
+    def can_be_read(cls, name: str | None) -> str | None:
+        return _tidy(name, MAX_PROJECT_NAME) if name and name.strip() else None
+
+
+class ProjectBody(_Body):
+    name: str
+    topic: str = Field(max_length=MAX_TOPIC)
+    instructions: str = Field(max_length=MAX_INSTRUCTIONS)
+    places: list[Place] = Field(min_length=1, max_length=MAX_PLACES)
+
+    @field_validator("name")
+    @classmethod
+    def can_be_read(cls, name: str) -> str:
+        return _tidy(name, MAX_PROJECT_NAME)
+
+    @model_validator(mode="after")
+    def has_one_folder(self) -> ProjectBody:
+        if sum(place.kind == "folder" for place in self.places) > 1:
+            raise ValueError("more than one folder")
+        return self
+
+
+class PlaceProblem(ValueError):
+    """What is wrong with one of the places sent, by its position from 0. The exception's own text is just the
+    code."""
+
+    def __init__(self, place: int, code: str, message: str) -> None:
+        super().__init__(code)
+        self.place = place
+        self.code = code
+        self.message = message
 
 
 class Look(_Body):
@@ -112,7 +184,7 @@ class FromHub(_Body):
 
 
 def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote: Remote,
-               page_dir: Path) -> FastAPI:
+               projects: Projects, window: FolderWindow, page_dir: Path) -> FastAPI:
     # FastAPI can send request details, the link's token among them, to a server named in the environment.
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False,
                   telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False})
@@ -198,8 +270,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
     @app.get("/api/status")
     async def status(request: Request) -> Response:
         # Adding models is for the desktop only, and so is what it says about itself.
-        at_desktop = request.state.device["kind"] == DESKTOP
-        return JSONResponse({**await engine.status(), "adding": adder.status() if at_desktop else None})
+        return JSONResponse({**await engine.status(), "adding": adder.status() if _at_desktop(request) else None})
 
     @app.post("/api/models/free")
     async def free_model() -> Response:
@@ -237,6 +308,97 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
         adder.dismiss()
         return Response(status_code=204)
 
+    # Projects
+
+    def open_project(project_id: str) -> dict:
+        project = store.project(project_id)
+        if project is None:
+            raise HTTPException(404)
+        return project
+
+    def shown_project(project_id: str, at_desktop: bool) -> dict:
+        """Named one by one, so that nothing the store adds later is shown outside by itself."""
+        project = open_project(project_id)
+        of_project, of_place = ("id", "name", "topic", "created_at", "updated_at"), ("id", "kind", "name", "data_files")
+        if at_desktop:
+            of_project, of_place = (*of_project, "instructions"), (*of_place, "path")
+        return {**{name: project[name] for name in of_project},
+                "places": [{name: place[name] for name in of_place} for place in project["places"]],
+                "index": projects.state(project_id)}
+
+    async def checked_places(places: list[Place], before: list[dict]) -> list[dict]:
+        """As the store takes them, for a project that has those before. On a thread, since git can take its time."""
+        refuse_unknown_ids(places, {place["id"] for place in before})
+        kept = {(place["id"], place["kind"], place["path"]) for place in before}
+        found: list[tuple[str, Path]] = []
+        for number, place in enumerate(places):
+            is_kept = (place.id, place.kind, place.path) in kept
+            folder = await asyncio.to_thread(_checked, number, place, is_kept, found, engine.chat.data_dir)
+            found.append((place.kind, folder))
+        names = _place_names([place.name for place in places], [folder.name for _, folder in found])
+        return [{"id": place.id, "kind": place.kind, "name": name, "path": str(folder), "data_files": place.data_files}
+                for place, name, (_, folder) in zip(places, names, found)]
+
+    def refuse_unknown_ids(places: list[Place], known: set[str]) -> None:
+        for number, place in enumerate(places):
+            if place.id is not None:
+                if place.id not in known:
+                    raise PlaceProblem(number, "unknown_place", UNKNOWN_PLACE)
+                known = known - {place.id}      # an id names one place
+
+    @app.get("/api/projects")
+    async def list_projects() -> Response:
+        return JSONResponse(store.list_projects())
+
+    @app.post("/api/projects")
+    async def create_project(body: ProjectBody) -> Response:
+        places = await checked_places(body.places, [])
+        project_id = store.create_project(body.name, body.topic.strip(), body.instructions.strip(), places)["id"]
+        projects.refresh_soon(project_id)
+        return JSONResponse(shown_project(project_id, at_desktop=True), 201)
+
+    @app.get("/api/projects/{project_id}")
+    async def get_project(project_id: str, request: Request) -> Response:
+        return JSONResponse(shown_project(project_id, _at_desktop(request)))
+
+    @app.put("/api/projects/{project_id}")
+    async def change_project(project_id: str, body: ProjectBody) -> Response:
+        before = open_project(project_id)
+        places = await checked_places(body.places, before["places"])
+        now = open_project(project_id)      # it can change while its folders are checked
+        if any(now[name] != before[name] for name in ("name", "topic", "instructions", "places")):
+            raise Refused("changed", CHANGED)
+        store.change_project(project_id, name=body.name, topic=body.topic.strip(),
+                             instructions=body.instructions.strip(), places=places)
+        projects.refresh_soon(project_id)
+        return JSONResponse(shown_project(project_id, at_desktop=True))
+
+    @app.delete("/api/projects/{project_id}")
+    async def delete_project(project_id: str) -> Response:
+        open_project(project_id)
+        try:
+            await projects.delete(project_id)
+        except (StoreError, sqlite3.Error):
+            if store.project(project_id) is not None:
+                raise
+            return JSONResponse({"message": CLEARED_LATER})
+        return Response(status_code=204)
+
+    @app.get("/api/projects/{project_id}/files")
+    async def project_files(project_id: str) -> Response:
+        with _missing_is_404(KeyError):
+            return JSONResponse(await projects.files(project_id))
+
+    @app.post("/api/projects/{project_id}/refresh")
+    async def refresh_project(project_id: str) -> Response:
+        open_project(project_id)
+        projects.refresh_soon(project_id, again=True)
+        return Response(status_code=202)
+
+    @app.post("/api/folders/pick")
+    async def pick_folder() -> Response:
+        return JSONResponse({"path": await window.ask()})
+
     # Chats
 
     def open_chat(chat_id: str) -> dict:
@@ -250,8 +412,11 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
         return JSONResponse(store.list_chats())
 
     @app.post("/api/chats")
-    async def create_chat() -> Response:
-        return JSONResponse(open_chat(store.create_chat()["id"]), 201)
+    async def create_chat(body: NewChat | None = None) -> Response:
+        project_id = body and body.project_id
+        if project_id is not None:
+            open_project(project_id)
+        return JSONResponse(open_chat(store.create_chat(project_id)["id"]), 201)
 
     @app.get("/api/chats/{chat_id}")
     async def get_chat(chat_id: str) -> Response:
@@ -259,10 +424,18 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
 
     @app.patch("/api/chats/{chat_id}")
     async def change_chat(chat_id: str, changes: Changes) -> Response:
-        open_chat(chat_id)
-        if changes.active_leaf is not None:     # first, because it can fail and a new title cannot
+        chat = open_chat(chat_id)
+        moved = "project_id" in changes.model_fields_set
+        if moved:       # what can fail comes first, so that a refusal changes nothing
+            if changes.project_id is not None:
+                open_project(changes.project_id)
+            if any(message["state"] in RUNNING for message in chat["messages"]):
+                raise Refused("busy", STILL_ANSWERING)
+        if changes.active_leaf is not None:
             with _missing_is_404(ValueError):
                 store.set_leaf(chat_id, changes.active_leaf)
+        if moved:
+            store.move_chat(chat_id, changes.project_id)
         if changes.title is not None:
             store.rename_chat(chat_id, changes.title.strip())
         return JSONResponse(open_chat(chat_id))
@@ -291,12 +464,12 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
             return problem(413, "too_large", TOO_LONG)
         with _missing_is_404(KeyError):
             return JSONResponse(engine.send(chat_id, ask.parent_id, ask.text, ask.model, ask.think,
-                                            ask.request_id, ask.follow))
+                                            ask.request_id, ask.follow, ask.files()))
 
     @app.post("/api/messages/{message_id}/retry")
     async def retry(message_id: str, ask: Ask) -> Response:
         with _missing_is_404(KeyError):
-            return JSONResponse(engine.retry(message_id, ask.model, ask.think, ask.request_id))
+            return JSONResponse(engine.retry(message_id, ask.model, ask.think, ask.request_id, ask.files()))
 
     @app.post("/api/messages/{message_id}/stop")
     async def stop(message_id: str) -> Response:
@@ -352,9 +525,58 @@ def _add_error_replies(app: FastAPI) -> None:
     async def not_paired(request: Request, exc: PairRefused) -> Response:
         return problem(403, exc.code, exc.message)
 
+    @app.exception_handler(PlaceProblem)
+    async def bad_place(request: Request, exc: PlaceProblem) -> Response:
+        return JSONResponse({"code": exc.code, "message": exc.message, "place": exc.place}, 422)
+
+    @app.exception_handler(Ended)
+    async def closing(request: Request, exc: Ended) -> Response:
+        return problem(503, "closing", CLOSING)
+
     @app.exception_handler(ServerError)
     async def model_server(request: Request, exc: ServerError) -> Response:
         return problem(409, exc.code, str(exc))
+
+
+def _at_desktop(request: Request) -> bool:
+    return request.state.device["kind"] == DESKTOP
+
+
+def _checked(number: int, place: Place, is_kept: bool, before: list[tuple[str, Path]], data_dir: Path) -> Path:
+    """The place's folder. One the project keeps as it is may be gone, as on a drive that is off: the refresh tells.
+    The project's folder may also be one of its repos: its tracked files are then the repo's."""
+    try:
+        folder = Path(place.path) if is_kept else check_place(place.kind, place.path, data_dir)
+    except PlaceRefused as refused:
+        raise PlaceProblem(number, refused.code, refused.message) from None
+    if any(kind == place.kind and _same(folder, other) for kind, other in before):
+        raise PlaceProblem(number, "twice", TWICE)
+    return folder
+
+
+def _place_names(typed: list[str | None], folders: list[str]) -> list[str]:
+    """A name for each place, each another one. Those that were typed go first, so that a folder's name gives way."""
+    names, taken = [""] * len(typed), set()
+    for index in sorted(range(len(typed)), key=lambda index: typed[index] is None):
+        name = typed[index]
+        if name is None:
+            name = folders[index][:MAX_PROJECT_NAME]
+            name = _tidy(name, MAX_PROJECT_NAME) if _is_readable(name) else "folder"     # it must pass when sent back
+        first, count = name, 1
+        while name.casefold() in taken:
+            count += 1
+            name = f"{first[:MAX_PROJECT_NAME - len(f' {count}')]} {count}"
+        taken.add(name.casefold())
+        names[index] = name
+    return names
+
+
+def _tidy(name: str, most: int) -> str:
+    """The name in one line. ValueError when it is too long, or holds what cannot be seen."""
+    name = " ".join(name.split())
+    if len(name) > most or not _is_readable(name):
+        raise ValueError("not a name")
+    return name
 
 
 def _is_readable(name: str) -> bool:

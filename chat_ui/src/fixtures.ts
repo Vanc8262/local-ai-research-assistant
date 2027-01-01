@@ -1,6 +1,7 @@
 /* Example data and small helpers for the tests. */
 import { fireEvent, screen } from "@testing-library/react";
-import type { Adding, Chat, Device, Message, Model, OpenChat, Remote, Status } from "./types";
+import type { Adding, Chat, Device, Message, Model, OpenChat, OpenProject, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
+  Status } from "./types";
 
 export function model(id: string, label: string, changes: Partial<Model> = {}): Model {
   return {
@@ -58,7 +59,7 @@ export function fakeDialogs() {
 }
 
 export function chat(id: string, title: string, changes: Partial<Chat> = {}): Chat {
-  return { id, title, created_at: "2026-12-30T10:00:00+00:00", updated_at: "2026-12-30T10:00:00+00:00",
+  return { id, title, project_id: null, created_at: "2026-12-30T10:00:00+00:00", updated_at: "2026-12-30T10:00:00+00:00",
     running: false, ...changes };
 }
 
@@ -67,7 +68,7 @@ export function message(id: string, parent_id: string | null, changes: Partial<M
     id, parent_id, chat_id: "1", role: "assistant", preset: null, content: `Text of ${id}`, reasoning: "", state: "done",
     source_label: "memory", mark: "local", model: "qwen", thinking: false, settings: {}, prompt_tokens: 1204,
     completion_tokens: 356, load_s: 16.6, read_s: 0.31, total_s: 24.25, finish_reason: "stop", error: null,
-    request_id: null, created_at: "2026-12-30T10:00:00+00:00", ...changes,
+    request_id: null, created_at: "2026-12-30T10:00:00+00:00", sources: [], searched: {}, ...changes,
   };
 }
 
@@ -75,8 +76,37 @@ export const question = (id: string, parent_id: string | null, content = `Text o
   message(id, parent_id, { role: "user", content, model: null });
 
 export function openChat(messages: Message[], active_leaf = messages.at(-1)?.id ?? null): OpenChat {
-  return { ...chat("1", "First"), project_id: null, privacy: "private", role: null, active_leaf, messages };
+  return { ...chat("1", "First"), privacy: "private", role: null, active_leaf, messages };
 }
+
+export function project(id: string, name: string, changes: Partial<Project> = {}): Project {
+  return { id, name, topic: "", created_at: "2026-12-30T10:00:00+00:00", updated_at: "2026-12-30T10:00:00+00:00", chats: 0,
+    ...changes };
+}
+
+export const index = (changes: Partial<ProjectIndex> = {}): ProjectIndex =>
+  ({ state: "ready", done: 0, of: 0, files: 412, skipped: [], problems: [], ...changes });
+
+/** As the desktop gets it, with a folder and a repo. */
+export function openProject(id: string, name: string, changes: Partial<OpenProject> = {}): OpenProject {
+  return {
+    id, name, topic: "What grows where", created_at: "2026-12-30T10:00:00+00:00", updated_at: "2026-12-30T10:00:00+00:00",
+    instructions: "Answer in English.", index: index(),
+    places: [{ id: "f", kind: "folder", name: "notes", data_files: false, path: "C:\\Users\\van\\notes" },
+      { id: "r", kind: "repo", name: "app 2", data_files: true, path: "D:\\code\\app" }],
+    ...changes,
+  };
+}
+
+export const file = (place_id: string, path: string, place = place_id): ProjectFile => ({ place_id, path, place });
+
+/** A passage that an answer was given. */
+export const source = (n: number, changes: Partial<Source> = {}): Source =>
+  ({ n, place_id: "r", place: "app", path: "README.md", first_line: 10, last_line: 40, page: null, heading: null, cells: false,
+    text: `Passage ${n}`, ...changes });
+
+export const searched = (changes: Partial<Searched> = {}): Searched =>
+  ({ files: 412, places: ["app", "docs"], problems: [], whole: false, scope: { use: "all" }, ...changes });
 
 /** Stands in for `fetch` of a reply's events; a test sends them. */
 export class FakeStream {

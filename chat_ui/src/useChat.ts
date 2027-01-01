@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, deleteEmptyChat, getChat, isConnection, retryMessage, sendMessage, stopMessage, updateChat } from "./api";
 import { isAdding, isIdle, isRunning, type Passing, passing } from "./states";
 import { newestLeaf } from "./tree";
-import type { Message, OpenChat, Status } from "./types";
+import type { Message, OpenChat, Scope, Status } from "./types";
 import { useOldEnds, useReply } from "./useReply";
 import { placeOf, type Tried } from "./useUnsent";
 
@@ -10,7 +10,7 @@ const MAX_TEXT = 400_000; // characters in one message, as in api.py
 const DELETED = "This chat was deleted in another window.";
 const TOO_LONG = "This message is too long. Shorten it, or split it into parts.";
 
-export type Question = { text: string; parentId: string | null; model: string; think: boolean };
+export type Question = { text: string; parentId: string | null; model: string; think: boolean; scope?: Scope };
 export type Say = (problem: string | null) => void; // shows why something failed, where it was asked for
 
 type Options = {
@@ -184,13 +184,13 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
   }
 
   /** The new answer, which is still empty. `edited` is the question that this one is another version of. */
-  const send = ({ text, parentId, model, think }: Question, edited?: Message, say?: Say) => attempt(async () => {
+  const send = ({ text, parentId, model, think, scope }: Question, edited?: Message, say?: Say) => attempt(async () => {
     if (text.length > MAX_TEXT && Array.from(text).length > MAX_TEXT) throw new ApiError("too_large", TOO_LONG, 0);
     const made = chatId === null ? newest.current ??= await outside.current.onMake() : null;
     const id = made?.id ?? chatId!;
     try {
-      return await ask(edited ? placeOf(id, edited.id) : id, [parentId, model, think, text], text, async (request_id) => {
-        const { user, reply } = await sendMessage(id, { text, parent_id: parentId, model, think, request_id, follow: !edited });
+      return await ask(edited ? placeOf(id, edited.id) : id, [parentId, model, think, text, scope], text, async (request_id) => {
+        const { user, reply } = await sendMessage(id, { text, parent_id: parentId, model, think, request_id, follow: !edited, ...(scope && { scope }) });
         if (made) outside.current.onMade(made);
         return [user, reply];
       });
@@ -215,10 +215,10 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
     return true;
   }
 
-  /** Answers the same question again, on any model. */
-  const retry = (message: Message, model: string, think: boolean) => attempt(() =>
-    ask(placeOf(message.chat_id, message.id), [model, think], null,
-      async (request_id) => [await retryMessage(message.id, { model, think, request_id })]));
+  /** Answers the same question again, on any model, and from the same files if `scope` does not say others. */
+  const retry = (message: Message, model: string, think: boolean, scope?: Scope) => attempt(() =>
+    ask(placeOf(message.chat_id, message.id), [model, think, scope], null,
+      async (request_id) => [await retryMessage(message.id, { model, think, request_id, ...(scope && { scope }) })]));
 
   const stop = () => attempt(async () => { if (answering) finish(await stopMessage(answering.id)); });
 
@@ -241,7 +241,8 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
   });
 
   return {
-    chat, messages, answering: messages.find(({ id }) => id === answering?.id) ?? null, estimate: live?.estimate ?? null, ended,
+    chat, messages, answering: messages.find(({ id }) => id === answering?.id) ?? null, estimate: live?.estimate ?? null,
+    read: live?.read ?? null, ended,
     problem, loadProblem, forgetProblem: () => setProblem(null), reload, send, retry, stop, show,
   };
 }

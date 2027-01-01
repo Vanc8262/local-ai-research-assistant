@@ -30,11 +30,13 @@ from ..manifest import REPO_ROOT
 from .add_model import Adder, Places
 from .engine import Engine
 from .models import Catalog, find_models
+from .pick_folder import FolderWindow
+from .projects import Projects
 from .server import ModelServer, ServerError
 from .store import Store, StoreError
 
 PAGE_DIR = REPO_ROOT / "chat_ui" / "dist"
-PACKAGES = ("fastapi", "uvicorn")
+PACKAGES = ("fastapi", "uvicorn", "pypdf", "cryptography")
 CLOSE_S = 5         # how long open connections get to end
 STARTING_S = 10     # how long a second start waits for the first one's answer before it says that it waits
 WAIT_S = 90         # and how long in all, which is more than the model server's start may take
@@ -77,7 +79,7 @@ def _start_and_run(settings, from_shortcut: bool, open_page: bool) -> str | None
     """Runs until Ctrl+C. Returns why it could not, or None. Without `open_page` no browser opens, also when the
     app runs already."""
     if any(importlib.util.find_spec(name) is None for name in PACKAGES):
-        return 'app: two packages are missing. Run: pip install -e ".[app]"'
+        return 'app: packages are missing. Run: pip install -e ".[app]"'
     chat = settings.chat
     try:
         if link := _wait_for_link(chat, open_page):
@@ -163,11 +165,13 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
             store = Store(chat.data_dir / "chat.db")
             ending.callback(store.close)
             server = ModelServer(catalog.models, chat)
-            engine = Engine(store, server, catalog, chat)
+            projects = Projects(store, chat.data_dir)
+            engine = Engine(store, server, catalog, chat, projects)
             locks = Locks(store, frozenset({address}), frozenset({f"http://{address}"}))
             adder = make_adder(engine)
             remote = Remote(chat, store, locks)
-            web = _web_server(create_app(engine, store, locks, adder, remote, PAGE_DIR))
+            window = FolderWindow()
+            web = _web_server(create_app(engine, store, locks, adder, remote, projects, window, PAGE_DIR))
             serving: asyncio.Task | None = None
 
             async def web_ended() -> None:
@@ -175,10 +179,12 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
                     await asyncio.wait({serving})
 
             ending.push_async_callback(web_ended)
+            ending.push_async_callback(projects.close)  # ends the requests that wait for a project's files
             ending.push_async_callback(server.stop)
             ending.push_async_callback(engine.close)    # ends the replies, and with them the open streams
             ending.push_async_callback(adder.close)     # first: it can be starting the model server again
             ending.callback(locks.close)
+            ending.callback(window.close)
             ending.callback(setattr, web, "should_exit", True)
             ending.push_async_callback(remote.close)    # Tailscale stops sending before nobody answers
 

@@ -9,6 +9,9 @@ export type Tried = { text: string | null; ids: Record<string, string> };
 /** The place of an edit or a retry. The box of a chat has the chat's id. */
 export const placeOf = (chatId: string, messageId: string) => `${chatId} ${messageId}`;
 
+/** The place of a start screen's text: that of a project, or the one outside them. */
+export const startOf = (projectId: string | null) => (projectId === null ? null : `project ${projectId}`);
+
 /** What is typed but not sent, by place. In memory only: prompts are kept nowhere but in chat.db. */
 export function useUnsent() {
   const [texts, setTexts] = useState<Record<string, string>>({});

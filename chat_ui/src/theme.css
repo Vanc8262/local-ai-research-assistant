@@ -142,6 +142,7 @@ button:disabled { cursor: not-allowed; }
 .app-note { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; }
 .app-title { flex: none; min-height: 73px; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 24px; padding: 14px 32px;
   border-bottom: 1px solid var(--line); }
+.app-title-project { flex: 1 0 100%; font-size: 15px; overflow-wrap: anywhere; }
 .app-title-text { flex: 1 1 200px; min-width: 0; font-size: 18px; overflow-wrap: anywhere; }
 .private { display: inline-flex; align-items: center; gap: 7px; color: var(--good); font-size: 15px; font-weight: 600; }
 .app-side { display: flex; flex-direction: column; gap: 28px; padding: 24px; border-left: 1px solid var(--line); overflow-y: auto;
@@ -159,9 +160,10 @@ button:disabled { cursor: not-allowed; }
 .look-setting label { padding-left: 12px; color: var(--muted); font-size: 15px; }
 .look-setting .dropdown { flex: 1 1 200px; min-width: 0; font-size: 15px; }
 
-/* Chat list */
-.chat-list { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 8px; padding: 14px; }
-.chat-list-head { display: flex; align-items: center; justify-content: space-between; padding-left: 12px; }
+/* Projects with their chats, and the chats without one */
+.chat-lists { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; gap: 20px; padding: 14px; }
+.chat-list { display: flex; flex-direction: column; gap: 8px; }
+.chat-list-head { min-height: 44px; display: flex; align-items: center; justify-content: space-between; padding-left: 12px; }
 .chat-list-heading { color: var(--muted); font-size: 15px; }
 .chat-list-new { display: grid; place-items: center; width: 44px; padding: 0; background: var(--field); }
 .chat-list-new.button:hover:enabled { background: var(--field); }
@@ -180,7 +182,12 @@ button:disabled { cursor: not-allowed; }
 .chat-row-title { max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .chat-row-options { flex: none; width: 44px; display: grid; place-items: center; }
 .chat-row-panel { display: flex; flex-wrap: wrap; gap: 8px; padding: 4px 12px 12px; }
-.chat-row-panel .button { flex: 1; }
+.chat-row-panel .button { flex: 1 0 auto; }
+.chat-row-panel.is-column { flex-direction: column; }
+.chat-row-panel.is-column .button { flex: none; max-width: 100%; padding: 8px 14px; overflow-wrap: anywhere; }
+.project-open { flex-direction: row; align-items: center; justify-content: flex-start; gap: 10px; }
+.project-open svg { flex: none; color: var(--muted); }
+.project-chats { margin: 4px 0 0 14px; }
 .chat-row-label, .chat-row-question { flex: 1 0 100%; }
 .chat-row-label { display: flex; flex-direction: column; gap: 6px; }
 
@@ -201,9 +208,25 @@ button:disabled { cursor: not-allowed; }
 .reply:focus { outline: none; }
 .reply-state { color: var(--accent); }
 .reply-note { align-self: flex-start; padding-left: 12px; border-left: 3px solid var(--warn); color: var(--warn); overflow-wrap: anywhere; }
-.thinking summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--muted); cursor: pointer; }
+.thinking summary, .project-skipped summary, .other-sources summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--muted); cursor: pointer; }
 .thinking p { padding-left: 14px; border-left: 1px solid var(--line); }
 .confirm { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--panel); }
+
+/* The passages from a project's files: a number in the text, the list under it, and the one that is open */
+.source-number { position: relative; padding: 0 3px; border: 0; border-radius: 5px; background: var(--panel); color: var(--accent);
+  font-size: 14px; line-height: 1.4; }
+.source-number::after { content: ""; position: absolute; inset: -5px -2px; } /* more room for a finger */
+.source-number:hover, .source-number[aria-expanded="true"] { background: var(--accent); color: var(--on-accent); }
+.source-list { padding: 0; list-style: none; }
+.source-list li { max-width: 100%; }
+.source { max-width: 100%; padding: 8px 14px; overflow-wrap: anywhere; text-align: left; }
+.passage { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px;
+  background: var(--code); scroll-margin: 14px 0; }
+.passage-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+.passage-head p { min-width: 0; padding-top: 10px; overflow-wrap: anywhere; }
+.passage-head .button { flex: none; }
+.passage pre { font: 14px/1.5 ui-monospace, Consolas, Menlo, monospace; }
+.searched { overflow-wrap: anywhere; }
 
 /* What a model wrote. Wide tables and long code lines scroll inside their own frame, deep lists and quotes in the answer. */
 .answer { overflow: auto hidden; margin-bottom: -6px; padding-bottom: 6px; display: flex; flex-direction: column; gap: 12px; overflow-wrap: anywhere; }
@@ -272,12 +295,13 @@ button:disabled { cursor: not-allowed; }
   background-color: var(--panel); font-size: 15px; }
 .model-select:hover:enabled { border-color: var(--edge); }
 .ask-actions { flex: 1 0 auto; display: flex; align-items: center; gap: 8px; }
+.ask-files { flex: 0 1 auto; min-width: 0; max-width: 200px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ask-send { min-width: 84px; margin-left: auto; }
 .model-state { min-height: 24px; display: flex; flex-wrap: wrap; align-items: center; gap: 2px 14px; padding: 0 18px; font-size: 15px; }
 .model-state .meter { flex: 1; min-width: 80px; max-width: 240px; }
 @container (max-width: 430px) { /* two rows: the model above, Think and Send under it */
   .model-select { max-width: none; }
-  .ask-actions { flex-basis: 100%; }
+  .ask-actions { flex: 1 1 100%; min-width: 0; }
 }
 .adding { display: flex; align-items: center; gap: 16px; padding: 10px 12px 10px 18px; border-radius: 18px; background: var(--panel); }
 .adding-about { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 4px; overflow-wrap: anywhere; }
@@ -314,6 +338,19 @@ button.file:hover { border-color: var(--edge); background: var(--panel); }
 .look-name, .details-field { display: flex; flex-direction: column; gap: 6px; }
 .look-hint { flex: 1 0 100%; }
 .summary { display: flex; flex-direction: column; gap: 10px; padding: 14px 16px; border-radius: 12px; background: var(--panel); }
+
+/* A project: its start screen, and the dialog that makes or edits it, which is like the one that adds a model */
+.project-start, .project-files, .project-place { display: flex; flex-direction: column; }
+.project-start { gap: 18px; }
+.project-files { gap: 8px; }
+.project-files:focus { outline: none; }
+.project-count { white-space: nowrap; font-variant-numeric: tabular-nums; }
+.project-skipped ul { display: flex; flex-direction: column; gap: 6px; padding-left: 20px; overflow-wrap: anywhere; }
+.project-place { gap: 10px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 12px; }
+.check { width: fit-content; min-height: 44px; display: flex; align-items: center; gap: 10px; cursor: pointer; }
+.pick-files .check { padding: 5px 0; line-height: 1.4; }
+.check span { min-width: 0; overflow-wrap: anywhere; }
+.check input { flex: none; width: 20px; height: 20px; margin: 0; accent-color: var(--accent); }
 
 /* Phone and laptop, on the desktop */
 .remote-open { flex: none; padding: 0 14px 14px; }
@@ -385,10 +422,11 @@ button.file:hover { border-color: var(--edge); background: var(--panel); }
   .log-inside { padding: 20px 16px; }
   .question-text { max-width: 90%; }
   .side { scroll-margin-top: 8px; }
+  .passage { scroll-margin-bottom: 262px; } /* the box covers the end of the window */
   .ask { position: sticky; bottom: var(--keyboard); max-width: none; gap: 6px; padding: 6px 12px calc(8px + var(--home-bar)); background: var(--bg); }
   .app-side { padding: 20px 16px; border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
   .app-chats { padding-left: 0; }
-  .chat-list { flex: none; overflow: visible; padding: 14px 8px; }
+  .chat-lists { flex: none; overflow: visible; padding: 14px 8px; }
   .remote-open { padding: 0 8px 14px; }
 }
 

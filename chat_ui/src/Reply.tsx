@@ -1,15 +1,33 @@
 import { type ReactNode, useEffect, useRef, useState } from "react";
+import { readSoFar } from "./format";
 import { Markdown } from "./Markdown";
+import { SearchedFiles, Sources, WithSources } from "./Sources";
 import { endNote, isRunning, stateText } from "./states";
-import type { Message } from "./types";
+import type { Message, Scope } from "./types";
+import type { Read } from "./useReply";
 
-type Props = { message: Message; label: string; estimate: number | null; children?: ReactNode };
+type Props = {
+  message: Message;
+  label: string;
+  estimate: number | null;
+  read?: Read | null; // of the project's files, for the running answer
+  busy?: boolean;
+  onWithoutFiles?: () => void;
+  children?: ReactNode;
+};
 
 /** One answer: what the model said, how far it is or why it ended early, and what it is based on. */
-export function Reply({ message, label, estimate, children }: Props) {
+export function Reply({ message, label, estimate, read, busy, onWithoutFiles, children }: Props) {
   const running = isRunning(message);
   const note = running ? null : endNote(message);
   const text = usePaced(message.content, running);
+  const [cited, setCited] = useState<number[]>([]);
+  const notFound = message.source_label === "not_found";
+  const fromFiles = message.source_label === "files";
+  const named = (fromFiles || notFound) && message.sources.some(({ n }) => cited.includes(n));
+  const sent = fromFiles || notFound ? message.sources.map(({ n }) => n).join(" ") : "";
+  const scope = message.settings.scope as Scope | undefined;
+  const notKnownYet = running && scope !== undefined && scope.use !== "none"; // the app checks that at the end
   return (
     <article className="reply" id={`answer-${message.id}`} tabIndex={-1} aria-label={`Answer from ${label}`}>
       {message.reasoning && (
@@ -19,10 +37,25 @@ export function Reply({ message, label, estimate, children }: Props) {
         </details>
       )}
       {/* The status line at the end of the conversation says this to a screen reader. */}
-      {running && !text && <p className="reply-state" aria-hidden="true">{stateText(message, label, estimate)}</p>}
-      {text && <div className="answer"><Markdown key={message.id} text={text} /></div>}
-      {note && <p className="reply-note">{note}</p>}
-      {text && <p className="muted">From the model's memory, unchecked</p>}
+      {running && !text && (
+        <p className="reply-state" aria-hidden="true">
+          {stateText(message, label, estimate)}
+          {read && <>{" "}<span className="project-count muted">{readSoFar(read.done, read.of)}</span></>}
+        </p>
+      )}
+      <WithSources key={message.id} message={message}>
+        {text && <div className="answer"><Markdown text={text} sent={sent} onCited={setCited} /></div>}
+        {note && <p className="reply-note">{note}</p>}
+        {named ? <p className="muted">From your files</p>
+          : text && !notFound && !notKnownYet && <p className="muted">From the model's memory, unchecked</p>}
+        {(fromFiles || notFound) && <Sources message={message} cited={cited} />}
+      </WithSources>
+      <SearchedFiles searched={message.searched} notFound={notFound} />
+      {notFound && !running && onWithoutFiles && (
+        <div className="actions">
+          <button type="button" className="button" disabled={busy} onClick={onWithoutFiles}>Answer without the files</button>
+        </div>
+      )}
       {children}
     </article>
   );

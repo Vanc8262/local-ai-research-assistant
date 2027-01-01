@@ -3,18 +3,23 @@ import { type ApiError, isConnection } from "./api";
 import { count } from "./format";
 import type { Adding, Message, MessageState, Model, Status } from "./types";
 
-const RUNNING: MessageState[] = ["waiting", "loading", "reading", "writing"];
+const RUNNING: MessageState[] = ["waiting", "searching", "loading", "reading", "writing"];
 
 export const isRunning = (message: Message) => RUNNING.includes(message.state);
 
 export function stateText(message: Message, label: string, estimate: number | null): string {
   if (message.state === "waiting") return "Getting ready";
+  if (message.state === "searching") return "Searching the files";
   if (message.state === "loading") {
     return `Loading ${label}, ${estimate === null ? "not timed yet" : `usually about ${count(estimate, "second")}`}`;
   }
   if (message.state === "reading") return "Reading the conversation";
   return message.content ? "Writing the answer" : "Thinking before it answers";
 }
+
+/** The files picked for it are all gone, by the app's own words. */
+export const picksGone = ({ state, error }: Message) =>
+  state === "error" && error === "The chosen files are no longer in this project.";
 
 /** Why an answer is not whole, or null when it is. */
 export function endNote(message: Message): string | null {

@@ -1,17 +1,28 @@
-import { Component, memo, type ReactNode } from "react";
+import { Component, memo, type ReactNode, useLayoutEffect, useRef } from "react";
 import ReactMarkdown, { type Components, type ExtraProps } from "react-markdown";
 import remarkGfm from "remark-gfm";
 import { Formula } from "./Formula";
 import { formulas } from "./formulas";
+import { sourceNumbers } from "./sourceNumbers";
+import { SourceNumber } from "./Sources";
 
 type Node = NonNullable<ExtraProps["node"]>;
 
+type Props = {
+  text: string;
+  sent?: string; // the numbers of its sources, as "1 2 3"
+  onCited?: (numbers: number[]) => void; // those that the text names
+};
+
 /** A model's text, shown without anything that could open or load an address. Parsed again only if it changes. */
-export const Markdown = memo(function Markdown({ text: given }: { text: string }) {
+export const Markdown = memo(function Markdown({ text: given, sent = "", onCited }: Props) {
+  const cited = useRef<number[]>([]);
+  useLayoutEffect(() => { if (sent) onCited?.(cited.current); }, [given, sent, onCited]);
   const text = given.replace(/^\uFEFF/, ""); // as the parser does, so its places in the text are right
   return (
     <PlainIfItFails text={text}>
-      <ReactMarkdown remarkPlugins={[remarkGfm, [formulas, { text }]]} components={COMPONENTS}
+      <ReactMarkdown remarkPlugins={[remarkGfm, [formulas, { text }],
+        [sourceNumbers, { text, sent: sent.split(" ").filter(Boolean).map(Number), onFound: (found: number[]) => { cited.current = found; } }]]} components={COMPONENTS}
         urlTransform={asWritten}>{text}</ReactMarkdown>
     </PlainIfItFails>
   );
@@ -31,6 +42,7 @@ const COMPONENTS: Components = {
     const { dataTex, dataBlock } = node!.properties;
     return <Formula raw={textOf(node!)} tex={typeof dataTex === "string" ? dataTex : null} block={dataBlock === true} />;
   },
+  cite: ({ node, children }) => <SourceNumber n={Number(node!.properties.dataSource)}>{children}</SourceNumber>,
   // The page has its own h1 and h2.
   h1: ({ children }) => <h3>{children}</h3>,
   h2: ({ children }) => <h4>{children}</h4>,

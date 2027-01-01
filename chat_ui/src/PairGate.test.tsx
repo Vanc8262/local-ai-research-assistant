@@ -40,6 +40,7 @@ async function answer(path: string, options: RequestInit = {}): Promise<Response
   if (path === "/api/me") return reply(200, { kind: "remote", name: "iPhone" });
   if (path === "/api/status") return reply(200, status());
   if (path === "/api/chats") return reply(200, [chat("1", "First")]);
+  if (path === "/api/projects") return reply(200, []);
   if (path === "/api/chats/1") return reply(200, openChat(running));
   if (path.endsWith("/events")) return FakeStream.fetch(path, options);
   return reply(404, { code: "not_found", message: "That is not here any more." });

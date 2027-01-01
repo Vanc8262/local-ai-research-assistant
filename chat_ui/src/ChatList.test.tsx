@@ -1,14 +1,14 @@
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
 import { ChatList } from "./ChatList";
-import { chat } from "./fixtures";
-import type { Chat } from "./types";
+import { chat, project } from "./fixtures";
+import type { Chat, Project } from "./types";
 
 afterEach(cleanup);
 
-function show(chats: Chat[] | null, current: string | null = null) {
-  const calls = { onOpen: vi.fn(), onNew: vi.fn(), onRename: vi.fn(), onDelete: vi.fn() };
-  render(<ChatList chats={chats} current={current} {...calls} />);
+function show(chats: Chat[] | null, current: string | null = null, projects: Project[] | null = [], projectsFailed = false) {
+  const calls = { onOpen: vi.fn(), onNew: vi.fn(), onRename: vi.fn(), onDelete: vi.fn(), onMove: vi.fn() };
+  render(<ChatList chats={chats} projects={projects} projectsFailed={projectsFailed} current={current} {...calls} />);
   return calls;
 }
 
@@ -90,4 +90,64 @@ test("Escape or an unchanged or blank name renames nothing", () => {
   expect(screen.queryByLabelText("Chat name")).toBeNull();
   expect(document.activeElement).toBe(screen.getByRole("button", { name: "Options for First" }));
   expect(onRename).not.toHaveBeenCalled();
+});
+
+// -- projects
+
+test("lists only the chats without a project", () => {
+  show([chat("1", "First"), chat("2", "Second", { project_id: "p" })], null, [project("p", "Garden")]);
+  screen.getByRole("button", { name: "First" });
+  expect(screen.queryByRole("button", { name: "Second" })).toBeNull();
+  cleanup();
+  show([chat("2", "Second", { project_id: "p" })], null, [project("p", "Garden")]);
+  screen.getByText("No chats yet.");
+});
+
+test("a chat's options move it to a project", () => {
+  const { onMove } = show([chat("1", "First")], null, [project("p", "Garden"), project("q", "House")]);
+  press("Options for First");
+  press("Move to project");
+  const list = screen.getByRole("group", { name: "Move First to" });
+  expect(within(list).getAllByRole("button").map(({ textContent }) => textContent)).toEqual(["No project", "Garden", "House", "Cancel"]);
+  expect(within(list).getByRole("button", { name: "No project" }).getAttribute("aria-pressed")).toBe("true");
+  expect(list.contains(document.activeElement)).toBe(true);
+  press("House");
+  expect(onMove.mock.calls).toEqual([["1", "q"]]);
+  expect(screen.queryByRole("group", { name: "Move First to" })).toBeNull();
+});
+
+test("choosing the place a chat has already, Cancel and Escape move nothing", () => {
+  const { onMove } = show([chat("1", "First")], null, [project("p", "Garden")]);
+  for (const name of ["No project", "Cancel"]) {
+    press("Options for First");
+    press("Move to project");
+    press(name);
+    expect(document.activeElement).toBe(screen.getByRole("button", { name: "Options for First" }));
+  }
+  press("Options for First");
+  press("Move to project");
+  fireEvent.keyDown(document.activeElement!, { key: "Escape" });
+  expect(screen.queryByRole("button", { name: "Garden" })).toBeNull();
+  expect(onMove).not.toHaveBeenCalled();
+});
+
+test("with no projects there is nothing to move a chat to", () => {
+  show([chat("1", "First")]);
+  press("Options for First");
+  expect(screen.queryByRole("button", { name: "Move to project" })).toBeNull();
+});
+
+test("a chat whose project is not in the list is among the chats, once that list has arrived or failed", () => {
+  const chats = [chat("2", "Second", { project_id: "gone" })];
+  show(chats, null, null);
+  expect(screen.queryByRole("button", { name: "Second" })).toBeNull();
+  cleanup();
+  show(chats, null, null, true);
+  screen.getByRole("button", { name: "Second" });
+  cleanup();
+  show(chats, null, [project("p", "Garden")]);
+  screen.getByRole("button", { name: "Second" });
+  press("Options for Second");
+  press("Move to project");
+  expect(document.activeElement).toBe(screen.getByRole("button", { name: "No project" }));
 });

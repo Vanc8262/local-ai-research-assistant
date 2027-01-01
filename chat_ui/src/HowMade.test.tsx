@@ -1,6 +1,6 @@
 import { cleanup, render } from "@testing-library/react";
 import { afterEach, expect, test, vi } from "vitest";
-import { message } from "./fixtures";
+import { message, searched } from "./fixtures";
 import { HowMade } from "./HowMade";
 import { isOutside } from "./outside";
 import type { Message } from "./types";
@@ -40,4 +40,9 @@ test("no load and a very short read are not shown as 0", () => {
 test("on a phone or laptop it ran on the desktop", () => {
   vi.mocked(isOutside).mockReturnValueOnce(true);
   expect(rows()["Ran on"]).toBe("Your desktop");
+});
+
+test("in a project it says how many files were searched", () => {
+  expect(rows()).not.toHaveProperty("Files searched");
+  expect(rows({ searched: searched({ files: 4_120 }) })["Files searched"]).toBe("4,120");
 });
