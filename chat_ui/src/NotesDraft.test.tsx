@@ -3,13 +3,13 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { chat, choose, draft, draftLine, message, noteLine, notePage, openChat, openProject, project, question, status } from "./fixtures";
+import { catchUp, chat, choose, draft, draftLine, message, noteLine, notePage, openChat, openProject, project, question, status } from "./fixtures";
 import type { Draft, OpenChat, Status } from "./types";
 
 vi.mock("./api", async (original) => {
   const { ApiError, isConnection } = await original<typeof api>();
   return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(), listProjects: vi.fn(),
-    getProject: vi.fn(), getNotes: vi.fn(), addNote: vi.fn(), getDraft: vi.fn(), startDraft: vi.fn(), dropDraft: vi.fn(),
+    getProject: vi.fn(), getNotes: vi.fn(), getCatchUp: vi.fn(), addNote: vi.fn(), getDraft: vi.fn(), startDraft: vi.fn(), dropDraft: vi.fn(),
     saveDraft: vi.fn(), loadModel: vi.fn() };
 });
 
@@ -34,6 +34,7 @@ beforeEach(() => {
   vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden"));
   vi.mocked(api.getChat).mockImplementation(async (id) => (id === "1" ? stored : { ...openChat([]), id, project_id: "p" }));
   vi.mocked(api.getNotes).mockResolvedValue(notePage());
+  vi.mocked(api.getCatchUp).mockResolvedValue(catchUp({ since: null, chat: null }));
   vi.mocked(api.getDraft).mockImplementation(async (id) => (id === "1" ? held && { ...held } : null));
   vi.mocked(api.startDraft).mockImplementation(async () => (held = draft({ state: "running", done: 0, parts: 5 })));
   vi.mocked(api.dropDraft).mockImplementation(async () => { held = null; return null; });

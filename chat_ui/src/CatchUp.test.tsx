@@ -1,0 +1,390 @@
+/* "Catch me up" on a project's start screen, inside the whole page. */
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import * as api from "./api";
+import { App } from "./App";
+import { catchUp, chat, choose, message, noteLine, notePage, openChat, openProject, placeChanges, project, question, status } from "./fixtures";
+import type { CatchUp, Changes, Recap, Status } from "./types";
+
+vi.mock("./api", async (original) => {
+  const { ApiError, isConnection } = await original<typeof api>();
+  return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), getChat: vi.fn(), listProjects: vi.fn(),
+    getProject: vi.fn(), getNotes: vi.fn(), getDraft: vi.fn(), loadModel: vi.fn(), getCatchUp: vi.fn(), getChanges: vi.fn(),
+    startRecap: vi.fn(), stopRecap: vi.fn() };
+});
+
+let now: Status;
+let held: CatchUp;
+let changed: Changes;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  vi.setSystemTime(new Date(2027, 0, 1, 18, 0)); // a Friday
+  history.replaceState(null, "", "/#/project/p");
+  Element.prototype.scrollIntoView = vi.fn();
+  now = status();
+  held = catchUp();
+  changed = { since: held.since, places: [] };
+  vi.mocked(api.getStatus).mockImplementation(async () => ({ ...now }));
+  vi.mocked(api.listChats).mockResolvedValue([chat("1", "First", { project_id: "p" })]);
+  vi.mocked(api.listProjects).mockResolvedValue([project("p", "Garden"), project("o", "Shed")]);
+  vi.mocked(api.getProject).mockImplementation(async (id) => openProject(id, id === "p" ? "Garden" : "Shed"));
+  vi.mocked(api.getChat).mockResolvedValue({ ...openChat([question("q1", null, "When do I dig?"), message("a1", "q1")]),
+    project_id: "p" });
+  vi.mocked(api.getDraft).mockResolvedValue(null);
+  vi.mocked(api.getNotes).mockResolvedValue(notePage());
+  vi.mocked(api.getCatchUp).mockImplementation(async (id) => (id === "p" ? held : catchUp({ since: null, chat: null })));
+  vi.mocked(api.getChanges).mockImplementation(async () => changed);
+  vi.mocked(api.stopRecap).mockResolvedValue(null);
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.resetAllMocks();
+});
+
+const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms));
+const next = async (changes: Partial<Status> = {}) => {
+  now = { ...now, revision: now.revision + 1, ...changes };
+  await wait(10_000);
+};
+async function open(model: string | null = "gemma") {
+  render(<App />);
+  await wait();
+  if (model) { choose(model); await wait(); }
+}
+const button = (name: string) => screen.getByRole<HTMLButtonElement>("button", { name });
+const press = async (control: string | HTMLElement) => {
+  fireEvent.click(typeof control === "string" ? button(control) : control);
+  await wait();
+};
+const part = () => within(screen.getByRole("region", { name: "Catch me up" }));
+const none = () => screen.queryByRole("region", { name: "Catch me up" });
+const describedBy = (control: HTMLElement) => control.getAttribute("aria-describedby")!.split(" ")
+  .map((id) => document.getElementById(id)!.textContent).join(" ");
+function later<T>() {
+  let resolve!: (value: T) => void;
+  let reject!: (error: Error) => void;
+  const promise = new Promise<T>((yes, no) => { resolve = yes; reject = no; });
+  return { promise, resolve, reject };
+}
+const recap = { text: "You were planning the beds. Seeds come next.", model: "gemma" };
+const toProject = (name: string) => press(name);
+
+// -- the list
+
+test("a project that has had a question starts with where it was left off", async () => {
+  await open(null);
+  part().getByRole("heading", { name: "Catch me up" });
+  part().getByText("Since Tuesday, 3:40 PM");
+  part().getByRole("heading", { name: "Where you left off" });
+  part().getByText("First");
+  part().getByText("When do I dig?");
+  expect(api.getCatchUp).toHaveBeenCalledWith("p", expect.anything());
+});
+
+test("before the first question there is none, and what changed is not asked for", async () => {
+  held = catchUp({ since: null, chat: null });
+  await open(null);
+  screen.getByRole("region", { name: "Notes" });
+  expect(none()).toBeNull();
+  expect(api.getChanges).not.toHaveBeenCalled();
+});
+
+test.each([
+  [new Date(2027, 0, 1, 9, 5), "Since 9:05 AM"],
+  [new Date(2026, 11, 26, 9, 5), "Since Saturday, 9:05 AM"],
+  [new Date(2026, 11, 25, 23, 0), "Since December 25, 2026"],
+])("the time since %s reads %s", async (at, text) => {
+  held = catchUp({ since: at.toISOString() });
+  await open(null);
+  part().getByText(text);
+});
+
+test("Open chat goes to the last question", async () => {
+  await open(null);
+  const control = part().getByRole("button", { name: "Open chat" });
+  expect(describedBy(control)).toContain("When do I dig?");
+  await press(control);
+  expect(document.activeElement).toBe(document.getElementById("answer-q1"));
+});
+
+test("the notes' next steps and current state are listed as plain text", async () => {
+  held = catchUp({ steps: [noteLine("s", { heading: "steps", text: "Buy **seeds**" })],
+    state: [noteLine("c", { heading: "state", text: "Beds are dug" })] });
+  await open(null);
+  part().getByRole("heading", { name: "Next steps" });
+  part().getByText("Buy **seeds**");
+  part().getByRole("heading", { name: "Current state" });
+  part().getByText("Beds are dug");
+});
+
+test("without such lines there are no headings for them", async () => {
+  await open(null);
+  expect(part().queryByRole("heading", { name: "Next steps" })).toBeNull();
+  expect(part().queryByRole("heading", { name: "Current state" })).toBeNull();
+});
+
+test("drafts that wait are listed here, and not a second time in the notes", async () => {
+  const drafts = [{ chat_id: "1", title: "First", lines: 2 }];
+  held = catchUp({ drafts });
+  vi.mocked(api.getNotes).mockResolvedValue({ ...notePage(), drafts });
+  await open(null);
+  part().getByText("2 drafted lines wait in First.");
+  expect(screen.getAllByText("2 drafted lines wait in First.")).toHaveLength(1);
+});
+
+test("without Catch me up the notes list them", async () => {
+  held = catchUp({ since: null, chat: null });
+  vi.mocked(api.getNotes).mockResolvedValue({ ...notePage(), drafts: [{ chat_id: "1", title: "First", lines: 2 }] });
+  await open(null);
+  within(screen.getByRole("region", { name: "Notes" })).getByText("2 drafted lines wait in First.");
+});
+
+test("Catch me up stands before the notes, and the notes before the folders", async () => {
+  await open(null);
+  const order = [screen.getByRole("region", { name: "Catch me up" }), screen.getByRole("region", { name: "Notes" }),
+    screen.getByRole("list", { name: "Folders and repos" })];
+  order.slice(1).forEach((later, at) =>
+    expect(order[at].compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy());
+});
+
+test("it is asked for again when something has changed", async () => {
+  await open(null);
+  held = catchUp({ steps: [noteLine("s", { heading: "steps", text: "Water" })] });
+  await next();
+  part().getByText("Water");
+});
+
+test("when it cannot be read it says why, tries again, and the notes list the drafts", async () => {
+  vi.mocked(api.getCatchUp).mockRejectedValueOnce(new api.ApiError("failed", "Something went wrong in the app. Try again.", 500));
+  vi.mocked(api.getNotes).mockResolvedValue({ ...notePage(), drafts: [{ chat_id: "1", title: "First", lines: 2 }] });
+  await open(null);
+  expect(screen.getByRole("alert").textContent).toBe("Something went wrong in the app. Try again.");
+  screen.getByText("2 drafted lines wait in First.");
+  await wait(10_000);
+  part().getByText("When do I dig?");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+// -- what changed
+
+test("the list shows while what changed is still looked for", async () => {
+  const answer = later<Changes>();
+  vi.mocked(api.getChanges).mockReturnValue(answer.promise);
+  await open(null);
+  part().getByText("When do I dig?");
+  part().getByText("Looking for changes");
+  answer.resolve(changed);
+  await wait();
+  expect(part().queryByText("Looking for changes")).toBeNull();
+  part().getByText("No changes in the files.");
+});
+
+test("each place with changes says how many, and opens to the titles and names", async () => {
+  changed = { since: held.since, places: [
+    placeChanges("r", "app", { commits: [{ hash: "1a2b3c4d", at: "2026-12-30T10:00:00+00:00", title: "Add <b>beds</b>" },
+      { hash: "5e6f7a8b", at: "2026-12-30T09:00:00+00:00", title: "" }], more_commits: 2, files: ["src/*a*.py"], more_files: 1 }),
+    placeChanges("f", "notes", { kind: "folder", files: ["soil.md"] }),
+    placeChanges("q", "quiet"),
+  ] };
+  await open(null);
+  const app = part().getByText("4 commits, 2 files").closest("details")!;
+  expect(app.open).toBe(false);
+  within(app).getByText("app");
+  within(app).getByText("Add <b>beds</b>");
+  within(app).getByText("(no message)");
+  within(app).getByText("and 2 more commits");
+  within(app).getByText("src/*a*.py");
+  within(app).getByText("and 1 more file");
+  part().getByText("1 file");
+  expect(part().queryByText("quiet")).toBeNull();
+  expect(part().queryByText("No changes in the files.")).toBeNull();
+});
+
+test("a place that could not be read is named, beside what could be read", async () => {
+  changed = { since: held.since, places: [placeChanges("r", "app", { files: ["a.py"], problem: "was not found" })] };
+  await open(null);
+  part().getByText("app was not found.");
+  part().getByText("1 file");
+});
+
+test("a problem alone does not read as no changes", async () => {
+  changed = { since: held.since, places: [placeChanges("r", "app", { problem: "was not found" })] };
+  await open(null);
+  part().getByText("app was not found.");
+  expect(part().queryByText("No changes in the files.")).toBeNull();
+});
+
+test("it is not asked for again while it runs, also after the start screen was left, nor when something changes", async () => {
+  const answer = later<Changes>();
+  vi.mocked(api.getChanges).mockReturnValue(answer.promise);
+  await open(null);
+  await next();
+  await toProject("Shed");
+  await toProject("Garden");
+  part().getByText("Looking for changes");
+  expect(api.getChanges).toHaveBeenCalledTimes(1);
+  answer.resolve(changed);
+  await wait();
+  part().getByText("No changes in the files.");
+  await next();
+  expect(api.getChanges).toHaveBeenCalledTimes(1);
+});
+
+test("a start screen that is opened anew asks again", async () => {
+  await open(null);
+  await toProject("Shed");
+  await toProject("Garden");
+  expect(api.getChanges).toHaveBeenCalledTimes(2);
+});
+
+test("after an error, Look again asks once more", async () => {
+  vi.mocked(api.getChanges).mockRejectedValueOnce(new api.ApiError("offline", "Can't reach it.", 0));
+  await open(null);
+  part().getByText("Can't reach it.");
+  const again = part().getByRole("button", { name: "Look again" });
+  again.focus();
+  await press(again);
+  part().getByText("No changes in the files.");
+  expect(part().queryByText("Can't reach it.")).toBeNull();
+  expect(api.getChanges).toHaveBeenCalledTimes(2);
+  expect(document.activeElement).not.toBe(document.body);
+});
+
+// -- the two sentences
+
+test("Put it into words writes the recap on the chosen model, above the list", async () => {
+  const answer = later<Recap>();
+  vi.mocked(api.startRecap).mockReturnValue(answer.promise);
+  await open();
+  const control = button("Put it into words");
+  control.focus();
+  await press(control);
+  expect(api.startRecap).toHaveBeenCalledWith("p", "gemma");
+  part().getByText("Gemma 4 E4B is writing");
+  expect(button("Stop")).toBe(control); // the keyboard keeps its place
+  answer.resolve({ text: "Beds are **done**. <i>Seeds</i> next.", model: "gemma" });
+  await wait();
+  const text = part().getByText("Beds are **done**. <i>Seeds</i> next.");
+  part().getByText("Written by Gemma 4 E4B. Check it against the list.");
+  expect(text.compareDocumentPosition(part().getByRole("heading", { name: "Where you left off" }))
+    & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(button("Put it into words").disabled).toBe(false);
+  await next();
+  part().getByText("Beds are **done**. <i>Seeds</i> next.");
+});
+
+test("it is off with the reason, as Draft notes is", async () => {
+  now = status({ models: status().models.map((model) => ({ ...model, state: "off" as const })) });
+  await open(null);
+  expect(button("Put it into words").disabled).toBe(true);
+  expect(describedBy(button("Put it into words"))).toBe("Choose a model first.");
+  choose("gemma");
+  await next({ running: { message_id: "x", chat_id: "1" } });
+  expect(describedBy(button("Put it into words"))).toBe("Wait until the answer has ended.");
+});
+
+test("Stop stops it, and a stopped recap shows nothing", async () => {
+  const answer = later<Recap>();
+  vi.mocked(api.startRecap).mockReturnValue(answer.promise);
+  await open();
+  await press("Put it into words");
+  await wait(1_000); // not the second click of a double click
+  await press("Stop");
+  expect(api.stopRecap).toHaveBeenCalledWith("p");
+  answer.reject(new api.ApiError("stopped", "The recap was stopped.", 409));
+  await wait();
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(part().queryByText(/is writing$/)).toBeNull();
+  button("Put it into words");
+});
+
+test("an answer that crossed the stop is not shown", async () => {
+  const answer = later<Recap>();
+  vi.mocked(api.startRecap).mockReturnValue(answer.promise);
+  await open();
+  await press("Put it into words");
+  await wait(1_000);
+  await press("Stop");
+  answer.resolve(recap);
+  await wait();
+  expect(screen.queryByText(recap.text)).toBeNull();
+});
+
+test("a double click does not stop what it has just started", async () => {
+  vi.mocked(api.startRecap).mockReturnValue(later<Recap>().promise);
+  await open();
+  const control = button("Put it into words");
+  await press(control);
+  await press(control);
+  expect(api.stopRecap).not.toHaveBeenCalled();
+});
+
+test("a refusal shows beside the button, and one that passes goes when it has", async () => {
+  vi.mocked(api.startRecap).mockRejectedValueOnce(new api.ApiError("no_answer", "The model gave no answer.", 409))
+    .mockRejectedValueOnce(new api.ApiError("busy", "Qwen3.5 9B is still writing notes.", 409));
+  await open();
+  await press("Put it into words");
+  expect(part().getByRole("alert").textContent).toBe("The model gave no answer.");
+  await next(); // it stays: it does not pass by itself
+  part().getByRole("alert");
+  now = { ...now, running: { message_id: "x", chat_id: "1" } }; // in another window, which the page has not seen yet
+  await press("Put it into words");
+  expect(part().getByRole("alert").textContent).toBe("Qwen3.5 9B is still writing notes.");
+  await next({ running: null });
+  expect(part().queryByRole("alert")).toBeNull();
+});
+
+test.each(["resolve", "reject"] as const)("an answer that comes in another project does not show there (%s)", async (how) => {
+  const answer = later<Recap>();
+  vi.mocked(api.startRecap).mockReturnValue(answer.promise);
+  vi.mocked(api.getCatchUp).mockImplementation(async () => held);
+  await open();
+  await press("Put it into words");
+  await toProject("Shed");
+  expect(part().queryByText(/is writing$/)).toBeNull();
+  if (how === "resolve") answer.resolve(recap);
+  else answer.reject(new api.ApiError("no_answer", "The model gave no answer.", 409));
+  await wait();
+  expect(screen.queryByText(recap.text)).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("coming back while it is still written, it can be stopped", async () => {
+  now = status({ working: { kind: "recap", project_id: "p", chat_id: null, model: "gemma" } });
+  await open(null);
+  part().getByText("Gemma 4 E4B is writing");
+  await press("Stop");
+  expect(api.stopRecap).toHaveBeenCalledWith("p");
+  await next({ working: null });
+  button("Put it into words");
+});
+
+test("the status that still shows the job just after its answer does not bring Stop back", async () => {
+  const answer = later<Recap>();
+  vi.mocked(api.startRecap).mockReturnValue(answer.promise);
+  await open();
+  await press("Put it into words");
+  await next({ working: { kind: "recap", project_id: "p", chat_id: null, model: "gemma" } });
+  vi.mocked(api.getStatus).mockReturnValue(new Promise(() => {})); // the next status is slow
+  answer.resolve(recap);
+  await wait();
+  expect(screen.queryByRole("button", { name: "Stop" })).toBeNull();
+});
+
+test("the view of a start screen is not pulled to its end", async () => {
+  let resized = () => {};
+  vi.stubGlobal("ResizeObserver", class {
+    constructor(callback: () => void) { resized = callback; }
+    observe() {}
+    disconnect() {}
+  });
+  await open(null);
+  const log = document.querySelector<HTMLElement>(".log")!;
+  log.style.overflowY = "auto";
+  Object.defineProperties(log, { scrollHeight: { value: 5_000 }, clientHeight: { value: 500 }, scrollTop: { value: 0, writable: true } });
+  act(() => resized());
+  expect(log.scrollTop).toBe(0);
+  vi.unstubAllGlobals();
+});

@@ -3,7 +3,7 @@ import { CopyButton } from "./AnswerActions";
 import { ApiError, noteVersion, noteVersions } from "./api";
 import { dayOf, number, timeOf } from "./format";
 import { LineForm } from "./SaveNote";
-import type { NoteHeading, NoteLine, NotePage, NoteVersion } from "./types";
+import type { NoteHeading, NoteLine, NotePage, NoteVersion, WaitingDraft } from "./types";
 import { HEADINGS, useNotes } from "./useNotes";
 
 const WHO: Record<NoteLine["by"], string> = { you: "You", model: "Model", both: "Model, changed by you" };
@@ -14,6 +14,7 @@ type Props = {
   revision: number | undefined; // of the status, undefined while the app cannot be reached
   onOpenMessage: (chatId: string, messageId: string) => void;
   onOpenChat: (chatId: string) => void;
+  listDrafts: boolean; // "Catch me up" lists the drafts that wait, when it is shown
 };
 
 /** A line being written for the page. `key` is another one for each form. */
@@ -46,7 +47,7 @@ function markdown(name: string, lines: NoteLine[]): string {
 }
 
 /** On a project's start screen: its notes page, and what can be done with it. */
-export function Notes({ projectId, name, revision, onOpenMessage, onOpenChat }: Props) {
+export function Notes({ projectId, name, revision, onOpenMessage, onOpenChat, listDrafts }: Props) {
   const { page, problem, add, change, remove, restore, forgetProblem } = useNotes(projectId, revision);
   const [adding, setAdding] = useState<Adding | null>(null);
   const [edit, setEdit] = useState<Edit | null>(null);
@@ -148,18 +149,7 @@ export function Notes({ projectId, name, revision, onOpenMessage, onOpenChat }: 
   return (
     <section className="notes" aria-labelledby={headingId} ref={section} tabIndex={-1}>
       <h2 className="notes-heading" id={headingId}>Notes</h2>
-      {page?.drafts && page.drafts.length > 0 && (
-        <ul className="file-list" aria-label="Drafts that wait">
-          {page.drafts.map(({ chat_id, title, lines }) => (
-            <li className="file note-line" key={chat_id}>
-              <p className="next plain" id={`${textId}${chat_id}`}>{waiting(lines, title)}</p>
-              <div className="actions">
-                <button type="button" className="button" aria-describedby={`${textId}${chat_id}`} onClick={() => onOpenChat(chat_id)}>Open chat</button>
-              </div>
-            </li>
-          ))}
-        </ul>
-      )}
+      {listDrafts && <WaitingDrafts drafts={page?.drafts ?? []} onOpenChat={onOpenChat} />}
       {page && (
         <div className="actions">
           <button type="button" className="button" ref={addButton} aria-expanded={adding !== null} aria-disabled={locked || undefined}
@@ -195,6 +185,24 @@ export function Notes({ projectId, name, revision, onOpenMessage, onOpenChat }: 
         </div>
       )} />}
     </section>
+  );
+}
+
+/** The chats whose draft of notes waits to be approved. */
+export function WaitingDrafts({ drafts, onOpenChat }: { drafts: WaitingDraft[]; onOpenChat: (chatId: string) => void }) {
+  const textId = useId();
+  if (drafts.length === 0) return null;
+  return (
+    <ul className="file-list" aria-label="Drafts that wait">
+      {drafts.map(({ chat_id, title, lines }) => (
+        <li className="file note-line" key={chat_id}>
+          <p className="next plain" id={`${textId}${chat_id}`}>{waiting(lines, title)}</p>
+          <div className="actions">
+            <button type="button" className="button" aria-describedby={`${textId}${chat_id}`} onClick={() => onOpenChat(chat_id)}>Open chat</button>
+          </div>
+        </li>
+      ))}
+    </ul>
   );
 }
 

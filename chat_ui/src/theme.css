@@ -211,7 +211,7 @@ button:disabled { cursor: not-allowed; }
 .reply:focus { outline: none; }
 .reply-state { color: var(--accent); }
 .reply-note { align-self: flex-start; padding-left: 12px; border-left: 3px solid var(--warn); color: var(--warn); overflow-wrap: anywhere; }
-.thinking summary, .project-skipped summary, .other-sources summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--muted); cursor: pointer; }
+.thinking summary, .project-skipped summary, .other-sources summary, .changes summary { width: fit-content; min-height: 44px; padding: 10px 0; color: var(--muted); cursor: pointer; }
 .thinking p { padding-left: 14px; border-left: 1px solid var(--line); }
 .confirm { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; border-radius: 12px; background: var(--panel); }
 
@@ -369,6 +369,16 @@ button.file:hover { border-color: var(--edge); background: var(--panel); }
 .note-line .note-form { padding: 0; background: none; }
 .actions > .note-form { flex: 1 0 100%; order: 1; } /* under all the buttons */
 .actions > .is-under { flex: 1 0 100%; order: 2; text-align: left; }
+
+/* "Catch me up", at the top of a project's start screen */
+.recap { display: flex; flex-direction: column; gap: 6px; }
+.catch-up { gap: 18px; }
+.catch-up > .notes-heading + p { margin-top: -12px; } /* the time belongs to the heading */
+.recap:empty { margin-top: -18px; } /* or the gap around it would show twice */
+.catch-up-lines, .changes ul { display: flex; flex-direction: column; gap: 4px; padding-left: 20px; overflow-wrap: anywhere; }
+.changes ul + ul { margin-top: 10px; }
+.changes summary strong { color: var(--text); }
+.notes-group:focus { outline: none; }
 
 /* A draft of notes, under the last message of a project's chat */
 .draft-place { display: flex; flex-direction: column; gap: 12px; }

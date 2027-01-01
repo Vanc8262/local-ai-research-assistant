@@ -85,3 +85,14 @@ test("a draft is thrown away by its encoded time, and a 204 is fine", async () =
   expect(fetch.mock.calls[0][0]).toBe("/api/chats/1/draft?at=2026-12-30T10%3A00%3A00%2B00%3A00");
   expect(fetch.mock.calls[0][1]).toMatchObject({ method: "DELETE" });
 });
+
+test("Catch me up asks its four routes of the project", async () => {
+  const fetch = answer(200, {});
+  await api.getCatchUp("a/b");
+  await api.getChanges("a/b");
+  await api.startRecap("a/b", "gemma");
+  await api.stopRecap("a/b");
+  expect(fetch.mock.calls.map(([path, options]) => [options?.method, path, options?.body])).toEqual([
+    ["GET", "/api/projects/a%2Fb/catch-up", undefined], ["GET", "/api/projects/a%2Fb/changes", undefined],
+    ["POST", "/api/projects/a%2Fb/recap", '{"model":"gemma"}'], ["DELETE", "/api/projects/a%2Fb/recap", undefined]]);
+});

@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { Passing } from "./states";
-import type { NoteHeading } from "./types";
+import type { Changes, NoteHeading } from "./types";
 
 const START = ""; // the start screen, where no chat is open
 
@@ -28,6 +28,8 @@ export const startOf = (projectId: string | null) => (projectId === null ? null 
 export function useUnsent() {
   const [texts, setTexts] = useState<Record<string, string>>({});
   const [tried] = useState(() => new Map<string, Tried>());
+  // Not typed, but also kept while another screen is shown: what changed in a project, while it is asked for.
+  const [asking] = useState(() => new Map<string, Promise<Changes>>());
   const [notes, setNotes] = useState<Record<string, NoteDraft>>({}); // by the place of the message
   const [sending, setSending] = useState<string[]>([]); // the ids of the forms that are on their way to the app
 
@@ -94,7 +96,7 @@ export function useUnsent() {
     pickLine, forgetPicks,
     outcomeOf: (chatId: string): Outcome | undefined => outcomes[chatId],
     changeOutcome,
-    tried, write, move, drop, forgetChat, writeNote, dropNote, markSending,
+    asking, tried, write, move, drop, forgetChat, writeNote, dropNote, markSending,
   };
 }
 

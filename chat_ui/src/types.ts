@@ -145,6 +145,32 @@ export type NotePage = { number: number; at: string | null; lines: NoteLine[]; r
 /** A chat whose draft of notes is ready. `lines` says how many it has. */
 export type WaitingDraft = { chat_id: string; title: string; lines: number };
 
+/** Where a project was left off. Without a question `since` and `chat` are null. */
+export type CatchUp = {
+  since: string | null;
+  chat: { id: string; title: string; message_id: string; question: string; at: string } | null; // of the last question
+  state: NoteLine[];
+  steps: NoteLine[];
+  drafts: WaitingDraft[];
+};
+
+/** What changed in one folder or repo since the last question. `problem` follows the place's name. */
+export type PlaceChanges = {
+  id: string;
+  name: string;
+  kind: ProjectPlace["kind"];
+  commits: { hash: string; at: string; title: string }[];
+  more_commits: number;
+  files: string[];
+  more_files: number;
+  problem: string | null;
+};
+
+export type Changes = { since: string | null; places: PlaceChanges[] };
+
+/** A model's two sentences about where a project was left off. */
+export type Recap = { text: string; model: string };
+
 /** A line that a model drafted from a chat. `old` is the line of the page that it replaces or removes. */
 export type DraftLine = {
   id: string;

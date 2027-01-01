@@ -108,7 +108,8 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   }, [ended]);
   const pair = compared?.map((id) => messages.find((message) => message.id === id)).filter((found) => found !== undefined);
   const comparing = pair?.length === 2 ? pair : null;
-  const { follow, rest } = useFollowEnd(log, frame, comparing !== null); // two answers side by side are read from their start
+  // Two answers side by side are read from their start, and so is a project's start screen.
+  const { follow, rest } = useFollowEnd(log, frame, comparing !== null || (chatId === null && startIn !== null));
   const branch = branchTo(messages, comparing ? comparing[0].parent_id : chat?.active_leaf ?? null);
   const last = branch[branch.length - 1];
   const answered = [...branch, ...(comparing ?? [])]
@@ -213,8 +214,9 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
       <div className="log" ref={log}>
         <div className="log-inside">
           {chatId === null && startIn !== null && (
-            <ProjectStart id={startIn} revision={offline ? undefined : status?.revision}
-              onGone={(message) => onProjectGone(startIn, message)} onOpenMessage={onOpenMessage} onOpenChat={onOpenChat} />
+            <ProjectStart id={startIn} status={status} offline={offline} model={picked?.id ?? null} reason={noDraft}
+              asking={unsent.asking} onChanged={outside.onChanged} onGone={(message) => onProjectGone(startIn, message)}
+              onOpenMessage={onOpenMessage} onOpenChat={onOpenChat} />
           )}
           {!chat && !offline && open.loadProblem && (
             <div className="confirm load-problem">

@@ -1,6 +1,6 @@
 /* Example data and small helpers for the tests. */
 import { fireEvent, screen } from "@testing-library/react";
-import type { Adding, Chat, Device, Draft, DraftLine, Message, Model, NoteLine, NotePage, OpenChat, OpenProject, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
+import type { Adding, CatchUp, Chat, Device, Draft, DraftLine, Message, Model, NoteLine, NotePage, OpenChat, OpenProject, PlaceChanges, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
   Status } from "./types";
 
 export function model(id: string, label: string, changes: Partial<Model> = {}): Model {
@@ -112,6 +112,16 @@ export const noteLine = (id: string, changes: Partial<NoteLine> = {}): NoteLine 
 
 export const notePage = (lines: NoteLine[] = [], number = lines.length ? 1 : 0): NotePage =>
   ({ number, at: number ? "2026-12-30T10:00:00+00:00" : null, lines, room: 6_000 });
+
+/** What a project was left at: a question of Tuesday, December 29, 3:40 PM here. */
+export function catchUp(changes: Partial<CatchUp> = {}): CatchUp {
+  const at = new Date(2026, 11, 29, 15, 40).toISOString();
+  return { since: at, chat: { id: "1", title: "First", message_id: "q1", question: "When do I dig?", at }, state: [],
+    steps: [], drafts: [], ...changes };
+}
+
+export const placeChanges = (id: string, name: string, changes: Partial<PlaceChanges> = {}): PlaceChanges =>
+  ({ id, name, kind: "repo", commits: [], more_commits: 0, files: [], more_files: 0, problem: null, ...changes });
 
 /** A line that a model drafted. */
 export const draftLine = (id: string, changes: Partial<DraftLine> = {}): DraftLine =>

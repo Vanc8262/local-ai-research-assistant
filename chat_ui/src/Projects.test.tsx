@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { chat, fakeDialogs, index, message, notePage, openChat, openProject, project, question, status } from "./fixtures";
+import { catchUp, chat, fakeDialogs, index, message, notePage, openChat, openProject, project, question, status } from "./fixtures";
 import * as where from "./outside";
 import type { Chat, OpenProject, Project, Status } from "./types";
 
@@ -13,7 +13,7 @@ vi.mock("./api", async (original) => {
   const { ApiError, isConnection } = await original<typeof api>();
   return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(),
     sendMessage: vi.fn(), followMessage: vi.fn(() => new Promise(() => {})), listProjects: vi.fn(), getProject: vi.fn(),
-    createProject: vi.fn(), changeProject: vi.fn(), deleteProject: vi.fn(), deleteEmptyChat: vi.fn(), pickFolder: vi.fn(), refreshProject: vi.fn(), getNotes: vi.fn(), getDraft: vi.fn() };
+    createProject: vi.fn(), changeProject: vi.fn(), deleteProject: vi.fn(), deleteEmptyChat: vi.fn(), pickFolder: vi.fn(), refreshProject: vi.fn(), getNotes: vi.fn(), getCatchUp: vi.fn(), getDraft: vi.fn() };
 });
 
 let now: Status;
@@ -43,6 +43,7 @@ beforeEach(() => {
   vi.mocked(api.updateChat).mockResolvedValue(openChat([]));
   vi.mocked(api.deleteProject).mockResolvedValue(null);
   vi.mocked(api.getNotes).mockImplementation(async () => notePage());
+  vi.mocked(api.getCatchUp).mockResolvedValue(catchUp({ since: null, chat: null }));
 });
 afterEach(() => {
   cleanup();

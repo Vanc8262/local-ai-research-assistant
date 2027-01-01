@@ -2,7 +2,7 @@
 import { isOutside } from "./outside";
 import { forgetKey, keyAccepted, keyRefused, pageKey } from "./pageKey";
 import { type Ending, followStream, type StreamEvent } from "./stream";
-import type { Chat, Device, Draft, Found, Looked, Message, NoteHeading, NotePage, NoteVersion, OpenChat, OpenProject, PairingCode, Project, ProjectFile, ProjectPlace, Remote,
+import type { CatchUp, Changes, Chat, Device, Draft, Found, Looked, Message, NoteHeading, NotePage, NoteVersion, OpenChat, OpenProject, PairingCode, Project, ProjectFile, ProjectPlace, Recap, Remote,
   Scope, Status } from "./types";
 
 export class ApiError extends Error {
@@ -16,6 +16,7 @@ export class ApiError extends Error {
 export const isConnection = (error: ApiError) => ["offline", "signed_out", "not_paired"].includes(error.code);
 
 const OUTSIDE_TIMEOUT_MS = 60_000; // a phone that slept can wait forever on a dead connection, with the message box locked
+const SLOW_TIMEOUT_MS = 600_000;
 const unreachable = () => new ApiError("offline", isOutside()
   ? "Can't reach your desktop. It may be off or asleep, or Tailscale may be off on this device."
   : "The app is not running. Start it on your PC, then reload this page.", 0);
@@ -161,6 +162,14 @@ export const dropDraft = (chatId: string, at: string) =>
   request<null>("DELETE", `${draftPath(chatId)}?at=${encodeURIComponent(at)}`);
 export const saveDraft = (chatId: string, lines: { id: string; heading: NoteHeading; text: string }[]) =>
   request<{ saved: number }>("POST", `${draftPath(chatId)}/save`, { lines });
+
+export const getCatchUp = (id: string, signal?: AbortSignal) =>
+  request<CatchUp>("GET", `${projectPath(id)}/catch-up`, undefined, signal);
+/** Both wait: for the first reading of the files, or for the model. A phone gives them longer than other requests. */
+const slow = () => (isOutside() ? AbortSignal.timeout(SLOW_TIMEOUT_MS) : undefined);
+export const getChanges = (id: string) => request<Changes>("GET", `${projectPath(id)}/changes`, undefined, slow());
+export const startRecap = (id: string, model: string) => request<Recap>("POST", `${projectPath(id)}/recap`, { model }, slow());
+export const stopRecap = (id: string) => request<null>("DELETE", `${projectPath(id)}/recap`);
 
 // On the desktop only
 /** A place with an `id` is one the project has. Sent with the path it came with, it is not checked again. */
