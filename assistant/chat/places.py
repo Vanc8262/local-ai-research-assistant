@@ -153,12 +153,22 @@ class _Reader:
 
     def _listed(self, inside: str) -> Iterator[str]:
         """What git tracks, and for a folder also what is new and not ignored, outside the folders no walk enters."""
-        names = _names(_git(self.root / inside, "ls-files", "-z", "-c"))
-        if self.place["kind"] != "repo":
-            new = _names(_git(self.root / inside, "ls-files", "-z", "-o", "--exclude-standard"))
+        folder = self.root / inside
+        if self.place["kind"] == "repo":
+            names = _names(_git(folder, "ls-files", "-z", "-c"))
+        else:
+            # Both also ask for a name at the top of the repo. Otherwise git looks at this folder's part of its index
+            # alone, and misses rules of the folders around it that are in the index but not on disk.
+            tracked = _names(_git(folder, "ls-files", "-z", "-s", "-v", "--", ".", ":(top,glob)**/.gitignore"))
+            new = _names(_git(folder, "ls-files", "-z", "-o", "--exclude-standard", "--", ".", ":(top).gitignore"))
+            about = [(*facts.split(), name) for facts, _, name in (line.partition("\t") for line in tracked)]
+            names = [name for *_, name in about if not name.startswith("../")]
+            new = [name for name in new if not name.startswith("../")]
             if not names and not new and not inside and _is_ignored(self.root):
                 raise PlaceRefused("ignored")
-            names += [name for name in new if all(map(_is_walked, name.split("/")[:-1]))]
+            new = [name for name in new if all(map(_is_walked, name.split("/")[:-1]))]
+            _check_ignore_rules(folder, about, new)
+            names += new
         for name in sorted({name.rstrip("/") for name in names}):
             if not self._refused(inside + name):
                 yield inside + name
@@ -340,7 +350,41 @@ def _is_ignored(folder: Path) -> bool:
     return bool(_git(folder, "check-ignore", ".", fine=(0, 1)))
 
 
-def _git(folder: Path, *args: str, fine: tuple[int, ...] = (0,)) -> bytes:
+def _check_ignore_rules(folder: Path, tracked: list[tuple[str, ...]], new: list[str]) -> None:
+    """Raises PlaceRefused when git lacks an ignore file that could leave out one of the new files. Git takes its own
+    copy of one that a sparse checkout left off the disk. Without that copy it goes on, and newer versions do not say
+    so. "tracked" has git's mark, mode, object, stage and name of each file."""
+    if not new:
+        return
+    around = {""}       # the folders whose rules count. An ignore file elsewhere may well be missing.
+    for name in new:
+        while name := name.rpartition("/")[0]:
+            around.add(name)
+    up = ".."
+    for parent in folder.parents:
+        if not _in_a_working_tree(parent):
+            break
+        around.add(up)
+        up += "/.."
+    away = {git_object for mark, _, git_object, _, name in tracked
+            if mark in ("S", "s")       # skip-worktree. Git goes by no rules when the person deleted the file.
+            and name.rpartition("/")[0] in around and name.rpartition("/")[2] == ".gitignore"
+            and not _is_file(folder / name)}
+    if away:
+        found = _git(folder, "cat-file", "--batch-check", given="\n".join(sorted(away)).encode() + b"\n")
+        if any(line.endswith(b" missing") for line in found.splitlines()):
+            raise PlaceRefused("partial")
+
+
+def _is_file(path: Path) -> bool:
+    """A file itself, not a link: git reads no rules through one."""
+    try:
+        return stat.S_ISREG(os.lstat(path).st_mode)
+    except (OSError, ValueError):
+        return False
+
+
+def _git(folder: Path, *args: str, fine: tuple[int, ...] = (0,), given: bytes = b"") -> bytes:
     """Runs git so that neither the repo's settings nor this app's environment can make it start a program,
     fetch anything or write. Raises PlaceRefused when it does not help."""
     program = shutil.which(GIT)
@@ -355,7 +399,7 @@ def _git(folder: Path, *args: str, fine: tuple[int, ...] = (0,)) -> bytes:
     command = [program, "-C", str(folder), "--no-pager", "-c", "core.fsmonitor=false",
                "-c", f"core.hooksPath={os.devnull}", *args]
     try:
-        done = subprocess.run(command, env=env, stdin=subprocess.DEVNULL, capture_output=True, timeout=GIT_S,
+        done = subprocess.run(command, env=env, input=given, capture_output=True, timeout=GIT_S,
                               creationflags=getattr(subprocess, "CREATE_NO_WINDOW", 0))
     except subprocess.TimeoutExpired:
         raise PlaceRefused("slow") from None
@@ -364,6 +408,7 @@ def _git(folder: Path, *args: str, fine: tuple[int, ...] = (0,)) -> bytes:
     if done.returncode not in fine:
         raise PlaceRefused("owner" if b"dubious ownership" in done.stderr else "not_repo")
     # Git goes on without an ignore file it could not fetch, and would then offer what that file leaves out.
+    # Newer versions do not say so, which is why _check_ignore_rules looks as well.
     if b"fatal:" in done.stderr or b"lazy fetching disabled" in done.stderr:
         raise PlaceRefused("partial")
     return done.stdout

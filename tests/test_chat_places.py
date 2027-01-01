@@ -35,8 +35,10 @@ def data(tmp_path):
 
 
 def git(folder, *args):
+    # core.longpaths: without it git on Windows cannot add a path of 260 signs
     subprocess.run(["git", "-C", str(folder), "-c", "user.name=Test", "-c", "user.email=test@example.com",
-                    "-c", "protocol.file.allow=always", *args], check=True, capture_output=True)
+                    "-c", "protocol.file.allow=always", "-c", "core.longpaths=true", *args],
+                   check=True, capture_output=True)
 
 
 def write(folder, *names, text="text\n"):
@@ -425,9 +427,109 @@ def test_a_repos_fsmonitor_setting_starts_nothing(tmp_path, data, kind, nested):
         pytest.skip("the git here never starts this program, so its absence shows nothing")
 
 
-def test_a_repo_that_lacks_its_ignore_rules_is_not_read_and_fetches_nothing(tmp_path, data, home):
+LACKS_PARTS = [{"place_id": "p1", "why": "lacks parts that git would have to download first"}]
+
+
+@pytest.mark.parametrize("silent", [False, True])
+@pytest.mark.parametrize("rules, inside", [(".gitignore", ""), (".gitignore", "docs/deep"), ("docs/.gitignore", ""),
+                                           ("docs/.gitignore", "docs/deep")])
+def test_a_repo_that_lacks_its_ignore_rules_is_not_read_and_fetches_nothing(tmp_path, data, home, monkeypatch, rules,
+                                                                            inside, silent):
     """A partial clone gets missing files when git needs them, by a program that its settings can name."""
-    folder = repo(tmp_path / "app", "a.md", ".gitignore")
+    folder = partial_clone(tmp_path, home, "a.md", "docs/deep/b.md", rules)
+    lose(folder, rules)
+    write(folder, "docs/deep/new.md")       # git reads the ignore rules only for a file it does not track
+    if silent:
+        say_nothing(monkeypatch)
+    before = objects(folder)
+    listing = list_files([place(folder / inside)], data)
+    assert objects(folder) == before
+    assert listing.files == []
+    assert listing.problems == LACKS_PARTS
+    git(folder, "ls-files", "-co", "--exclude-standard")
+    assert objects(folder) != before, "git no longer fetches here, so the test shows nothing"
+
+
+def test_a_new_repo_in_a_repo_that_lacks_its_ignore_rules_is_not_read(tmp_path, data, home):
+    """The lost rules may leave out the whole inner repo."""
+    folder = partial_clone(tmp_path, home, "a.md", "work/b.md", "work/.gitignore")
+    lose(folder, "work/.gitignore")
+    repo(folder / "work" / "inner", "c.md")
+    listing = list_files([place(folder)], data)
+    assert listing.files == [] and listing.problems == LACKS_PARTS
+
+
+def test_lost_ignore_rules_that_git_marks_twice_are_seen(tmp_path, data, home):
+    """Git writes the mark for skip-worktree as a small letter when the file also counts as unchanged."""
+    folder = partial_clone(tmp_path, home, "a.md", ".gitignore")
+    git(folder, "update-index", "--assume-unchanged", ".gitignore")
+    lose(folder, ".gitignore")
+    write(folder, "new.md")
+    listing = list_files([place(folder)], data)
+    assert listing.files == [] and listing.problems == LACKS_PARTS
+
+
+@pytest.mark.parametrize("inside", ["", "docs"])
+def test_lost_ignore_rules_that_git_does_not_need_are_no_problem(tmp_path, data, home, inside):
+    """As in a partial clone with a sparse checkout: most of its folders are neither on disk nor downloaded."""
+    folder = partial_clone(tmp_path, home, "docs/a.md", "gone/.gitignore", "tracked/.gitignore", "tracked/b.md")
+    lose(folder, "gone/.gitignore")
+    (folder / "gone").rmdir()
+    lose(folder, "tracked/.gitignore")
+    write(folder, "docs/new.md")
+    listing = list_files([place(folder / inside)], data)
+    assert paths(listing) == (["a.md", "new.md"] if inside else ["docs/a.md", "docs/new.md", "tracked/b.md"])
+    assert listing.problems == []
+
+
+def test_ignore_rules_on_disk_count_though_git_lacks_its_copy(tmp_path, data, home):
+    folder = partial_clone(tmp_path, home, "a.md", ".gitignore")
+    lose(folder, ".gitignore")
+    write(folder, ".gitignore", text="private.md\n")
+    write(folder, "new.md", "private.md")
+    listing = list_files([place(folder)], data)
+    assert paths(listing) == ["a.md", "new.md"] and listing.problems == []
+
+
+def test_ignore_rules_the_person_deleted_are_no_problem(tmp_path, data, home):
+    """Git then goes by no rules, and does not look for its own copy."""
+    folder = partial_clone(tmp_path, home, "a.md", ".gitignore")
+    lose(folder, ".gitignore", skip=False)
+    write(folder, "new.md")
+    listing = list_files([place(folder)], data)
+    assert paths(listing) == ["a.md", "new.md"] and listing.problems == []
+
+
+@pytest.mark.parametrize("inside", ["", "docs"])
+def test_ignore_rules_left_out_of_a_sparse_checkout_still_count(tmp_path, data, inside):
+    folder = repo(tmp_path / "app", "docs/a.md")
+    write(folder, ".gitignore", text="private.md\n")
+    git(folder, "add", ".gitignore")
+    git(folder, "update-index", "--skip-worktree", ".gitignore")
+    (folder / ".gitignore").unlink()
+    write(folder, "docs/new.md", "docs/private.md")
+    listing = list_files([place(folder / inside)], data)
+    assert [Path(path).name for path in paths(listing)] == ["a.md", "new.md"] and listing.problems == []
+
+
+def test_git_is_asked_no_more_while_the_ignore_rules_are_on_disk(tmp_path, data, monkeypatch):
+    folder = repo(tmp_path / "app", "a.md", ".gitignore", "docs/.gitignore")
+    git(folder, "update-index", "--skip-worktree", "docs/.gitignore")
+    write(folder, "docs/new.md")
+    runs, run = [], subprocess.run
+    monkeypatch.setattr(chat_places.subprocess, "run",
+                        lambda command, **kwargs: runs.append(command[8]) or run(command, **kwargs))
+    assert paths(list_files([place(folder)], data)) == ["a.md", "docs/new.md"]
+    assert runs == ["ls-files", "ls-files"]
+
+
+def partial_clone(tmp_path, home, *tracked):
+    """A repo that git may fetch missing files for, from a copy beside it."""
+    folder = repo(tmp_path / "app")
+    for name in tracked:
+        write(folder, name, text=f"# {name}\n")         # each its own object, so that one can be lost alone
+    git(folder, "add", "-f", "--", *tracked)
+    git(folder, "commit", "-q", "-m", "second")
     origin = tmp_path / "origin"
     write(home, ".gitconfig", text='[protocol "file"]\n    allow = always\n')
     git(tmp_path, "clone", "-q", "--bare", "--no-hardlinks", str(folder), str(origin))
@@ -435,21 +537,30 @@ def test_a_repo_that_lacks_its_ignore_rules_is_not_read_and_fetches_nothing(tmp_
                         "remote.origin.url": str(origin), "remote.origin.promisor": "true",
                         "protocol.file.allow": "always"}.items():
         git(folder, "config", name, value)
-    blob = subprocess.run(["git", "-C", str(folder), "rev-parse", ":.gitignore"], check=True, capture_output=True,
+    return folder
+
+
+def lose(folder, name, skip=True):
+    """Takes a tracked file off the disk and out of git's objects. With skip, git knows that it is not on disk."""
+    blob = subprocess.run(["git", "-C", str(folder), "rev-parse", f":{name}"], check=True, capture_output=True,
                           text=True).stdout.strip()
-    git(folder, "update-index", "--skip-worktree", ".gitignore")
-    (folder / ".gitignore").unlink()
+    if skip:
+        git(folder, "update-index", "--skip-worktree", name)
+    (folder / name).unlink()
     lost = folder / ".git" / "objects" / blob[:2] / blob[2:]
     lost.chmod(0o600)
     lost.unlink()
-    write(folder, "new.md")         # git reads the ignore rules only for a file it does not track
-    before = objects(folder)
-    listing = list_files([place(folder)], data)
-    assert objects(folder) == before
-    assert listing.files == []
-    assert listing.problems == [{"place_id": "p1", "why": "lacks parts that git would have to download first"}]
-    git(folder, "ls-files", "-co", "--exclude-standard")
-    assert objects(folder) != before, "git no longer fetches here, so the test shows nothing"
+
+
+def say_nothing(monkeypatch):
+    """Newer versions of git (seen with 2.55) do not say that they went on without an ignore file."""
+    run = subprocess.run
+
+    def silent(*args, **kwargs):
+        done = run(*args, **kwargs)
+        done.stderr = b""
+        return done
+    monkeypatch.setattr(chat_places, "subprocess", SimpleNamespace(**{**vars(subprocess), "run": silent}))
 
 
 def objects(folder):
