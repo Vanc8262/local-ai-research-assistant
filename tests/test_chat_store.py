@@ -210,15 +210,21 @@ def test_parent_must_be_in_the_same_chat(store):
         store.path_to("missing")
 
 
-def test_title_is_first_60_characters_on_one_line(store):
+def test_a_title_is_the_start_of_the_first_question_up_to_a_word(store):
     chat = store.create_chat()
     assert chat["title"] == "New chat"
     _, reply = turn(store, chat["id"], "  first line\n\nsecond\tline " + "x" * 80)
     title = store.get_chat(chat["id"])["title"]
-    assert title == ("first line second line " + "x" * 80)[:60]
+    assert title == "first line second line…"
     turn(store, chat["id"], "later", parent=reply["id"])
     turn(store, chat["id"], "edited first message")
     assert store.get_chat(chat["id"])["title"] == title
+    for text, title in (("When do I plant the beans if the last frost comes late in the spring?",
+                         "When do I plant the beans if the last frost comes late in…"),
+                        ("y" * 60, "y" * 60), ("y" * 61, "y" * 59 + "…")):
+        other = store.create_chat()["id"]
+        turn(store, other, text)
+        assert store.get_chat(other)["title"] == title
     renamed = store.create_chat()
     store.rename_chat(renamed["id"], "My name")
     turn(store, renamed["id"])

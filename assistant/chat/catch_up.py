@@ -10,7 +10,7 @@ import secrets
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .notes import MARK_BYTES, as_read, tidy
+from .notes import MARK_BYTES, as_read, shortened, tidy
 from .places import PlaceRefused, _git, _is_top, place_root
 from .store import Store
 
@@ -44,15 +44,6 @@ def left_off(store: Store, project_id: str) -> dict:
     return {"since": chat and chat["at"], "chat": chat,
             **{heading: [line for line in lines if line["heading"] == heading] for heading in ("state", "steps")},
             "drafts": store.waiting_drafts(project_id)}
-
-
-def shortened(text: str, limit: int) -> str:
-    """The text on one line. One that is too long ends at a word, with a mark that there was more."""
-    line = tidy(text.strip()[:10 * limit], 10 * limit)      # a question can hold a whole log, which takes time to tidy
-    if len(line) <= limit:
-        return line
-    start = line[:limit]        # one more than fits beside the mark, which shows whether a word ends there
-    return (start.rpartition(" ")[0] or start[:-1]) + "…"
 
 
 # -- what changed -----------------------------------------------------------------------

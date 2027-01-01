@@ -1,4 +1,5 @@
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
+import { wordsOf } from "./answerWords";
 import type { Message, NoteHeading } from "./types";
 import { useDraft } from "./useDraft";
 import { HEADINGS, useNotes } from "./useNotes";
@@ -60,7 +61,7 @@ export function LineForm({ label, text, heading, problem, saveLabel = "Save", no
   );
 }
 
-/** The words selected on the page, on one line, if they begin and end inside this element. A triple click ends a
+/** The words selected on the page, on one line and without source marks, if they begin and end inside this element. A triple click ends a
     selection where the next part begins, so an end after the element counts while nothing is taken from there. */
 function selectedIn(element: Element | null): string {
   const selection = window.getSelection();
@@ -72,7 +73,7 @@ function selectedIn(element: Element | null): string {
     past.setStart(element, element.childNodes.length);
     if (past.toString().trim()) return "";
   }
-  return oneLine(selection.toString());
+  return oneLine(element.matches(".answer") ? wordsOf(element, range) : selection.toString()); // a question is as typed
 }
 
 export const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
@@ -97,13 +98,15 @@ export function SaveNote({ projectId, message, unsent }: SaveProps) {
     opening.current = false;
   });
 
-  const selected = () => selectedIn(button.current!.closest("article")?.querySelector(".answer, .question-text") ?? null);
+  const shown = () => button.current!.closest("article")?.querySelector(".answer, .question-text") ?? null;
+  const selected = () => selectedIn(shown());
 
   function open(event: MouseEvent) {
     const words = event.detail === 0 || pressed.current === null ? selected() : pressed.current; // 0: by keyboard
     pressed.current = null;
     if (draft) return close();
-    const whole = oneLine(message.content);
+    const answer = message.role === "assistant" ? shown() : null;
+    const whole = oneLine(answer ? wordsOf(answer) : message.content);
     opening.current = true;
     unsent.writeNote(place, { id: crypto.randomUUID(), heading: "decisions", quote: words,
       text: words || (Array.from(whole).length <= MAX_LINE ? whole : "") });

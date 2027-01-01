@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { catchUp, chat, message, noteLine, notePage, openChat, openProject, project, question, status } from "./fixtures";
+import { catchUp, chat, message, noteLine, notePage, openChat, openProject, project, question, source, status } from "./fixtures";
 import type { OpenChat } from "./types";
 
 vi.mock("./api", async (original) => {
@@ -173,6 +173,73 @@ test("a refusal shows in the form, and its text stays", async () => {
   expect(within(article("q1")).getByRole("alert").textContent).toBe("A line can have at most 300 characters.");
   expect(field().value).toBe("Dig late");
   expect(saveOf("q1").textContent).toBe("Save to notes");
+});
+
+// -- an answer's words as they are shown, without its source marks
+
+async function openAnswer(content: string, asked = "How long [3]?") {
+  stored = { ...openChat([question("q1", null, asked), message("a1", "q1",
+    { content, source_label: "files", sources: [source(1), source(2), source(3)] })]), project_id: "p" };
+  await open();
+}
+const answer = () => article("a1").querySelector(".answer")!;
+/** The text on the page that holds these words. */
+const textWith = (part: string) => {
+  const texts = document.createTreeWalker(answer(), NodeFilter.SHOW_TEXT);
+  while (texts.nextNode()) if (texts.currentNode.textContent!.includes(part)) return texts.currentNode;
+  throw new Error(`not shown: ${part}`);
+};
+
+test.each([
+  ["It starts below **30 percent** and runs for 20 seconds [3].", "It starts below 30 percent and runs for 20 seconds."],
+  ["Wet [1, 2] soil [1-3], and `a[3]` stays [[2]]", "Wet soil, and a[3] stays"],
+  ["Wet [1], [2] (see [3]) and dry ([1])", "Wet (see) and dry"],
+  ["[3] Dig. Year [2027] and [9] stay, with 1, 2 [1, 9] 3.", "Dig. Year [2027] and [9] stay, with 1, 2 3."],
+  ["- Dig the *beds* [1]\n- Water\n\nThen\\\nwait [2].\n\n| a | b |\n| - | - |\n| c | d |", "Dig the beds Water Then wait. a b c d"],
+  ["The load is $\\frac{a}{2}$ [1].", "The load is $\\frac{a}{2}$."],
+])("the whole of %j becomes the line %j", async (content, words) => {
+  await openAnswer(content);
+  await press(saveOf("a1"));
+  expect(field().value).toBe(words);
+});
+
+test("a selection across a source mark leaves it out of the line and the quote", async () => {
+  await openAnswer("It runs for **20 seconds** [3], then [1, 2] stops. Later.");
+  mark(textWith("It runs"), 3, textWith(" stops"), 7);
+  await press(saveOf("a1"));
+  expect(field().value).toBe("runs for 20 seconds, then stops.");
+  await save();
+  expect(api.addNote).toHaveBeenCalledWith("p", { heading: "decisions", text: "runs for 20 seconds, then stops.",
+    message_id: "a1", quote: "runs for 20 seconds, then stops." });
+});
+
+test("so does one that ends inside a mark, and one inside a formula takes the whole of it", async () => {
+  await openAnswer("It runs [1, 2] for $x^2$ days");
+  mark(textWith("It runs"), 0, textWith(", "), 1);
+  await press(saveOf("a1"));
+  expect(field().value).toBe("It runs");
+  await press(screen.getByRole("button", { name: "Cancel" }));
+  const inFormula = answer().querySelector(".katex-html")!;
+  mark(inFormula, 0, textWith(" days"), 5);
+  await press(saveOf("a1"));
+  expect(field().value).toBe("$x^2$ days");
+});
+
+test("the limit is for the words without marks", async () => {
+  await openAnswer(`${"x".repeat(299)}. ${"[1] ".repeat(9)}`);
+  await press(saveOf("a1"));
+  expect(field().value).toBe(`${"x".repeat(299)}.`);
+});
+
+test("a question stays as it was typed, and so does a number in an answer without sources", async () => {
+  await openAnswer("Dig [3].", "Is **this** in [3]?");
+  await press(saveOf("q1"));
+  expect(field().value).toBe("Is **this** in [3]?");
+  cleanup();
+  stored = { ...openChat([question("q1", null, "And?"), message("a1", "q1", { content: "Dig [3]." })]), project_id: "p" };
+  await open();
+  await press(saveOf("a1"));
+  expect(field().value).toBe("Dig [3].");
 });
 
 // -- what is typed is kept

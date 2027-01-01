@@ -19,7 +19,7 @@ from contextlib import contextmanager, suppress
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
-from .notes import MAX_QUOTE, NoteRefused, arranged, line_text, tidy
+from .notes import MAX_QUOTE, NoteRefused, arranged, line_text, shortened, tidy
 
 VERSION = 4
 DESKTOP, REMOTE = "desktop", "remote"       # a browser on this PC, and a phone or laptop that was paired
@@ -369,7 +369,7 @@ class Store:
             self._check_in_chat(chat_id, parent_id)
         with self._transaction():
             first = not self._db.execute("SELECT 1 FROM messages WHERE chat_id = ?", (chat_id,)).fetchone()
-            title = " ".join(text.split())[:TITLE_LENGTH]
+            title = shortened(text, TITLE_LENGTH)
             if first and title and chat["title"] == NEW_TITLE:
                 self.rename_chat(chat_id, title)
             user_id = self._insert_message(chat_id, parent_id, "user", content=text, state="done")

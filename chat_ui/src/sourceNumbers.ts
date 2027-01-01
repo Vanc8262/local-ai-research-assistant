@@ -1,3 +1,5 @@
+import { MARKS } from "./answerWords";
+
 /* Finds the numbers of sources in a model's Markdown: [2], [1, 2], [1-3], [1][2] and [[2]]. The rule is that of the app (`cited`
    in assistant/chat/grounding.py), which decides by it whether an answer is from the files. Here the parser says what is
    code or a formula. */
@@ -114,6 +116,7 @@ function split(node: Node, text: string, groups: Map<number, string>, known: Set
     const opens = group.lastIndexOf("["); // the outer brackets of [[2]] are not shown
     const closes = group.indexOf("]") + 1;
     add(index);
+    const before = nodes.length;
     done = index + opens;
     for (const { 0: digits, index: inside } of numbers) {
       if (!sent.has(Number(digits))) continue;
@@ -126,6 +129,7 @@ function split(node: Node, text: string, groups: Map<number, string>, known: Set
     }
     add(index + closes);
     done = index + group.length;
+    nodes.push({ type: "sources", data: { hName: "span", hProperties: { className: [MARKS] } }, children: nodes.splice(before) });
   }
   if (nodes.length === 0) return [{ ...node, children: undefined }];
   add(value.length);

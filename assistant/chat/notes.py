@@ -116,6 +116,15 @@ def tidy(text: str, limit: int) -> str:
     return " ".join(_seen(text).split())[:limit].rstrip(" \u200c\u200d")
 
 
+def shortened(text: str, limit: int) -> str:
+    """The text on one line. One that is too long ends at a word, with a mark that there was more."""
+    line = tidy(text.strip()[:10 * limit], 10 * limit)      # a question can hold a whole log, which takes time to tidy
+    if len(line) <= limit:
+        return line
+    start = line[:limit]        # one more than fits beside the mark, which shows whether a word ends there
+    return (start.rpartition(" ")[0] or start[:-1]) + "…"
+
+
 def _seen(text: str) -> str:
     """Without the characters that cannot be seen and have no use where they stand."""
     text = "".join(c for c in text if c.isspace() or c in "\u200c\u200d" or unicodedata.category(c) not in UNSEEN)

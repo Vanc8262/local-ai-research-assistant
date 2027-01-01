@@ -1178,8 +1178,9 @@ async def test_notes_of_an_unknown_project_are_404(browser):
 
 
 @pytest.mark.parametrize("changes", [
-    {"by": "you"}, {"by": "model"}, {"said": "you"}, {"said": None}, {"chat_id": "x"}, {"at": "2027-01-01"}, {"id": "x"}, {"heading": "other"},
-    {"heading": None}, {"text": 1}, {"text": "\ud800"}, {"quote": None}, {"quote": "\ud800"}, {"message_id": 1}])
+    {"by": "you"}, {"by": "model"}, {"said": "you"}, {"said": None}, {"chat_id": "x"}, {"at": "2027-01-01"},
+    {"id": "x"}, {"heading": "other"}, {"heading": None}, {"text": 1}, {"text": "\ud800"},
+    {"quote": None}, {"quote": "\ud800"}, {"message_id": 1}])
 async def test_who_wrote_a_line_cannot_be_sent(chat, browser, garden, changes):
     saved = (await add_line(browser, garden))["lines"][0]
     assert problem(await browser.change("POST", garden.notes, new_line(**changes))) == (422, "bad_request")

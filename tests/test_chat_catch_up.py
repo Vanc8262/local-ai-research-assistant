@@ -16,7 +16,8 @@ pytest.importorskip("uvicorn")
 
 import fake_model
 from assistant.chat import catch_up, places as chat_places, projects as chat_projects
-from assistant.chat.catch_up import (MAX_READ, MAX_RECAP, commits_since, recap_messages, recap_text, shortened)
+from assistant.chat.catch_up import MAX_READ, MAX_RECAP, commits_since, recap_messages, recap_text
+from assistant.chat.notes import shortened
 from assistant.chat.places import PlaceRefused
 from assistant.chat.server import ServerError
 from assistant.client import AsyncChatClient
@@ -535,6 +536,7 @@ async def test_commit_titles_never_reach_the_log(chat, browser, tmp_path, asked,
     def fail(text, limit):
         raise RuntimeError(text)
     monkeypatch.setattr(catch_up, "tidy", fail)
+    monkeypatch.setattr(catch_up, "shortened", fail)
     for what in ("changes", "catch-up"):
         assert problem(await browser.get(f"/api/projects/{made['id']}/{what}")) == (500, "failed")
     assert problem(await browser.change("POST", f"/api/projects/{made['id']}/recap", {"model": GEMMA})) == (

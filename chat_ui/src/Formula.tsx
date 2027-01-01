@@ -8,7 +8,7 @@ export function Formula({ raw, tex, block }: { raw: string; tex: string | null; 
     if (drawn) place?.replaceChildren(drawn);
   }, [drawn]);
   if (!drawn) return <span className="plain">{raw}</span>;
-  return <span key="drawn" className={block ? "formula-frame" : undefined} ref={put} />;
+  return <span key="drawn" className={block ? "formula-frame" : undefined} data-raw={raw} ref={put} />;
 }
 
 // Elements in each other. A real formula has up to about 60, and near 900 the browser's tab crashes.
