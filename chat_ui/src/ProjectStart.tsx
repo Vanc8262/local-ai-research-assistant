@@ -2,6 +2,7 @@ import { useRef, useState } from "react";
 import { ApiError, refreshProject } from "./api";
 import { readSoFar } from "./format";
 import { Meter } from "./Meter";
+import { Notes } from "./Notes";
 import { isOutside } from "./outside";
 import type { ProjectIndex, ProjectPlace } from "./types";
 import { useProject } from "./useProjects";
@@ -10,10 +11,11 @@ type Props = {
   id: string;
   revision: number | undefined; // of the status, undefined while the app cannot be reached
   onGone: (message: string) => void;
+  onOpenMessage: (chatId: string, messageId: string) => void;
 };
 
-/** What the start screen of a project says about it: its topic, where it reads from, and how far that is. */
-export function ProjectStart({ id, revision, onGone }: Props) {
+/** What the start screen of a project says about it: its topic, its notes, where it reads from, and how far that is. */
+export function ProjectStart({ id, revision, onGone, onOpenMessage }: Props) {
   const { project, problem, reload } = useProject(id, revision, onGone);
   const [sending, setSending] = useState(false);
   const [refused, setRefused] = useState<string | null>(null); // why the files are not read again
@@ -45,6 +47,7 @@ export function ProjectStart({ id, revision, onGone }: Props) {
   return (
     <section className="project-start" aria-label="About this project">
       {topic && <p className="plain">{topic}</p>}
+      <Notes projectId={id} name={project.name} revision={revision} onOpenMessage={onOpenMessage} />
       <ul className="file-list" aria-label="Folders and repos">
         {places.map((place) => <PlaceCard key={place.id} place={place} index={index} />)}
       </ul>

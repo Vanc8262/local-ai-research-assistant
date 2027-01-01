@@ -1,6 +1,6 @@
 /* Example data and small helpers for the tests. */
 import { fireEvent, screen } from "@testing-library/react";
-import type { Adding, Chat, Device, Message, Model, OpenChat, OpenProject, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
+import type { Adding, Chat, Device, Message, Model, NoteLine, NotePage, OpenChat, OpenProject, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
   Status } from "./types";
 
 export function model(id: string, label: string, changes: Partial<Model> = {}): Model {
@@ -104,6 +104,14 @@ export const file = (place_id: string, path: string, place = place_id): ProjectF
 export const source = (n: number, changes: Partial<Source> = {}): Source =>
   ({ n, place_id: "r", place: "app", path: "README.md", first_line: 10, last_line: 40, page: null, heading: null, cells: false,
     text: `Passage ${n}`, ...changes });
+
+/** A line of a project's notes. */
+export const noteLine = (id: string, changes: Partial<NoteLine> = {}): NoteLine =>
+  ({ id, heading: "decisions", text: `Line ${id}`, by: "you", at: "2026-12-30T10:00:00+00:00", chat_id: null, message_id: null,
+    quote: "", ...changes });
+
+export const notePage = (lines: NoteLine[] = [], number = lines.length ? 1 : 0): NotePage =>
+  ({ number, at: number ? "2026-12-30T10:00:00+00:00" : null, lines, room: 6_000 });
 
 export const searched = (changes: Partial<Searched> = {}): Searched =>
   ({ files: 412, places: ["app", "docs"], problems: [], whole: false, scope: { use: "all" }, ...changes });

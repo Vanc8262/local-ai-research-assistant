@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { Steps } from "./Steps";
 import type { Say } from "./useChat";
 import { useDraft } from "./useDraft";
@@ -6,6 +6,8 @@ import { useDraft } from "./useDraft";
 type SendEdit = (text: string, say: Say) => Promise<void>;
 
 type Props = {
+  id: string;
+  save?: ReactNode; // to the project's notes
   text: string;
   at: number;
   of: number;
@@ -19,7 +21,7 @@ type Props = {
 };
 
 /** One question. An edit asks it again beside this one, so nothing is overwritten. */
-export function Question({ text, at, of, busy, blocked, draft, onStep, onDraft, onCancel, onEdit }: Props) {
+export function Question({ id, save, text, at, of, busy, blocked, draft, onStep, onDraft, onCancel, onEdit }: Props) {
   const pressed = useRef(false); // an edit kept from before does not take the keyboard
   const editButton = useRef<HTMLButtonElement>(null);
 
@@ -38,10 +40,11 @@ export function Question({ text, at, of, busy, blocked, draft, onStep, onDraft, 
       onCancel={cancel} onSend={onEdit} />;
   }
   return (
-    <article className="question" aria-label="Your question">
+    <article className="question" id={`answer-${id}`} tabIndex={-1} aria-label="Your question">
       <p className="question-text">{text}</p>
       <div className="actions">
         <button type="button" className="button" ref={editButton} disabled={busy} onClick={edit}>Edit</button>
+        {save}
         <Steps kind="Question" at={at} of={of} onStep={onStep} />
       </div>
     </article>

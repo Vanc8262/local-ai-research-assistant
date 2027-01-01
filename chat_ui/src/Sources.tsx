@@ -90,8 +90,9 @@ function Passage({ id, source, onClose }: { id: string; source: Source; onClose:
   );
 }
 
-/** "app/README.md, lines 10 to 40" */
-function nameOf({ place, path, page, cells, first_line: first, last_line: last }: Source): string {
+/** "app/README.md, lines 10 to 40", or "Project notes" */
+function nameOf({ place_id, place, path, page, cells, first_line: first, last_line: last }: Source): string {
+  if (place_id === "notes") return path; // "Project notes", whose lines are no lines of a file
   const unit = cells ? "cell" : "line";
   const where = page !== null ? `page ${page}` : first === last ? `${unit} ${first}` : `${unit}s ${first} to ${last}`;
   return `${place}/${path}, ${where}`;

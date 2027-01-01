@@ -119,6 +119,26 @@ export type Scope =
   | { use: "none" }
   | { use: "picked"; places: string[]; files: [string, string][] };
 
+/** A line of a project's notes, under one of the headings in useNotes.ts. "both": the model's line, with words that the
+    person changed. */
+export type NoteLine = {
+  id: string;
+  heading: NoteHeading;
+  text: string;
+  by: "you" | "model" | "both";
+  at: string;
+  chat_id: string | null; // of the message it was saved from, while that chat is there
+  message_id: string | null;
+  quote: string;
+};
+
+export type NoteHeading = "state" | "decisions" | "constraints" | "corrections" | "questions" | "steps" | "files";
+
+/** A project's notes page, or an earlier version of it. */
+export type NotePage = { number: number; at: string | null; lines: NoteLine[]; room: number };
+
+export type NoteVersion = { number: number; at: string; count: number };
+
 /** A passage that the model was given, with the number it was given under. */
 export type Source = {
   n: number;

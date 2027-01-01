@@ -1,0 +1,222 @@
+/* A project's notes page, against a stand-in for the API. */
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import * as api from "./api";
+import { noteLine, notePage } from "./fixtures";
+import { dayOf } from "./format";
+import { Notes } from "./Notes";
+import type { NotePage } from "./types";
+
+vi.mock("./api", async (original) => {
+  const { ApiError, isConnection } = await original<typeof api>();
+  return { ApiError, isConnection, getNotes: vi.fn(), addNote: vi.fn(), changeNote: vi.fn(), removeNote: vi.fn(),
+    noteVersions: vi.fn(), noteVersion: vi.fn(), restoreNotes: vi.fn() };
+});
+
+const onOpenMessage = vi.fn();
+const write = vi.fn(async (_text: string) => {});
+let stored: NotePage;
+const DAY = dayOf("2026-12-30T10:00:00+00:00");
+const changed = () => new api.ApiError("changed", "This line was changed meanwhile. It is up to date now.", 409);
+
+beforeEach(() => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  Object.defineProperty(navigator, "clipboard", { configurable: true, value: { writeText: write } });
+  stored = notePage([
+    noteLine("s", { heading: "state", text: "The beds are dug", by: "model", chat_id: "1", message_id: "a1" }),
+    noteLine("d", { text: "Use compost", by: "you" }),
+    noteLine("e", { text: "Water at night", by: "both" })]);
+  vi.mocked(api.getNotes).mockImplementation(async () => stored);
+});
+afterEach(() => {
+  cleanup();
+  vi.useRealTimers();
+  vi.resetAllMocks();
+});
+
+const settle = () => act(async () => {});
+const page = (revision: number | undefined = 1) =>
+  <Notes projectId="p" name="Garden" revision={revision} onOpenMessage={onOpenMessage} />;
+async function open() {
+  const shown = render(page());
+  await settle();
+  return shown;
+}
+const button = (name: string, inside: Pick<typeof screen, "getByRole"> = screen) => inside.getByRole<HTMLButtonElement>("button", { name });
+const press = async (name: string, inside: Pick<typeof screen, "getByRole"> = screen) => {
+  fireEvent.click(button(name, inside));
+  await settle();
+};
+const row = (text: string) => within(screen.getByText(text).closest("li")!);
+const field = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Line" });
+const type = (value: string) => fireEvent.change(field(), { target: { value } });
+const pick = (value: string) => fireEvent.change(screen.getByRole("combobox", { name: "Heading" }), { target: { value } });
+const headings = () => screen.queryAllByRole("heading", { level: 3 }).map(({ textContent }) => textContent);
+
+test("lines stand under their headings, with their date and who wrote them", async () => {
+  await open();
+  screen.getByRole("region", { name: "Notes" });
+  expect(headings()).toEqual(["Current state", "Decisions"]);
+  row("The beds are dug").getByText(`${DAY} · Model`);
+  row("Use compost").getByText(`${DAY} · You`);
+  row("Water at night").getByText(`${DAY} · Model, changed by you`);
+});
+
+test("only a line with a message can open it", async () => {
+  await open();
+  expect(row("Use compost").queryByRole("button", { name: "Open message" })).toBeNull();
+  await press("Open message", row("The beds are dug"));
+  expect(onOpenMessage).toHaveBeenCalledWith("1", "a1");
+});
+
+test("a page without lines says how to get one", async () => {
+  stored = notePage();
+  await open();
+  screen.getByText("No notes yet. Press Save to notes under a message, or add a line here.");
+  expect(screen.queryByRole("button", { name: "Copy as Markdown" })).toBeNull();
+  expect(screen.queryByRole("button", { name: "Earlier versions" })).toBeNull();
+});
+
+test("a line can be added by keyboard", async () => {
+  stored = notePage();
+  vi.mocked(api.addNote).mockResolvedValue(notePage([noteLine("n", { heading: "steps", text: "Buy seeds" })]));
+  await open();
+  await press("Add a line");
+  expect(document.activeElement).toBe(field());
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Heading" }).value).toBe("decisions");
+  type("Buy seeds");
+  pick("steps");
+  fireEvent.keyDown(field(), { key: "Enter" });
+  await settle();
+  expect(api.addNote).toHaveBeenCalledWith("p", { heading: "steps", text: "Buy seeds", message_id: null, quote: "" });
+  screen.getByText("Buy seeds");
+  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(document.activeElement).toBe(button("Add a line"));
+});
+
+test("a refused line keeps its text, and Escape drops it", async () => {
+  vi.mocked(api.addNote).mockRejectedValue(new api.ApiError("full", "The notes page is full. Shorten or remove a line first.", 409));
+  await open();
+  await press("Add a line");
+  type("One more");
+  await press("Save");
+  expect(screen.getByRole("alert").textContent).toBe("The notes page is full. Shorten or remove a line first.");
+  expect(field().value).toBe("One more");
+  fireEvent.keyDown(field(), { key: "Escape" });
+  expect(screen.queryByRole("textbox")).toBeNull();
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("a line is edited in place", async () => {
+  vi.mocked(api.changeNote).mockResolvedValue(notePage([noteLine("d", { heading: "steps", text: "Use more compost" })], 2));
+  await open();
+  await press("Edit", row("Use compost"));
+  expect(field().value).toBe("Use compost");
+  expect(screen.queryByText("Use compost", { selector: "p" })).toBeNull(); // the form stands in its place
+  expect(document.activeElement).toBe(field());
+  type("Use more compost");
+  pick("steps");
+  await press("Save");
+  expect(api.changeNote).toHaveBeenCalledWith("p", "d", { old_text: "Use compost", heading: "steps", text: "Use more compost" });
+  expect(headings()).toEqual(["Next steps"]);
+  expect(document.activeElement).toBe(button("Edit", row("Use more compost")));
+});
+
+test("a line changed on the phone is refused and then shown as it is now", async () => {
+  vi.mocked(api.changeNote).mockRejectedValueOnce(changed());
+  await open();
+  await press("Edit", row("Use compost"));
+  type("Use more compost");
+  stored = notePage([noteLine("d", { heading: "constraints", text: "Use peat" })], 2);
+  await press("Save");
+  expect(screen.getByRole("alert").textContent).toBe("This line was changed meanwhile. It is up to date now.");
+  screen.getByText("It now reads: Use peat");
+  expect(headings()).toEqual(["Constraints"]);
+  expect(field().value).toBe("Use more compost");
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Heading" }).value).toBe("constraints");
+  vi.mocked(api.changeNote).mockResolvedValue(notePage([noteLine("d", { text: "Use more compost" })], 3));
+  await press("Save"); // now with both texts in view
+  expect(api.changeNote).toHaveBeenLastCalledWith("p", "d",
+    { old_text: "Use peat", heading: "constraints", text: "Use more compost" });
+});
+
+test("a line that comes anew while it is edited is said, and not overwritten unseen", async () => {
+  vi.mocked(api.changeNote).mockRejectedValue(changed());
+  const shown = await open();
+  await press("Edit", row("Use compost"));
+  type("Use more compost");
+  stored = notePage([noteLine("d", { text: "Use peat" })], 2);
+  shown.rerender(page(2));
+  await settle();
+  screen.getByText("It now reads: Use peat");
+  await press("Save");
+  expect(vi.mocked(api.changeNote).mock.calls[0][2].old_text).toBe("Use compost");
+});
+
+test("the text of a line that was removed meanwhile stays in view", async () => {
+  vi.mocked(api.changeNote).mockRejectedValue(changed());
+  await open();
+  await press("Edit", row("Use compost"));
+  type("Use more compost");
+  stored = notePage([noteLine("e", { text: "Water at night" })], 2);
+  await press("Save");
+  screen.getByText("This line was removed meanwhile. Copy your text if you still need it.");
+  expect(field().value).toBe("Use more compost");
+  expect(screen.queryByRole("button", { name: "Save" })).toBeNull();
+  await press("Cancel");
+  expect(screen.queryByRole("textbox")).toBeNull();
+});
+
+test("a line can be removed", async () => {
+  vi.mocked(api.removeNote).mockResolvedValue(notePage([noteLine("d", { text: "Use compost" })], 2));
+  await open();
+  await press("Remove", row("Water at night"));
+  expect(api.removeNote).toHaveBeenCalledWith("p", "e");
+  expect(screen.queryByText("Water at night")).toBeNull();
+  expect(document.activeElement).toBe(screen.getByRole("region", { name: "Notes" }));
+});
+
+test("a line added on another device comes with the next revision", async () => {
+  const shown = await open();
+  stored = notePage([...stored.lines, noteLine("n", { text: "From the phone" })], 2);
+  shown.rerender(page(2));
+  await settle();
+  screen.getByText("From the phone");
+});
+
+test("notes that could not be read say so and are asked for again", async () => {
+  vi.mocked(api.getNotes).mockRejectedValueOnce(new api.ApiError("failed", "Something went wrong in the app. Try again.", 500));
+  await open();
+  expect(screen.getByRole("alert").textContent).toBe("Something went wrong in the app. Try again.");
+  await act(() => vi.advanceTimersByTimeAsync(10_000));
+  screen.getByText("Use compost");
+  expect(screen.queryByRole("alert")).toBeNull();
+});
+
+test("the page is copied as Markdown", async () => {
+  await open();
+  await press("Copy as Markdown");
+  expect(write).toHaveBeenCalledWith(["# Garden notes", "", "## Current state", "", `- The beds are dug (${DAY}, Model)`, "",
+    "## Decisions", "", `- Use compost (${DAY}, You)`, `- Water at night (${DAY}, Model, changed by you)`, ""].join("\n"));
+  button("Copied");
+});
+
+test("an earlier version can be read and brought back", async () => {
+  vi.mocked(api.noteVersions).mockResolvedValue([
+    { number: 2, at: "2026-12-30T10:00:00+00:00", count: 3 }, { number: 1, at: "2026-12-29T10:00:00+00:00", count: 1 }]);
+  vi.mocked(api.noteVersion).mockResolvedValue(notePage([noteLine("o", { text: "Use manure" })], 1));
+  vi.mocked(api.restoreNotes).mockResolvedValue(notePage([noteLine("o", { text: "Use manure" })], 3));
+  stored = { ...stored, number: 2 };
+  await open();
+  await press("Earlier versions");
+  screen.getByText("Removed lines stay in earlier versions.");
+  button(`${DAY}, 3 lines`);
+  await press(`${dayOf("2026-12-29T10:00:00+00:00")}, 1 line`);
+  expect(api.noteVersion).toHaveBeenCalledWith("p", 1);
+  screen.getByText("Use manure");
+  await press("Bring this version back");
+  expect(api.restoreNotes).toHaveBeenCalledWith("p", 1);
+  expect(screen.queryByText("Use compost")).toBeNull();
+  expect(screen.queryByText("Removed lines stay in earlier versions.")).toBeNull();
+  expect(document.activeElement).toBe(button("Earlier versions"));
+});

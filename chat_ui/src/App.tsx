@@ -38,6 +38,7 @@ function ChatPage() {
   const { status, problem, refresh } = useStatus();
   const { list: chats, problem: listProblem, reload: reloadChats } = useChatList(status);
   const { list: projects, problem: projectsProblem, reload: reloadProjects } = useProjects(status);
+  const [wanted, setWanted] = useState<{ chatId: string; messageId: string } | null>(null); // to go to, once it is open
   const [known, setKnown] = useState<Status | null>(null);
   const [note, setNote] = useState<Note | null>(null); // about the last thing done here
   const [selected, setSelected] = useState<string | null>(null); // the model for the next question
@@ -174,6 +175,17 @@ function ChatPage() {
     reloadChats();
   }
 
+  const noMessage = () => setNote({ text: "That message is no longer there.", failed: true });
+
+  function openMessage(chatId: string, messageId: string) {
+    setNote(null);
+    setWanted({ chatId, messageId });
+    show(chatId);
+  }
+  useEffect(() => { // something else was opened before it arrived
+    if (wanted && wanted.chatId !== openId) setWanted(null);
+  }, [openId]);
+
   function startNew() {
     toFocus.current = box;
     if (openId === null && place.project === null) goToChat();
@@ -274,7 +286,8 @@ function ChatPage() {
     unsent.move(openId, null);
     if (openId) unsent.forgetChat(openId);
     place.open(null);
-    setNote({ text: message, failed: true });
+    if (wanted?.chatId === openId) noMessage();
+    else setNote({ text: message, failed: true });
     reloadChats();
   }
 
@@ -321,7 +334,9 @@ function ChatPage() {
             startIn={place.project} projects={projects} status={known} offline={offline} model={selected} think={think}
             places={{ words, actions, howMade }} main={main} frame={frame} box={box} unsent={unsent}
             onThink={setThink} onModel={setSelected} onMake={makeChat} onMade={openMade} onChanged={changed} onGone={gone}
-            onProjectGone={projectGone} />
+            onProjectGone={projectGone} onOpenMessage={openMessage}
+            wanted={wanted?.chatId === openId ? wanted.messageId : null}
+            onWanted={(found) => { setWanted(null); if (!found) noMessage(); }} />
           <div className="ask" ref={frame}>
             {status?.adding && (
               <AddingNotice adding={status.adding} onDismiss={dismissAdded}

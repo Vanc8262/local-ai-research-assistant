@@ -2,7 +2,7 @@
 import { isOutside } from "./outside";
 import { forgetKey, keyAccepted, keyRefused, pageKey } from "./pageKey";
 import { type Ending, followStream, type StreamEvent } from "./stream";
-import type { Chat, Device, Found, Looked, Message, OpenChat, OpenProject, PairingCode, Project, ProjectFile, ProjectPlace, Remote,
+import type { Chat, Device, Found, Looked, Message, NoteHeading, NotePage, NoteVersion, OpenChat, OpenProject, PairingCode, Project, ProjectFile, ProjectPlace, Remote,
   Scope, Status } from "./types";
 
 export class ApiError extends Error {
@@ -137,6 +137,20 @@ export const listProjects = () => request<Project[]>("GET", "/api/projects");
 export const getProject = (id: string, signal?: AbortSignal) => request<OpenProject>("GET", projectPath(id), undefined, signal);
 /** Waits for the first reading of the files, which can take minutes. */
 export const listFiles = (id: string) => request<ProjectFile[]>("GET", `${projectPath(id)}/files`);
+
+const notesPath = (id: string) => `${projectPath(id)}/notes`;
+const notePath = (id: string, line: string) => `${notesPath(id)}/${encodeURIComponent(line)}`;
+
+export const getNotes = (id: string, signal?: AbortSignal) => request<NotePage>("GET", notesPath(id), undefined, signal);
+export const addNote = (id: string, line: { heading: NoteHeading; text: string; message_id: string | null; quote: string }) =>
+  request<NotePage>("POST", notesPath(id), line);
+/** `old_text` is the line as it was shown: one that reads differently by now is refused as "changed". */
+export const changeNote = (id: string, line: string, change: { old_text: string; heading: NoteHeading; text: string }) =>
+  request<NotePage>("PATCH", notePath(id, line), change);
+export const removeNote = (id: string, line: string) => request<NotePage>("DELETE", notePath(id, line));
+export const noteVersions = (id: string) => request<NoteVersion[]>("GET", `${notesPath(id)}/versions`);
+export const noteVersion = (id: string, number: number) => request<NotePage>("GET", `${notesPath(id)}/versions/${number}`);
+export const restoreNotes = (id: string, number: number) => request<NotePage>("POST", `${notesPath(id)}/versions/${number}/restore`);
 
 // On the desktop only
 /** A place with an `id` is one the project has. Sent with the path it came with, it is not checked again. */

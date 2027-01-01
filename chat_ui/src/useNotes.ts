@@ -1,0 +1,87 @@
+import { useEffect, useRef, useState } from "react";
+import * as api from "./api";
+import type { NoteHeading, NotePage } from "./types";
+import { onWake } from "./wake";
+
+const FAILED_MS = 10_000;
+const TIMEOUT_MS = 10_000;
+
+/** As in assistant/chat/notes.py, in the order on the page. */
+export const HEADINGS: Record<NoteHeading, string> = { state: "Current state", decisions: "Decisions", constraints: "Constraints",
+  corrections: "Corrections", questions: "Open questions", steps: "Next steps", files: "Key files" };
+
+/** A project's notes page, asked for again when anything has changed, so a line added on the phone comes to the desktop.
+    `revision` is the status's; without it nothing is asked for, and lines can still be added. Each action says whether it
+    worked, and `problem` why not. */
+export function useNotes(projectId: string | null, revision: number | undefined) {
+  const [held, setHeld] = useState<{ project: string; page: NotePage } | null>(null);
+  const [failed, setFailed] = useState<string | null>(null); // why it could not be read
+  const [refused, setRefused] = useState<string | null>(null); // why the last action did nothing
+  const [round, setRound] = useState(0);
+  const busy = useRef(false); // set at once, so the second press of a double one finds it
+
+  /** An answer can be overtaken: the numbers only go up, so an older page never takes a newer one's place. */
+  const keep = (project: string, page: NotePage) =>
+    setHeld((old) => (old?.project === project && old.page.number > page.number ? old : { project, page }));
+
+  async function read(project: string) {
+    keep(project, await api.getNotes(project, AbortSignal.timeout(TIMEOUT_MS)));
+    setFailed(null);
+  }
+
+  useEffect(() => {
+    if (projectId === null || revision === undefined) return;
+    let current = true;
+    let timer = 0;
+    async function ask() {
+      window.clearTimeout(timer);
+      if (document.visibilityState === "hidden") return; // onWake asks again
+      try {
+        await read(projectId!);
+      } catch (error) {
+        if (!(error instanceof api.ApiError)) throw error;
+        if (!current) return;
+        setFailed(error.message);
+        timer = window.setTimeout(ask, FAILED_MS);
+      }
+    }
+    ask();
+    const asleep = onWake(ask);
+    return () => {
+      current = false;
+      window.clearTimeout(timer);
+      asleep();
+    };
+  }, [projectId, revision, round]);
+
+  async function act(work: (project: string) => Promise<NotePage>): Promise<boolean> {
+    if (projectId === null || busy.current) return false;
+    busy.current = true;
+    setRefused(null);
+    try {
+      keep(projectId, await work(projectId));
+      return true;
+    } catch (error) {
+      if (!(error instanceof api.ApiError)) throw error;
+      // The refusal comes without the page as it is now.
+      if (error.code === "changed") {
+        await read(projectId).catch((again) => { if (!(again instanceof api.ApiError)) throw again; });
+      }
+      setRefused(error.message);
+      return false;
+    } finally {
+      busy.current = false;
+    }
+  }
+
+  return {
+    page: held?.project === projectId ? held.page : null,
+    problem: refused ?? failed,
+    add: (line: Parameters<typeof api.addNote>[1]) => act((id) => api.addNote(id, line)),
+    change: (line: string, change: Parameters<typeof api.changeNote>[2]) => act((id) => api.changeNote(id, line, change)),
+    remove: (line: string) => act((id) => api.removeNote(id, line)),
+    restore: (number: number) => act((id) => api.restoreNotes(id, number)),
+    forgetProblem: () => setRefused(null),
+    reload: () => setRound((n) => n + 1),
+  };
+}

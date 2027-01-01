@@ -10,6 +10,7 @@ import { isOutside } from "./outside";
 import { ProjectStart } from "./ProjectStart";
 import { Question } from "./Question";
 import { Reply } from "./Reply";
+import { SaveNote } from "./SaveNote";
 import { endNote, isRestarting, isRunning, picksGone, stateText } from "./states";
 import { sameScope } from "./scope";
 import { Steps } from "./Steps";
@@ -44,11 +45,14 @@ type Props = {
   onMade: (chat: OpenChat) => void;
   onGone: (message: string) => void;
   onProjectGone: (id: string, message: string) => void;
+  wanted: string | null; // a message of this chat to go to
+  onWanted: (found: boolean) => void; // it is on its way there, or is not in the chat any more
+  onOpenMessage: (chatId: string, messageId: string) => void;
 };
 
 /** The open chat: its title, the shown branch, what it puts in the message box, and how the last answer was made. */
 export function Conversation({ chatId, title, startIn, projects, status, offline, model, think, places, main, frame, box,
-  unsent, onThink, onModel, onProjectGone, ...outside }: Props) {
+  unsent, onThink, onModel, onProjectGone, wanted, onWanted, onOpenMessage, ...outside }: Props) {
   const open = useChat(chatId, {
     status, offline, tried: unsent.tried, ...outside,
     onArrived: (place, text) => {
@@ -74,6 +78,14 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
     toFocus.current = null;
     answer.focus({ preventScroll: true });
   });
+  const [target, setTarget] = useState<string | null>(null); // the message to bring into view, once it is on the page
+  useEffect(() => {
+    const found = target && document.getElementById(`answer-${target}`);
+    if (!found) return;
+    setTarget(null);
+    found.scrollIntoView?.({ block: "start" });
+    found.focus({ preventScroll: true });
+  });
 
   const models = status?.models ?? [];
   const picked = models.find(({ id }) => id === model);
@@ -96,6 +108,23 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   const branch = branchTo(messages, comparing ? comparing[0].parent_id : chat?.active_leaf ?? null);
   const last = branch[branch.length - 1];
   const explained = comparing ?? branch.filter((message) => message.role === "assistant").slice(-1);
+
+  useEffect(() => {
+    if (wanted === null || !chat) return;
+    const there = messages.some(({ id }) => id === wanted);
+    onWanted(there);
+    if (there) goTo(wanted);
+  }, [wanted, chat]);
+
+  /** Shows the branch that holds the message, and goes there. */
+  async function goTo(id: string) {
+    follow(false); // or the view would go on to the end
+    if (!branchTo(messages, chat!.active_leaf).some((message) => message.id === id) && !await open.show(id)) return;
+    setCompared(null);
+    setTarget(id);
+  }
+
+  const saveOf = (message: Message) => projectId !== null && <SaveNote key={message.id} projectId={projectId} message={message} />;
 
   /** Shows the end of the branch that has just changed. A comparison would hide it. */
   function showBranch() {
@@ -176,7 +205,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
         <div className="log-inside">
           {chatId === null && startIn !== null && (
             <ProjectStart id={startIn} revision={offline ? undefined : status?.revision}
-              onGone={(message) => onProjectGone(startIn, message)} />
+              onGone={(message) => onProjectGone(startIn, message)} onOpenMessage={onOpenMessage} />
           )}
           {!chat && !offline && open.loadProblem && (
             <div className="confirm load-problem">
@@ -187,7 +216,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
           {chat?.messages.length === 0 && <p className="muted">No messages yet.</p>}
           {branch.map((message) => (message.role === "user" ? (
             // The key is the place in the tree, so moving to another version keeps the keyboard's place.
-            <Question key={`${message.parent_id} question`} text={message.content} busy={busy} {...place(message)}
+            <Question key={`${message.parent_id} question`} id={message.id} save={saveOf(message)} text={message.content} busy={busy} {...place(message)}
               blocked={blocked} draft={unsent.of(placeOf(message.chat_id, message.id))}
               onDraft={(text) => unsent.write(placeOf(message.chat_id, message.id), text)}
               onCancel={() => unsent.drop(placeOf(message.chat_id, message.id))}
@@ -196,14 +225,14 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
             <Reply key={`${message.parent_id} answer`} message={message} label={label(message.model)} estimate={estimate} read={read}
               busy={busy} onWithoutFiles={() => retry(message, undefined, NONE)}>
               {isRunning(message) ? <Steps kind="Answer" {...place(message)} /> : (
-                <AnswerActions message={message} others={models.filter(({ id }) => id !== message.model)} busy={busy}
+                <AnswerActions message={message} save={saveOf(message)} others={models.filter(({ id }) => id !== message.model)} busy={busy}
                   {...place(message)} hasAnswerFrom={(other) => answerFrom(message, other) !== undefined}
                   onRetry={(other) => retry(message, other)} onCompare={(other) => compare(message, other)} />
               )}
             </Reply>
           )))}
           {comparing && (
-            <SideBySide answers={comparing} labelOf={label} estimate={estimate} read={read} busy={busy} below={frame}
+            <SideBySide answers={comparing} labelOf={label} estimate={estimate} read={read} busy={busy} below={frame} saveOf={saveOf}
               onContinue={continueFrom} onRetry={(message) => retrySide(message)} onWithoutFiles={(message) => retrySide(message, NONE)} />
           )}
           <p className="for-screen-readers" role="status">

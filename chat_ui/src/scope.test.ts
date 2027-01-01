@@ -12,7 +12,7 @@ const none: Scope = { use: "none" };
 const picked = (ids: string[], some: [string, string][] = []): Scope => ({ use: "picked", places: ids, files: some });
 
 test.each<[Scope, string]>([
-  [all, "All files"], [none, "No files"], [picked([], [["app", "1"], ["app", "2"], ["docs", "1"]]), "3 files"],
+  [all, "All files"], [none, "No files or notes"], [picked([], [["app", "1"], ["app", "2"], ["docs", "1"]]), "3 files"],
   [picked([], [["app", "1"]]), "1 file"], [picked(["docs", "app"]), "app and docs"], [picked(["app"], [["docs", "1"]]), "app and 1 file"],
   [picked(["app", "docs"], [["notes", "1"], ["notes", "2"]]), "app, docs and 2 files"],
   [picked(["old"]), "a removed place"],

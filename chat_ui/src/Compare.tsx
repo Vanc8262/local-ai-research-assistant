@@ -1,4 +1,4 @@
-import { type RefObject, useEffect, useRef } from "react";
+import { type ReactNode, type RefObject, useEffect, useRef } from "react";
 import { count } from "./format";
 import { Reply } from "./Reply";
 import { endNote, isRunning } from "./states";
@@ -31,13 +31,14 @@ type Props = {
   read: Read | null;
   busy: boolean;
   below: RefObject<HTMLElement | null>; // the box, which can cover the end of the page
+  saveOf?: (message: Message) => ReactNode; // the button that saves from an answer to the project's notes
   onContinue: (message: Message) => void;
   onRetry: (message: Message) => void;
   onWithoutFiles: (message: Message) => void;
 };
 
 /** Two answers to one question, beside each other, or below each other in a narrow window. */
-export function SideBySide({ answers, labelOf, estimate, read, busy, below, onContinue, onRetry, onWithoutFiles }: Props) {
+export function SideBySide({ answers, labelOf, estimate, read, busy, below, saveOf, onContinue, onRetry, onWithoutFiles }: Props) {
   const sides = useRef<HTMLDivElement>(null);
   const before = useRef<string[]>([]);
   const ids = answers.map(({ id }) => id);
@@ -63,6 +64,7 @@ export function SideBySide({ answers, labelOf, estimate, read, busy, below, onCo
             onWithoutFiles={() => onWithoutFiles(message)}>
             <div className="actions">
               <button type="button" className="button" onClick={() => onContinue(message)}>Continue from this one</button>
+              {!isRunning(message) && saveOf?.(message)}
               {!isRunning(message) && endNote(message) && (
                 <button type="button" className="button" disabled={busy} onClick={() => onRetry(message)}>Retry</button>
               )}

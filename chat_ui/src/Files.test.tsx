@@ -3,13 +3,13 @@ import { act, cleanup, fireEvent, render, screen } from "@testing-library/react"
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { chat, fakeDialogs, FakeStream, file, message, openChat, openProject, project, question, searched, source, status } from "./fixtures";
+import { chat, fakeDialogs, FakeStream, file, message, notePage, openChat, openProject, project, question, searched, source, status } from "./fixtures";
 import type { Message, OpenChat, Scope, Status } from "./types";
 
 vi.mock("./api", async (original) => {
   const { ApiError, isConnection, followMessage } = await original<typeof api>();
   return { ApiError, isConnection, followMessage, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(),
-    sendMessage: vi.fn(), retryMessage: vi.fn(), stopMessage: vi.fn(), listProjects: vi.fn(), getProject: vi.fn(), listFiles: vi.fn(), deleteEmptyChat: vi.fn() };
+    sendMessage: vi.fn(), retryMessage: vi.fn(), stopMessage: vi.fn(), listProjects: vi.fn(), getProject: vi.fn(), listFiles: vi.fn(), deleteEmptyChat: vi.fn(), getNotes: vi.fn() };
 });
 
 let now: Status;
@@ -30,6 +30,7 @@ beforeEach(() => {
   vi.mocked(api.listChats).mockImplementation(async () => [chat("1", "First", { project_id: stored.project_id })]);
   vi.mocked(api.listProjects).mockResolvedValue([project("p", "Garden"), project("q", "House")]);
   vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden"));
+  vi.mocked(api.getNotes).mockResolvedValue(notePage());
   vi.mocked(api.listFiles).mockResolvedValue([file("f", "soil.md", "notes"), file("r", "main.py", "app 2")]);
   vi.mocked(api.getChat).mockImplementation(async () => stored);
   let turn = 2;
@@ -61,7 +62,7 @@ const scopes = () => vi.mocked(api.sendMessage).mock.calls.map(([, { scope }]) =
 const retried = () => vi.mocked(api.retryMessage).mock.calls.map(([id, { request_id, ...rest }]) => [id, rest]);
 async function pickNotes() {
   await press(/^Files to use/);
-  await press("No files");
+  await press("No files or notes");
   fireEvent.click(screen.getByRole("checkbox", { name: "notes Folder" }));
   await press("Close");
 }

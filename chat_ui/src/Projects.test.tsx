@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { chat, fakeDialogs, index, message, openChat, openProject, project, question, status } from "./fixtures";
+import { chat, fakeDialogs, index, message, notePage, openChat, openProject, project, question, status } from "./fixtures";
 import * as where from "./outside";
 import type { Chat, OpenProject, Project, Status } from "./types";
 
@@ -13,7 +13,7 @@ vi.mock("./api", async (original) => {
   const { ApiError, isConnection } = await original<typeof api>();
   return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(),
     sendMessage: vi.fn(), followMessage: vi.fn(() => new Promise(() => {})), listProjects: vi.fn(), getProject: vi.fn(),
-    createProject: vi.fn(), changeProject: vi.fn(), deleteProject: vi.fn(), deleteEmptyChat: vi.fn(), pickFolder: vi.fn(), refreshProject: vi.fn() };
+    createProject: vi.fn(), changeProject: vi.fn(), deleteProject: vi.fn(), deleteEmptyChat: vi.fn(), pickFolder: vi.fn(), refreshProject: vi.fn(), getNotes: vi.fn() };
 });
 
 let now: Status;
@@ -42,6 +42,7 @@ beforeEach(() => {
     ({ user: question("q1", null, ask.text), reply: message("a1", "q1", { state: "waiting", content: "" }) }));
   vi.mocked(api.updateChat).mockResolvedValue(openChat([]));
   vi.mocked(api.deleteProject).mockResolvedValue(null);
+  vi.mocked(api.getNotes).mockImplementation(async () => notePage());
 });
 afterEach(() => {
   cleanup();
@@ -127,6 +128,14 @@ test("a place that could not be read says so there, and an index that failed too
   await open("#/project/p");
   main().getByText("The files of this project could not be read.");
   expect(main().queryByText(/files read/)).toBeNull();
+});
+
+test("the notes stand above the folders and repos", async () => {
+  await open("#/project/p");
+  const notes = main().getByRole("region", { name: "Notes" });
+  const places = main().getByRole("list", { name: "Folders and repos" });
+  expect(notes.compareDocumentPosition(places) & Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+  expect(api.getNotes).toHaveBeenCalledWith("p", expect.anything());
 });
 
 test("a refresh of the page comes back to the project", async () => {

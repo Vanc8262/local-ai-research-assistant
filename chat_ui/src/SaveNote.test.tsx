@@ -1,0 +1,182 @@
+/* Saving a line from a message and opening it again, inside the whole page. */
+import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
+import * as api from "./api";
+import { App } from "./App";
+import { chat, message, noteLine, notePage, openChat, openProject, project, question, status } from "./fixtures";
+import type { OpenChat } from "./types";
+
+vi.mock("./api", async (original) => {
+  const { ApiError, isConnection } = await original<typeof api>();
+  return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(), listProjects: vi.fn(),
+    getProject: vi.fn(), getNotes: vi.fn(), addNote: vi.fn() };
+});
+
+let stored: OpenChat;
+const LONG = `Dig the beds in March. ${"Then wait. ".repeat(30)}`;
+
+beforeEach(() => {
+  vi.useFakeTimers();
+  history.replaceState(null, "", "/#/chat/1");
+  Element.prototype.scrollIntoView = vi.fn();
+  stored = { ...openChat([question("q1", null, "When do I dig?"), message("a1", "q1", { content: LONG }),
+    question("q2", "a1", "And then?"), message("a2", "q2", { content: "Plant." })]), project_id: "p" };
+  vi.mocked(api.getStatus).mockImplementation(async () => status());
+  vi.mocked(api.listChats).mockResolvedValue([chat("1", "First", { project_id: "p" })]);
+  vi.mocked(api.listProjects).mockResolvedValue([project("p", "Garden")]);
+  vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden"));
+  vi.mocked(api.getChat).mockImplementation(async () => stored);
+  vi.mocked(api.updateChat).mockImplementation(async (_id, changes) => ({ ...stored, ...changes }));
+  vi.mocked(api.getNotes).mockResolvedValue(notePage());
+  vi.mocked(api.addNote).mockResolvedValue(notePage([noteLine("n")]));
+});
+afterEach(() => {
+  cleanup();
+  window.getSelection()!.removeAllRanges();
+  vi.useRealTimers();
+  vi.resetAllMocks();
+});
+
+const wait = (ms = 0) => act(() => vi.advanceTimersByTimeAsync(ms));
+const open = async () => { render(<App />); await wait(); };
+const article = (id: string) => document.getElementById(`answer-${id}`)!;
+const saveOf = (id: string) => within(article(id)).getByRole<HTMLButtonElement>("button", { name: /^Save(d)? to notes$/ });
+const press = async (button: HTMLElement) => { fireEvent.click(button); await wait(); };
+const field = () => screen.getByRole<HTMLTextAreaElement>("textbox", { name: "Line" });
+const save = () => press(screen.getByRole("button", { name: "Save" }));
+const words = (id: string) => article(id).querySelector(".answer, .question-text")!.querySelector("p")?.firstChild
+  ?? article(id).querySelector(".question-text")!.firstChild!;
+/** Marks from one text to another, as a drag with the mouse does. */
+const mark = (from: Node, start: number, to: Node, end: number) => window.getSelection()!.setBaseAndExtent(from, start, to, end);
+
+test("each question and finished answer of a project's chat can be saved", async () => {
+  await open();
+  for (const id of ["q1", "a1", "q2", "a2"]) saveOf(id);
+});
+
+test("a chat outside a project has no such button", async () => {
+  stored = { ...stored, project_id: null };
+  await open();
+  expect(screen.queryByRole("button", { name: "Save to notes" })).toBeNull();
+});
+
+test("a short message is the line, and saving says so for 2 seconds", async () => {
+  await open();
+  await press(saveOf("q1"));
+  expect(field().value).toBe("When do I dig?");
+  expect(document.activeElement).toBe(field());
+  expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Heading" }).value).toBe("decisions");
+  await save();
+  expect(api.addNote).toHaveBeenCalledWith("p", { heading: "decisions", text: "When do I dig?", message_id: "q1", quote: "" });
+  expect(screen.queryByRole("textbox", { name: "Line" })).toBeNull();
+  expect(saveOf("q1").textContent).toBe("Saved to notes");
+  expect(saveOf("q1").querySelector("[aria-live]")!.textContent).toBe("Saved to notes");
+  expect(document.activeElement).toBe(saveOf("q1"));
+  await wait(2_000);
+  expect(saveOf("q1").textContent).toBe("Save to notes");
+});
+
+test("a long message leaves the line empty, and Cancel closes the form", async () => {
+  await open();
+  await press(saveOf("a1"));
+  expect(field().value).toBe("");
+  await press(screen.getByRole("button", { name: "Cancel" }));
+  expect(screen.queryByRole("textbox", { name: "Line" })).toBeNull();
+  expect(document.activeElement).toBe(saveOf("a1"));
+  expect(api.addNote).not.toHaveBeenCalled();
+});
+
+test("the words selected in the message are the line and the quote, also when the press clears the selection", async () => {
+  await open();
+  mark(words("a1"), 0, words("a1"), 22);
+  const button = saveOf("a1");
+  fireEvent.pointerDown(button);
+  expect(fireEvent.mouseDown(button)).toBe(false); // which would move the selection
+  window.getSelection()!.removeAllRanges(); // as some browsers do nonetheless
+  fireEvent.click(button, { detail: 1 });
+  await wait();
+  expect(field().value).toBe("Dig the beds in March.");
+  await save();
+  expect(api.addNote).toHaveBeenCalledWith("p",
+    { heading: "decisions", text: "Dig the beds in March.", message_id: "a1", quote: "Dig the beds in March." });
+});
+
+test("the keyboard takes the selection as it is then", async () => {
+  await open();
+  fireEvent.pointerDown(saveOf("a2")); // a press that was dragged away
+  mark(words("a2"), 0, words("a2"), 3);
+  await press(saveOf("a2"));
+  expect(field().value).toBe("Pla");
+});
+
+test("a selection inside another message is not taken", async () => {
+  await open();
+  mark(words("a1"), 0, words("a1"), 22);
+  await press(saveOf("q1"));
+  expect(field().value).toBe("When do I dig?");
+});
+
+test("nor is one that only begins or only ends in the message", async () => {
+  await open();
+  mark(words("q1"), 0, words("a1"), 5);
+  await press(saveOf("q1"));
+  expect(field().value).toBe("When do I dig?");
+  await press(screen.getByRole("button", { name: "Cancel" }));
+  await press(saveOf("a1"));
+  expect(field().value).toBe("");
+});
+
+test("a refusal shows in the form, and its text stays", async () => {
+  vi.mocked(api.addNote).mockRejectedValue(new api.ApiError("too_long", "A line can have at most 300 characters.", 422));
+  await open();
+  await press(saveOf("q1"));
+  fireEvent.change(field(), { target: { value: "Dig late" } });
+  await save();
+  expect(within(article("q1")).getByRole("alert").textContent).toBe("A line can have at most 300 characters.");
+  expect(field().value).toBe("Dig late");
+  expect(saveOf("q1").textContent).toBe("Save to notes");
+});
+
+// -- Open message
+
+async function fromNotes(messageId: string, chatId = "1") {
+  history.replaceState(null, "", "/#/project/p");
+  vi.mocked(api.getNotes).mockResolvedValue(notePage([noteLine("n", { chat_id: chatId, message_id: messageId })]));
+  await open();
+  await press(screen.getByRole("button", { name: "Open message" }));
+}
+
+test("Open message shows the chat on the branch that holds it, and gives it the keyboard", async () => {
+  stored = { ...openChat([question("q1", null, "First try"), message("a1", "q1"), question("q9", null, "Second try"), message("a9", "q9")]),
+    project_id: "p" };
+  await fromNotes("q1");
+  expect(api.updateChat).toHaveBeenCalledWith("1", { active_leaf: "a1" });
+  expect(location.hash).toBe("#/chat/1");
+  expect(document.activeElement).toBe(article("q1"));
+  expect(vi.mocked(Element.prototype.scrollIntoView).mock.contexts).toContain(article("q1"));
+});
+
+test("a message on the shown branch is not a reason to change the branch", async () => {
+  await fromNotes("a1");
+  expect(document.activeElement).toBe(article("a1"));
+  expect(api.updateChat).not.toHaveBeenCalled();
+});
+
+test("a message that is gone is said", async () => {
+  await fromNotes("zz");
+  expect(screen.getByRole("alert").textContent).toBe("That message is no longer there.");
+});
+
+test("and so is one whose chat is gone", async () => {
+  vi.mocked(api.getChat).mockRejectedValue(new api.ApiError("not_found", "That is not here any more.", 404));
+  await fromNotes("a1");
+  expect(screen.getByRole("alert").textContent).toBe("That message is no longer there.");
+});
+
+// As a triple click in Chrome does with the last paragraph.
+test("a selection that ends where the next part begins is still the message's", async () => {
+  await open();
+  mark(words("a1"), 0, article("a1").querySelector(".answer")!.nextElementSibling!, 0);
+  await press(saveOf("a1"));
+  expect(field().value).toBe(LONG.trim());
+});

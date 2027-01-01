@@ -42,9 +42,9 @@ export function sameScope(one: Scope, other: Scope): boolean {
   return parts(one) === parts(other);
 }
 
-/** "All files", "3 files", "app and docs" or "No files". */
+/** "All files", "3 files", "app and docs" or "No files or notes": without files the notes stay out too. */
 export function scopeText(scope: Scope, places: ProjectPlace[]): string {
-  if (scope.use !== "picked") return scope.use === "all" ? "All files" : "No files";
+  if (scope.use !== "picked") return scope.use === "all" ? "All files" : "No files or notes";
   const names = places.filter(({ id }) => scope.places.includes(id)).map(({ name }) => name);
   if (names.length < scope.places.length) names.push("a removed place");
   return inWords(scope.files.length ? [...names, number(scope.files.length, "file")] : names);

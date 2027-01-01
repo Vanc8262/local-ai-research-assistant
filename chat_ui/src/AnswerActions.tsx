@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef, useState } from "react";
 import { CompareConfirm } from "./Compare";
 import { Steps } from "./Steps";
 import type { Message, Model } from "./types";
@@ -11,6 +11,7 @@ type Props = {
   at: number;
   of: number;
   busy: boolean;
+  save?: ReactNode; // to the project's notes
   hasAnswerFrom: (model: Model) => boolean;
   onStep: (to: number) => void;
   onRetry: (model?: Model) => void; // on its own model when none is given
@@ -18,7 +19,7 @@ type Props = {
 };
 
 /** What can be done with an answer that has ended. */
-export function AnswerActions({ message, others, at, of, busy, hasAnswerFrom, onStep, onRetry, onCompare }: Props) {
+export function AnswerActions({ message, others, at, of, busy, save, hasAnswerFrom, onStep, onRetry, onCompare }: Props) {
   const [picking, setPicking] = useState<"retry" | "compare" | null>(null);
   const [asking, setAsking] = useState<Model | null>(null);
   const [about, setAbout] = useState(message.id);
@@ -58,6 +59,7 @@ export function AnswerActions({ message, others, at, of, busy, hasAnswerFrom, on
     <>
       <div className="actions">
         {message.content && <CopyButton key={message.id} text={message.content} />}
+        {save}
         <button type="button" className="button" disabled={busy} onClick={() => onRetry()}>Retry</button>
         {only && (
           <button type="button" className="button" ref={retryButton} disabled={busy} {...listProps("retry")}
@@ -86,7 +88,7 @@ export function AnswerActions({ message, others, at, of, busy, hasAnswerFrom, on
   );
 }
 
-function CopyButton({ text }: { text: string }) {
+export function CopyButton({ text, label = "Copy" }: { text: string; label?: string }) {
   const [said, setSaid] = useState<string | null>(null);
   const timer = useRef(0);
   useEffect(() => () => window.clearTimeout(timer.current), []);
@@ -103,5 +105,5 @@ function CopyButton({ text }: { text: string }) {
     timer.current = window.setTimeout(() => setSaid(null), COPIED_MS);
   }
 
-  return <button type="button" className="button" onClick={copy}><span aria-live="polite">{said ?? "Copy"}</span></button>;
+  return <button type="button" className="button" onClick={copy}><span aria-live="polite">{said ?? label}</span></button>;
 }
