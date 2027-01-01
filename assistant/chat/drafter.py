@@ -10,7 +10,7 @@ import logging
 import uuid
 from functools import partial
 
-from .engine import WENT_WRONG, Ask, Engine, Refused, _problem
+from .engine import WENT_WRONG, Ask, Engine, Refused, problem
 from .grounding import without_numbers
 from .notes import (
     COMPARE_SCHEMA,
@@ -78,8 +78,13 @@ class Drafter:
             draft.update(state="failed", problem=WENT_WRONG)
         return draft
 
-    async def stop(self, chat_id: str) -> None:
-        """Ends the chat's draft at once if it is being made, and throws it away. Harmless when there is none."""
+    async def stop(self, chat_id: str, at: str | None = None) -> None:
+        """Ends the chat's draft at once if it is being made, and throws it away. Harmless when there is none, and with
+        `at` when the chat has another draft by now than the one of that time."""
+        if at is not None:
+            draft = self.store.draft(chat_id)
+            if draft is None or draft["at"] != at:
+                return
         if self._running and self._running[0]["chat_id"] == chat_id:
             await self._stop_job()
         self.store.delete_draft(chat_id)
@@ -102,20 +107,26 @@ class Drafter:
         drafted = {line["id"]: line for line in draft["lines"]}
         if any(pick["id"] not in drafted for pick in picked):       # of a draft from before
             raise _refusal("changed")
-        on_page = {line["id"]: line["text"] for line in self.store.notes(draft["project_id"])["lines"]}
-        added, removed, saved = [], set(), 0
+        page = self.store.notes(draft["project_id"])["lines"]
+        on_page = {line["id"]: line["text"] for line in page}
+        takes = {}          # which old line each of them takes away, unless the person has changed that one since
         for pick in picked:
-            line = drafted[pick["id"]]
-            old = line["old"]
-            still_there = old is not None and on_page.get(old["id"]) == old["text"]
-            if still_there:             # else the person has changed it since, and that stays
-                removed.add(old["id"])
+            old = drafted[pick["id"]]["old"]
+            if old and on_page.get(old["id"]) == old["text"]:
+                takes[pick["id"]] = old["id"]
+        removed = set(takes.values())
+        standing = {(line["heading"], line["text"]) for line in page if line["id"] not in removed}
+        added, saved = [], 0
+        for pick in picked:
+            line, is_new = drafted[pick["id"]], False
             if line["action"] != "remove":
                 text = line_text(pick["text"])
                 added.append({"heading": pick["heading"], "text": text, "chat_id": chat_id,
                               "by": "model" if text == line["text"] else "both",
                               "message_id": line["message_id"], "quote": line["quote"]})
-            saved += still_there or line["action"] != "remove"
+                is_new = (pick["heading"], text) not in standing        # the page holds the same line once
+                standing.add((pick["heading"], text))
+            saved += is_new or pick["id"] in takes
         self.store.save_draft(draft, added, removed)
         return saved
 
@@ -131,6 +142,7 @@ class Drafter:
                     raise
                 _log(exc)
                 problem = STOPPED_EARLY
+                path = path[:parts[done - 2][-1]["n"]]      # nobody has read the rest, so it is not silent
                 break
             found, bad = checked(answer, part)
             lines += found
@@ -166,7 +178,7 @@ class Drafter:
         if task.cancelled():            # a stop has deleted the draft, so this is for the app closing
             self._fail(draft, DRAFT_CUT_SHORT)
         elif exc := task.exception():
-            self._fail(draft, _problem(exc)["message"])
+            self._fail(draft, problem(exc)["message"])
 
     def _fail(self, draft: dict, problem: str) -> None:
         """Never raises: shown() tries again."""

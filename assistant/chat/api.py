@@ -573,9 +573,10 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
         return JSONResponse(drafter.shown(chat_id))
 
     @app.delete("/api/chats/{chat_id}/draft")
-    async def drop_draft(chat_id: str) -> Response:
+    async def drop_draft(chat_id: str, at: str | None = None) -> Response:
+        """`at` is that of the draft the page shows: another window can have started the next one."""
         refuse_unknown_chat(chat_id)
-        await drafter.stop(chat_id)
+        await drafter.stop(chat_id, at)
         return Response(status_code=204)
 
     @app.post("/api/chats/{chat_id}/draft/save")

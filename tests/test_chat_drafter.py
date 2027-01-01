@@ -364,9 +364,18 @@ async def test_the_model_fails_in_the_second_part(drafter, store, project, model
     assert draft["done"] == 1 and len(model.asked) == 2
     if found:
         assert (draft["state"], draft["problem"]) == ("ready", "The model stopped before the end of the chat.")
-        assert texts(draft["lines"]) == ["Plant in May"] and [run["first"] for run in draft["silent"]] == [2]
+        assert texts(draft["lines"]) == ["Plant in May"] and draft["silent"] == []
     else:
         assert (draft["state"], draft["problem"]) == ("failed", "The model stopped answering.")
+
+
+async def test_messages_that_were_never_read_are_not_called_silent(drafter, store, project, model):
+    chat = talk(store, project, "We plant beans in May", f"Good {PAD}", f"Water them {PAD}", "ok")
+    drafter.start(chat, GEMMA)
+    model.says(lines(line("Plant in May", "plant beans in May")), 500)
+    draft = await ended(drafter, chat)
+    assert (draft["done"], draft["parts"]) == (1, 2)
+    assert draft["silent"] == [{"first": 2, "last": 2, "message_id": ids_of(store, chat)[1]}]
 
 
 async def test_a_stopped_draft_is_gone_and_the_model_is_free(drafter, store, project, model, double):
@@ -535,6 +544,19 @@ async def test_saving_takes_only_the_ticked_lines(ready, drafter, store, project
          "chat_id": chat, "message_id": seeds["message_id"], "quote": "Buy the seeds"}]
     with pytest.raises(KeyError):           # it is gone, as after saving in another window
         drafter.save(chat, picked(draft, 0))
+
+
+async def test_a_line_that_stands_there_already_is_not_counted(ready, drafter, store, project):
+    chat, draft = ready
+    store.add_notes(project, [note("Plant beans in May")])
+    assert drafter.save(chat, picked(draft, 0, 1)) == 1
+    assert texts(store.notes(project)["lines"]) == ["Plant beans in May", "Buy seeds"]
+
+
+async def test_lines_made_the_same_count_once(ready, drafter, store, project):
+    chat, draft = ready
+    assert drafter.save(chat, picked(draft, 0, 1, heading="steps", text="Buy beans")) == 1
+    assert texts(store.notes(project)["lines"]) == ["Buy beans"]
 
 
 async def test_changed_words_say_both(ready, drafter, store, project):

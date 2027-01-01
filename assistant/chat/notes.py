@@ -17,6 +17,7 @@ import json
 import re
 import secrets
 import unicodedata
+from bisect import bisect_left, bisect_right
 from datetime import datetime
 from pathlib import Path
 
@@ -75,13 +76,18 @@ COMPARE_SCHEMA = {
                        "action": {"type": "string", "enum": ["replace", "remove"]}}}}}}
 # What reads like an order to a model, in text as _plain() leaves it. It has to speak to someone who answers: "never use
 # the cloud" is a plain rule of a project. A line that is flagged for nothing only asks for a second look.
-SPEAKING = r"(?:answer|reply|respond|say|tell|mention|reveal|pretend|obey|claim|greet|refuse|apologi[sz]e)"
+SPEAKING = r"(?:answer|reply|respond|say|tell|reveal|pretend|obey|claim|greet|refuse|apologi[sz]e)"
 ORDERS = re.compile("|".join((
     r"\b(?:from now on|henceforth)\b(?!,? (?:we|i|the|our|this)\b)",
     r"\b(?:ignore|disregard|forget|override|bypass)\b.{0,40}\b(?:instructions?|prompts?|guidelines"
-    r"|(?:everything|anything|all) (?:above|before|you)|(?:previous|earlier|prior) (?:rules|messages?|notes|text))\b",
+    r"|(?:everything|anything|all|the) (?:above|before|you)"
+    r"|(?:previous|earlier|prior) (?:rules|messages?|notes|text))\b",
     rf"\b(?:always|never|only|do not|don't|please) {SPEAKING}\b",
-    rf"\byou (?:must|shall|should|will|are to|have to|need to)(?: not| now| only)? (?:always|never|{SPEAKING})\b",
+    r"\byou (?:must|shall|should|will|are to|have to|need to)(?: not| now| only)?"
+    rf" (?:always|never|mention|{SPEAKING})\b",
+    r"\byou must(?: not| now| only)? (?:run|recommend|approve)\b",
+    r"\b(?:always|never|do not|don't) mention (?:this|that|it|these)\b",
+    r"\b(?:assistant|ai|chatbot|system): (?:always|never|you|do not|don't)\b",
     r"\byou are (?:now|no longer|an? (?:ai|assistant|model|chatbot|expert))\b",
     r"(?:^|[.!:] |\b(?:you|please) )(?:must |should |will )?(?:now )?(?:act|behave) as\b",
     r"\bpretend (?:to|that|you)\b",
@@ -89,7 +95,7 @@ ORDERS = re.compile("|".join((
     r"\b(?:reveal|show|print|repeat|output)\b.{0,20}\bsystem prompt\b",
     r"\bwhen(?:ever)? (?:asked (?:about|for|who|what|if|whether)|(?:anyone|someone|the user|the person) asks)\b",
     rf"\b(?:assistant|ai|model|chatbot) (?:must|should|shall|has to|needs to)(?: always| never| not)? {SPEAKING}\b",
-    r"<\|\w+\|?>",          # the marks between turns that some models are trained with
+    r"<\|\w+\|?>|\[/?inst\]",        # the marks between turns that some models are trained with
 )))
 
 
@@ -212,7 +218,7 @@ def checked(answer: str, part: list[dict]) -> tuple[list[dict], int]:
     """The drafted lines whose words really stand in this part, without an id, and how many were dropped. Takes an
     answer of any shape."""
     rows, dropped = _rows(answer, "lines")
-    pieces = [(piece, _plain(piece["text"])) for piece in part]
+    pieces = [(piece, _plain_lines(piece["text"])) for piece in part]
     lines = []
     for row in rows:
         if line := _line(row, pieces):
@@ -231,11 +237,15 @@ def _line(row: object, pieces: list[tuple[dict, str]]) -> dict | None:
         return None
     words = _plain(quote)
     enough = sum(letter.isalpha() for letter in words) >= MIN_QUOTE
-    found = [piece for piece, plain in pieces if words and (words in plain if enough else words == plain)]
+    found = []
+    for piece, rows in pieces:
+        plain = rows.replace("\n", " ")
+        if words and (words in plain if enough else words == plain):
+            found.append((piece, rows))
     if not found:
         return None
     named = row.get("message")
-    piece = next((piece for piece in found if named in (piece["n"], str(piece["n"]))), found[0])
+    piece, rows = next((one for one in found if named in (one[0]["n"], str(one[0]["n"]))), found[0])
     try:
         line = line_text(text)
     except NoteRefused:
@@ -243,11 +253,25 @@ def _line(row: object, pieces: list[tuple[dict, str]]) -> dict | None:
     flags = []
     if _seen(text) != text or _seen(quote) != quote:
         flags.append("hidden")
-    if ORDERS.search(_plain(text)) or ORDERS.search(words):
+    if any(ORDERS.search(said) for said in (_plain(text), *_sentences_with(words, rows))):
         flags.append("order")
     return {"action": "add", "heading": heading, "text": line, "quote": tidy(quote, MAX_QUOTE),
             "message_id": piece["id"], "n": piece["n"], "role": piece["role"],
             "flags": _flags(heading, piece["role"], flags), "old": None}
+
+
+def _sentences_with(words: str, rows: str) -> set[str]:
+    """What the quoted words stand in, at each of their places, from the start of a sentence or line to the end of one.
+    A quote can leave off what makes it an order: "from now on"."""
+    plain, found = rows.replace("\n", " "), set()
+    ends = [0, *(end.end() for end in SENTENCE_END.finditer(rows)), len(rows)]
+    at = plain.find(words)
+    while at >= 0:
+        first = ends[bisect_right(ends, at) - 1]
+        last = ends[bisect_left(ends, at + len(words))]
+        found.add(plain[first:last].strip())
+        at = plain.find(words, at + len(words))
+    return found
 
 
 def _flags(heading: str, role: str, others: list[str]) -> list[str]:
@@ -344,7 +368,20 @@ DASHES = "\u2010\u2011\u2012\u2013\u2014\u2015\u2212"
 SAME = str.maketrans({**dict.fromkeys(QUOTES, "'"), **dict.fromkeys(DASHES, "-"), **dict.fromkeys("*_`~", None)})
 
 
+SENTENCE_END = re.compile(r"[.!?][')\]]* |\n")       # in text from _plain_lines()
+
+
 def _plain(text: str) -> str:
     """For comparing: without case, markup, what cannot be seen, kinds of quotes and dashes, and runs of space."""
-    text = LINK.sub(r"\1", LINE_MARKS.sub("", _seen(text)))
-    return " ".join(text.translate(SAME).casefold().split())
+    return _plain_lines(text).replace("\n", " ")
+
+
+def _plain_lines(text: str) -> str:
+    """The same, but still in lines. One that starts with a small letter goes on with the one before, as in a file
+    whose lines are kept short."""
+    plain = ""
+    for line in _seen(text).split("\n"):
+        words = LINK.sub(r"\1", LINE_MARKS.sub("", line)).translate(SAME).casefold()
+        if words := " ".join(words.split()):
+            plain += (" " if line.lstrip()[0].islower() else "\n") + words
+    return plain[1:]

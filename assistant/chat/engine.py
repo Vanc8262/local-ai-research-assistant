@@ -331,9 +331,9 @@ class Engine:
                 ready = await self.server.loaded()
             down = False
         except TimeoutError:
-            down, error = True, _problem(ServerError("server_down"))
+            down, error = True, problem(ServerError("server_down"))
         except Exception as exc:
-            down, error = True, _problem(exc)
+            down, error = True, problem(exc)
         if self._restarting:                # it is down on purpose
             down, error = False, self._last_error
         # No await from here on, so the parts belong together.
@@ -486,7 +486,7 @@ class Engine:
             await self._ensure(load.model)
         except Exception as exc:
             load.error = exc
-            self._last_error = _problem(exc)
+            self._last_error = problem(exc)
 
     async def _ensure(self, model: ChatModel) -> float:
         seconds = await self.server.ensure(model.id)
@@ -587,7 +587,7 @@ class Engine:
             await self._load_for(reply)
             await self._stream(reply, path)
         except Exception as exc:
-            self._finish(reply, "error", _problem(exc)["message"])
+            self._finish(reply, "error", problem(exc)["message"])
             return
         if reply.result.error:
             log.error("A reply ended early: %s", reply.result.error)       # AsyncChatClient keeps text out of it
@@ -612,7 +612,7 @@ class Engine:
             try:
                 add(done=done, of=of)
             except Exception as exc:        # the chat was deleted, or the disk is full
-                self._abandon(reply, "error", _problem(exc)["message"])
+                self._abandon(reply, "error", problem(exc)["message"])
 
         add()
         # With the question before it, or "make that shorter" would find nothing.
@@ -679,7 +679,7 @@ class Engine:
         try:
             self._save_group(reply)
         except Exception as exc:            # the chat was deleted, or the disk is full
-            self._abandon(reply, "error", _problem(exc)["message"])
+            self._abandon(reply, "error", problem(exc)["message"])
 
     def _add_event(self, reply: _Reply, kind: str, data: dict) -> None:
         """Saved first, then shown."""
@@ -760,7 +760,7 @@ def _limit(model: ChatModel, think: bool) -> int:
     return THINK_TOKENS if model.mode(think).thinking else REPLY_TOKENS
 
 
-def _problem(exc: Exception) -> dict:
+def problem(exc: Exception) -> dict:
     """An error as the page shows it. Only a ServerError's text is known to hold nothing private."""
     if isinstance(exc, ServerError):
         return {"code": exc.code, "message": str(exc)}

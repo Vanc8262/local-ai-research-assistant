@@ -16,6 +16,7 @@ from contextlib import asynccontextmanager
 from functools import partial
 from pathlib import Path
 from types import SimpleNamespace
+from urllib.parse import urlencode
 
 import httpx
 import psutil
@@ -1277,6 +1278,22 @@ async def test_a_running_draft_is_stopped_by_deleting_it(chat, browser, garden):
         assert (await browser.change("DELETE", address)).status_code == 204
         assert (await browser.get(address)).json() is None
         assert (await browser.get("/api/status")).json()["working"] is None
+
+
+async def test_a_page_that_is_out_of_date_does_not_drop_a_newer_draft(chat, browser, garden):
+    chat.hold.clear()
+    address = f"/api/chats/{garden.chat}/draft"
+    first = (await browser.change("POST", address, {"model": GEMMA})).json()
+    await browser.change("DELETE", address)
+    second = (await browser.change("POST", address, {"model": GEMMA})).json()
+    for at in (first["at"], "x", ""):
+        assert (await browser.change("DELETE", f"{address}?{urlencode({'at': at})}")).status_code == 204
+        assert (await browser.get(address)).json() == second
+        assert (await browser.get("/api/status")).json()["working"]
+    assert (await browser.change("DELETE", f"{address}?{urlencode({'at': second['at']})}")).status_code == 204
+    assert (await browser.get(address)).json() is None
+    assert (await browser.get("/api/status")).json()["working"] is None
+    assert (await browser.change("DELETE", f"{address}?at=x")).status_code == 204
 
 
 @pytest.mark.parametrize("what", ["chat", "project", "move", "take out"])
