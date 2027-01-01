@@ -5,7 +5,7 @@ const NEAR = 40;
 /** Keeps the newest text in view, but only while the view is already at the bottom.
  *
  * `area` holds one element with the messages. In a wide window the area scrolls; in a narrow one the page
- * does, and `box` sticks to the bottom of the window. While `held`, the view stays where it is. `follow` turns
+ * does, and `box` sticks to the bottom of the window, unless the window is too low for that. While `held`, the view stays where it is. `follow` turns
  * following on or off. `rest` ends it and shows an element from its start, unless the view was not following.
  *
  * An element marked `data-end` stands below the end: it is read by scrolling on into it, so the view follows only up
@@ -26,18 +26,26 @@ export function useFollowEnd(area: RefObject<HTMLElement | null>, box: RefObject
     const mark = () => inner.querySelector("[data-end]");
     /** How far the end is below the view. */
     const below = (end = mark()) => {
-      const edge = () => (scrolls() ? outer.getBoundingClientRect().bottom : box.current?.getBoundingClientRect().top ?? 0);
+      const edge = () => {
+        if (scrolls()) return outer.getBoundingClientRect().bottom;
+        if (!box.current) return 0;
+        // A box that is not stuck to the bottom stands after the messages and covers none of the window.
+        return getComputedStyle(box.current).position === "static" ? window.innerHeight : box.current.getBoundingClientRect().top;
+      };
       if (end) return end.getBoundingClientRect().top - edge();
       return scrolls() ? outer.scrollHeight - outer.scrollTop - outer.clientHeight : inner.getBoundingClientRect().bottom - edge();
     };
     let last = top();
 
-    function notice() {
+    function notice(event: Event) {
+      if (event.target !== (scrolls() ? outer : document)) return; // the message box and the lists scroll by themselves
       const now = top();
+      if (now === last) return; // nothing moved, as after a move of its own
       const end = mark();
       const gap = below(end);
-      if (end && gap <= -NEAR) following.current = false; // past the end, reading what stands below it
-      else if (gap < NEAR) following.current = true;
+      if (end && gap <= -NEAR) { // what is marked begins well inside the view
+        if (now > 0) following.current = false; // scrolled on to it: at the very start nobody has
+      } else if (gap < NEAR) following.current = true;
       else if (now < last) following.current = false; // only a move up: new text also makes the end further away
       last = now;
     }

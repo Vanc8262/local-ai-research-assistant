@@ -676,6 +676,50 @@ test("a question sent from within a tall draft goes to the answer, not to the dr
   expect(view.log().scrollTop).toBe(700);
 });
 
+// The draft begins inside the view, which is not the person having scrolled past the end.
+for (const from of [0, 200]) {
+  test(`in a short chat a question sent from ${from} is followed`, async () => {
+    answering();
+    const view = laidOut();
+    view.at.draft = 300;
+    held = two();
+    vi.mocked(api.sendMessage).mockImplementation(async (_id, ask) => ({ user: question("q2", "a1", ask.text),
+      reply: message("a2", "q2", { state: "waiting", content: "", request_id: ask.request_id }) }));
+    await open();
+    view.resized();
+    view.scroll(from);
+    const ask = screen.getByRole<HTMLTextAreaElement>("textbox", { name: /^Ask / });
+    fireEvent.change(ask, { target: { value: "And then?" } });
+    fireEvent.keyDown(ask, { key: "Enter" });
+    await wait();
+    fireEvent.scroll(view.log()); // of the jump, if there was one
+    fireEvent.scroll(ask); // the message box and the chat list scroll by themselves
+    view.at.draft = 400;
+    view.resized();
+    expect(view.log().scrollTop).toBe(0);
+    fireEvent.scroll(view.log());
+    view.at.draft = 1_300;
+    view.resized();
+    expect(view.log().scrollTop).toBe(700);
+  });
+}
+
+test("where the message box is not at the bottom, as on a phone on its side, the window's bottom is the edge", async () => {
+  vi.stubGlobal("innerHeight", 380);
+  const view = laidOut();
+  const style = document.head.appendChild(document.createElement("style"));
+  style.textContent = ".log { overflow-y: visible; } .ask { position: static; }";
+  vi.mocked(Element.prototype.getBoundingClientRect).mockImplementation(function (this: Element) {
+    const top = this.matches(".draft-place") ? 700 : this.matches(".ask") ? 1_500 : 0; // the box after the draft
+    return { top, bottom: top, left: 0, right: 0, width: 0, height: 0, x: 0, y: top, toJSON: () => null };
+  });
+  const scrollBy = vi.spyOn(window, "scrollBy").mockImplementation(() => {});
+  held = two();
+  await open();
+  view.resized();
+  expect(scrollBy.mock.calls.at(-1)).toEqual([0, 320]);
+});
+
 test("a draft that gets ready while watched is shown from its heading, and stays there", async () => {
   const view = laidOut();
   held = running();
