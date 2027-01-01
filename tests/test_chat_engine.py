@@ -1020,6 +1020,170 @@ async def test_deleting_the_chat_while_its_project_is_read(double, store, projec
     assert (await double.status())["running"] is None and double.server.loads == []
 
 
+# -- a job: a draft or a recap -----------------------------------------------------------
+
+
+NOTES = "Gemma 4 E4B is still writing notes. Wait for it, or stop it."
+SCHEMA = {"type": "object", "properties": {"lines": {"type": "array"}}}
+
+
+def start_job(engine, work=None, *, kind="draft", model=GEMMA, project="p", chat="c"):
+    async def wait(ask):
+        await asyncio.Event().wait()
+    return engine.start_job(kind, project, chat, model, work or wait)
+
+
+async def test_a_job_loads_its_model_and_asks_it(start, store, caplog):
+    engine = await start()
+    async with httpx.AsyncClient(trust_env=False, headers={"Authorization": f"Bearer {engine.server.key}"}) as client:
+        await client.post(f"{engine.server.base_url.removesuffix('/v1')}/fake/answers", json=['{"lines": []}', "die"])
+    said, errors, bodies = [], [], []
+
+    async def work(ask):
+        for schema in (SCHEMA, None, SCHEMA):
+            try:
+                said.append(await ask([{"role": "user", "content": "secret words"}], 77, schema))
+            except ServerError as exc:
+                errors.append((exc.code, str(exc)))
+            bodies.append(await sent_body(engine))
+    await start_job(engine, work)
+    body, plain, _ = bodies
+    assert said == ['{"lines": []}', f"{GEMMA}: secret words"]
+    assert errors == [("model_stopped", "The model stopped answering.")]
+    assert (body["model"], body["max_tokens"]) == (GEMMA, 77)
+    assert body["chat_template_kwargs"] == {"enable_thinking": False}
+    assert body["response_format"] == {"type": "json_schema", "json_schema": {"name": "notes", "schema": SCHEMA}}
+    assert rows(store, "SELECT message_id, model, destination, outcome FROM calls") == [
+        (None, GEMMA, "this PC", outcome) for outcome in ("ok", "ok", "error")]
+    assert len(rows(store, "SELECT * FROM loads")) == 1 and engine.busy == set()
+    assert "response_format" not in plain and "secret" not in caplog.text
+
+
+async def test_nothing_else_starts_while_a_job_runs(double, store):
+    double.server.model = GEMMA
+    old = store.add_turn(chat := store.create_chat()["id"], None, "one", {"model": GEMMA}, "old")[1]
+    store.finish(old["id"], "done")
+    for kind, text in (("draft", NOTES), ("recap", "Gemma 4 E4B is still writing a recap. Wait for it, or stop it.")):
+        task = start_job(double, kind=kind)
+        for model in (GEMMA, QWEN):
+            refused("busy", text, send, double, chat=store.create_chat()["id"], model=model)
+            refused("busy", text, double.retry, old["id"], model, False, "again")
+            refused("busy", text, double.load, model)
+            refused("busy", text, start_job, double, model=model)
+        with pytest.raises(Refused) as caught:
+            await double.free()
+        assert (caught.value.code, caught.value.message) == ("busy", text)
+        await double.stop_job()
+        assert (await asyncio.wait({task}))[0] and task.cancelled()
+    assert len(store.get_chat(chat)["messages"]) == 2
+
+
+async def test_a_job_is_refused_like_a_question(double, store):
+    refused("unknown_model", "That model is not installed.", start_job, double, model="nope")
+    reply = send(double, "What is a mutex?")["reply"]
+    refused("busy", 'Gemma 4 E4B is still answering in "What is a mutex?". Wait for it, or stop it.', start_job, double)
+    await double.stop(reply["id"])
+    double.load(QWEN)
+    refused("busy", "Qwen3.5 9B is still loading.", start_job, double)
+    double._restarting = True
+    refused("restarting", "The model server is starting again with the new model. Try again in a few seconds.",
+            start_job, double)
+    double._restarting = False
+    await double.close()
+    refused("closing", "The app is closing.", start_job, double)
+    assert (await double.status())["working"] is None
+
+
+async def test_status_shows_a_job_and_its_load(double):
+    task = start_job(double, kind="recap", chat=None)
+    await until(lambda: double.server.loads)
+    status = await double.status()
+    assert status["working"] == {"kind": "recap", "project_id": "p", "chat_id": None, "model": GEMMA}
+    assert (status["loading"], status["running"]) == (GEMMA, None) and status["loading_for_s"] >= 0
+    assert double.busy == {task}            # so a new model waits for it
+    double.server.hold.set()
+    await until(lambda: double.server.model)
+    status = await double.status()
+    assert status["loading"] is None and status["working"]
+    await double.stop_job()
+    assert (await double.status())["working"] is None
+    await double.stop_job()                 # harmless
+    await double.idle()
+
+
+async def test_a_job_waits_for_a_load_of_its_model(double):
+    done = []
+
+    async def work(ask):
+        done.append(double.server.model)
+    double.load(GEMMA)
+    await until(lambda: double.server.loads)
+    task = start_job(double, work)
+    await asyncio.sleep(0.01)
+    status = await double.status()
+    assert status["loading"] == GEMMA and status["working"]
+    double.server.hold.set()
+    await task
+    assert done == [GEMMA] and double.server.loads == [GEMMA] and double.busy == set()
+
+
+async def test_a_job_whose_model_does_not_load_never_works(double):
+    for by_itself in (True, False):
+        double.server.error = ServerError("load_failed", label="Gemma 4 E4B")
+        double.server.hold.clear()
+        if by_itself:
+            double.load(GEMMA)
+        task = start_job(double, lambda ask: pytest.fail("worked"))
+        double.server.hold.set()
+        with pytest.raises(ServerError, match="did not load"):
+            await task
+        assert (await double.status())["working"] is None and double.busy == set()
+
+
+async def test_a_question_after_a_stopped_job_waits_for_its_end(double):
+    double.server.unload_hold.clear()
+    start_job(double)
+    await until(lambda: double.server.loads)
+    await double.stop_job()
+    double.server.hold.set()
+    reply = send(double, model=QWEN)["reply"]
+    await asyncio.sleep(0.01)
+    assert double.server.loads == [GEMMA]
+    double.server.unload_hold.set()
+    await end_of(double, reply)
+    assert double.server.steps == [f"load {GEMMA}", "gave up", f"load {QWEN}"]
+
+
+async def test_a_job_that_fails_or_never_starts_leaves_the_engine_free(double):
+    double.server.model = GEMMA
+
+    async def work(ask):
+        raise RuntimeError
+    with pytest.raises(RuntimeError):
+        await start_job(double, work)
+    assert (await double.status())["working"] is None
+    start_job(double)
+    await double.stop_job()         # before its first step
+    await double.idle()
+    task = start_job(double)
+    task.cancel()
+    await double.idle()
+    await start_job(double, work=nothing_to_do)
+
+
+async def nothing_to_do(ask):
+    pass
+
+
+async def test_close_ends_a_job(double):
+    task = start_job(double)
+    await until(lambda: double.server.loads)
+    with anyio.fail_after(1):
+        await double.close()
+    assert task.cancelled() and double.server.steps == [f"load {GEMMA}", "gave up"]
+    assert (await double.status())["working"] is None
+
+
 # -- stopping ----------------------------------------------------------------------
 
 
@@ -1392,7 +1556,7 @@ async def test_status_shows_what_runs(double, store, catalog):
                     "context": 32768, "state": "off", "estimate_s": 13.6, "last_used": None}],
         "missing": [{"id": QWEN, "label": "Qwen3.5 9B", "reason": "model file not found"}],
         "default_model": GEMMA, "running": None, "loading": None, "loading_for_s": None, "last_error": None,
-        "gpu": None, "idle_s": 900}
+        "gpu": None, "idle_s": 900, "working": None}
     reply = send(double)["reply"]
     await until(lambda: state_of(double, reply["id"]) == "loading")
     status = await double.status()

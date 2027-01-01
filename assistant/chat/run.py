@@ -28,6 +28,7 @@ from ..cards import load_cards
 from ..config import ChatSettings
 from ..manifest import REPO_ROOT
 from .add_model import Adder, Places
+from .drafter import Drafter
 from .engine import Engine
 from .models import Catalog, find_models
 from .pick_folder import FolderWindow
@@ -171,7 +172,8 @@ async def _run(chat: ChatSettings, catalog: Catalog, sock: socket.socket,
             adder = make_adder(engine)
             remote = Remote(chat, store, locks)
             window = FolderWindow()
-            web = _web_server(create_app(engine, store, locks, adder, remote, projects, window, PAGE_DIR))
+            web = _web_server(create_app(engine, store, locks, adder, remote, projects, Drafter(engine, store), window,
+                                         PAGE_DIR))
             serving: asyncio.Task | None = None
 
             async def web_ended() -> None:

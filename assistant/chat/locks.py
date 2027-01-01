@@ -56,6 +56,8 @@ OUTSIDE = frozenset({           # the routes an outside device may use, as api.p
     ("GET", "/api/projects/{project_id}/notes/versions"),
     ("GET", "/api/projects/{project_id}/notes/versions/{number}"),
     ("POST", "/api/projects/{project_id}/notes/versions/{number}/restore"),
+    ("POST", "/api/chats/{chat_id}/draft"), ("GET", "/api/chats/{chat_id}/draft"),
+    ("DELETE", "/api/chats/{chat_id}/draft"), ("POST", "/api/chats/{chat_id}/draft/save"),
 })
 CODE_LETTERS = "ABCDEFGHJKMNPQRSTUVWXYZ23456789"        # none that is easily taken for another
 CODE_S = 300

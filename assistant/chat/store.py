@@ -35,6 +35,8 @@ REPLY_COLUMNS = {"model", "thinking", "settings", "preset", "source_label", "mar
 FINISH_COLUMNS = {"prompt_tokens", "completion_tokens", "load_s", "read_s", "total_s", "finish_reason",
                   "error", "source_label", "sources", "searched"}
 JSON_COLUMNS = ("sources", "searched")      # given to finish() as Python values
+DRAFT_COLUMNS = {"state", "done", "lines", "silent", "dropped", "problem"}
+DRAFT_JSON = ("lines", "silent")            # given to change_draft() as Python values
 
 # Version 1. A new file gets it too, and is then changed like an old one, so the two cannot differ.
 SCHEMA = """
@@ -241,6 +243,44 @@ class Store:
             raise ValueError("there is no such version of the notes")
         return self._save_notes(project_id, self.notes(project_id), version["lines"], self._now())
 
+    # Drafts of notes. A chat has one at most. `at` tells it from the one before, whose place it took.
+
+    def add_draft(self, chat_id: str, leaf_id: str, model: str, parts: int) -> dict:
+        """A draft that is being made, for the notes of the project the chat is in now."""
+        self._db.execute("INSERT OR REPLACE INTO drafts (chat_id, project_id, leaf_id, model, state, parts, at)"
+                         " SELECT id, project_id, ?, ?, 'running', ?, ? FROM chats WHERE id = ?",
+                         (leaf_id, model, parts, self._now(), chat_id))
+        self.revision += 1
+        return self.draft(chat_id)
+
+    def draft(self, chat_id: str) -> dict | None:
+        """With "behind" when the chat shows another end by now than the one that was drafted."""
+        row = self._db.execute("SELECT * FROM drafts WHERE chat_id = ?", (chat_id,)).fetchone()
+        if row is None:
+            return None
+        return {**dict(row), **{column: json.loads(row[column]) for column in DRAFT_JSON},
+                "behind": self.shown_leaf(chat_id) != row["leaf_id"]}
+
+    def change_draft(self, draft: dict, **columns) -> bool:
+        """Whether that same draft was still being made. If not, nothing changes."""
+        if unknown := set(columns) - DRAFT_COLUMNS:
+            raise ValueError(f"a draft cannot set {sorted(unknown)}")
+        columns.update({column: json.dumps(columns[column]) for column in DRAFT_JSON if column in columns})
+        sets = ", ".join(f"{column} = ?" for column in columns)     # names from the checked set above
+        changed = self._db.execute(f"UPDATE drafts SET {sets} WHERE chat_id = ? AND at = ? AND state = 'running'",
+                                   (*columns.values(), draft["chat_id"], draft["at"])).rowcount > 0
+        self.revision += changed
+        return changed
+
+    def delete_draft(self, chat_id: str) -> None:
+        self.revision += self._db.execute("DELETE FROM drafts WHERE chat_id = ?", (chat_id,)).rowcount
+
+    def save_draft(self, draft: dict, lines: list[dict], remove: set[str]) -> None:
+        """add_notes() and the end of the draft, both or neither."""
+        with self._transaction():
+            self.add_notes(draft["project_id"], lines, remove)
+            self.delete_draft(draft["chat_id"])
+
     # Chats
 
     def create_chat(self, project_id: str | None = None) -> dict:
@@ -285,6 +325,11 @@ class Store:
         rows = self._db.execute("SELECT * FROM messages WHERE chat_id = ? ORDER BY rowid", (chat_id,))
         chat["active_leaf"] = self._newest_leaf(chat_id, chat["active_leaf"])     # older versions could leave another
         return {**chat, "messages": [self._message(row) for row in rows.fetchall()]}
+
+    def shown_leaf(self, chat_id: str) -> str | None:
+        """The last message of the branch the chat shows. None without a message, or a chat."""
+        chat = self.chat_row(chat_id)
+        return self._newest_leaf(chat_id, chat["active_leaf"]) if chat else None
 
     def rename_chat(self, chat_id: str, title: str) -> None:
         self._db.execute("UPDATE chats SET title = ? WHERE id = ?", (title, chat_id))

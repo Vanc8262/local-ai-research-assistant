@@ -22,10 +22,11 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from starlette.exceptions import HTTPException
 
 from .add_model import Adder
+from .drafter import Drafter
 from .engine import WENT_WRONG, Engine, Refused
 from .locks import (CLOSING, COOKIE, COOKIE_S, LINK_PATH, OUTSIDE_COOKIE, PAIR_PATH, START_PATH, TOO_LONG, Lock,
                     Locks, PairRefused, plain_page, problem)
-from .notes import HEADINGS, MAX_PAGE, NoteRefused
+from .notes import HEADINGS, MAX_DRAFT, MAX_PAGE, NoteRefused
 from .pick_folder import FolderWindow
 from .places import MAX_FILES, PlaceRefused, _same, check_place
 from .projects import Ended, Projects
@@ -166,6 +167,27 @@ class NewNote(_Body):
     quote: str                  # the words marked there
 
 
+class NewDraft(_Body):
+    model: str
+
+
+class DraftedLine(_Body):
+    """What the person can change in it. The rest is the app's to know."""
+    id: str
+    heading: Literal[*HEADINGS]
+    text: str
+
+
+class PickedLines(_Body):
+    lines: list[DraftedLine] = Field(min_length=1, max_length=MAX_DRAFT)
+
+    @model_validator(mode="after")
+    def has_each_once(self) -> PickedLines:
+        if len({line.id for line in self.lines}) < len(self.lines):
+            raise ValueError("a line twice")
+        return self
+
+
 class PlaceProblem(ValueError):
     """What is wrong with one of the places sent, by its position from 0. The exception's own text is just the
     code."""
@@ -199,7 +221,7 @@ class FromHub(_Body):
 
 
 def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote: Remote,
-               projects: Projects, window: FolderWindow, page_dir: Path) -> FastAPI:
+               projects: Projects, drafter: Drafter, window: FolderWindow, page_dir: Path) -> FastAPI:
     # FastAPI can send request details, the link's token among them, to a server named in the environment.
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False,
                   telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False})
@@ -397,6 +419,8 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
             if store.project(project_id) is not None:
                 raise
             return JSONResponse({"message": CLEARED_LATER})
+        finally:
+            await drafter.stop_if_gone()
         return Response(status_code=204)
 
     @app.get("/api/projects/{project_id}/files")
@@ -509,6 +533,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
                 store.set_leaf(chat_id, changes.active_leaf)
         if moved:
             store.move_chat(chat_id, changes.project_id)
+            await drafter.stop_if_gone()
         if changes.title is not None:
             store.rename_chat(chat_id, changes.title.strip())
         return JSONResponse(open_chat(chat_id))
@@ -527,7 +552,36 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
             if store.get_chat(chat_id) is not None:
                 raise
             return JSONResponse({"message": CLEARED_LATER})
+        finally:
+            await drafter.stop_if_gone()
         return Response(status_code=204)
+
+    # A draft of notes from a chat
+
+    def refuse_unknown_chat(chat_id: str) -> None:
+        if store.chat_row(chat_id) is None:
+            raise HTTPException(404)
+
+    @app.post("/api/chats/{chat_id}/draft")
+    async def start_draft(chat_id: str, body: NewDraft) -> Response:
+        with _missing_is_404(KeyError):
+            return JSONResponse(drafter.start(chat_id, body.model), 202)
+
+    @app.get("/api/chats/{chat_id}/draft")
+    async def get_draft(chat_id: str) -> Response:
+        refuse_unknown_chat(chat_id)
+        return JSONResponse(drafter.shown(chat_id))
+
+    @app.delete("/api/chats/{chat_id}/draft")
+    async def drop_draft(chat_id: str) -> Response:
+        refuse_unknown_chat(chat_id)
+        await drafter.stop(chat_id)
+        return Response(status_code=204)
+
+    @app.post("/api/chats/{chat_id}/draft/save")
+    async def save_draft(chat_id: str, body: PickedLines) -> Response:
+        with _missing_is_404(KeyError):
+            return JSONResponse({"saved": drafter.save(chat_id, [line.model_dump() for line in body.lines])})
 
     # Messages
 

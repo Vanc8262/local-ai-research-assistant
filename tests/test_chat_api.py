@@ -30,6 +30,7 @@ from assistant.cards import load_cards
 from assistant.chat import api, locks as chat_locks, pick_folder, run
 from assistant.chat import engine as chat_engine, remote as chat_remote
 from assistant.chat.add_model import Adder, Places
+from assistant.chat.drafter import Drafter
 from assistant.chat.engine import Engine
 from assistant.chat.locks import Locks
 from assistant.chat.models import find_models
@@ -153,6 +154,7 @@ async def chat(store, catalog, page, tmp_path, anyio_backend):
     settings = ChatSettings(data_dir=tmp_path / "data")
     projects = Projects(store, settings.data_dir)
     engine = Engine(store, LoadedServer(), catalog, settings, projects)
+    drafter = Drafter(engine, store)
     window = window_that()
     hold = asyncio.Event()
     hold.set()
@@ -169,7 +171,8 @@ async def chat(store, catalog, page, tmp_path, anyio_backend):
         locks = Locks(store, frozenset({HOST}), frozenset({HOME}))
         remote = Remote(ChatSettings(), store, locks, no_tailscale)
         remotes.append(remote)
-        app = api.create_app(engine, store, locks, no_adder(engine), remote, projects, window, page_dir)
+        app = api.create_app(engine, store, locks, no_adder(engine), remote, projects, drafter, window,
+                             page_dir)
         return SimpleNamespace(app=app, locks=locks, remote=remote)
 
     async def open_browser(built, signed_in=True):
@@ -1215,6 +1218,109 @@ async def test_notes_never_reach_the_log(chat, browser, garden, caplog, capfd, m
     assert problem(await browser.change("POST", garden.notes, new_line(SECRET))) == (500, "failed")
     said = "".join(capfd.readouterr()) + caplog.text
     assert "RuntimeError in the chat app" in said and SECRET not in said
+
+
+# -- a draft of notes -------------------------------------------------------------------------
+
+
+@pytest.fixture
+async def says(chat):
+    """Has the model give this answer to what it is asked next, once `chat.hold` lets it."""
+    async def says(text):
+        async def model(request):
+            await chat.hold.wait()
+            return httpx.Response(200, content=fake_model.sse({"content": text}))
+        await chat.engine._client.close()
+        chat.engine._client = AsyncChatClient(chat.engine.server.base_url, "", transport=httpx.MockTransport(model))
+    return says
+
+
+DRAFTED = json.dumps({"lines": [
+    {"message": 2, "quote": "Hello you", "heading": "state", "text": "It says hello"},
+    {"message": 1, "quote": "hello", "heading": "decisions", "text": "Start with hello"}]})
+
+
+async def drafted(chat, browser, garden):
+    reply = await browser.change("POST", f"/api/chats/{garden.chat}/draft", {"model": GEMMA})
+    assert reply.status_code == 202 and reply.json()["state"] == "running", reply.text
+    await chat.engine.idle()
+    return (await browser.get(f"/api/chats/{garden.chat}/draft")).json()
+
+
+async def test_a_draft_is_made_and_saved(chat, browser, garden, says):
+    address = f"/api/chats/{garden.chat}/draft"
+    empty = await browser.get(address)
+    assert (empty.status_code, empty.json()) == (200, None)
+    await says(DRAFTED)
+    draft = await drafted(chat, browser, garden)
+    assert (draft["state"], draft["behind"], len(draft["lines"])) == ("ready", False, 2)
+    assert draft["lines"][0]["message_id"] == garden.message
+    assert (await browser.get(garden.notes)).json()["lines"] == []
+    line = {name: draft["lines"][0][name] for name in ("id", "heading", "text")}
+    saved = await browser.change("POST", f"{address}/save", {"lines": [line]})
+    assert (saved.status_code, saved.json()) == (200, {"saved": 1})
+    [note] = (await browser.get(garden.notes)).json()["lines"]
+    assert (note["text"], note["by"], note["quote"]) == ("It says hello", "model", "Hello you")
+    assert (await browser.get(address)).json() is None
+    assert problem(await browser.change("POST", f"{address}/save", {"lines": [line]})) == (404, "not_found")
+
+
+async def test_a_running_draft_is_stopped_by_deleting_it(chat, browser, garden):
+    chat.hold.clear()
+    address = f"/api/chats/{garden.chat}/draft"
+    await browser.change("POST", address, {"model": GEMMA})
+    working = (await browser.get("/api/status")).json()["working"]
+    assert working == {"kind": "draft", "project_id": garden.id, "chat_id": garden.chat, "model": GEMMA}
+    asked = await browser.change("POST", f"/api/chats/{garden.chat}/messages", question(parent=garden.message))
+    assert problem(asked) == (409, "busy")
+    for _ in range(2):
+        assert (await browser.change("DELETE", address)).status_code == 204
+        assert (await browser.get(address)).json() is None
+        assert (await browser.get("/api/status")).json()["working"] is None
+
+
+@pytest.mark.parametrize("what", ["chat", "project", "move", "take out"])
+async def test_a_draft_ends_with_what_it_is_for(chat, browser, garden, files, what):
+    chat.hold.clear()
+    address = f"/api/chats/{garden.chat}"
+    await browser.change("POST", f"{address}/draft", {"model": GEMMA})
+    assert (await browser.change("PATCH", address, {"title": "Hi", "project_id": garden.id})).status_code == 200
+    assert (await browser.get("/api/status")).json()["working"]         # it stayed where it is
+    if what == "chat":
+        reply = await browser.change("DELETE", address)
+    elif what == "project":
+        reply = await browser.change("DELETE", f"/api/projects/{garden.id}")
+    else:
+        other = (await make_project(browser, place(files("other"))))["id"] if what == "move" else None
+        reply = await browser.change("PATCH", address, {"project_id": other})
+    assert reply.is_success
+    assert (await browser.get("/api/status")).json()["working"] is None
+    left = await browser.get(f"{address}/draft")
+    assert left.status_code == 404 if what == "chat" else left.json() is None
+
+
+async def test_drafts_that_are_refused(chat, browser, garden):
+    loose = await new_chat(browser)
+    assert problem(await browser.change("POST", f"/api/chats/{loose}/draft", {"model": GEMMA})) == (409, "no_project")
+    assert problem(await browser.change("POST", f"/api/chats/{garden.chat}/draft", {"model": "x"})) == (
+        409, "unknown_model")
+    for method, path, body in (("POST", "", {"model": GEMMA}), ("GET", "", None), ("DELETE", "", None),
+                               ("POST", "/save", {"lines": [{"id": "a", "heading": "steps", "text": "b"}]})):
+        assert problem(await browser.change(method, f"/api/chats/x/draft{path}", body)) == (404, "not_found")
+
+
+@pytest.mark.parametrize("changes", [
+    {"by": "you"}, {"quote": "x"}, {"message_id": "x"}, {"action": "add"}, {"heading": "other"}, {"text": 1},
+    {"text": "\ud800"}, {"id": None}])
+async def test_only_the_heading_and_words_of_a_drafted_line_can_be_sent(chat, browser, garden, says, changes):
+    await says(DRAFTED)
+    draft = await drafted(chat, browser, garden)
+    line = {name: draft["lines"][0][name] for name in ("id", "heading", "text")}
+    for body in ({"lines": [{**line, **changes}]}, {"lines": [line, line]}, {"lines": []}, {"lines": [line] * 25}):
+        reply = await browser.change("POST", f"/api/chats/{garden.chat}/draft/save", body)
+        assert problem(reply) == (422, "bad_request")
+    assert chat.store.notes(garden.id)["number"] == 0
+    assert (await browser.get(f"/api/chats/{garden.chat}/draft")).json() == draft
 
 
 # -- the folder window -----------------------------------------------------------------------

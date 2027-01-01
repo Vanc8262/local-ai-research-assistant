@@ -44,6 +44,7 @@ MESSAGES = {
     "not_installed": "llama-swap or llama.cpp was not found. The README's \"Model server\" section shows how to "
                      "install them.",
     "load_failed": "{label} did not load. Details are in llama-swap.log.",
+    "model_stopped": "The model stopped answering.",
     "server_down": "The model server is not running. Details are in llama-swap.log. Start the app again.",
 }
 

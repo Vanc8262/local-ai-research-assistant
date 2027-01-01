@@ -1,0 +1,199 @@
+"""Drafts notes from a chat: the model proposes lines, part by part, and the person picks which of them are saved.
+
+What the model gives never reaches the notes page by itself. A draft is a record of its own, and while it is made its
+chat can be deleted or moved at any wait. So each step is saved only if the same draft is still there.
+"""
+from __future__ import annotations
+
+import asyncio
+import logging
+import uuid
+from functools import partial
+
+from .engine import WENT_WRONG, Ask, Engine, Refused, _problem
+from .grounding import without_numbers
+from .notes import (
+    COMPARE_SCHEMA,
+    COMPARE_TOKENS,
+    DRAFT_SCHEMA,
+    MAX_DRAFT,
+    PART_TOKENS,
+    checked,
+    compare_messages,
+    compared,
+    draft_messages,
+    line_text,
+    parts_of,
+    silent,
+    without_repeats,
+)
+from .store import DRAFT_CUT_SHORT, Store
+
+STOPPED_EARLY = "The model stopped before the end of the chat."
+REFUSALS = {
+    "no_project": "Only a chat in a project has notes.",
+    "nothing_to_draft": "There is nothing to draft from yet.",
+    "not_ready": "This draft has no lines to save.",
+    "changed": "This draft was changed meanwhile. Look at it again.",
+}
+
+log = logging.getLogger(__name__)
+
+
+class Drafter:
+    def __init__(self, engine: Engine, store: Store) -> None:
+        self.engine = engine
+        self.store = store
+        self._running: tuple[dict, asyncio.Task] | None = None      # the draft as it was stored, and its job
+
+    def start(self, chat_id: str, model_id: str) -> dict:
+        """Starts a draft of the shown branch and returns it as stored. It takes the place of the chat's draft from
+        before, unless it is refused. KeyError for a chat that does not exist."""
+        chat = self.store.chat_row(chat_id)
+        if chat is None:
+            raise KeyError(chat_id)
+        if chat["project_id"] is None:
+            raise _refusal("no_project")
+        leaf = self.store.shown_leaf(chat_id)
+        path = [_as_said(message) for message in self.store.path_to(leaf)] if leaf else []
+        if not any(message["role"] == "assistant" and message["content"].strip() for message in path):
+            raise _refusal("nothing_to_draft")
+        parts = parts_of(path)
+        task = self.engine.start_job("draft", chat["project_id"], chat_id, model_id,
+                                     lambda ask: self._make(draft, path, parts, ask))
+        try:            # the job takes its first step only after this
+            draft = self.store.add_draft(chat_id, leaf, model_id, len(parts))
+        except BaseException:
+            task.cancel()
+            raise
+        self._running = draft, task
+        task.add_done_callback(partial(self._ended, draft))
+        return draft
+
+    def shown(self, chat_id: str) -> dict | None:
+        """The chat's draft. One that nothing makes any more has failed, also when that could not be saved."""
+        draft = self.store.draft(chat_id)
+        if draft and draft["state"] == "running" and not self._is_running(draft):
+            self._fail(draft, WENT_WRONG)
+            draft.update(state="failed", problem=WENT_WRONG)
+        return draft
+
+    async def stop(self, chat_id: str) -> None:
+        """Ends the chat's draft at once if it is being made, and throws it away. Harmless when there is none."""
+        if self._running and self._running[0]["chat_id"] == chat_id:
+            await self._stop_job()
+        self.store.delete_draft(chat_id)
+
+    async def stop_if_gone(self) -> None:
+        """Call it after a chat or project was deleted, or a chat moved: the store has then dropped the draft."""
+        if self._running:
+            draft = self.store.draft(self._running[0]["chat_id"])
+            if draft is None or not self._is_running(draft):
+                await self._stop_job()
+
+    def save(self, chat_id: str, picked: list[dict]) -> int:
+        """Puts the picked lines {"id", "heading", "text"} on the page in one version, and ends the draft. Returns how
+        many changed the page. Everything else about a line comes from the draft. KeyError when there is none."""
+        draft = self.store.draft(chat_id)
+        if draft is None:
+            raise KeyError(chat_id)
+        if draft["state"] != "ready":
+            raise _refusal("not_ready")
+        drafted = {line["id"]: line for line in draft["lines"]}
+        if any(pick["id"] not in drafted for pick in picked):       # of a draft from before
+            raise _refusal("changed")
+        on_page = {line["id"]: line["text"] for line in self.store.notes(draft["project_id"])["lines"]}
+        added, removed, saved = [], set(), 0
+        for pick in picked:
+            line = drafted[pick["id"]]
+            old = line["old"]
+            still_there = old is not None and on_page.get(old["id"]) == old["text"]
+            if still_there:             # else the person has changed it since, and that stays
+                removed.add(old["id"])
+            if line["action"] != "remove":
+                text = line_text(pick["text"])
+                added.append({"heading": pick["heading"], "text": text, "chat_id": chat_id,
+                              "by": "model" if text == line["text"] else "both",
+                              "message_id": line["message_id"], "quote": line["quote"]})
+            saved += still_there or line["action"] != "remove"
+        self.store.save_draft(draft, added, removed)
+        return saved
+
+    # -- the job -----------------------------------------------------------------
+
+    async def _make(self, draft: dict, path: list[dict], parts: list[list[dict]], ask: Ask) -> None:
+        lines, dropped, problem = [], 0, None
+        for done, part in enumerate(parts, 1):
+            try:
+                answer = await ask(draft_messages(part, self._known(draft)), PART_TOKENS, DRAFT_SCHEMA)
+            except Exception as exc:
+                if not lines:
+                    raise
+                _log(exc)
+                problem = STOPPED_EARLY
+                break
+            found, bad = checked(answer, part)
+            lines += found
+            dropped += bad
+            if not self.store.change_draft(draft, done=done):       # deleted or moved meanwhile
+                return
+        known = self._known(draft)          # as it is now: the person can have saved a line since
+        lines, repeated = without_repeats(lines, known)
+        kept = lines[-MAX_DRAFT:]           # later decisions overrule earlier ones
+        dropped += repeated + len(lines) - len(kept)
+        if known and kept and problem is None:
+            kept = await self._compare(known, kept, ask)
+            dropped += max(0, len(kept) - MAX_DRAFT)        # removals came with it
+            kept = kept[-MAX_DRAFT:]
+        self.store.change_draft(draft, state="ready", problem=problem, dropped=dropped, silent=silent(path, kept),
+                                lines=[{"id": uuid.uuid4().hex, **line} for line in kept])
+
+    async def _compare(self, known: list[dict], lines: list[dict], ask: Ask) -> list[dict]:
+        """The lines with what they do to the known ones. Without an answer they are all additions."""
+        try:
+            answer = await ask(compare_messages(known, lines), COMPARE_TOKENS, COMPARE_SCHEMA)
+            return compared(answer, known, lines)
+        except Exception as exc:
+            _log(exc)
+            return lines
+
+    def _known(self, draft: dict) -> list[dict]:
+        return self.store.notes(draft["project_id"])["lines"]
+
+    def _ended(self, draft: dict, task: asyncio.Task) -> None:
+        if self._running and self._running[1] is task:
+            self._running = None
+        if task.cancelled():            # a stop has deleted the draft, so this is for the app closing
+            self._fail(draft, DRAFT_CUT_SHORT)
+        elif exc := task.exception():
+            self._fail(draft, _problem(exc)["message"])
+
+    def _fail(self, draft: dict, problem: str) -> None:
+        """Never raises: shown() tries again."""
+        try:
+            self.store.change_draft(draft, state="failed", problem=problem)
+        except Exception as exc:
+            _log(exc)
+
+    def _is_running(self, draft: dict) -> bool:
+        return self._running is not None and self._running[0]["at"] == draft["at"]
+
+    async def _stop_job(self) -> None:
+        """Only while it is ours: the engine has one job at a time, and the next can be another's."""
+        _, task = self._running
+        self._running = None
+        if not task.done():
+            await self.engine.stop_job()
+
+
+def _as_said(message: dict) -> dict:
+    """An answer without the numbers of its sources, which mean nothing outside it."""
+    return {**message, "content": without_numbers(message["content"])} if message["sources"] else message
+
+
+def _refusal(code: str) -> Refused:
+    return Refused(code, REFUSALS[code])
+
+
+def _log(exc: Exception) -> None:
+    log.error("%s while drafting notes", type(exc).__name__)        # never its text: that can quote the chat
