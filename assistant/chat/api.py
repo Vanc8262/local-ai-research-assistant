@@ -22,6 +22,7 @@ from pydantic import BaseModel, ConfigDict, Field, field_validator, model_valida
 from starlette.exceptions import HTTPException
 
 from .add_model import Adder
+from .catch_up import left_off
 from .drafter import Drafter
 from .engine import WENT_WRONG, Engine, Refused
 from .locks import (CLOSING, COOKIE, COOKIE_S, LINK_PATH, OUTSIDE_COOKIE, PAIR_PATH, START_PATH, TOO_LONG, Lock,
@@ -167,7 +168,8 @@ class NewNote(_Body):
     quote: str                  # the words marked there
 
 
-class NewDraft(_Body):
+class ByModel(_Body):
+    """Asks for a draft or a recap."""
     model: str
 
 
@@ -492,6 +494,34 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
         refuse_unknown_version(project_id, number)
         return JSONResponse(shown_notes(store.restore_notes(project_id, number)))
 
+    # Where the person left off in it
+
+    @app.get("/api/projects/{project_id}/catch-up")
+    async def catch_up(project_id: str) -> Response:
+        open_project(project_id)
+        return JSONResponse(left_off(store, project_id))
+
+    @app.get("/api/projects/{project_id}/changes")
+    async def changes(project_id: str) -> Response:
+        """Apart from the rest, because reading the files and asking git can take long."""
+        open_project(project_id)
+        question = store.last_question(project_id)
+        since = question and question["created_at"]
+        with _missing_is_404(KeyError):
+            return JSONResponse({"since": since, "places": await projects.changes(project_id, since) if since else []})
+
+    @app.post("/api/projects/{project_id}/recap")
+    async def recap(project_id: str, body: ByModel) -> Response:
+        open_project(project_id)
+        with _missing_is_404(KeyError):
+            return JSONResponse({"text": await drafter.recap(project_id, body.model), "model": body.model})
+
+    @app.delete("/api/projects/{project_id}/recap")
+    async def stop_recap(project_id: str) -> Response:
+        open_project(project_id)
+        await drafter.stop_recap(project_id)
+        return Response(status_code=204)
+
     @app.post("/api/folders/pick")
     async def pick_folder() -> Response:
         return JSONResponse({"path": await window.ask()})
@@ -563,7 +593,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
             raise HTTPException(404)
 
     @app.post("/api/chats/{chat_id}/draft")
-    async def start_draft(chat_id: str, body: NewDraft) -> Response:
+    async def start_draft(chat_id: str, body: ByModel) -> Response:
         with _missing_is_404(KeyError):
             return JSONResponse(drafter.start(chat_id, body.model), 202)
 

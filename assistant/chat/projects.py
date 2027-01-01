@@ -18,9 +18,10 @@ from functools import partial
 from pathlib import Path
 from queue import SimpleQueue
 
+from .catch_up import commits_since, files_since
 from .grounding import PASSAGES, number
-from .places import list_files
-from .project_index import ProjectIndex, _delete
+from .places import PlaceRefused, list_files, trouble
+from .project_index import UNREADABLE, ProjectIndex, _delete
 from .store import Store
 
 PROGRESS_S = 0.5        # how often progress is told: the engine saves each step
@@ -231,7 +232,39 @@ class Projects:
         if project.found is None:
             with suppress(Exception):       # the refresh has logged it
                 await self._refreshed(project_id)
-        return _with_place(project.found["held"] if project.found else [], self._names(project_id))
+        held = project.found["held"] if project.found else []
+        return _with_place([{"place_id": file["place_id"], "path": file["path"]} for file in held],
+                           self._names(project_id))
+
+    async def changes(self, project_id: str, since: str) -> list[dict]:
+        """What changed in each place since then, after a refresh. A place that cannot be read says so as its
+        "problem", and the others are still looked at."""
+        project, failed = self._project(project_id), False
+        try:
+            await self._refreshed(project_id)
+        except Ended:
+            self._places(project_id)        # a KeyError if that is because it was deleted
+            raise
+        except Exception:                   # the refresh has logged it. Git can still be asked
+            failed = True
+        found = project.found or {"held": [], "problems": []}
+        problems = {one["place_id"]: one["why"] for one in reversed(found["problems"])}       # the first of each
+        shown = {}
+        for place in self._places(project_id):
+            commits, more, why = [], 0, problems.get(place["id"])
+            if place["kind"] == "repo" and not why:
+                try:        # not on the project's own thread, where a slow git would hold up every search
+                    commits, more = await asyncio.to_thread(commits_since, place, self._data_dir, since)
+                except PlaceRefused as refused:
+                    why = trouble(refused)
+                if self._closing:
+                    raise Ended
+            files, more_files = files_since(found["held"], place["id"], since)
+            shown[place["id"]] = {"id": place["id"], "name": place["name"], "kind": place["kind"],
+                                  "commits": commits, "more_commits": more, "files": files, "more_files": more_files,
+                                  "problem": why or (UNREADABLE if failed else None)}
+        names = self._names(project_id)     # places can go, and get another name, while git runs
+        return [{**one, "name": names[place_id]} for place_id, one in shown.items() if place_id in names]
 
     async def delete(self, project_id: str) -> None:
         """Deletes the project and its index. The project goes first, so that nothing can start to read it again.

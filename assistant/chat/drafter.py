@@ -1,4 +1,5 @@
-"""Drafts notes from a chat: the model proposes lines, part by part, and the person picks which of them are saved.
+"""Drafts notes from a chat: the model proposes lines, part by part, and the person picks which of them are saved. And
+makes the recap of a project, which is stored nowhere.
 
 What the model gives never reaches the notes page by itself. A draft is a record of its own, and while it is made its
 chat can be deleted or moved at any wait. So each step is saved only if the same draft is still there.
@@ -10,6 +11,7 @@ import logging
 import uuid
 from functools import partial
 
+from .catch_up import RECAP_TOKENS, recap_messages, recap_text
 from .engine import WENT_WRONG, Ask, Engine, Refused, problem
 from .grounding import without_numbers
 from .notes import (
@@ -27,6 +29,7 @@ from .notes import (
     silent,
     without_repeats,
 )
+from .projects import Ended
 from .store import DRAFT_CUT_SHORT, Store
 
 STOPPED_EARLY = "The model stopped before the end of the chat."
@@ -35,6 +38,9 @@ REFUSALS = {
     "nothing_to_draft": "There is nothing to draft from yet.",
     "not_ready": "This draft has no lines to save.",
     "changed": "This draft was changed meanwhile. Look at it again.",
+    "nothing_to_recap": "There is no question to go back to yet.",
+    "stopped": "The recap was stopped.",
+    "no_answer": "The model gave no answer.",
 }
 
 log = logging.getLogger(__name__)
@@ -45,6 +51,7 @@ class Drafter:
         self.engine = engine
         self.store = store
         self._running: tuple[dict, asyncio.Task] | None = None      # the draft as it was stored, and its job
+        self._recap: tuple[str, str, asyncio.Task] | None = None        # the newest one's project, chat and job
 
     def start(self, chat_id: str, model_id: str) -> dict:
         """Starts a draft of the shown branch and returns it as stored. It takes the place of the chat's draft from
@@ -90,7 +97,10 @@ class Drafter:
         self.store.delete_draft(chat_id)
 
     async def stop_if_gone(self) -> None:
-        """Call it after a chat or project was deleted, or a chat moved: the store has then dropped the draft."""
+        """Call it after a chat or project was deleted, or a chat moved: the store has then dropped the draft. A recap
+        of it ends too."""
+        if self._recap and not self._is_in(*self._recap[:2]):
+            await self._stop_recap()
         if self._running:
             draft = self.store.draft(self._running[0]["chat_id"])
             if draft is None or not self._is_running(draft):
@@ -129,6 +139,41 @@ class Drafter:
             saved += is_new or pick["id"] in takes
         self.store.save_draft(draft, added, removed)
         return saved
+
+    async def recap(self, project_id: str, model_id: str) -> str:
+        """Two sentences on where the person left off. Waits for them. Who stops waiting leaves the job running, and
+        then nobody gets them. KeyError when the project or the chat is gone by the end."""
+        question = self.store.last_question(project_id)
+        if question is None:
+            raise _refusal("nothing_to_recap")
+        chat_id, answer = question["chat_id"], self.store.last_answer(question["id"])
+        said = [_as_said(message) for message in (*self.store.path_to(question["id"])[-3:], answer)
+                if message and message["content"].strip()]
+        lines = [line for line in self.store.notes(project_id)["lines"] if line["heading"] in ("state", "steps")]
+        answers = []
+
+        async def work(ask: Ask) -> None:
+            answers.append(await ask(recap_messages(said, lines), RECAP_TOKENS, None))
+
+        task = self.engine.start_job("recap", project_id, chat_id, model_id, work)
+        recap = self._recap = project_id, chat_id, task
+        await asyncio.wait({task})
+        if not self._is_in(project_id, chat_id):
+            raise KeyError(project_id)
+        if task.cancelled():
+            if self._recap is recap:        # not by a stop, so the app is closing
+                raise Ended
+            raise _refusal("stopped")
+        task.result()
+        text = recap_text(answers[0])
+        if not text:
+            raise _refusal("no_answer")
+        return text
+
+    async def stop_recap(self, project_id: str) -> None:
+        """Harmless when none of this project runs."""
+        if self._recap and self._recap[0] == project_id:
+            await self._stop_recap()
 
     # -- the job -----------------------------------------------------------------
 
@@ -190,10 +235,22 @@ class Drafter:
     def _is_running(self, draft: dict) -> bool:
         return self._running is not None and self._running[0]["at"] == draft["at"]
 
+    def _is_in(self, project_id: str, chat_id: str) -> bool:
+        chat = self.store.chat_row(chat_id)
+        return chat is not None and chat["project_id"] == project_id
+
+    async def _stop_recap(self) -> None:
+        *_, task = self._recap
+        self._recap = None
+        await self._end(task)
+
     async def _stop_job(self) -> None:
-        """Only while it is ours: the engine has one job at a time, and the next can be another's."""
         _, task = self._running
         self._running = None
+        await self._end(task)
+
+    async def _end(self, task: asyncio.Task) -> None:
+        """Only while it runs: the engine has one job at a time, and the next can be another's."""
         if not task.done():
             await self.engine.stop_job()
 

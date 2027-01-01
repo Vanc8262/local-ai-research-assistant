@@ -45,7 +45,9 @@ FROM_OUTSIDE = {
     ("GET", "/api/projects/{project_id}/notes/versions/{number}"),
     ("POST", "/api/projects/{project_id}/notes/versions/{number}/restore"),
     ("POST", "/api/chats/{chat_id}/draft"), ("GET", "/api/chats/{chat_id}/draft"),
-    ("DELETE", "/api/chats/{chat_id}/draft"), ("POST", "/api/chats/{chat_id}/draft/save")}
+    ("DELETE", "/api/chats/{chat_id}/draft"), ("POST", "/api/chats/{chat_id}/draft/save"),
+    ("GET", "/api/projects/{project_id}/catch-up"), ("GET", "/api/projects/{project_id}/changes"),
+    ("POST", "/api/projects/{project_id}/recap"), ("DELETE", "/api/projects/{project_id}/recap")}
 DESKTOP_ONLY = {
     ("GET", "/start"), ("POST", "/local/link"), ("GET", "/api/devices"), ("DELETE", "/api/devices/{device_id}"),
     ("GET", "/api/models/found"), ("POST", "/api/models/look"), ("POST", "/api/models/add"),

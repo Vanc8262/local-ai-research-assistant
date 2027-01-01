@@ -102,14 +102,25 @@ def list_files(places: list[dict], data_dir: Path) -> Listing:
     seen: set[str] = set()
     for place in sorted(places, key=lambda place: place["kind"] != "repo"):
         try:
-            root = _folder(place["path"], data_dir)
-            if _key(root) != _key(Path(place["path"])):
-                raise PlaceRefused("moved")
+            root = place_root(place, data_dir)
         except PlaceRefused as refused:
-            listing.problems.append({"place_id": place["id"], "why": TROUBLE.get(refused.code, "was not found")})
+            listing.problems.append({"place_id": place["id"], "why": trouble(refused)})
             continue
         _Reader(place, root, data_dir.resolve(), listing, seen).read()
     return listing
+
+
+def place_root(place: dict, data_dir: Path) -> Path:
+    """The folder of a place the project has. Raises PlaceRefused when it may not be used, or is another by now."""
+    root = _folder(place["path"], data_dir)
+    if _key(root) != _key(Path(place["path"])):
+        raise PlaceRefused("moved")
+    return root
+
+
+def trouble(refused: PlaceRefused) -> str:
+    """Why a place of the project cannot be read, after its name."""
+    return TROUBLE.get(refused.code, "was not found")
 
 
 class _Reader:

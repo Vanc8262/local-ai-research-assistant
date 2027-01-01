@@ -963,6 +963,23 @@ def test_the_chat_of_a_message(store):
     assert store.chat_of("missing") is None
 
 
+def test_the_last_question_of_a_project_and_its_answer(store):
+    project = store.create_project("Garden", "", "", [])["id"]
+    assert store.last_question(project) is None
+    first, second = (store.create_chat(project)["id"] for _ in range(2))
+    question, reply = store.add_turn(second, None, "one", {"model": "m"}, "r1")
+    store.add_event(reply["id"], "text", {"text": "said"})
+    assert store.last_answer(question["id"]) is None        # it is still being written
+    store.finish(reply["id"], "done")
+    store.finish(store.add_retry(reply["id"], {"model": "m"}, "r2")["id"], "error")
+    assert store.last_question(project) == question
+    assert store.last_answer(question["id"])["content"] == "said"
+    newer = store.add_turn(first, None, "two", {"model": "m"}, "r3")[0]
+    assert store.last_question(project) == newer
+    store.move_chat(first, None)
+    assert store.last_question(project) == question
+
+
 def test_moving_a_chat_drops_its_draft(store):
     project, other = (store.create_project(name, "", "", [])["id"] for name in "PQ")
     chat, neighbour = store.create_chat(project)["id"], store.create_chat(project)["id"]

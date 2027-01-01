@@ -398,6 +398,19 @@ class Store:
         row = self._db.execute("SELECT chat_id FROM messages WHERE id = ?", (message_id,)).fetchone()
         return row["chat_id"] if row else None
 
+    def last_question(self, project_id: str) -> dict | None:
+        """The newest in any of the project's chats."""
+        row = self._db.execute("SELECT m.id FROM messages m JOIN chats c ON c.id = m.chat_id"
+                               " WHERE c.project_id = ? AND m.role = 'user'"
+                               " ORDER BY m.created_at DESC, m.rowid DESC LIMIT 1", (project_id,)).fetchone()
+        return self._find(row["id"]) if row else None
+
+    def last_answer(self, question_id: str) -> dict | None:
+        """The newest answer to the question that says something."""
+        row = self._db.execute("SELECT id FROM messages WHERE parent_id = ? AND role = 'assistant' AND content != ''"
+                               " ORDER BY rowid DESC LIMIT 1", (question_id,)).fetchone()
+        return self._find(row["id"]) if row else None
+
     def path_to(self, message_id: str) -> list[dict]:
         path = []
         while message_id is not None:
