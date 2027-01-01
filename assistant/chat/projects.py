@@ -11,6 +11,7 @@ import re
 import sqlite3
 import threading
 import time
+from collections import Counter
 from collections.abc import Callable, Iterable, Mapping
 from contextlib import suppress
 from dataclasses import dataclass, field
@@ -66,7 +67,7 @@ class _Worker:
         self._stopping = threading.Event()
         self._delete_file = False
         self._index: ProjectIndex | None = None         # used on the thread only, as is the next one
-        self._looks: dict[Path, tuple[tuple, Look]] = {}        # each file's facts, and what was seen then
+        self._looks: dict[File, tuple[tuple, Look]] = {}        # each file's facts, and what was seen then
         threading.Thread(target=self._work, name=THREAD, daemon=True).start()
 
     # -- on the event loop -------------------------------------------------------------
@@ -139,7 +140,12 @@ class _Worker:
             return None
         if self._index is None:         # not in __init__: it can fail, and is then tried again
             self._index = ProjectIndex(self._file)
-        found = self._index.refresh(listing, self._now_and_then(progress), stopped, again)
+        try:
+            found = self._index.refresh(listing, self._now_and_then(progress), stopped, again)
+        finally:            # a look is worth something only beside the passages it was compared with
+            for file in self._index.renewed:
+                self._looks.pop(file, None)
+            self._index.renewed.clear()
         return None if stopped() else {**found, "held": self._index.files(), "problems": listing.problems}
 
     def search(self, texts: list[str], only: set[tuple[str, str]], places: set[str],
@@ -155,7 +161,8 @@ class _Worker:
              ) -> dict[File, Look | None]:
         """Each of the files as it is now, or None where that is not what the index holds. Only a file that
         changed since the last look is read: to scan one for keys takes longer than to put it into the index."""
-        held = {(file["place_id"], file["path"]): (file["size"], file["changed_ns"]) for file in self._index.files()}
+        held = {(file["place_id"], file["path"]): (file["size"], file["changed_ns"], file["whole"])
+                for file in self._index.files()}
         roots, looks, unread = {}, {}, []
         for place in places:
             with suppress(PlaceRefused):
@@ -165,8 +172,8 @@ class _Worker:
             if file in held and file[0] in roots:
                 full = roots[file[0]] / file[1]
                 # Taken before the file is read, so that a change meanwhile has it read again.
-                known = published.facts(full), *held[file], self._index.built
-                before, seen = self._looks.get(full, (None, None))
+                known = full, published.facts(full), *held[file]
+                before, seen = self._looks.get(file, (None, None))
                 if before == known:
                     looks[file] = seen
                 else:
@@ -178,7 +185,7 @@ class _Worker:
             tell(done, len(unread))
             looks[file] = published.look(full, file[1], *held[file], self._index.passages(*file))
             if looks[file]:             # else it may only be in use just now, so it is tried again
-                self._looks[full] = known, looks[file]
+                self._looks[file] = known, looks[file]
         return looks
 
     def look_with_names(self, places: list[dict], files: Iterable[File], progress: Progress | None
@@ -230,6 +237,9 @@ class Projects:
         self._outside = outside
         self._folder = self._data_dir / "projects"
         self._projects: dict[str, _Project] = {}
+        # How often the person took back a file, or with None the whole project. A release takes a while, and what was
+        # taken back since it was asked for stays so.
+        self._taken_back: Counter[tuple[str, File | None]] = Counter()
         self._closing = False
         self._delete_left_over()
 
@@ -369,17 +379,24 @@ class Projects:
         held.sort(key=lambda row: not row["released"])
         return {"places": places, "held": held[:MAX_HELD], "more": max(0, len(held) - MAX_HELD)}
 
-    async def release(self, project_id: str, files: Iterable[File]) -> list[File]:
-        """Lets these files leave the PC with the content they have now, and no later one. Gives those it did not
-        release: with a key in them, or not there as the index has read them. ValueError for a private project."""
-        asked = {(place_id, path) for place_id, path in files}
+    async def release(self, project_id: str, files: Iterable[dict]) -> list[File]:
+        """Lets these files leave the PC with the content the person saw, and no later one: each has the place_id, path
+        and sha of its row in leaving(). Gives those it did not release: with other content by now, with a key in
+        them, or taken back meanwhile. ValueError for a private project."""
+        self._places(project_id)
+        if self._store.project(project_id)["privacy"] != "public":
+            raise ValueError("the project is private")
+        shown = {(file["place_id"], file["path"]): file["sha"] for file in files}
+        asked, before = set(shown), self._taken_back.copy()
         project = await self._refreshed(project_id)
         seen = await self._see(project_id, project, asked & _files(project), ask=False)
         # No await from here on, so each place still has the folder that was looked at when this is stored.
         same = {place["id"] for place in self._unchanged(project_id, seen)}
-        if self._store.project(project_id)["privacy"] != "public":
-            raise ValueError("the project is private")
-        good = {file: look.sha for file, look in seen.looks.items() if look and not look.key and file[0] in same}
+        public = self._store.project(project_id)["privacy"] == "public"
+        since = {file for name, file in self._taken_back - before if name == project_id}
+        good = {file: look.sha for file, look in seen.looks.items()
+                if public and not {file, None} & since and file[0] in same
+                and look and not look.stays and look.sha == shown[file]}
         if good:
             others = {row for row in self._store.released(project_id) if row[:2] not in good}
             self._store.set_released(project_id, others | {(*file, sha) for file, sha in good.items()})
@@ -389,8 +406,16 @@ class Projects:
         """Takes that back, whatever the files hold by now. What is on GitHub may still leave."""
         self._places(project_id)
         asked = {(place_id, path) for place_id, path in files}
+        self._taken_back.update((project_id, file) for file in asked)
         released = self._store.released(project_id)
         self._store.set_released(project_id, {row for row in released if row[:2] not in asked})
+
+    def make_private(self, project_id: str) -> dict:
+        """The project, which nothing may leave from now on. Its releases stay, but one that still runs is off. So
+        this is to be used and not the store, which cannot tell of it."""
+        self._places(project_id)
+        self._taken_back[project_id, None] += 1
+        return self._store.set_project_privacy(project_id, False)
 
     async def delete(self, project_id: str) -> None:
         """Deletes the project and its index. The project goes first, so that nothing can start to read it again.
@@ -466,7 +491,7 @@ class Projects:
         same = {place["id"] for place in self._unchanged(project_id, seen)}
         released = self._store.released(project_id)
         return {(place_id, path): look for (place_id, path), look in seen.looks.items()
-                if look and not look.key and place_id in same
+                if look and not look.stays and place_id in same
                 and (published.on_github(path, look, seen.trees.get(place_id))
                      or (place_id, path, look.sha) in released)}
 
@@ -607,10 +632,11 @@ def _files(project: _Project) -> set[File]:
 
 def _why_held(file: File, kind: str, look: Look | None, tree: Mapping[str, str] | None,
               released: dict[File, set[str]]) -> dict | None:
-    """Why the file is not public on GitHub, and whether it is released as it is now. None if it is public."""
+    """Why the file is not public on GitHub, and whether it is released as it is now. None if it is public. `sha` says
+    which content that is about, where a release can help."""
     _, path = file
-    if look is None or look.key:
-        return {"why": "key" if look else "changed", "released": False}
+    if look is None or look.stays:
+        return {"why": look.stays if look else "changed", "released": False, "sha": None}
     if published.on_github(path, look, tree):
         return None
     now = look.sha in released.get(file, ())
@@ -618,7 +644,7 @@ def _why_held(file: File, kind: str, look: Look | None, tree: Mapping[str, str] 
         why = "changed"         # since it was pushed, or released
     else:
         why = "folder" if kind == "folder" else "not_on_github"
-    return {"why": why, "released": now}
+    return {"why": why, "released": now, "sha": look.sha}
 
 
 def _chosen(scope: dict, names: dict[str, str]) -> tuple[set[tuple[str, str]], set[str]]:

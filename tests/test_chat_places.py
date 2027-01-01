@@ -490,7 +490,8 @@ def test_a_made_up_ignore_file_above_the_repo_is_not_looked_at(tmp_path, data, m
     index.write_bytes(made_up + hashlib.sha1(made_up).digest())
     looked, lstat = [], os.lstat
     monkeypatch.setattr(chat_places.os, "lstat", lambda path, **kw: looked.append(str(path)) or lstat(path, **kw))
-    assert paths(list_files([place(folder)], data)) == ["a.md", "new.md"]
+    listing = list_files([place(folder)], data)
+    assert listing.problems == [] and paths(listing) == ["a.md", "new.md"]
     assert not [path for path in looked if ".." in path]
 
 

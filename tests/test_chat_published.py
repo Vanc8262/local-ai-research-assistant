@@ -10,7 +10,7 @@ import anyio
 import httpx
 import pytest
 
-from assistant.chat import project_index, projects as chat_projects, published
+from assistant.chat import project_index, projects as chat_projects, published, secrets_scan
 from assistant.chat.outside import Outside
 from assistant.chat.pdf_text import PdfProblem
 from assistant.chat.projects import Projects
@@ -30,9 +30,12 @@ def anyio_backend():
 
 @pytest.fixture(autouse=True)
 def home(tmp_path, monkeypatch):
-    """A home of its own, so that this PC's git settings change nothing."""
+    """A home of its own, so that this PC's settings change nothing: neither git's, nor what counts as a secret."""
     home = tmp_path / "home"
     home.mkdir()
+    for name in [name for name in os.environ if name.upper().startswith("GIT_")]:
+        monkeypatch.delenv(name)
+    monkeypatch.setattr(secrets_scan, "_OF_THIS_APP", ())
     for name in ("HOME", "USERPROFILE", "XDG_CONFIG_HOME"):
         monkeypatch.setenv(name, str(home))
     monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
@@ -138,6 +141,13 @@ async def ask(projects, project, *texts, scope=ALL):
         sources, searched = await projects.search(project, list(texts) or ["apples"], scope,
                                                   lambda done, of: None, outside=True)
     return [source["text"] for source in sources], searched
+
+
+async def release(projects, project, *files):
+    """As the page does, with the hash it was given for each."""
+    shas = {(row["place_id"], row["path"]): row["sha"] for row in (await projects.leaving(project))["held"]}
+    return await projects.release(project, [
+        {"place_id": place_id, "path": path, "sha": shas.get((place_id, path))} for place_id, path in files])
 
 
 async def held(projects, project):
@@ -268,7 +278,8 @@ async def test_a_repo_that_is_not_surely_public_stays(projects, store, tmp_path,
     place = ids(store, project)["app"]
     assert found == {
         "places": [{"id": place, "name": "app", "kind": "repo", "github": state, "may_leave": 0, "held_back": 1}],
-        "held": [{"place_id": place, "path": "a.md", "why": "not_on_github", "released": False}], "more": 0}
+        "held": [{"place_id": place, "path": "a.md", "why": "not_on_github", "released": False,
+                  "sha": blob_shas(b"apples\n").pop()}], "more": 0}
     assert bool(github.asked) == (state == "unknown")
 
 
@@ -297,7 +308,7 @@ async def test_without_the_door_nothing_may_leave(store, tmp_path):
     folder = write(tmp_path / "notes", {"a.md": "apples"})
     project = make(store, folder)
     projects = Projects(store, tmp_path / "data")
-    await projects.release(project, [(ids(store, project)["notes"], "a.md")])
+    await release(projects, project, (ids(store, project)["notes"], "a.md"))
     assert await leaves(projects, project) == [] and (await ask(projects, project))[0] == []
     await projects.close()
 
@@ -317,7 +328,7 @@ async def test_a_folder_file_leaves_once_it_is_released(projects, store, tmp_pat
     project = make(store, folder)
     place = ids(store, project)["notes"]
     assert await leaves(projects, project) == []
-    assert await projects.release(project, [(place, "a.md")]) == []
+    assert await release(projects, project, (place, "a.md")) == []
     assert await leaves(projects, project) == ["a.md"]
     assert (await ask(projects, project))[0] == ["apples"]
     assert await held(projects, project) == {"a.md": ("folder", True), "b.md": ("folder", False)}
@@ -338,9 +349,9 @@ async def test_a_later_release_takes_the_place_of_the_earlier_one(projects, stor
     folder = write(tmp_path / "notes", {"a.md": "apples", "b.md": "pears"})
     project = make(store, folder)
     place = ids(store, project)["notes"]
-    await projects.release(project, [(place, "a.md"), (place, "b.md")])
+    await release(projects, project, (place, "a.md"), (place, "b.md"))
     write(folder, {"a.md": "plums"})
-    await projects.release(project, [(place, "a.md")])
+    await release(projects, project, (place, "a.md"))
     assert await leaves(projects, project) == ["a.md", "b.md"]
     write(folder, {"a.md": "apples"})
     assert await leaves(projects, project) == ["b.md"]
@@ -351,11 +362,11 @@ async def test_what_cannot_be_released_is_said(projects, store, tmp_path):
     project = make(store, folder)
     place = ids(store, project)["notes"]
     refused = [(place, "gone.md"), (place, "key.md"), ("nope", "a.md")]
-    assert await projects.release(project, [[place, "a.md"], *refused]) == sorted(refused)
+    assert await release(projects, project, (place, "a.md"), *refused) == sorted(refused)
     assert {row[1] for row in store.released(project)} == {"a.md"}
     store.set_project_privacy(project, False)
     with pytest.raises(ValueError):
-        await projects.release(project, [(place, "a.md")])
+        await projects.release(project, [])
     for call in (projects.may_leave, projects.leaving):
         with pytest.raises(KeyError):
             await call("nope")
@@ -363,12 +374,14 @@ async def test_what_cannot_be_released_is_said(projects, store, tmp_path):
         await projects.release("nope", [])
     with pytest.raises(KeyError):
         projects.unrelease("nope", [])
+    with pytest.raises(KeyError):
+        projects.make_private("nope")
 
 
 async def test_a_release_is_for_one_project(projects, store, tmp_path, github):
     folder = write(tmp_path / "notes", {"a.md": "apples"})
     first, second, private = make(store, folder), make(store, folder), make(store, folder, public=False)
-    await projects.release(first, [(ids(store, first)["notes"], "a.md")])
+    await release(projects, first, (ids(store, first)["notes"], "a.md"))
     assert [await leaves(projects, one) for one in (first, second, private)] == [["a.md"], [], []]
 
 
@@ -386,8 +399,60 @@ async def test_a_place_that_has_another_folder_by_now_releases_nothing(projects,
 
     loop = asyncio.get_running_loop()
     monkeypatch.setattr(published, "look", change)
-    assert await projects.release(project, [(place["id"], "a.md")]) == [(place["id"], "a.md")]
+    shown = {"place_id": place["id"], "path": "a.md", "sha": blob_shas(b"apples").pop()}
+    assert await projects.release(project, [shown]) == [(place["id"], "a.md")]
     assert store.released(project) == set()
+
+
+async def test_a_release_is_for_what_the_person_saw(projects, store, tmp_path):
+    folder = write(tmp_path / "notes", {"a.md": "apples", "b.md": "pears"})
+    project = make(store, folder)
+    rows = (await projects.leaving(project))["held"]
+    write(folder, {"a.md": "secret"})
+    rows[1].pop("released")
+    assert await projects.release(project, rows) == [(rows[0]["place_id"], "a.md")]
+    assert await leaves(projects, project) == ["b.md"]
+    assert await projects.release(project, [{**rows[0], "sha": None}]) == [(rows[0]["place_id"], "a.md")]
+
+
+@pytest.fixture
+def held_up(monkeypatch):
+    """Stops the next look at the files until it is set. `held_up.entered` tells when it has come to one."""
+    gate = threading.Event()
+    gate.entered = threading.Event()
+    look = chat_projects._Worker.look
+
+    def slow(self, *args):
+        gate.entered.set()
+        assert gate.wait(10)
+        return look(self, *args)
+
+    monkeypatch.setattr(chat_projects._Worker, "look", slow)
+    yield gate
+    gate.set()
+
+
+@pytest.mark.parametrize("change", ["unrelease", "private", "private and public"])
+async def test_taking_back_wins_over_a_release_that_still_runs(projects, store, tmp_path, held_up, change):
+    project = make(store, write(tmp_path / "notes", {"a.md": "apples", "b.md": "pears"}))
+    place = ids(store, project)["notes"]
+    rows = [{"place_id": place, "path": path, "sha": blob_shas(data).pop()}
+            for path, data in (("a.md", b"apples"), ("b.md", b"pears"))]
+    running = asyncio.create_task(projects.release(project, rows))
+    while not held_up.entered.is_set():
+        await asyncio.sleep(0.005)
+    if change == "unrelease":
+        projects.unrelease(project, [(place, "a.md")])
+    else:
+        projects.make_private(project)
+        if "public" in change:
+            store.set_project_privacy(project, True)
+    held_up.set()
+    left = ["a.md"] if change == "unrelease" else ["a.md", "b.md"]
+    assert await running == [(place, path) for path in left]
+    assert {path for _, path, _ in store.released(project)} == {"a.md", "b.md"} - set(left)
+    store.set_project_privacy(project, True)
+    assert await projects.release(project, rows) == []          # asked for again, later
 
 
 # -- keys ----------------------------------------------------------------------------
@@ -428,6 +493,17 @@ async def test_a_pdf_is_scanned_by_the_text_the_index_holds(projects, store, tmp
     assert (await ask(projects, project))[0] == ["apples"]
     assert await held(projects, project) == {"two.pdf": ("key", False)}
     assert reads == ["one.pdf", "two.pdf"]
+
+
+async def test_a_pdf_that_was_read_in_part_stays(projects, store, tmp_path, github, monkeypatch):
+    """Nobody has looked for a key in the rest of it."""
+    monkeypatch.setattr(project_index, "read_pdf", lambda path: (["apples"], True))
+    folder = repo(tmp_path / "app", {"one.pdf": b"%PDF one"})
+    github.push(folder)
+    project = make(store, folder)
+    assert await leaves(projects, project) == []
+    assert await release(projects, project, (ids(store, project)["app"], "one.pdf")) != []
+    assert await held(projects, project) == {"one.pdf": ("partly", False)}
 
 
 async def test_a_pdf_without_text_is_no_file_of_a_question(projects, store, tmp_path, github, monkeypatch):
@@ -523,7 +599,7 @@ async def test_what_changes_during_the_search_counts(projects, store, tmp_path, 
     folder, other = write(tmp_path / "notes", {"a.md": "apples"}), write(tmp_path / "other", {"a.md": "apples"})
     project = make(store, folder)
     place = store.project(project)["places"][0]
-    await projects.release(project, [(place["id"], "a.md")])
+    await release(projects, project, (place["id"], "a.md"))
     gate, entered = threading.Event(), threading.Event()
     search = chat_projects._Worker.search_allowed
 
@@ -571,6 +647,66 @@ async def test_a_file_that_is_gone_or_a_link_by_now_stays(projects, store, tmp_p
         assert (await ask(projects, project))[0] == []
     except OSError:
         pytest.skip("this account may not make links")
+
+
+@pytest.fixture
+def as_on_windows(monkeypatch):
+    """There the time of the last change is the time the file was made."""
+    facts = published.facts
+
+    def without_change_time(full):
+        found = facts(full)
+        return found and (*found[:2], 0, *found[3:])
+
+    monkeypatch.setattr(published, "facts", without_change_time)
+
+
+async def test_what_the_index_reads_again_is_looked_at_again(projects, store, tmp_path, github, as_on_windows):
+    folder = repo(tmp_path / "app", {"a.md": "apples\n"})
+    github.push(folder)
+    project = make(store, folder)
+    assert (await ask(projects, project))[0] == ["apples"]
+    info = (folder / "a.md").stat()
+    write(folder, {"a.md": "an edit\n"})
+    await projects.search(project, ["edit"], ALL, lambda done, of: None)
+    write(folder, {"a.md": "secret\n"})
+    os.utime(folder / "a.md", ns=(info.st_atime_ns, info.st_mtime_ns))
+    assert (await ask(projects, project))[0] == []
+
+
+async def test_also_when_a_place_was_taken_out_and_added_again(projects, store, tmp_path, github, as_on_windows):
+    folder = repo(tmp_path / "app", {"a.md": "apples\n"})
+    github.push(folder)
+    project = make(store, folder)
+    place = {**store.project(project)["places"][0], "id": None}
+    assert (await ask(projects, project))[0] == ["apples"]
+    put_aside(folder, "a.md", "secret\n")
+    # Not read again so far: what leaves is the text from before, which was public.
+    assert (await ask(projects, project))[0] == ["apples"]
+    for places in ([], [place]):
+        store.change_project(project, name="Garden", topic="", instructions="", places=places)
+        assert (await ask(projects, project))[0] == []
+
+
+async def test_a_link_is_noticed_also_after_a_look(projects, store, tmp_path, github, monkeypatch):
+    """The file behind it is the same one, with the same facts."""
+    folder = repo(tmp_path / "app", {"docs/a.md": "apples\n"})
+    github.push(folder)
+    project = make(store, folder)
+    assert (await ask(projects, project))[0] == ["apples"]
+    look = chat_projects._Worker.look
+
+    def swap(self, *args):
+        if not (tmp_path / "aside").exists():
+            (folder / "docs").rename(tmp_path / "aside")
+            try:
+                (folder / "docs").symlink_to(tmp_path / "aside", target_is_directory=True)
+            except OSError:
+                pytest.skip("this account may not make links")
+        return look(self, *args)
+
+    monkeypatch.setattr(chat_projects._Worker, "look", swap)
+    assert (await ask(projects, project))[0] == []
 
 
 async def test_a_second_question_reads_no_file_again(projects, store, tmp_path, github, monkeypatch):
@@ -629,11 +765,11 @@ async def test_only_picked_files_count(projects, store, tmp_path, github):
 
 
 async def test_the_list_has_an_end_and_starts_with_what_is_released(projects, store, tmp_path, monkeypatch):
-    monkeypatch.setattr(chat_projects, "MAX_HELD", 3)
     folder = write(tmp_path / "notes", {f"{name}.md": name for name in "abcde"})
     project = make(store, folder)
     place = ids(store, project)["notes"]
-    await projects.release(project, [(place, "e.md")])
+    await release(projects, project, (place, "e.md"))
+    monkeypatch.setattr(chat_projects, "MAX_HELD", 3)
     found = await projects.leaving(project)
     assert [row["path"] for row in found["held"]] == ["e.md", "a.md", "b.md"]
     assert found["more"] == 2 and json.loads(json.dumps(found)) == found

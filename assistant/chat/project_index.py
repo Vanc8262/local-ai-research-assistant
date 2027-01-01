@@ -93,7 +93,7 @@ class ProjectIndex:
         self._file = Path(file)
         self._file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         self._broken = False        # whether the next refresh has to build a new file
-        self.built = 0              # how often it began anew, and so has read every file again
+        self.renewed: set[tuple[str, str]] = set()      # files read again or taken out. Who uses it empties it
         try:
             self._open()
         except (sqlite3.DatabaseError, UnicodeDecodeError) as exc:
@@ -160,7 +160,8 @@ class ProjectIndex:
 
     def files(self) -> list[dict]:
         with self._noting_damage():
-            return [{name: file[name] for name in ("place_id", "path", "size", "changed_ns")}
+            return [{**{name: file[name] for name in ("place_id", "path", "size", "changed_ns")},
+                     "whole": not file["why"]}
                     for file in self._chosen().values()]
 
     def passages(self, place_id: str, path: str) -> list[Hit]:
@@ -206,7 +207,6 @@ class ProjectIndex:
         _delete(self._file)
         self._open()
         self._broken = False
-        self.built += 1
 
     @contextmanager
     def _noting_damage(self) -> Iterator[None]:
@@ -230,6 +230,9 @@ class ProjectIndex:
             if (not row or (row["size"], row["changed_ns"]) != (file.size, file.changed_ns)
                     or again and row["why"] not in ("", PARTLY)):
                 unread.append(file)
+        # Before anything is changed: one too many does no harm, when this is stopped or taken back.
+        self.renewed.update(key for key in known if key not in listed)
+        self.renewed.update((file.place_id, file.path) for file in unread)
         problems = []
         if gone or unread:
             with self._db:      # commits, or takes all back when anything is raised

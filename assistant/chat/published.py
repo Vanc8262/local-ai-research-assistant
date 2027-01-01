@@ -29,7 +29,7 @@ class Look:
     """A file as it was when it was read."""
     sha: str                # of its bytes as they are: what a release is for
     shas: frozenset[str]    # and with the line endings that GitHub may have instead
-    key: bool               # whether a key or a password is in it
+    stays: str              # why it may not leave even if it is public: "key", "partly" read, or ""
 
 
 def github_name(folder: Path) -> tuple[str, str] | None:
@@ -54,29 +54,31 @@ def blob_shas(data: bytes) -> set[str]:
 
 
 def facts(full: Path) -> tuple | None:
-    """What changes when the file does, or when another takes its place. None if it is no file, or a link."""
+    """What changes when the file does, or when another takes its place. None if it is no file, or a link stands on the
+    way to it. On Windows the third is when the file was made, so a change can leave all of them as they were."""
     try:
+        itself = _key(full.resolve(strict=True)) == _key(full)
         info = os.lstat(full)
-    except (OSError, ValueError):
+    except (OSError, RuntimeError, ValueError):     # RuntimeError: links in a circle
         return None
-    if not stat.S_ISREG(info.st_mode):
+    if not itself or not stat.S_ISREG(info.st_mode):
         return None
     return info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino, info.st_dev
 
 
-def look(full: Path, path: str, size: int, changed_ns: int, held: list[Hit]) -> Look | None:
-    """Reads the file, of which the index holds the passages `held` from when it had this size and time. None when it
-    is not surely that same file."""
+def look(full: Path, path: str, size: int, changed_ns: int, whole: bool, held: list[Hit]) -> Look | None:
+    """Reads the file, of which the index holds the passages `held` from when it had this size and time, and whether
+    those are the whole file. None when it is not surely that same file."""
     try:
         before = facts(full)
-        if before is None or before[:2] != (size, changed_ns) or not _is_itself(full):
+        if before is None or before[:2] != (size, changed_ns):
             return None
         pdf = full.suffix.lower() == ".pdf"
         with open(full, "rb") as opened:
             info = os.fstat(opened.fileno())
             data = opened.read((MAX_PDF if pdf else MAX_TEXT) + 1)
         if ((info.st_size, info.st_mtime_ns) != (size, changed_ns) or len(data) != size
-                or facts(full) != before or not _is_itself(full)):
+                or facts(full) != before):
             return None
         shown = _joined(held)
         if pdf:             # reading it again can take a minute, so its text is what the index got from it
@@ -88,7 +90,8 @@ def look(full: Path, path: str, size: int, changed_ns: int, held: list[Hit]) -> 
                 return None
         # A web page or a notebook can write a key in a way that only shows in its passages.
         key = holds_key(f"{path}\n{text}") or not _stand_in(text, held) and holds_key(shown)
-        return Look(_sha(data), frozenset(blob_shas(data)), key)
+        # Of a PDF that was not read to its end nobody knows what is in the rest.
+        return Look(_sha(data), frozenset(blob_shas(data)), "key" if key else "" if whole else "partly")
     except Exception:       # whatever one odd file causes, it stays here
         return None
 
@@ -100,11 +103,6 @@ def on_github(path: str, seen: Look | None, tree: Mapping[str, str] | None) -> b
 
 def _sha(data: bytes) -> str:
     return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
-
-
-def _is_itself(full: Path) -> bool:
-    """Whether no link stands on the way to the file."""
-    return _key(full.resolve(strict=True)) == _key(full)
 
 
 def _facts_of(passage) -> tuple:
