@@ -322,7 +322,7 @@ This is part 2 of 3 of projects: the notes page and "Catch me up". Where it diff
 | Five headings: decisions, constraints, open questions, next steps, key files | Seven: current state and corrections were added |
 | One short page | A list of single lines of at most 300 characters, and 6,000 characters in all. Every version is kept |
 | "End chat + notes" ends the chat and drafts changes | "Draft notes" under the last answer. The chat does not end and can go on afterwards. The draft then says that the chat has gone on |
-| The model drafts changes to the page | The model only proposes single lines. It reads the chat in parts of about 12,000 characters, then compares its lines with the old ones once, and can propose to replace or remove an old line |
+| The model drafts changes to the page | The model only proposes single lines. It reads the chat in parts of about 12,000 characters, then compares its lines with the old ones once, and can propose to remove an old line that a new one makes outdated. Each removal has its own tick and says who wrote the line, so a new line only ever adds |
 | Each line is linked to the message it came from | Each line also has a quote. The app looks the quote up in the chat and drops a line whose quote is not there |
 | Hidden characters are made visible | They are taken out, and the line says so |
 | Lines that read like instructions are flagged | As planned, by a list of English phrases. The app also looks at the sentence around the quote. It also flags a decision, constraint or correction that only the model said |

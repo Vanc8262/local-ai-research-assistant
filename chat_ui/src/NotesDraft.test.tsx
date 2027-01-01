@@ -4,7 +4,7 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
 import { catchUp, chat, choose, draft, draftLine, FakeStream, message, noteLine, notePage, openChat, openProject, project, question, status } from "./fixtures";
-import type { Draft, OpenChat, Status } from "./types";
+import type { Draft, NoteLine, OpenChat, Status } from "./types";
 
 vi.mock("./api", async (original) => {
   const { ApiError, isConnection, followMessage } = await original<typeof api>();
@@ -38,7 +38,7 @@ beforeEach(() => {
   vi.mocked(api.getDraft).mockImplementation(async (id) => (id === "1" ? held && { ...held } : null));
   vi.mocked(api.startDraft).mockImplementation(async () => (held = draft({ state: "running", done: 0, parts: 5 })));
   vi.mocked(api.dropDraft).mockImplementation(async () => { held = null; return null; });
-  vi.mocked(api.saveDraft).mockImplementation(async (_id, lines) => { held = null; return { saved: lines.length }; });
+  vi.mocked(api.saveDraft).mockImplementation(async (_id, lines) => { held = null; return { saved: lines.length, removed: 0 }; });
 });
 afterEach(() => {
   cleanup();
@@ -199,14 +199,38 @@ test("Open message goes to the message", async () => {
   expect(document.activeElement).toBe(document.getElementById("answer-q1"));
 });
 
-test("a replaced line and a removed one show the old text", async () => {
-  held = draft({ lines: [
-    draftLine("a", { action: "replace", text: "Dig in April", old: { id: "o", text: "Dig in March" } }),
-    draftLine("b", { action: "remove", text: "Use peat", old: { id: "p", text: "Use peat" } })] });
+const removal = (by: NoteLine["by"], said: NoteLine["said"]) =>
+  draftLine("b", { action: "remove", text: "Use peat", old: { id: "p", text: "Use peat", by, said } });
+
+test.each([["you", null, "You wrote this line."], ["you", "you", "You wrote this line."],
+  ["you", "model", "You saved this line from the model's answer."], ["model", "you", "Written by the model."],
+  ["both", "model", "Written by the model, changed by you."]] as const)(
+  "a removal of a line by %s, said by %s, has a tick of its own and tells whose it is", async (by, said, words) => {
+    held = draft({ lines: [draftLine("a", { text: "Use compost" }), removal(by, said)] });
+    await open();
+    expect(box("Remove: Use peat").checked).toBe(false);
+    row("Remove: Use peat").getByText(words);
+    expect(row("Remove: Use peat").queryByRole("button", { name: "Edit" })).toBeNull();
+    expect(row("Use compost").queryByText(words)).toBeNull();
+    await tick("Use compost");
+    expect(box("Remove: Use peat").checked).toBe(false);
+  });
+
+test("a stored replacement is shown as a new line", async () => {
+  held = draft({ lines: [{ ...draftLine("a", { text: "Dig in April" }), action: "replace", old: { id: "o", text: "Dig in March" } } as never] });
   await open();
-  row("Dig in April").getByText("Instead of: Dig in March");
-  expect(box("Remove: Use peat").checked).toBe(false);
-  expect(row("Remove: Use peat").queryByRole("button", { name: "Edit" })).toBeNull();
+  row("Dig in April").getByRole("button", { name: "Edit" });
+  expect(screen.queryByText(/Dig in March/)).toBeNull();
+});
+
+test.each([[1, 1, "1 line saved to notes, 1 removed."], [2, 0, "2 lines saved to notes."], [0, 1, "1 line removed from notes."],
+  [0, 2, "2 lines removed from notes."]])("%i saved and %i removed are told apart", async (saved, removed, words) => {
+  held = draft({ lines: [draftLine("a", { text: "Use compost" }), removal("you", null)] });
+  vi.mocked(api.saveDraft).mockImplementation(async () => { held = null; return { saved, removed }; });
+  await open();
+  await tick("Remove: Use peat");
+  await press("Save checked lines");
+  screen.getByText(words);
 });
 
 test("text from the model is shown as it is written", async () => {
@@ -254,7 +278,7 @@ test("three lines", async () => {
 
 test("a save that changed nothing says so", async () => {
   held = two();
-  vi.mocked(api.saveDraft).mockImplementation(async () => { held = null; return { saved: 0 }; });
+  vi.mocked(api.saveDraft).mockImplementation(async () => { held = null; return { saved: 0, removed: 0 }; });
   await open();
   await tick("Buy seeds");
   await press("Save checked lines");
@@ -401,14 +425,14 @@ test("a second press on Draft notes or Save, before the first is answered, sends
   held = two();
   started.resolve(held);
   await wait();
-  const saved = later<{ saved: number }>();
+  const saved = later<{ saved: number; removed: number }>();
   vi.mocked(api.saveDraft).mockReturnValue(saved.promise);
   await tick("Buy seeds");
   await press("Save checked lines");
   await press("Save checked lines");
   expect(api.saveDraft).toHaveBeenCalledTimes(1);
   held = null;
-  saved.resolve({ saved: 1 });
+  saved.resolve({ saved: 1, removed: 0 });
   await wait();
   expect(document.activeElement).toBe(button("Draft notes")); // the second press did not lose it
 });
@@ -536,7 +560,7 @@ test("a busy refusal goes once nothing runs", async () => {
 test("a refusal that came after the chat was left shows on return, and so does a save", async () => {
   held = two();
   await open();
-  const sent = later<{ saved: number }>();
+  const sent = later<{ saved: number; removed: number }>();
   vi.mocked(api.saveDraft).mockReturnValueOnce(sent.promise);
   await tick("Buy seeds");
   await press("Save checked lines");
@@ -546,12 +570,12 @@ test("a refusal that came after the chat was left shows on return, and so does a
   expect(screen.queryByRole("alert")).toBeNull();
   await toChat("First");
   expect(screen.getByRole("alert").textContent).toBe("The notes page is full.");
-  const again = later<{ saved: number }>();
+  const again = later<{ saved: number; removed: number }>();
   vi.mocked(api.saveDraft).mockReturnValueOnce(again.promise);
   await press("Save checked lines");
   await toChat("Other");
   held = null;
-  again.resolve({ saved: 1 });
+  again.resolve({ saved: 1, removed: 0 });
   await wait();
   expect(screen.queryByText("1 line saved to notes.")).toBeNull();
   await toChat("First");

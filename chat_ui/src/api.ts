@@ -161,8 +161,10 @@ export const startDraft = (chatId: string, model: string) => request<Draft>("POS
 /** Stops it too. Nothing happens when the chat has another draft by now than the one of `at`. */
 export const dropDraft = (chatId: string, at: string) =>
   request<null>("DELETE", `${draftPath(chatId)}?at=${encodeURIComponent(at)}`);
+/** How many lines came to the notes page, and how many went. */
+export type Saved = { saved: number; removed: number };
 export const saveDraft = (chatId: string, lines: { id: string; heading: NoteHeading; text: string }[]) =>
-  request<{ saved: number }>("POST", `${draftPath(chatId)}/save`, { lines });
+  request<Saved>("POST", `${draftPath(chatId)}/save`, { lines });
 
 export const getCatchUp = (id: string, signal?: AbortSignal) =>
   request<CatchUp>("GET", `${projectPath(id)}/catch-up`, undefined, signal);

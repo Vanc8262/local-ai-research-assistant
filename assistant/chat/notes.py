@@ -9,8 +9,9 @@ A line, as stored and as sent to the page:
 was kept.
 
 A drafted line, which is on no page until the person saves it:
-{"id": str, "action": "add" | "replace" | "remove", "heading": str, "text": str, "quote": str, "message_id": str,
- "n": int, "role": "user" | "assistant", "flags": [...], "old": {"id", "text"} | None}
+{"id": str, "action": "add" | "remove", "heading": str, "text": str, "quote": str, "message_id": str,
+ "n": int, "role": "user" | "assistant", "flags": [...], "old": {"id", "text", "by", "said"} | None}
+"old": the line of the page that a "remove" takes away. An "add" has none: it only ever adds.
 Messages and answers are untrusted: a chat can hold a file with orders in it, and a model can invent words.
 """
 from __future__ import annotations
@@ -306,25 +307,22 @@ def without_repeats(lines: list[dict], known: list[dict]) -> tuple[list[dict], i
 
 
 def compared(answer: str, known: list[dict], new: list[dict]) -> list[dict]:
-    """The new lines with what they do to the known ones. Each known line is changed once, and each new line takes the
-    place of one at most. Takes an answer of any shape, and passes over what does not fit."""
-    lines = [[line] for line in new]        # each with the removals that it is the reason for
+    """The new lines, each followed by the removals of the known ones that it replaces or finishes. A removal is always a
+    row to tick by itself: the model can take a line for outdated that says more than the new one. Each known line goes
+    once. Takes an answer of any shape, and passes over what does not fit."""
+    lines = [[line] for line in new]
     changed = set()
     for row in _rows(answer, "changes")[0]:
         if not isinstance(row, dict):
             continue
         note, number, action = (row.get(name) for name in ("note", "line", "action"))
-        if not _counts(note, known) or not _counts(number, new) or note in changed:
+        if action not in ("replace", "remove") or not _counts(note, known) or not _counts(number, new) \
+                or note in changed:
             continue
         old, mine = known[note - 1], lines[number - 1]
-        origin = {"id": old["id"], "text": old["text"]}
-        if action == "replace" and mine[0]["action"] == "add":
-            mine[0] = {**mine[0], "action": "replace", "old": origin}
-        elif action == "remove":
-            mine.append({**mine[0], "action": "remove", "heading": old["heading"], "text": old["text"], "old": origin,
-                         "flags": _flags(old["heading"], mine[0]["role"], mine[0]["flags"])})
-        else:
-            continue
+        mine.append({**mine[0], "action": "remove", "heading": old["heading"], "text": old["text"],
+                     "old": {name: old[name] for name in ("id", "text", "by", "said")},
+                     "flags": _flags(old["heading"], mine[0]["role"], mine[0]["flags"])})
         changed.add(note)
     return [line for group in lines for line in group]
 

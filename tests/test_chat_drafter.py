@@ -174,7 +174,7 @@ async def test_nothing_is_on_the_page_before_it_is_saved(ready, drafter, store, 
     chat, draft = ready
     assert draft["state"] == "ready" and len(draft["lines"]) == 2
     assert store.notes(project)["number"] == 0
-    assert drafter.save(chat, picked(draft, 0)) == 1
+    assert drafter.save(chat, picked(draft, 0)) == (1, 0)
     assert texts(store.notes(project)["lines"]) == ["Plant beans in May"] and drafter.shown(chat) is None
 
 
@@ -303,13 +303,13 @@ async def test_new_lines_are_compared_with_the_old_ones(drafter, store, project,
     answer = changes((1, 1, "replace"), (2, 1, "remove"), (7, 1, "remove"))
     chat, draft = await compared(drafter, store, project, model, answer)
     assert model.asked[1]["response_format"]["json_schema"]["schema"] == COMPARE_SCHEMA
-    replace, remove = draft["lines"]
-    assert (replace["action"], replace["text"], replace["old"]) == (
-        "replace", "Plant in May", {"id": old[0]["id"], "text": "Plant in April"})
-    assert (remove["action"], remove["heading"], remove["text"], remove["quote"], remove["old"]) == (
-        "remove", "steps", "Buy seeds", "plant beans in May", {"id": old[1]["id"], "text": "Buy seeds"})
-    assert replace["id"] != remove["id"]
-    assert drafter.save(chat, picked(draft, 0, 1)) == 2
+    add, *removals = draft["lines"]
+    assert (add["action"], add["text"], add["old"]) == ("add", "Plant in May", None)
+    assert [(one["action"], one["heading"], one["text"], one["quote"], one["old"]) for one in removals] == [
+        ("remove", line["heading"], line["text"], "plant beans in May",
+         {"id": line["id"], "text": line["text"], "by": "you", "said": None}) for line in old]
+    assert len({one["id"] for one in draft["lines"]}) == 3
+    assert drafter.save(chat, picked(draft, 0, 1, 2)) == (1, 2)
     page = store.notes(project)
     assert (page["number"], texts(page["lines"])) == (2, ["Plant in May"])
 
@@ -321,12 +321,46 @@ async def test_a_comparison_that_fails_leaves_additions(drafter, store, project,
     assert [(one["action"], one["text"]) for one in draft["lines"]] == [("add", "Plant in May")]
 
 
-async def test_a_replaced_line_that_changed_meanwhile_is_added_instead(drafter, store, project, model, old):
+async def test_a_drafted_line_takes_nothing_off_the_page(drafter, store, project, model, old):
+    """A model once let a line about a column's label take the place of the person's line with the app's name."""
+    chat, draft = await compared(drafter, store, project, model, changes((1, 1, "replace")))
+    assert drafter.save(chat, picked(draft, 0)) == (1, 0)
+    assert texts(store.notes(project)["lines"]) == ["Plant in April", "Plant in May", "Buy seeds"]
+
+
+async def test_a_removal_alone_is_not_a_saved_line(drafter, store, project, model, old):
+    chat, draft = await compared(drafter, store, project, model, changes((1, 1, "replace")))
+    assert drafter.save(chat, picked(draft, 1)) == (0, 1)
+    assert texts(store.notes(project)["lines"]) == ["Buy seeds"]
+
+
+async def test_a_stored_replacement_only_adds(drafter, store, project, model, old):
+    chat, draft = await compared(drafter, store, project, model, changes())
+    line = {**draft["lines"][0], "action": "replace", "old": {"id": old[0]["id"], "text": "Plant in April"}}
+    store.change_draft(draft, lines=[line])
+    assert drafter.save(chat, picked(draft, 0)) == (1, 0)
+    assert texts(store.notes(project)["lines"]) == ["Plant in April", "Plant in May", "Buy seeds"]
+
+
+async def test_removals_give_way_when_there_are_too_many_rows(drafter, store, project, model, old):
+    chat = talk(store, project, *[f"We plant beans in May {PAD}", f"Good {PAD}"] * 2)
+    drafter.start(chat, GEMMA)
+    for part in range(4):
+        quote = "plant beans in May" if part % 2 == 0 else "Good " + "x" * 20
+        model.says(lines(*(line(f"Line {part}-{n}", quote, part + 1) for n in range((8, 8, 7, 0)[part]))))
+    model.says(changes((1, 1, "replace"), (2, 5, "remove")))
+    draft = await ended(drafter, chat)
+    assert [one["text"] for one in draft["lines"]][:3] == ["Line 0-0", "Plant in April", "Line 0-1"]
+    assert [one["action"] for one in draft["lines"]].count("remove") == 1
+    assert (len(draft["lines"]), draft["dropped"]) == (MAX_DRAFT, 1)
+
+
+async def test_a_line_that_changed_meanwhile_is_not_removed(drafter, store, project, model, old):
     answer = changes((1, 1, "replace"), (2, 1, "remove"))
     chat, draft = await compared(drafter, store, project, model, answer)
     store.change_note(project, old[0]["id"], old_text="Plant in April", heading="decisions", text="Plant in March")
     store.change_note(project, old[1]["id"], old_text="Buy seeds", heading="steps", text="Buy more seeds")
-    assert drafter.save(chat, picked(draft, 0, 1)) == 1
+    assert drafter.save(chat, picked(draft, 0, 1, 2)) == (1, 0)
     assert texts(store.notes(project)["lines"]) == ["Plant in March", "Plant in May", "Buy more seeds"]
 
 
@@ -334,7 +368,7 @@ async def test_an_old_line_that_is_gone(drafter, store, project, model, old):
     chat, draft = await compared(drafter, store, project, model, changes((1, 1, "replace"), (2, 1, "remove")))
     for saved in old:
         store.remove_note(project, saved["id"])
-    assert drafter.save(chat, picked(draft, 1)) == 0
+    assert drafter.save(chat, picked(draft, 1, 2)) == (0, 0)
     assert store.notes(project)["lines"] == [] and drafter.shown(chat) is None
 
 
@@ -537,7 +571,7 @@ async def test_neither_prompt_nor_draft_reaches_the_log(drafter, store, project,
 async def test_saving_takes_only_the_ticked_lines(ready, drafter, store, project):
     chat, draft = ready
     _, seeds = draft["lines"]
-    assert drafter.save(chat, picked(draft, 1)) == 1
+    assert drafter.save(chat, picked(draft, 1)) == (1, 0)
     page = store.notes(project)
     assert page["number"] == 1 and page["lines"] == [
         {"id": page["lines"][0]["id"], "heading": "steps", "text": "Buy seeds", "by": "model", "said": "model",
@@ -550,19 +584,19 @@ async def test_saving_takes_only_the_ticked_lines(ready, drafter, store, project
 async def test_a_line_that_stands_there_already_is_not_counted(ready, drafter, store, project):
     chat, draft = ready
     store.add_notes(project, [note("Plant beans in May")])
-    assert drafter.save(chat, picked(draft, 0, 1)) == 1
+    assert drafter.save(chat, picked(draft, 0, 1)) == (1, 0)
     assert texts(store.notes(project)["lines"]) == ["Plant beans in May", "Buy seeds"]
 
 
 async def test_lines_made_the_same_count_once(ready, drafter, store, project):
     chat, draft = ready
-    assert drafter.save(chat, picked(draft, 0, 1, heading="steps", text="Buy beans")) == 1
+    assert drafter.save(chat, picked(draft, 0, 1, heading="steps", text="Buy beans")) == (1, 0)
     assert texts(store.notes(project)["lines"]) == ["Buy beans"]
 
 
 async def test_changed_words_say_both(ready, drafter, store, project):
     chat, draft = ready
-    assert drafter.save(chat, [*picked(draft, 0, text="Plant  in June "), *picked(draft, 1, heading="state")]) == 2
+    assert drafter.save(chat, [*picked(draft, 0, text="Plant  in June "), *picked(draft, 1, heading="state")]) == (2, 0)
     page = store.notes(project)
     assert page["number"] == 1
     assert [(saved["text"], saved["heading"], saved["by"], saved["said"]) for saved in page["lines"]] == [
@@ -594,4 +628,4 @@ async def test_a_draft_says_when_the_chat_went_on(ready, drafter, store, project
     assert draft["behind"] is False
     talk(store, project, "And then?", "Water", chat=chat, parent=draft["leaf_id"])
     assert drafter.shown(chat) == {**draft, "behind": True}
-    assert drafter.save(chat, picked(draft, 0)) == 1
+    assert drafter.save(chat, picked(draft, 0)) == (1, 0)

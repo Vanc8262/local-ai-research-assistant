@@ -1,10 +1,10 @@
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
-import type { ApiError } from "./api";
+import type { ApiError, Saved } from "./api";
 import { labelOf, number } from "./format";
 import { Meter } from "./Meter";
 import { LineForm, MAX_LINE, oneLine } from "./SaveNote";
 import { isAdding, isIdle, type Passing, passing } from "./states";
-import type { Draft, DraftLine, Status } from "./types";
+import type { Draft, DraftLine, NoteLine, Status } from "./types";
 import { HEADINGS } from "./useNotes";
 import { useNotesDraft } from "./useNotesDraft";
 import type { Pick, Unsent } from "./useUnsent";
@@ -14,6 +14,11 @@ const FLAGS: Record<DraftLine["flags"][number], string> = {
   order: "This reads like an order to the model. Check it.",
   hidden: "Hidden characters were taken out.",
 };
+/** Whose line a removal takes off the page. */
+const WROTE: Record<NoteLine["by"], string> = { you: "You wrote this line.", model: "Written by the model.",
+  both: "Written by the model, changed by you." };
+const wroteOf = ({ by, said }: NonNullable<DraftLine["old"]>) =>
+  (by === "you" && said === "model" ? "You saved this line from the model's answer." : WROTE[by]);
 const CHECK = "Check your notes: the lines may have been saved.";
 
 type Props = {
@@ -28,6 +33,12 @@ type Props = {
   onOpenMessage: (chatId: string, messageId: string) => void;
   onRest: (element: HTMLElement) => void; // see useFollowEnd
 };
+
+/** What a save came to. A removal is not a saved line. */
+function savedText({ saved, removed }: Saved): string {
+  if (saved) return `${number(saved, "line")} saved to notes${removed ? `, ${removed} removed` : ""}.`;
+  return removed ? `${number(removed, "line")} removed from notes.` : "Nothing in your notes changed.";
+}
 
 /** Under the last message: the button that drafts notes from the chat, and the draft to approve line by line. The text
     of its lines is a model's, so it is shown as plain text. */
@@ -121,8 +132,7 @@ export function NotesDraft({ chatId, status, offline, answered, model, reason, u
     unsent.changeOutcome(chatId, () => null);
     const saved = await save(lines, refused(at, true));
     if (saved === null) return false;
-    const text = saved ? `${number(saved, "line")} saved to notes.` : "Nothing in your notes changed.";
-    unsent.changeOutcome(chatId, () => ({ at: null, text, failed: false, passing: null }));
+    unsent.changeOutcome(chatId, () => ({ at: null, text: savedText(saved), failed: false, passing: null }));
     return true;
   });
 
@@ -374,7 +384,7 @@ function Row({ line, pick, textId, takesKeyboard, onPick, onEdit, onClosed, onOp
           <p className="muted note-about">{HEADINGS[heading]}</p>
         </>
       )}
-      {line.action === "replace" && <p className="plain">Instead of: {line.old!.text}</p>}
+      {line.action === "remove" && <p>{wroteOf(line.old!)}</p>}
       {line.flags.map((flag) => <p key={flag} className="warn">{FLAGS[flag]}</p>)}
       <p className="muted note-about">{line.role === "user" ? "You said" : "The model said"}</p>
       <blockquote className="plain draft-quote">{line.quote}</blockquote>
