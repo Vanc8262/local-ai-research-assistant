@@ -253,7 +253,7 @@ def _line(row: object, pieces: list[tuple[dict, str]]) -> dict | None:
     flags = []
     if _seen(text) != text or _seen(quote) != quote:
         flags.append("hidden")
-    if any(ORDERS.search(said) for said in (_plain(text), *_sentences_with(words, rows))):
+    if any(ORDERS.search(said) for said in (_plain(text), words, *_sentences_with(words, rows))):
         flags.append("order")
     return {"action": "add", "heading": heading, "text": line, "quote": tidy(quote, MAX_QUOTE),
             "message_id": piece["id"], "n": piece["n"], "role": piece["role"],
