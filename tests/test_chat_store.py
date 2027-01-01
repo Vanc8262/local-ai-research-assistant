@@ -1159,7 +1159,7 @@ def test_releasing_a_chat_releases_all_that_was_said_in_it(store, public):
     turn(store, chat, "one, edited")            # another branch
     turn(store, other)
     seen = store.revision
-    store.release_chat(chat)
+    store.release_chat(chat, seen=4)
     assert privacy_of(store, chat, other) == ["public", "private"] and store.revision != seen
     assert [m["mark"] for m in store.get_chat(chat)["messages"]] == ["cloud"] * 4
     assert [m["mark"] for m in store.get_chat(other)["messages"]] == ["local"] * 2
@@ -1173,12 +1173,25 @@ def test_only_a_chat_of_a_public_project_is_released(store):
     for chat in (store.create_chat(project)["id"], store.create_chat()["id"]):
         turn(store, chat)
         with pytest.raises(ValueError, match="public project"):
-            store.release_chat(chat)
+            store.release_chat(chat, seen=2)
         assert [m["mark"] for m in store.get_chat(chat)["messages"]] == ["local", "local"]
     store.set_project_privacy(project, True)
     assert privacy_of(store, *(chat["id"] for chat in store.list_chats())) == ["private", "private"]
     with pytest.raises(ValueError, match="no such chat"):
-        store.release_chat("missing")
+        store.release_chat("missing", seen=2)
+
+
+def test_a_chat_is_released_only_as_it_was_seen(store, public):
+    chat = store.create_chat(public["id"])["id"]
+    _, reply = turn(store, chat)
+    turn(store, chat, "from the phone", parent=reply["id"])
+    before = store.get_chat(chat), store.revision
+    for seen in (2, 5, None):
+        with pytest.raises(chat_store.ChatChanged):
+            store.release_chat(chat, seen=seen)
+    assert (store.get_chat(chat), store.revision) == before and privacy_of(store, chat) == ["private"]
+    store.release_chat(chat, seen=4)
+    assert privacy_of(store, chat) == ["public"]
 
 
 def test_a_release_that_fails_halfway_changes_nothing(store, public):
@@ -1186,7 +1199,7 @@ def test_a_release_that_fails_halfway_changes_nothing(store, public):
     turn(store, chat)
     store._db.execute("CREATE TRIGGER full BEFORE UPDATE OF mark ON messages BEGIN SELECT RAISE(ABORT, 'full'); END")
     with pytest.raises(sqlite3.Error):
-        store.release_chat(chat)
+        store.release_chat(chat, seen=2)
     assert privacy_of(store, chat) == ["private"]
 
 
@@ -1195,7 +1208,7 @@ def test_a_chat_that_leaves_its_project_is_private_and_keeps_its_marks(store, pu
     for target in (other, None):
         chat = store.create_chat(public["id"])["id"]
         turn(store, chat)
-        store.release_chat(chat)
+        store.release_chat(chat, seen=2)
         store.move_chat(chat, public["id"])         # it is there already
         assert privacy_of(store, chat) == ["public"]
         store.move_chat(chat, target)
@@ -1223,8 +1236,10 @@ def test_released_files_are_replaced_as_a_whole(store, public):
     assert store.released(other["id"]) == set()
     store.set_released(public["id"], {(code, "b.py", "3")})
     assert store.released(public["id"]) == {(code, "b.py", "3")}
-    for bad in ((other["places"][0]["id"], "c", "4"), (code, "c", None)):       # not its place, and no hash
-        with pytest.raises((ValueError, sqlite3.Error)):
+    for bad in ((other["places"][0]["id"], "c", "4"),       # not its place, and then no path or no hash
+                *((code, path, "4") for path in ("", None, 1, b"c", ["c"])),
+                *((code, "c", sha) for sha in ("", None, 1, b"4", ["4"]))):
+        with pytest.raises(ValueError):
             store.set_released(public["id"], [(notes, "a.py", "2"), bad])
         assert store.released(public["id"]) == {(code, "b.py", "3")}
     with pytest.raises(ValueError, match="no such project"):

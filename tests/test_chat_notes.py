@@ -161,6 +161,14 @@ def test_an_old_version_brings_back_a_mark_only_if_the_page_has_it_too(store, pr
     assert store.notes(project) == back and store.note_version(project, 1) == page
 
 
+def test_an_old_version_does_not_release_words_that_were_taken_back(store, project):
+    saved = store.add_notes(project, [line("secret", mark="cloud")])["lines"][0]["id"]
+    store.set_note_mark(project, saved, False, old_text="secret")
+    store.change_note(project, saved, old_text="secret", heading="decisions", text="clean")
+    store.set_note_mark(project, saved, True, old_text="clean")
+    assert marks(store.restore_notes(project, 1)) == {"secret": "local"}
+
+
 def test_a_line_from_before_marks_is_local_everywhere(store, project):
     page = store.add_notes(project, [line("one"), line("two", chat_id="c", quote="q")])
     for mark in ("", ', "mark": "x"', ', "mark": null'):

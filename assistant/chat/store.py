@@ -108,6 +108,10 @@ class StoreError(RuntimeError):
     """The database cannot do what was asked of it."""
 
 
+class ChatChanged(ValueError):
+    """The chat holds other messages by now than the person saw."""
+
+
 class Store:
     def __init__(self, path: Path):
         path = Path(path)
@@ -217,14 +221,16 @@ class Store:
     def set_released(self, project_id: str, rows: Iterable[tuple[str, str, str]]) -> None:
         """Takes the place of all that was released before. Only files of the project's own places can be."""
         self._check_project(project_id)
-        rows = set(rows)
+        rows = list(rows)
+        if not all(isinstance(value, str) and value for _, path, sha in rows for value in (path, sha)):
+            raise ValueError("a released file needs a path and a hash")
         own = {place["id"] for place in self.project(project_id)["places"]}
         if any(place_id not in own for place_id, _, _ in rows):
             raise ValueError("that place is not part of this project")
         with self._transaction():
             self._db.execute("DELETE FROM released WHERE project_id = ?", (project_id,))
             self._db.executemany("INSERT INTO released (project_id, place_id, path, sha) VALUES (?, ?, ?, ?)",
-                                 [(project_id, *row) for row in rows])
+                                 [(project_id, *row) for row in set(rows)])
         self.revision += 1
 
     # A project's notes. Each change saves the whole page again under the next number, so any can be undone.
@@ -287,13 +293,14 @@ class Store:
 
     def restore_notes(self, project_id: str, number: int) -> dict:
         """Saves that version's lines as a new version, so this can be undone too. A line may leave the PC only if it
-        may in both: one that was taken back since stays here."""
+        may in both, with the same words: what was taken back since stays here."""
         version = self.note_version(project_id, number)
         if version is None:
             raise ValueError("there is no such version of the notes")
         page = self.notes(project_id)
-        may_leave = {line["id"] for line in page["lines"] if line["mark"] == "cloud"}
-        lines = [line if line["id"] in may_leave else {**line, "mark": "local"} for line in version["lines"]]
+        may_leave = {(line["id"], line["text"]) for line in page["lines"] if line["mark"] == "cloud"}
+        lines = [line if (line["id"], line["text"]) in may_leave else {**line, "mark": "local"}
+                 for line in version["lines"]]
         return self._save_notes(project_id, page, lines, self._now())
 
     # Drafts of notes. A chat has one at most. `at` tells it from the one before, whose place it took.
@@ -356,13 +363,17 @@ class Store:
         self.revision += 1
         return self.chat_row(chat_id)
 
-    def release_chat(self, chat_id: str) -> None:
-        """Makes it public with all that was said in it so far, also in the branches it does not show."""
+    def release_chat(self, chat_id: str, *, seen: int) -> None:
+        """Makes it public with all that was said in it so far, also in the branches it does not show. `seen` is how
+        many messages the person saw: a turn that came from the phone meanwhile is not released with them."""
         chat = self.chat_row(chat_id)
         if chat is None:
             raise ValueError("there is no such chat")
         self._check_public(chat["project_id"])
         with self._transaction():
+            count = self._db.execute("SELECT COUNT(*) FROM messages WHERE chat_id = ?", (chat_id,)).fetchone()[0]
+            if count != seen:       # messages are only ever added, so the same number are the same ones
+                raise ChatChanged("the chat was changed meanwhile")
             self._db.execute("UPDATE chats SET privacy = 'public' WHERE id = ?", (chat_id,))
             self._db.execute("UPDATE messages SET mark = 'cloud' WHERE chat_id = ?", (chat_id,))
         self.revision += 1
