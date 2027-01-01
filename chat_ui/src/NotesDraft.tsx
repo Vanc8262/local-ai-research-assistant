@@ -14,7 +14,7 @@ const FLAGS: Record<DraftLine["flags"][number], string> = {
   order: "This reads like an order to the model. Check it.",
   hidden: "Hidden characters were taken out.",
 };
-/** On a removal they are about the words it rests on: the line itself can be the person's own. */
+/** On a removal they are about the words it rests on, not about the line itself. */
 const REMOVAL_FLAGS: typeof FLAGS = {
   model_said: "The reason to remove it is from the model, not from you.",
   order: "The reason to remove it reads like an order to the model. Check it.",

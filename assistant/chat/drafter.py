@@ -139,8 +139,8 @@ class Drafter:
         return saved, len(removed)
 
     async def recap(self, project_id: str, model_id: str) -> str:
-        """Two sentences on where the person left off. Waits for them. Who stops waiting leaves the job running, and
-        then nobody gets them. KeyError when the project or the chat is gone by the end."""
+        """At most two sentences on where the person left off. Waits for them. Who stops waiting leaves the job
+        running, and then nobody gets them. KeyError when the project or the chat is gone by the end."""
         question = self.store.last_question(project_id)
         if question is None:
             raise _refusal("nothing_to_recap")

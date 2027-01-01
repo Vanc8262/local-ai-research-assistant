@@ -643,7 +643,8 @@ def test_a_closed_index_is_not_made_again(index, folder, tmp_path):
 def test_a_stopped_refresh_leaves_a_usable_index(index, folder):
     write(folder, a_md="apples", b_md="bananas")
     refresh(index, found(folder))
-    write(folder, a_md="cherries", b_md="damsons")
+    # Other lengths than before: on Windows two writes can get the same time, and then only the size tells.
+    write(folder, a_md="cherries", b_md="ripe damsons")
     (folder / "c.md").write_text("elderberries")
     done = []
     result = refresh(index, found(folder), progress=lambda count, of: done.append(count), stopped=lambda: 1 in done)
