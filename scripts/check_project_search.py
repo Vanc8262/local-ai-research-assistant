@@ -29,13 +29,15 @@ from assistant.chat.store import Store  # noqa: E402
 GIT_S = 300.0
 
 
-def git(repo: Path, *args: str) -> str:
-    """Runs git on the repo so that its settings cannot start a program or download anything."""
+def git(repo: Path, *args: str, apart: bool = False) -> str:
+    """Runs git on the repo so that its settings cannot start a program or download anything. With `apart`, Ctrl+C in
+    this window does not reach it."""
     env = {name: value for name, value in os.environ.items() if not name.upper().startswith("GIT_")}
     env |= {"GIT_ALLOW_PROTOCOL": "none", "GIT_NO_LAZY_FETCH": "1", "LC_ALL": "C"}
     done = subprocess.run(
         ["git", "-C", str(repo), "-c", "core.fsmonitor=false", "-c", f"core.hooksPath={os.devnull}", *args],
-        env=env, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=GIT_S)
+        env=env, stdin=subprocess.DEVNULL, capture_output=True, encoding="utf-8", errors="replace", timeout=GIT_S,
+        start_new_session=apart, creationflags=getattr(subprocess, "CREATE_NEW_PROCESS_GROUP", 0) if apart else 0)
     if done.returncode:
         raise SystemExit(f"git {args[0]} failed: {done.stderr.strip()}")
     return done.stdout.strip()
@@ -107,7 +109,7 @@ def remove(repo: Path, checkout: Path) -> None:
     which only a second -f removes. It does not raise, so that an earlier error is the one told."""
     shutil.rmtree(checkout, ignore_errors=True)     # git removes a missing folder's entry, not a half-made one
     try:
-        git(repo, "worktree", "remove", "-f", "-f", str(checkout))
+        git(repo, "worktree", "remove", "-f", "-f", str(checkout), apart=True)
     except (SystemExit, OSError, subprocess.SubprocessError) as error:
         if "is not a working tree" not in str(error):
             print(f"The checkout's worktree entry could not be removed: {error}", file=sys.stderr)
