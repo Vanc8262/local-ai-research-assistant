@@ -124,15 +124,22 @@ def test_a_line_stays_on_the_pc_unless_it_is_marked(store, project):
 def test_a_mark_is_set_in_a_new_version(store, project):
     first = store.add_notes(project, [line("one"), line("two")])
     one = first["lines"][0]
-    second = store.set_note_mark(project, one["id"], True)
+    second = store.set_note_mark(project, one["id"], True, old_text="one")
     assert second["number"] == 2 and second["lines"] == [{**one, "mark": "cloud"}, first["lines"][1]]
     assert store.note_version(project, 1) == first
-    assert store.set_note_mark(project, one["id"], True) == second == store.notes(project)     # nothing is different
+    assert store.set_note_mark(project, one["id"], True, old_text="one") == second == store.notes(project)     # nothing is different
     for not_plainly in (False, None, "yes", 1):
-        assert marks(store.set_note_mark(project, one["id"], not_plainly)) == {"one": "local", "two": "local"}
-    with pytest.raises(NoteRefused) as refused:
-        store.set_note_mark(project, "missing", True)
-    assert refused.value.code == "changed"
+        assert marks(store.set_note_mark(project, one["id"], not_plainly, old_text="one")) == {"one": "local", "two": "local"}
+
+
+def test_only_the_words_that_were_seen_are_released(store, project):
+    saved = store.add_notes(project, [line("one")])["lines"][0]["id"]
+    page = store.change_note(project, saved, old_text="one", heading="decisions", text="phone")
+    for line_id, old_text in ((saved, "one"), ("missing", "phone")):
+        with pytest.raises(NoteRefused) as refused:
+            store.set_note_mark(project, line_id, True, old_text=old_text)
+        assert refused.value.code == "changed"
+    assert store.notes(project) == page and marks(page) == {"phone": "local"}
 
 
 def test_editing_a_line_keeps_its_mark(store, project):
@@ -146,8 +153,8 @@ def test_an_old_version_brings_back_a_mark_only_if_the_page_has_it_too(store, pr
     page = store.add_notes(project, [line("both", mark="cloud"), line("then", mark="cloud"), line("now"),
                                      line("gone", mark="cloud")])
     ids = {saved["text"]: saved["id"] for saved in page["lines"]}
-    store.set_note_mark(project, ids["then"], False)
-    store.set_note_mark(project, ids["now"], True)
+    store.set_note_mark(project, ids["then"], False, old_text="then")
+    store.set_note_mark(project, ids["now"], True, old_text="now")
     store.remove_note(project, ids["gone"])
     back = store.restore_notes(project, 1)
     assert marks(back) == {"both": "cloud", "then": "local", "now": "local", "gone": "local"}

@@ -261,10 +261,10 @@ class Store:
             lines = [line for line in page["lines"] if line is not old] + [new]
         return self._save_notes(project_id, page, lines, now)
 
-    def set_note_mark(self, project_id: str, line_id: str, may_leave: bool) -> dict:
-        """Whether the line may leave the PC. Its words, and the day they are from, stay."""
+    def set_note_mark(self, project_id: str, line_id: str, may_leave: bool, *, old_text: str) -> dict:
+        """Whether the line may leave the PC. `old_text` is what the person saw: other words are not released by it."""
         page = self.notes(project_id)
-        if all(line["id"] != line_id for line in page["lines"]):
+        if not any(line["id"] == line_id and line["text"] == old_text for line in page["lines"]):
             raise NoteRefused("changed")
         mark = "cloud" if may_leave is True else "local"
         lines = [{**line, "mark": mark} if line["id"] == line_id else line for line in page["lines"]]
