@@ -3,6 +3,7 @@ import asyncio
 import hashlib
 import json
 import os
+import sqlite3
 import subprocess
 import threading
 
@@ -548,6 +549,46 @@ async def test_also_when_size_and_time_are_the_same(projects, store, tmp_path, g
 
     monkeypatch.setattr(published, "look", back)
     assert (await ask(projects, project, "secret"))[0] == []
+
+
+@pytest.fixture
+def two_pdfs(monkeypatch):
+    """The text of each, by its bytes."""
+    texts = {b"%PDF 1": "apples", b"%PDF 2": "secret"}
+    monkeypatch.setattr(project_index, "read_pdf", lambda path: ([texts[path.read_bytes()]], False))
+
+
+async def test_also_for_a_pdf(projects, store, tmp_path, github, two_pdfs):
+    """Its own text is indexed, and the public one then takes its place."""
+    folder = repo(tmp_path / "app", {"a.pdf": b"%PDF 1"})
+    github.push(folder)
+    write(folder, {"a.pdf": b"%PDF 2"})
+    project = make(store, folder)
+    await projects.files(project)
+    put_aside(folder, "a.pdf", "%PDF 1")
+    assert (await ask(projects, project))[0] == []
+    os.utime(folder / "a.pdf", ns=(1, 1))               # so that the index reads it again
+    assert (await ask(projects, project))[0] == ["apples"]
+
+
+async def test_an_older_index_is_read_again_before_anything_leaves(store, tmp_path, github, two_pdfs):
+    """It does not say from which bytes its text came."""
+    folder = repo(tmp_path / "app", {"a.pdf": b"%PDF 1"})
+    github.push(folder)
+    write(folder, {"a.pdf": b"%PDF 2"})
+    project = make(store, folder)
+    before = Projects(store, tmp_path / "data")
+    await before.files(project)
+    await before.close()
+    db = sqlite3.connect(tmp_path / "data" / "projects" / f"{project}.db")
+    db.executescript("ALTER TABLE files DROP COLUMN sha; PRAGMA user_version = 2")
+    db.close()
+    put_aside(folder, "a.pdf", "%PDF 1")
+    outside = Outside(store, {}, github_transport=httpx.MockTransport(github.answer))
+    after = Projects(store, tmp_path / "data", outside)
+    assert (await ask(after, project))[0] == ["apples"]
+    await after.close()
+    await outside.close()
 
 
 async def test_a_change_while_github_is_asked_is_held_back(projects, store, tmp_path, github):

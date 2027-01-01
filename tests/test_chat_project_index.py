@@ -75,19 +75,8 @@ def test_the_files_are_given_with_when_they_changed(index, folder):
     write(folder, a_md="apples")
     os.utime(folder / "a.md", ns=(1, 1_798_800_000_123_456_700))
     refresh(index, files := found(folder))
-    assert index.files() == [{"place_id": "p1", "path": "a.md", "size": 6, "changed_ns": files[0].changed_ns,
-                              "whole": True}]
-
-
-def test_which_files_were_read_again_or_left(index, folder):
-    write(folder, a_md="apples", b_md="bananas", c_md="cherries")
-    refresh(index, found(folder))
-    assert index.renewed == {("p1", "a.md"), ("p1", "b.md"), ("p1", "c.md")}
-    index.renewed.clear()
-    write(folder, b_md="berries!")
-    (folder / "c.md").unlink()
-    refresh(index, found(folder))
-    assert index.renewed == {("p1", "b.md"), ("p1", "c.md")}
+    assert index.files() == [{"place_id": "p1", "path": "a.md", "changed_ns": files[0].changed_ns, "whole": True,
+                              "sha": project_index.blob_sha(b"apples")}]
 
 
 def test_the_passages_of_one_file(index, folder):
@@ -334,6 +323,21 @@ def test_why_a_pdf_gave_no_text_is_remembered(index, folder, monkeypatch, why):
     assert refresh(index, found(folder)[:1]) == {"files": 1, "skipped": []}
 
 
+def test_a_pdf_that_changes_while_it_is_read_is_tried_again(index, folder, monkeypatch):
+    """Its text and its hash could be of two files."""
+    write(folder, b_pdf="1")
+    files = found(folder)
+
+    def read_pdf(path):
+        path.write_text("2")
+        return ["pears"], False
+
+    monkeypatch.setattr(project_index, "read_pdf", read_pdf)
+    assert refresh(index, files) == {"files": 0, "skipped": [skip("b.pdf", "could not be read")]}
+    assert refresh(index, files) == {"files": 1, "skipped": []}         # "2" all the time
+    assert index.files()[0]["sha"] == project_index.blob_sha(b"2")
+
+
 def test_a_pdf_that_cannot_be_opened_is_tried_again(index, folder, monkeypatch):
     write(folder, b_pdf="1")
     files = found(folder)
@@ -527,6 +531,20 @@ def test_everything_when_it_fits(index, folder):
 
 
 # -- trouble ---------------------------------------------------------------------------
+
+
+def test_an_index_from_before_the_hashes_is_built_again(tmp_path, folder, reads):
+    write(folder, a_md="apples")
+    file = tmp_path / "one.db"
+    index = ProjectIndex(file)
+    refresh(index, found(folder))
+    index._db.executescript("ALTER TABLE files DROP COLUMN sha; PRAGMA user_version = 2")
+    index.close()
+    index = ProjectIndex(file)
+    assert index.files() == []
+    refresh(index, found(folder))
+    assert reads == ["apples"] * 2 and index.files()[0]["sha"] == project_index.blob_sha(b"apples")
+    index.close()
 
 
 @pytest.mark.parametrize("damage", ["not a database", "another version", "the header only"])

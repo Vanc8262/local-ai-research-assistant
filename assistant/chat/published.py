@@ -1,12 +1,11 @@
 """Which files of a project may leave the PC, told by what is in them.
 
 A file may leave when its content is on GitHub in a public repo, at the same path, or when the person released exactly
-that content. Here a file is read and hashed, and compared with what the index holds of it: a passage can only
-be as public as the file it was cut from. Whatever is in doubt, or goes wrong, keeps the file here.
+that content. A passage can only be as public as the bytes it was cut from, so the index keeps their hash, and the file
+must still have it. Whatever is in doubt, or goes wrong, keeps the file here.
 """
 from __future__ import annotations
 
-import hashlib
 import os
 import re
 import stat
@@ -14,9 +13,9 @@ from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 
-from .passages import cut, read_text
+from .passages import read_text
 from .places import MAX_PDF, MAX_TEXT, PlaceRefused, _git, _key
-from .project_index import Hit, _storable
+from .project_index import Hit, blob_sha
 from .secrets_scan import holds_key
 
 # Nothing else, so also no address with a user name or a password in it.
@@ -47,9 +46,9 @@ def github_name(folder: Path) -> tuple[str, str] | None:
 
 def blob_shas(data: bytes) -> set[str]:
     """What git calls a file with these bytes, and with the line endings it turns into its own on Windows."""
-    shas = {_sha(data)}
+    shas = {blob_sha(data)}
     if b"\0" not in data:
-        shas.add(_sha(data.replace(b"\r\n", b"\n")))
+        shas.add(blob_sha(data.replace(b"\r\n", b"\n")))
     return shas
 
 
@@ -66,32 +65,23 @@ def facts(full: Path) -> tuple | None:
     return info.st_size, info.st_mtime_ns, info.st_ctime_ns, info.st_ino, info.st_dev
 
 
-def look(full: Path, path: str, size: int, changed_ns: int, whole: bool, held: list[Hit]) -> Look | None:
-    """Reads the file, of which the index holds the passages `held` from when it had this size and time, and whether
-    those are the whole file. None when it is not surely that same file."""
+def look(full: Path, path: str, sha: str, whole: bool, held: list[Hit]) -> Look | None:
+    """Reads the file, of which the index holds the passages `held`, cut from bytes with the hash `sha`, and whether
+    those are the whole file. None when it holds anything else by now, or is a link."""
     try:
-        before = facts(full)
-        if before is None or before[:2] != (size, changed_ns):
+        if facts(full) is None:
             return None
         pdf = full.suffix.lower() == ".pdf"
         with open(full, "rb") as opened:
-            info = os.fstat(opened.fileno())
             data = opened.read((MAX_PDF if pdf else MAX_TEXT) + 1)
-        if ((info.st_size, info.st_mtime_ns) != (size, changed_ns) or len(data) != size
-                or facts(full) != before):
+        if blob_sha(data) != sha:
             return None
         shown = _joined(held)
-        if pdf:             # reading it again can take a minute, so its text is what the index got from it
-            text = shown
-        else:
-            text = read_text(data)
-            # A change can leave size and time as they were. So the passages must be those of these very bytes.
-            if text is None or [_facts_of(one) for one in cut(path, text)] != [_facts_of(one) for one in held]:
-                return None
+        text = shown if pdf else read_text(data)        # to read a PDF again can take a minute
         # A web page or a notebook can write a key in a way that only shows in its passages.
         key = holds_key(f"{path}\n{text}") or not _stand_in(text, held) and holds_key(shown)
         # Of a PDF that was not read to its end nobody knows what is in the rest.
-        return Look(_sha(data), frozenset(blob_shas(data)), "key" if key else "" if whole else "partly")
+        return Look(sha, frozenset(blob_shas(data)), "key" if key else "" if whole else "partly")
     except Exception:       # whatever one odd file causes, it stays here
         return None
 
@@ -99,14 +89,6 @@ def look(full: Path, path: str, size: int, changed_ns: int, whole: bool, held: l
 def on_github(path: str, seen: Look | None, tree: Mapping[str, str] | None) -> bool:
     """Whether the public repo has this content at this path."""
     return seen is not None and tree is not None and tree.get(path) in seen.shas
-
-
-def _sha(data: bytes) -> str:
-    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
-
-
-def _facts_of(passage) -> tuple:
-    return (_storable(passage.text), _storable(passage.heading), passage.first_line, passage.last_line)
 
 
 def _stand_in(text: str, held: list[Hit]) -> bool:

@@ -140,12 +140,7 @@ class _Worker:
             return None
         if self._index is None:         # not in __init__: it can fail, and is then tried again
             self._index = ProjectIndex(self._file)
-        try:
-            found = self._index.refresh(listing, self._now_and_then(progress), stopped, again)
-        finally:            # a look is worth something only beside the passages it was compared with
-            for file in self._index.renewed:
-                self._looks.pop(file, None)
-            self._index.renewed.clear()
+        found = self._index.refresh(listing, self._now_and_then(progress), stopped, again)
         return None if stopped() else {**found, "held": self._index.files(), "problems": listing.problems}
 
     def search(self, texts: list[str], only: set[tuple[str, str]], places: set[str],
@@ -161,8 +156,7 @@ class _Worker:
              ) -> dict[File, Look | None]:
         """Each of the files as it is now, or None where that is not what the index holds. Only a file that
         changed since the last look is read: to scan one for keys takes longer than to put it into the index."""
-        held = {(file["place_id"], file["path"]): (file["size"], file["changed_ns"], file["whole"])
-                for file in self._index.files()}
+        held = {(file["place_id"], file["path"]): (file["sha"], file["whole"]) for file in self._index.files()}
         roots, looks, unread = {}, {}, []
         for place in places:
             with suppress(PlaceRefused):
@@ -171,7 +165,8 @@ class _Worker:
             looks[file] = None
             if file in held and file[0] in roots:
                 full = roots[file[0]] / file[1]
-                # Taken before the file is read, so that a change meanwhile has it read again.
+                # Taken before the file is read, so that a change meanwhile has it read again. And with the hash of what
+                # the index holds: on Windows the facts alone can be the same for other content.
                 known = full, published.facts(full), *held[file]
                 before, seen = self._looks.get(file, (None, None))
                 if before == known:

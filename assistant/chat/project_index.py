@@ -6,6 +6,7 @@ it was.
 """
 from __future__ import annotations
 
+import hashlib
 import os
 import re
 import sqlite3
@@ -20,9 +21,9 @@ from pathlib import Path
 
 from .passages import Passage, counts_cells, cut, cut_pages, read_text
 from .pdf_text import PdfProblem, read_pdf
-from .places import MAX_TEXT, FoundFile, Listing, _key
+from .places import MAX_PDF, MAX_TEXT, FoundFile, Listing, _key
 
-VERSION = 2             # another number when what is stored changes: the index is then built again
+VERSION = 3             # another number when what is stored changes: the index is then built again
 PASSAGES_A_FILE = 3
 MAX_WORDS = 200         # a question can hold a pasted log, and each word costs time in every passage
 WORDS_BEFORE = 50       # of those, what the question leaves to the texts after it
@@ -44,7 +45,7 @@ SCHEMA = f"""
 BEGIN;
 CREATE TABLE files (
     id INTEGER PRIMARY KEY, place_id TEXT NOT NULL, path TEXT NOT NULL, size INTEGER NOT NULL,
-    changed_ns INTEGER NOT NULL, cells INTEGER NOT NULL, why TEXT NOT NULL, UNIQUE (place_id, path));
+    changed_ns INTEGER NOT NULL, cells INTEGER NOT NULL, why TEXT NOT NULL, sha TEXT NOT NULL, UNIQUE (place_id, path));
 CREATE TABLE passages (
     id INTEGER PRIMARY KEY, file_id INTEGER NOT NULL, first_line INTEGER NOT NULL, last_line INTEGER NOT NULL,
     page INTEGER);
@@ -93,7 +94,6 @@ class ProjectIndex:
         self._file = Path(file)
         self._file.parent.mkdir(mode=0o700, parents=True, exist_ok=True)
         self._broken = False        # whether the next refresh has to build a new file
-        self.renewed: set[tuple[str, str]] = set()      # files read again or taken out. Who uses it empties it
         try:
             self._open()
         except (sqlite3.DatabaseError, UnicodeDecodeError) as exc:
@@ -159,8 +159,9 @@ class ProjectIndex:
             return hits
 
     def files(self) -> list[dict]:
+        """`whole` is whether all of it was read, and `sha` what git calls the bytes that its text is from."""
         with self._noting_damage():
-            return [{**{name: file[name] for name in ("place_id", "path", "size", "changed_ns")},
+            return [{**{name: file[name] for name in ("place_id", "path", "changed_ns", "sha")},
                      "whole": not file["why"]}
                     for file in self._chosen().values()]
 
@@ -230,9 +231,6 @@ class ProjectIndex:
             if (not row or (row["size"], row["changed_ns"]) != (file.size, file.changed_ns)
                     or again and row["why"] not in ("", PARTLY)):
                 unread.append(file)
-        # Before anything is changed: one too many does no harm, when this is stopped or taken back.
-        self.renewed.update(key for key in known if key not in listed)
-        self.renewed.update((file.place_id, file.path) for file in unread)
         problems = []
         if gone or unread:
             with self._db:      # commits, or takes all back when anything is raised
@@ -268,13 +266,13 @@ class ProjectIndex:
     def _add(self, file: FoundFile) -> str:
         """Puts the file into the index, or returns why it has to be tried again next time."""
         try:
-            passages, cells, why = _read(file)
+            passages, cells, why, sha = _read(file)
         except _Unread as problem:
             return problem.why
         # The listing's size and time, not today's: a change since then is so seen by the next refresh.
         file_id = self._db.execute(
-            "INSERT INTO files (place_id, path, size, changed_ns, cells, why) VALUES (?, ?, ?, ?, ?, ?)",
-            (file.place_id, file.path, file.size, file.changed_ns, cells, why)).lastrowid
+            "INSERT INTO files (place_id, path, size, changed_ns, cells, why, sha) VALUES (?, ?, ?, ?, ?, ?, ?)",
+            (file.place_id, file.path, file.size, file.changed_ns, cells, why, sha)).lastrowid
         path = f"{file.path} {_split_names(file.path)}"
         for one in passages:
             heading, text = _storable(one.heading), _storable(one.text)
@@ -337,9 +335,14 @@ def _decoded(text: bytes) -> str:
         raise _Damaged from None
 
 
-def _read(file: FoundFile) -> tuple[list[Passage], bool, str]:
-    """The file's passages, whether they count cells, and what is wrong with a PDF: it stays so until it changes.
-    Raises _Unread."""
+def blob_sha(data: bytes) -> str:
+    """What git calls a file with these bytes."""
+    return hashlib.sha1(b"blob %d\0" % len(data) + data, usedforsecurity=False).hexdigest()
+
+
+def _read(file: FoundFile) -> tuple[list[Passage], bool, str, str]:
+    """The file's passages, whether they count cells, what is wrong with a PDF, which stays so until it changes, and
+    the hash of the bytes that all of this is from. Raises _Unread."""
     try:
         # It may have been swapped since it was listed: for a link that leads out, or a pipe that never answers.
         if _key(file.full.resolve(strict=True)) != _key(file.full):
@@ -348,19 +351,23 @@ def _read(file: FoundFile) -> tuple[list[Passage], bool, str]:
             raise _Unread(UNREADABLE)
         pdf = file.full.suffix.lower() == ".pdf"
         with open(file.full, "rb") as opened:
-            data = opened.read(1 if pdf else MAX_TEXT + 1)      # of a PDF, only to see that it can be opened
+            data = opened.read((MAX_PDF if pdf else MAX_TEXT) + 1)
+        sha = blob_sha(data)
         if pdf:
             try:
                 pages, cut_off = read_pdf(file.full)
             except PdfProblem as problem:
-                return [], False, problem.why
-            return cut_pages(pages), False, PARTLY if cut_off else ""
+                return [], False, problem.why, sha
+            with open(file.full, "rb") as opened:       # read_pdf opened it by itself, maybe after a change
+                if blob_sha(opened.read(MAX_PDF + 1)) != sha:
+                    raise _Unread(UNREADABLE)
+            return cut_pages(pages), False, PARTLY if cut_off else "", sha
         if len(data) > MAX_TEXT:
             raise _Unread("is larger than 1 MB")
         text = read_text(data)
         if text is None:
             raise _Unread("is not text")
-        return cut(file.path, text), counts_cells(file.path, text), ""
+        return cut(file.path, text), counts_cells(file.path, text), "", sha
     except _Unread:
         raise
     except Exception:           # whatever one odd file causes, the others are still of use
