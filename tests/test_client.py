@@ -364,3 +364,45 @@ async def test_cancelling_the_stream_closes_the_response():
             await task
     assert body.closed and result.content == "first" and result.total_s > 0
     await client.close()
+
+
+def quota_error(*ids):
+    violations = [{"quotaMetric": "zebrafinch", "quotaId": quota, "quotaValue": "20"} for quota in ids]
+    return json.dumps([{"error": {"code": 429, "message": "zebrafinch", "status": "RESOURCE_EXHAUSTED", "details": [
+        {"@type": "type.googleapis.com/google.rpc.QuotaFailure", "violations": violations}]}}], indent=2)
+
+
+DAY, MINUTE = "GenerateRequestsPerDayPerProjectPerModel-FreeTier", "GenerateContentInputTokensPerModelPerMinute-FreeTier"
+
+
+@pytest.mark.anyio
+@pytest.mark.parametrize("status, body, limit", [
+    (429, quota_error(DAY), "day"), (429, quota_error(MINUTE), "minute"),
+    (429, quota_error(MINUTE, DAY), "day"),             # the one that lasts longer
+    (429, quota_error("zebrafinch"), ""), (429, quota_error(), ""), (429, "zebrafinch PerDay", ""), (429, "", ""),
+    (429, json.dumps({"message": f'"quotaId": "{DAY}"'}), ""),      # a text that is quoted, such as the question
+    (503, quota_error(DAY), ""),
+])
+async def test_a_429_says_which_limit_and_nothing_else(status, body, limit):
+    _, result = await streamed(lambda r: httpx.Response(status, text=body))
+    assert (result.error, result.limit) == (f"HTTP {status}", limit)
+    assert "zebrafinch" not in repr(result)
+
+
+@pytest.mark.anyio
+async def test_a_429_whose_body_breaks_off_or_never_ends_is_still_a_429(monkeypatch):
+    class Broken(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            yield quota_error(MINUTE).encode()
+            raise httpx.ReadError("zebrafinch")
+
+    class Endless(httpx.AsyncByteStream):
+        async def __aiter__(self):
+            while True:
+                yield b" " * 10_000
+
+    monkeypatch.setattr("assistant.client.ERROR_BODY_S", 0.05)
+    for body in (Broken(), Endless(), Stalled()):
+        with anyio.fail_after(2):
+            _, result = await streamed(lambda r: httpx.Response(429, stream=body))
+        assert (result.error, result.limit) == ("HTTP 429", "")

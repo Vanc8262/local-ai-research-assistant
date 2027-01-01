@@ -28,3 +28,21 @@ def no_real_gguf_hashing(monkeypatch):
     from assistant import manifest
     for name in manifest.GGUF_ENVS:
         monkeypatch.delenv(name, raising=False)
+
+
+@pytest.fixture(autouse=True)
+def no_internet(monkeypatch):
+    """A test that would reach the internet fails: a client without a mock transport gets no further than this PC."""
+    import httpx
+    from assistant.config import LOOPBACK
+
+    def only_this_pc(send):
+        def guarded(self, request):
+            if request.url.host not in LOOPBACK:
+                pytest.fail("a test tried to reach the internet")
+            return send(self, request)
+        return guarded
+
+    for transport, name in ((httpx.HTTPTransport, "handle_request"),
+                            (httpx.AsyncHTTPTransport, "handle_async_request")):
+        monkeypatch.setattr(transport, name, only_this_pc(getattr(transport, name)))

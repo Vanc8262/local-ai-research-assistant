@@ -6,6 +6,7 @@ trusting server-reported numbers, which differ between servers.
 """
 from __future__ import annotations
 
+import asyncio
 import json
 import re
 import time
@@ -16,6 +17,10 @@ import httpx
 
 THINK_RE = re.compile(r"<think>(.*?)</think>", re.DOTALL)
 REASONING_TAIL_CHARS = 1500   # reasoning kept in the results for cut-off or empty replies
+ERROR_BODY = 65_536           # bytes of a 429's body that are looked at
+ERROR_BODY_S = 5.0            # and how long it may take to arrive
+# The name of the limit, in Google's words. A quote inside a text is written \", so a question cannot pass for it.
+QUOTA_RE = re.compile(rb'"quotaId"\s{0,9}:\s{0,9}"[\w-]{0,200}?Per(Minute|Day)')
 REPEAT_PROBE_CHARS = 200      # a repeat of this much text at the end counts as a loop
 
 
@@ -39,6 +44,7 @@ class ChatResult:
     ttfa_s: float | None = None   # time to the first answer token (after reasoning)
     total_s: float = 0.0
     error: str | None = None
+    limit: str = ""               # the limit that a 429 names: "minute", "day", or "" when it names none
     # per-token logprobs when the request asked for them (OpenAI format: token, logprob, top_logprobs)
     logprobs: list[dict] = field(default_factory=list)
     # speculative decoding (MTP or a draft model): llama-server's `timings` on a streamed chunk
@@ -333,6 +339,21 @@ async def _lines(resp: httpx.Response) -> AsyncIterator[str]:
         yield held.removesuffix("\r")
 
 
+async def _limit(resp: httpx.Response) -> str:
+    """Which limit a 429 is about. The longer one if it names both, and none if its body does not arrive well."""
+    body = b""
+    try:
+        async with asyncio.timeout(ERROR_BODY_S):
+            async for part in resp.aiter_bytes():
+                body += part
+                if len(body) > ERROR_BODY:
+                    break
+    except (httpx.HTTPError, TimeoutError):
+        return ""
+    named = set(QUOTA_RE.findall(body))
+    return "day" if b"Day" in named else "minute" if named else ""
+
+
 class _ThinkSplitter:
     """Sends inline <think>...</think> text to reasoning as it arrives, even when a tag is cut between chunks."""
 
@@ -401,6 +422,8 @@ class AsyncChatClient:
                 async with self.http.stream("POST", f"{self.base_url}/chat/completions", json=body) as resp:
                     if resp.status_code >= 300:
                         result.error = f"HTTP {resp.status_code}"      # never the body: it can quote the prompt
+                        if resp.status_code == 429:
+                            result.limit = await _limit(resp)
                     else:
                         async for line in _lines(resp):
                             chunk = _event(line)
