@@ -108,6 +108,10 @@ class StoreError(RuntimeError):
     """The database cannot do what was asked of it."""
 
 
+class ChatBusy(ValueError):
+    """An answer is being written in the chat."""
+
+
 class ChatChanged(ValueError):
     """The chat holds other messages by now than the person saw."""
 
@@ -365,11 +369,16 @@ class Store:
 
     def release_chat(self, chat_id: str, *, seen: int) -> None:
         """Makes it public with all that was said in it so far, also in the branches it does not show. `seen` is how
-        many messages the person saw: a turn that came from the phone meanwhile is not released with them."""
+        many messages the person saw: a turn that came from the phone meanwhile is not released with them. Nor is an
+        answer that is still being written: ChatBusy."""
         chat = self.chat_row(chat_id)
         if chat is None:
             raise ValueError("there is no such chat")
         self._check_public(chat["project_id"])
+        marks = ", ".join("?" * len(RUNNING))
+        if self._db.execute(f"SELECT 1 FROM messages WHERE chat_id = ? AND state IN ({marks})",
+                            (chat_id, *RUNNING)).fetchone():
+            raise ChatBusy("an answer is being written in this chat")
         with self._transaction():
             count = self._db.execute("SELECT COUNT(*) FROM messages WHERE chat_id = ?", (chat_id,)).fetchone()[0]
             if count != seen:       # messages are only ever added, so the same number are the same ones
@@ -508,6 +517,11 @@ class Store:
             path.append(message)
             message_id = message["parent_id"]
         return path[::-1]
+
+    def may_all_leave(self, message_ids: Iterable[str]) -> bool:
+        """Whether each of them is still there and marked for it. Without reading their text, which can be long."""
+        return all(self._db.execute("SELECT 1 FROM messages WHERE id = ? AND mark = 'cloud'", (message_id,)).fetchone()
+                   for message_id in message_ids)
 
     def last_used(self) -> dict[str, str]:
         """Model id to when it was last asked for an answer."""
@@ -731,7 +745,7 @@ class Store:
         marks = ", ".join("?" * len(RUNNING))
         rows = self._db.execute(f"SELECT id FROM messages WHERE state IN ({marks})", RUNNING).fetchall()
         for row in rows:
-            self.finish(row["id"], "interrupted")
+            self.finish(row["id"], "interrupted", mark="local")     # nobody knows any more what it was made from
         self._db.execute("UPDATE drafts SET state = 'failed', problem = ? WHERE state = 'running'",
                          (DRAFT_CUT_SHORT,))
 

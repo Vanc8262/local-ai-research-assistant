@@ -25,6 +25,7 @@ from ..gateway import stream
 from ..sysmon import gpu_snapshot
 from .grounding import (
     NOT_FOUND,
+    NOTES_PLACE,
     PASSAGE_CHARS,
     cloud_prompt,
     label,
@@ -78,6 +79,7 @@ BLOCKED = {
     "private_project": REFUSALS["cloud_private"],
     "private_chat": REFUSALS["cloud_private"],
     "held_back": REFUSALS["cloud_held_back"],
+    "changed": "Something was taken back meanwhile, so nothing was sent. Ask again.",
     "no_key": REFUSALS["cloud_no_key"],
     "key_found": "Something in this chat, in the project's own text or in its notes looks like a key or a password, so "
                  "nothing was sent to {label}.",
@@ -111,6 +113,8 @@ class _Reply:
     public: bool = False            # whether the chat was public then
     mark: str = "local"             # "cloud" while all that it is made from may leave the PC
     scope: dict | None = None       # which of them
+    path: list[str] = field(default_factory=list)           # the ids of the messages that it answers
+    notes: list[dict] = field(default_factory=list)         # the lines that it was given
     sources: list[dict] = field(default_factory=list)
     searched: dict | None = None    # once the search has ended
     result: ChatResult = field(default_factory=ChatResult)
@@ -178,10 +182,11 @@ class Engine:
     # -- asking ------------------------------------------------------------------
 
     def send(self, chat_id: str, parent_id: str | None, text: str, model_id: str, think: bool,
-             request_id: str, follow: bool = False, scope: dict | None = None) -> dict:
+             request_id: str, follow: bool = False, scope: dict | None = None, has_key: bool = False) -> dict:
         """Stores the question and starts its answer. KeyError for a chat or parent that does not exist.
         With `follow`, only if nothing comes after the parent yet: a page that is out of date must not fork.
-        In a project, `scope` says which files it may use: all, unless it says otherwise. Await scan() first."""
+        In a project, `scope` says which files it may use: all, unless it says otherwise. `has_key` is what
+        scan() says."""
         self._refuse_if_unavailable()
         if stored := self.store.by_request(request_id):
             return {"user": self._message(stored["parent_id"]), "reply": stored}
@@ -207,7 +212,7 @@ class Engine:
                 raise _refusal("needs_retry")
         self._refuse_if_busy(model)
         path.append({"role": "user", "content": text, "mark": "cloud" if chat["privacy"] == "public" else "local"})
-        self._refuse_if_held_back(model, chat, path)
+        self._refuse_if_held_back(model, chat, path, has_key)
         project, scope = self._files_for(chat, scope)
         self._refuse_if_too_long(path, model, think, project)
         user, reply = self.store.add_turn(chat_id, parent_id, text, _reply_columns(model, think, scope), request_id,
@@ -217,9 +222,9 @@ class Engine:
         return {"user": user, "reply": reply}
 
     def retry(self, message_id: str, model_id: str, think: bool, request_id: str,
-              scope: dict | None = None) -> dict:
+              scope: dict | None = None, has_key: bool = False) -> dict:
         """Starts another answer to the same question, beside the first and from the same files unless `scope` names
-        others. KeyError if that is no answer. Await scan() first."""
+        others. KeyError if that is no answer. `has_key` is what scan() says."""
         self._refuse_if_unavailable()
         if stored := self.store.by_request(request_id):
             return stored
@@ -233,7 +238,7 @@ class Engine:
         # An answer without a scope was made without files, and stays so: beside it, only then can models be compared.
         scope = scope or old["settings"].get("scope") or {"use": "none"}
         chat = self.store.chat_row(old["chat_id"])
-        self._refuse_if_held_back(model, chat, path)
+        self._refuse_if_held_back(model, chat, path, has_key)
         project, scope = self._files_for(chat, scope)
         if project and _is_gone(scope, project):        # the chat was moved, or the project changed
             scope = {"use": "all"}
@@ -242,16 +247,15 @@ class Engine:
         self._start_reply(reply, path, model, think, project, scope, chat)
         return reply
 
-    async def scan(self, model_id: str, text: str | None = None, *, message_id: str | None = None) -> None:
-        """Refuses a long question with a key in it to a cloud model: this text, or the one that `message_id` answers.
-        It takes too long for the event loop, so send() and retry() do it only for a short one. Without this the gate
-        still finds the key, but then the question is already stored."""
+    async def scan(self, model_id: str, text: str | None = None, *, message_id: str | None = None) -> bool:
+        """Whether a long question to a cloud model holds a key: this text, or the one that `message_id` answers. Await
+        it before send() and retry(), and give them the answer: they scan only a short question themselves, as a long
+        one would hold up the event loop. Without it the gate still finds the key, but then the question is stored."""
         if model_id in self.catalog.models or model_id not in CLOUD_MODELS:
-            return
+            return False
         if text is None:
             text = self._path_to(message_id)[-2:][0]["content"]
-        if len(text) > SCAN_CHARS and await asyncio.to_thread(holds_key, text):
-            raise _refusal("cloud_key_found")
+        return len(text) > SCAN_CHARS and await asyncio.to_thread(holds_key, text)
 
     def load(self, model_id: str) -> None:
         """Returns at once. A failure shows in status()."""
@@ -469,7 +473,7 @@ class Engine:
         message = self._message(message_id)
         if message["state"] in RUNNING and not (self._reply and self._reply.id == message_id):
             with _logged():
-                return self.store.finish(message_id, "interrupted")
+                return self.store.finish(message_id, "interrupted", mark="local")
         return message
 
     def _refuse_if_unavailable(self) -> None:
@@ -493,7 +497,7 @@ class Engine:
         if self._load and self._load.model.id != model.id and not isinstance(model, CloudModel):
             raise _refusal("loading", label=self._load.model.chat.label)
 
-    def _refuse_if_held_back(self, model: ChatModel | CloudModel, chat: dict, path: list[dict]) -> None:
+    def _refuse_if_held_back(self, model: ChatModel | CloudModel, chat: dict, path: list[dict], has_key: bool) -> None:
         """What outside.py would refuse anyway, as far as it is quick to see, before anything is stored."""
         if not isinstance(model, CloudModel):
             return
@@ -503,7 +507,7 @@ class Engine:
             raise _refusal("cloud_held_back", label=model.label)
         if not self.outside.ready:
             raise _refusal("cloud_no_key", label=model.label)
-        if len(path[-1]["content"]) <= SCAN_CHARS and holds_key(path[-1]["content"]):
+        if has_key or len(path[-1]["content"]) <= SCAN_CHARS and holds_key(path[-1]["content"]):
             raise _refusal("cloud_key_found")
 
     def _files_for(self, chat: dict, scope: dict | None) -> tuple[dict | None, dict | None]:
@@ -657,7 +661,7 @@ class Engine:
         public = chat["privacy"] == "public"
         mark = "cloud" if public and all(message["mark"] == "cloud" for message in path) else "local"
         reply = self._reply = _Reply(stored["id"], chat["id"], model, think, project, chat["project_id"], public, mark,
-                                     scope)
+                                     scope, [message["id"] for message in path])
         reply.task = self._start_task(self._run_reply(reply, path))
         # Whatever ends the task, even before its first step, the message must not stay "running".
         reply.task.add_done_callback(lambda task: self._finish(reply, "interrupted"))
@@ -729,6 +733,7 @@ class Engine:
         if reply.public:            # a line that was taken back or changed during the search is left out
             now = self._notes(reply.project["id"], public=True)
             notes = [line for line in notes if line in now]
+        reply.notes = notes
         if notes:
             reply.sources = [*reply.sources, notes_source(notes, len(reply.sources) + 1, words_only=reply.public)]
         if not reply.sources:
@@ -767,7 +772,8 @@ class Engine:
     def _ask_for(self, reply: _Reply, parts: list[Part]) -> AsyncIterator[Delta]:
         most = _limit(reply.model, reply.think)
         if isinstance(reply.model, CloudModel):
-            return self.outside.stream(reply.chat_id, reply.model.id, parts, reply.think, most, reply.result, reply.id)
+            return self.outside.stream(reply.chat_id, reply.model.id, parts, reply.think, most, reply.result, reply.id,
+                                       partial(self._may_still_leave, reply))
         return stream(self._client, Tier("chat", "local", self.server.base_url, reply.model.id),
                       [{"role": part.role, "content": part.content} for part in parts],
                       marks=[part.mark for part in parts], max_tokens=most, extra_body=reply.model.body(reply.think),
@@ -835,9 +841,24 @@ class Engine:
 
     def _mark_of(self, reply: _Reply) -> str:
         """Of an answer that ends. Until then the store has "local", so one that is cut off stays here."""
+        return "cloud" if reply.mark == "cloud" and self._may_still_leave(reply) else "local"
+
+    def _may_still_leave(self, reply: _Reply) -> bool:
+        """Whether nothing of what a public chat's answer is made from was taken back or changed since it was read."""
         chat = self.store.chat_row(reply.chat_id)
-        still = chat and chat["privacy"] == "public" and chat["project_id"] == reply.project_id
-        return reply.mark if still else "local"
+        if chat is None or chat["privacy"] != "public" or chat["project_id"] != reply.project_id:
+            return False
+        if not self.store.may_all_leave(reply.path):
+            return False
+        if (before := reply.project) is None:
+            return True
+        now = self.store.project(before["id"])
+        if now is None or any(now[name] != before[name] for name in ("name", "topic", "instructions", "privacy",
+                                                                     "places")):
+            return False
+        lines = self._notes(before["id"], public=True)
+        files = {(source["place_id"], source["path"]) for source in reply.sources if source["place_id"] != NOTES_PLACE}
+        return all(line in lines for line in reply.notes) and self.projects.still_leave(before["id"], files)
 
     # -- tasks -------------------------------------------------------------------
 

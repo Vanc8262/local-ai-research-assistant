@@ -12,7 +12,7 @@ import os
 import re
 import time
 from collections import defaultdict
-from collections.abc import AsyncIterator, Mapping, Sequence
+from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from contextlib import aclosing
 from dataclasses import dataclass, field
 from functools import partial
@@ -76,7 +76,7 @@ class Part:
 
 class Blocked(PrivacyError):
     """It may not leave the PC, and nothing was sent. The text is just the code: private_project, private_chat,
-    held_back, key_found or no_key."""
+    held_back, changed, key_found or no_key."""
 
     def __init__(self, code: str) -> None:
         super().__init__(code)
@@ -135,17 +135,26 @@ class Outside:
             raise Blocked("no_key")
 
     async def stream(self, chat_id: str, model_id: str, messages: list[Part], think: bool, max_tokens: int,
-                     result: ChatResult, message_id: str | None) -> AsyncIterator[Delta]:
+                     result: ChatResult, message_id: str | None,
+                     still: Callable[[], bool] | None = None) -> AsyncIterator[Delta]:
         """Gemini's reply as it arrives, like AsyncChatClient.stream. Blocked before anything is sent, KeyError for
-        a model that is not offered. The caller ends it when the project or the chat becomes private meanwhile."""
+        a model that is not offered. `still` says whether all that the messages were made from may still leave. It is
+        asked after the scan for keys and once connected, so it must be quick. The caller ends the reply when the
+        project or the chat becomes private meanwhile."""
         model = CLOUD_MODELS[model_id]
         log_call = partial(self.store.log_call, message_id=message_id)
         parts = tuple(messages)         # what is scanned is what is sent
+
+        def check_again() -> None:
+            self._check_open(chat_id, parts)
+            if still and not still():
+                raise Blocked("changed")
+
         try:
             self._check_open(chat_id, parts)
             await asyncio.to_thread(self._check_keys, parts)
             # No await from here to the start of the request, so nothing can change in between.
-            self._check_open(chat_id, parts)
+            check_again()
         except Blocked:
             log_call(model=model.id, destination=GEMINI_HOST, outcome="blocked")
             raise
@@ -156,7 +165,7 @@ class Outside:
                                        marks=[part.mark for part in parts], max_tokens=max_tokens,
                                        extra_body=model.think if think else model.plain, result=result,
                                        log_call=log_call,
-                                       before_send=partial(self._check_chat, chat_id))) as deltas:
+                                       before_send=check_again)) as deltas:
                 async for delta in deltas:
                     yield delta
         except Blocked:                 # while it was connecting
@@ -177,7 +186,9 @@ class Outside:
             return f"{label} takes only a few questions a minute for free. Try again in a minute."
         if status == 429:
             return f"The free limit of {label} is reached for now. Try again later, or pick another model."
-        if status in (400, 401, 403):
+        if status == 400:
+            return f"Google refused the request. The chat may be too long, or the key in {KEY_ENV} is wrong."
+        if status in (401, 403):
             return f"Google refused the request. Check the key in {KEY_ENV}."
         if status == 404:
             return f"{label} is not offered by Google any more."
@@ -210,6 +221,10 @@ class Outside:
                     pass
             self._trees[repo] = asked + (NOT_PUBLIC_S if tree is None else PUBLIC_S), tree
             return tree
+
+    def kept_tree(self, owner: str, name: str) -> Mapping[str, str] | None:
+        """What repo_tree() gave last, however long ago. GitHub is not asked."""
+        return self._trees.get((owner.lower(), name.lower()), (0.0, None))[1]
 
     async def _ask_for_tree(self, project_id: str, address: str) -> Mapping[str, str] | None:
         about = await self._ask_github(project_id, address)

@@ -504,9 +504,18 @@ async def test_huge_message_is_refused(chat, browser):
 
 async def test_a_long_question_for_gemini_is_scanned_for_keys_first(chat, browser):
     chat_id = await new_chat(browser)
+    chat.engine.outside = SimpleNamespace(ready=True)
     asked = {**question("AKIA" + "A" * 16 + " word" * 20_000), "model": "gemini-3.5-flash-lite"}
-    assert problem(await browser.change("POST", f"/api/chats/{chat_id}/messages", asked)) == (409, "cloud_key_found")
-    assert (await browser.get(f"/api/chats/{chat_id}")).json()["messages"] == []
+    assert problem(await browser.change("POST", f"/api/chats/{chat_id}/messages", asked)) == (409, "cloud_private")
+    project = chat.store.set_project_privacy(chat.store.create_project("P", "", "", [])["id"], True)["id"]
+    public = chat.store.create_chat(project, public=True)["id"]
+    assert problem(await browser.change("POST", f"/api/chats/{public}/messages", asked)) == (409, "cloud_key_found")
+    assert chat.store.get_chat(chat_id)["messages"] == chat.store.get_chat(public)["messages"] == []
+    _, reply = chat.store.add_turn(public, None, asked["text"], {"model": GEMMA}, "old", "cloud")
+    chat.store.finish(reply["id"], "error")
+    again = {"model": asked["model"], "think": False, "request_id": "again"}
+    assert problem(await browser.change("POST", f"/api/messages/{reply['id']}/retry", again)) == (
+        409, "cloud_key_found")
 
 
 async def test_body_limit_counts_what_arrives(chat, browser):

@@ -19,7 +19,7 @@ import pytest
 
 import fake_model
 from assistant.cards import load_cards
-from assistant.chat import engine as chat_engine, project_index, secrets_scan
+from assistant.chat import engine as chat_engine, outside as door, project_index, secrets_scan
 from assistant.chat.engine import Engine, Refused
 from assistant.chat.grounding import (NOT_FOUND, PASSAGE_CHARS, notes_source, question_with_sources, sent_chars,
                                       system_prompt)
@@ -27,9 +27,10 @@ from assistant.chat.models import find_models
 from assistant.chat.outside import CLOUD_MODELS, Outside
 from assistant.chat.projects import Projects
 from assistant.chat.server import LOAD_S, ModelServer, ServerError
-from assistant.chat.store import Store
+from assistant.chat.store import ChatBusy, Store
 from assistant.client import AsyncChatClient
 from assistant.config import ChatSettings
+from test_chat_outside import real_server
 
 ROOT = Path(__file__).resolve().parents[1]
 FAKE = [sys._base_executable, str(Path(__file__).with_name("fake_llama_swap.py"))]     # see test_chat_server.py
@@ -1790,10 +1791,12 @@ async def test_gemini_is_refused_before_anything_is_stored(public, store, garden
         assert marks(store, other) == []
     key = "it is AKIA" + "A" * 16
     refused("cloud_key_found", PRIVATE["cloud_key_found"], send, public, key, chat=chat, model=LITE)
-    await public.scan(LITE, key)                # send() does a short one itself
+    long = key + " word" * 20_000
+    assert await public.scan(LITE, long) is True
+    for asked in ((LITE, key), (GEMMA, long), (LITE, "word " * 20_000)):
+        assert await public.scan(*asked) is False
     with pytest.raises(Refused, match="cloud_key_found"):
-        await public.scan(LITE, key + " word" * 20_000)
-    await public.scan(GEMMA, key + " word" * 20_000)
+        public.send(chat, None, long, LITE, False, "long", has_key=True)
     public.outside._gemini, gemini = None, public.outside._gemini
     refused("cloud_no_key", PRIVATE["cloud_no_key"], send, public, "x", chat=chat, model=LITE)
     public.outside._gemini = gemini
@@ -1814,7 +1817,7 @@ async def test_a_long_question_with_a_key_is_scanned_for_a_retry_and_by_the_gate
     assert message["state"] == "error" and "looks like a key or a password" in message["error"]
     assert google.asked == [] and outcomes(store) == [(LITE, "blocked")] and store.sent_out(message["id"]) == 0
     with pytest.raises(Refused, match="cloud_key_found"):
-        await public.scan(LITE, message_id=message["id"])
+        public.retry(message["id"], LITE, False, "again", has_key=await public.scan(LITE, message_id=message["id"]))
 
 
 async def test_a_key_in_the_projects_text_stays_and_the_answer_says_so(public, store, garden, google, caplog):
@@ -1914,15 +1917,14 @@ async def test_going_private_before_it_is_asked_sends_nothing(public, store, gar
         assert message["error"] == PRIVATE["cloud_private"]
 
 
-@pytest.mark.parametrize("back", [False, True])
-async def test_a_local_answer_goes_on_when_the_chat_goes_private_but_stays_here(public, store, garden, local, back):
+async def test_a_local_answer_goes_on_when_the_chat_goes_private_but_stays_here(public, store, garden, local):
     _, chat = garden
     local.streams = True
     reply = send(public, "beans?", chat=chat)["reply"]
     await until_text(public, reply["id"], "so far")
     store.make_chat_private(chat)
     public.stop_outside(chat_id=chat)
-    if back:                            # and public again before it ends
+    with pytest.raises(ChatBusy):       # so it cannot become public again before it ends
         store.release_chat(chat, seen=2)
     local.go_on.set()
     message = await end_of(public, reply)
@@ -1935,9 +1937,121 @@ async def test_an_answer_that_began_in_private_stays_though_the_chat_is_released
     local.streams = True
     reply = send(public, "beans?", chat=chat)["reply"]
     await until_text(public, reply["id"], "so far")
-    store.release_chat(chat, seen=2)
+    release_all_the_same(store)
     local.go_on.set()
     assert (await end_of(public, reply))["mark"] == "local"
+
+
+def release_all_the_same(store):
+    """What release_chat() did while an answer runs, before it refused to."""
+    store._db.execute("UPDATE chats SET privacy = 'public'")
+    store._db.execute("UPDATE messages SET mark = 'cloud'")
+
+
+async def test_an_end_saved_later_keeps_the_answer_here(double, store, full_disk):
+    reply = await left_unsaved(double, store, "so far")
+    release_all_the_same(store)
+    full_disk()
+    message = await double.stop(reply["id"])
+    assert (message["state"], message["content"], message["mark"]) == ("interrupted", "so far", "local")
+
+
+def taken_back(engine, store, project, chat):
+    """What can be taken back of all that an answer was made from."""
+    def change(**changes):
+        store.change_project(project["id"], **{**{name: project[name] for name in (
+            "name", "topic", "instructions", "places")}, **changes})
+
+    def take_line():
+        [line] = [line for line in store.notes(project["id"])["lines"] if line["mark"] == "cloud"]
+        store.set_note_mark(project["id"], line["id"], False, old_text=line["text"])
+
+    place = project["places"][0]["id"]
+    return {"line": take_line,
+            "file": lambda: engine.projects.unrelease(project["id"], [(place, "beans.md")]),
+            "instructions": lambda: change(instructions="Other words."),
+            "topic": lambda: change(topic="Other words."),
+            "name": lambda: change(name="Other words."),
+            "place": lambda: change(places=[]),
+            "message": lambda: store._db.execute("UPDATE messages SET mark = 'local' WHERE content = 'from before'")}
+
+
+TAKEN = ("line", "file", "instructions", "topic", "name", "place", "message")
+
+
+async def asked_before(engine, chat):
+    return (await answer(engine, "from before", chat=chat, model=GEMMA))["id"]
+
+
+def says_it_changed(store, message):
+    assert (message["state"], message["mark"], message["error"]) == (
+        "error", "local", "Something was taken back meanwhile, so nothing was sent. Ask again.")
+    assert outcomes(store) == [(LITE, "blocked")] and store.sent_out(message["id"]) == 0
+
+
+@pytest.mark.parametrize("what", TAKEN)
+async def test_what_is_taken_back_during_the_scan_is_not_sent(public, store, garden, google, monkeypatch, what):
+    project, chat = garden
+    parent = await asked_before(public, chat)
+    change, loop = taken_back(public, store, project, chat)[what], asyncio.get_running_loop()
+    scans, holds_key = [], door.holds_key
+
+    def on_the_thread(*args):
+        if not scans:
+            scans.append(1)
+            done = threading.Event()
+            loop.call_soon_threadsafe(lambda: (change(), done.set()))
+            assert done.wait(10)
+        return holds_key(*args)
+    monkeypatch.setattr(door, "holds_key", on_the_thread)
+    message = await answer(public, "beans?", chat=chat, parent=parent, model=LITE)
+    assert scans and google.asked == []
+    says_it_changed(store, message)
+
+
+@pytest.mark.parametrize("what", [None, *TAKEN])
+async def test_what_is_taken_back_while_connecting_is_not_sent(public, store, garden, monkeypatch, what):
+    project, chat = garden
+    parent = await asked_before(public, chat)
+    change = taken_back(public, store, project, chat)[what] if what else lambda: None
+    async with real_server(monkeypatch, fake_model.sse({"content": "ok"}), change) as (received, over):
+        await public.outside._gemini.close()
+        public.outside._gemini = AsyncChatClient(door.GEMINI_URL, GOOGLE_KEY)
+        monkeypatch.setattr(door, "GEMINI_HOST", "stand-in for google")
+        message = await answer(public, "beans?", chat=chat, parent=parent, model=LITE)
+        with anyio.fail_after(5):
+            await over.wait()
+    if what:
+        assert not received and store.sent_out(message["id"]) == 0
+        assert (message["state"], message["mark"], message["error"]) == (
+            "error", "local", "Something was taken back meanwhile, so nothing was sent. Ask again.")
+    else:
+        assert b"warm soil" in received and (message["state"], message["mark"]) == ("done", "cloud")
+
+
+@pytest.mark.parametrize("what", TAKEN)
+async def test_a_local_answer_made_from_what_was_taken_back_stays(public, store, garden, local, what):
+    project, chat = garden
+    parent = await asked_before(public, chat)
+    local.streams = True
+    reply = send(public, "beans?", chat=chat, parent=parent)["reply"]
+    await until_text(public, reply["id"], "so far")
+    taken_back(public, store, project, chat)[what]()
+    local.go_on.set()
+    message = await end_of(public, reply)
+    assert (message["state"], message["mark"]) == ("done", "local")
+
+
+async def test_other_changes_do_not_hold_an_answer_back(public, store, garden, local):
+    """A new line, and a line or file that it did not use."""
+    project, chat = garden
+    local.streams = True
+    reply = send(public, "beans?", chat=chat)["reply"]
+    await until_text(public, reply["id"], "so far")
+    store.add_notes(project["id"], [note("Something new", "state")])
+    public.projects.unrelease(project["id"], [(project["places"][0]["id"], "diary.md")])
+    local.go_on.set()
+    assert (await end_of(public, reply))["mark"] == "cloud"
 
 
 async def test_a_line_taken_back_during_the_search_is_not_sent(public, store, garden, google, monkeypatch):

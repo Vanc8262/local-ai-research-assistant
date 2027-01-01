@@ -211,6 +211,7 @@ class _Project:
     found: dict | None = None   # what the last refresh gave
     failed: bool = False        # whether the last one gave nothing
     watchers: list[Progress] = field(default_factory=list)
+    seen: _Seen | None = None   # what the last search of files that may leave was decided by
 
 
 @dataclass(frozen=True)
@@ -352,6 +353,21 @@ class Projects:
             return set()
         project = await self._refreshed(project_id)
         return set(self._allowed(project_id, await self._see(project_id, project, _files(project))))
+
+    def still_leave(self, project_id: str, files: set[File]) -> bool:
+        """Whether all of these, which the last search with `outside` found, may still leave the PC as they were then.
+        At once: by what the store says now and the last answers of the disk and of GitHub."""
+        project = self._projects.get(project_id)
+        seen = project and project.seen
+        if not files:
+            return True
+        if not seen:
+            return False
+        used = {place_id for place_id, _ in files}
+        trees = {place_id: self._outside.kept_tree(*name) for place_id, name in seen.names.items()
+                 if name and place_id in used}
+        looks = {file: seen.looks.get(file) for file in files}
+        return files == set(self._allowed(project_id, _Seen(seen.places, looks, seen.names, trees)))
 
     async def leaving(self, project_id: str) -> dict:
         """What the page shows of that: each place with how many files may leave, and the files that GitHub does not
@@ -504,6 +520,7 @@ class Projects:
                 partial(project.worker.search_allowed, texts, seen.places, allowed, names))
             before, allowed = allowed, self._allowed(project_id, seen)
             if allowed == before:       # or it was taken back, or the project became private, during the search
+                project.seen = seen
                 return found
 
     def _project(self, project_id: str) -> _Project:

@@ -110,6 +110,12 @@ def turn(store, chat_id, text="hello", parent=None, request_id=None, **extra):
     return store.add_turn(chat_id, parent, text, reply_of(**extra), request_id)
 
 
+def answered(store, *args, **kwargs):
+    """A turn whose answer has ended."""
+    user, reply = turn(store, *args, **kwargs)
+    return user, store.finish(reply["id"], "done")
+
+
 def file_bytes(path):
     """Everything SQLite keeps on disk for the database."""
     names = [path.parent / (path.name + suffix) for suffix in ("", "-wal", "-shm")]
@@ -1155,9 +1161,9 @@ def test_going_private_and_public_again_leaves_every_chat_private(store, public)
 
 def test_releasing_a_chat_releases_all_that_was_said_in_it(store, public):
     chat, other = (store.create_chat(public["id"])["id"] for _ in range(2))
-    _, first = turn(store, chat, "one")
-    turn(store, chat, "one, edited")            # another branch
-    turn(store, other)
+    _, first = answered(store, chat, "one")
+    answered(store, chat, "one, edited")            # another branch
+    answered(store, other)
     seen = store.revision
     store.release_chat(chat, seen=4)
     assert privacy_of(store, chat, other) == ["public", "private"] and store.revision != seen
@@ -1183,8 +1189,8 @@ def test_only_a_chat_of_a_public_project_is_released(store):
 
 def test_a_chat_is_released_only_as_it_was_seen(store, public):
     chat = store.create_chat(public["id"])["id"]
-    _, reply = turn(store, chat)
-    turn(store, chat, "from the phone", parent=reply["id"])
+    _, reply = answered(store, chat)
+    answered(store, chat, "from the phone", parent=reply["id"])
     before = store.get_chat(chat), store.revision
     for seen in (2, 5, None):
         with pytest.raises(chat_store.ChatChanged):
@@ -1194,9 +1200,22 @@ def test_a_chat_is_released_only_as_it_was_seen(store, public):
     assert privacy_of(store, chat) == ["public"]
 
 
+def test_a_chat_is_not_released_while_an_answer_is_written_and_a_crash_leaves_that_here(store, public, path):
+    chat = store.create_chat(public["id"])["id"]
+    _, reply = store.add_turn(chat, None, "one", {"model": "m"}, "running")
+    with pytest.raises(chat_store.ChatBusy):
+        store.release_chat(chat, seen=2)
+    assert privacy_of(store, chat) == ["private"]
+    store._db.execute("UPDATE messages SET mark = 'cloud'")     # as an app from before could leave it
+    again = Store(path)
+    assert [(m["state"], m["mark"]) for m in again.get_chat(chat)["messages"]] == [
+        ("done", "cloud"), ("interrupted", "local")]
+    again.close()
+
+
 def test_a_release_that_fails_halfway_changes_nothing(store, public):
     chat = store.create_chat(public["id"])["id"]
-    turn(store, chat)
+    answered(store, chat)
     store._db.execute("CREATE TRIGGER full BEFORE UPDATE OF mark ON messages BEGIN SELECT RAISE(ABORT, 'full'); END")
     with pytest.raises(sqlite3.Error):
         store.release_chat(chat, seen=2)
@@ -1207,7 +1226,7 @@ def test_a_chat_that_leaves_its_project_is_private_and_keeps_its_marks(store, pu
     other = store.set_project_privacy(store.create_project("Other", "", "", [])["id"], True)["id"]
     for target in (other, None):
         chat = store.create_chat(public["id"])["id"]
-        turn(store, chat)
+        answered(store, chat)
         store.release_chat(chat, seen=2)
         store.move_chat(chat, public["id"])         # it is there already
         assert privacy_of(store, chat) == ["public"]

@@ -333,7 +333,9 @@ UNFINISHED = f"{LABEL} did not finish its answer. Try again, or pick another mod
     (limit("RequestsPerMinutePerModel"), f"{LABEL} takes only a few questions a minute for free. "
                                          "Try again in a minute."),
     (limit("Other"), f"The free limit of {LABEL} is reached for now. Try again later, or pick another model."),
-    *((httpx.Response(status, text=MARKER), KEY_REFUSED) for status in (400, 401, 403)),
+    (httpx.Response(400, text=MARKER), "Google refused the request. The chat may be too long, or the key in "
+                                       "GEMINI_API_KEY is wrong."),
+    *((httpx.Response(status, text=MARKER), KEY_REFUSED) for status in (401, 403)),
     (httpx.Response(404, text=MARKER), f"{LABEL} is not offered by Google any more."),
     *((httpx.Response(status, text=MARKER), BUSY) for status in (500, 503)),
     (httpx.ConnectError(MARKER), NO_CONNECTION), (httpx.ConnectTimeout(MARKER), NO_CONNECTION),

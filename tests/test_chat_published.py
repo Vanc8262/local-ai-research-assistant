@@ -11,9 +11,10 @@ import anyio
 import httpx
 import pytest
 
-from assistant.chat import project_index, projects as chat_projects, published, secrets_scan
+from assistant.chat import outside as door, project_index, projects as chat_projects, published, secrets_scan
 from assistant.chat.outside import Outside
 from assistant.chat.pdf_text import PdfProblem
+from assistant.chat.project_index import blob_sha
 from assistant.chat.projects import Projects
 from assistant.chat.published import blob_shas, github_name
 from assistant.chat.store import Store
@@ -821,3 +822,34 @@ async def test_no_folder_path_is_in_what_the_page_gets(projects, store, tmp_path
     found = await projects.leaving(make(store, folder))
     assert str(tmp_path) not in json.dumps(found)
     assert hashlib.sha1(b"blob 7\0apples\n").hexdigest() in blob_shas(b"apples\n")
+
+
+async def test_whether_what_was_found_may_still_leave_is_told_at_once(store, projects, github, tmp_path, monkeypatch):
+    for name in ("PUBLIC_S", "NOT_PUBLIC_S"):       # GitHub's answer is kept, but asked for again each time
+        monkeypatch.setattr(door, name, 0)
+    app, notes = repo(tmp_path / "app", {"a.md": "apples"}), write(tmp_path / "notes", {"b.md": "apples"})
+    github.push(app)
+    project = make(store, app, notes)
+    place = ids(store, project)
+    on_github, by_hand = {(place["app"], "a.md")}, {(place["notes"], "b.md")}
+    assert projects.still_leave(project, set()) and not projects.still_leave(project, on_github)    # not looked at yet
+    sha = blob_sha(b"apples")
+    assert await projects.release(project, [{"place_id": place["notes"], "path": "b.md", "sha": sha}]) == []
+    sources, _ = await projects.search(project, ["apples"], ALL, lambda done, of: None, outside=True)
+    assert {(source["place_id"], source["path"]) for source in sources} == on_github | by_hand
+    asked = len(github.asked)
+    assert projects.still_leave(project, on_github | by_hand)
+    assert not projects.still_leave(project, {*on_github, (place["app"], "other.md")})
+    projects.unrelease(project, by_hand)
+    assert projects.still_leave(project, on_github) and not projects.still_leave(project, on_github | by_hand)
+    assert len(github.asked) == asked
+    github.trees.clear()
+    await projects.may_leave(project)               # where the app learns that the repo is private now
+    assert not projects.still_leave(project, on_github)
+    github.push(app)
+    await projects.search(project, ["apples"], ALL, lambda done, of: None, outside=True)
+    assert projects.still_leave(project, on_github)
+    projects.make_private(project)
+    assert not projects.still_leave(project, on_github)
+    await projects.delete(project)
+    assert not projects.still_leave(project, on_github)
