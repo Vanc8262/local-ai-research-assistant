@@ -3,6 +3,7 @@ import { cleanup, fireEvent, render, screen, within } from "@testing-library/rea
 import { afterEach, expect, test, vi } from "vitest";
 import { message, searched, source } from "./fixtures";
 import { Reply } from "./Reply";
+import { sourceNumbers } from "./sourceNumbers";
 import type { Message } from "./types";
 
 afterEach(cleanup);
@@ -50,6 +51,14 @@ test.each<[string, string[]]>([
   ["[2](http://e.test)", []], ["[[2]](http://e.test)", []], ["[see [2] there](http://e.test)", []], ["[^2]", []], ["a[^2]\n\n[^2]: b", []],
   ["[[1], [2]]", []], ["[1,234]", []], ["\\[2\\]", []], ["\\[2\\] and [2]", ["[2]"]], ["See [2].\n\n[2]: http://e.test", ["[2]"]],
   ["See [1][2].\n\n[2]: README.md", ["[1]", "[2]"]], ["me@e.test wrote it [2]", ["[2]"]], ["\uFEFFWet [2]", ["[2]"]], ["> a\n> b [2]", ["[2]"]],
+  // In double brackets, the same cases as in tests/test_chat_grounding.py.
+  ["[[2]]", ["[2]"]], ["[[1, 2]]", ["1", "2"]], ["[[1-3]]", ["1", "3"]], ["[ [2] ]", ["[2]"]], ["[[ 1 , 2 ] ]", ["1", "2"]],
+  ["[[1]][[2]]", ["[1]", "[2]"]], ["[[1]] [[2]]", ["[1]", "[2]"]], ["[[1]], [3]", ["[1]", "[3]"]], ["[3][[1]]", ["[3]", "[1]"]],
+  ["[[1]][3]", ["[1]", "[3]"]], ["[[2, 9]]", ["2"]], ["[[9]]", []],
+  ["See [[1]][[2]].\n\n[1]: https://a.example\n[2]: https://b.example", ["[1]", "[2]"]],
+  ["[[1][2]]", []], ["[[1, 2], [3, 1]]", []], ["[[[1]]]", []], ["[ [[1]] ]", []], ["[[[1]], [[2]], [[3]]]", []], ["[[1,234]]", []],
+  ["[[2]](http://a.example)", []], ["[[2] ](http://a.example)", []], ["`[[1]]`", []], ["```\n[[1]]\n```", []],
+  ["Wet [\\[2]].\n\nDry.", ["[2]"]],
 ])("the numbers that count in %j are %j", (content, found) => {
   const { container } = show(from(content));
   expect(marks()).toEqual(found);
@@ -60,6 +69,29 @@ test("a number that was not sent stays as it was written", () => {
   show(from("Wet [2, 9] and [7]."));
   expect(answer().textContent).toBe("Wet [2, 9] and [7].");
 });
+
+test.each([
+  ["Wet [[2]].", "Wet [2]."], ["Wet [ [2] ].", "Wet [2]."], ["Wet [[1, 2]].", "Wet [1, 2]."], ["Wet [[2, 9]].", "Wet [2, 9]."],
+  ["Wet [[1]][[2]].", "Wet [1][2]."], ["Wet [[9]].", "Wet [[9]]."], ["Wet [[1], [2]].", "Wet [[1], [2]]."],
+  ["Wet [[1]] [[2]].\n\n[1]: https://a.example", "Wet [1] [2]."], // with an address, the parser makes [1] a link
+  ["Wet [[1]][2].\n\n[2]: https://a.example", "Wet [1][2]."], // and here all of it
+])("of %j the page shows %j", (content, shown) => {
+  show(from(content));
+  expect(answer().textContent!.trim()).toBe(shown);
+});
+
+test.each([["[[1]]", ""], ["[[1]", ""], ["[[[1]] ", ""], ["[[1]]", "\n\n[1]: https://a.example"]])(
+  "a long run of %j%s is marked quickly", (group, after) => {
+    const text = group.repeat(20_000) + after;
+    const ref = after && { type: "linkReference" };
+    const part = (from: number, to: number, more: object = {}) =>
+      ({ type: "text", value: text.slice(from, to), position: { start: { offset: from }, end: { offset: to } }, ...more });
+    const children = ref ? Array.from({ length: 20_000 }, (_, n) => [part(n * 5, n * 5 + 1), part(n * 5 + 1, n * 5 + 4, ref), part(n * 5 + 4, n * 5 + 5)]).flat()
+      : [part(0, text.length)];
+    const start = performance.now();
+    sourceNumbers({ text, sent: [1], onFound: () => {} })({ type: "root", children });
+    expect(performance.now() - start).toBeLessThan(1000);
+  });
 
 test("a number in the text and its source open the same passage, and close it", () => {
   show(from("Wet [2]."));

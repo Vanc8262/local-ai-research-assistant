@@ -26,15 +26,18 @@ LIST_ITEM = re.compile(rf"[ \t]*{ITEM}(?=\s|$)")
 # The marks that open a block of code, also in a quote or on a list item's own line.
 FENCE = re.compile(rf"[ \t>]*(?:{ITEM}[ \t][ \t>]*)?(`{{3,}}(?=[^`]*$)|~{{3,}})")
 TICKS = re.compile(r"`+")
-# A list of lists, as in data, whose inner brackets are no sources.
-NESTED = re.compile(r"\[(?=\s*\[)(?:[^\[\]]|\[[^\[\]]*\])*\]")
 # The name of a link's address: "[1]: https://..." at the start of a line.
 DEFINITION = re.compile(r"^[ \t>]{0,3}\[\d{1,3}\]:(?=[ \t]*<?https?:)", re.M)
 NUMBER = r"[1-9]\d{0,2}"                # not 0, and not a year
 SPAN = rf"{NUMBER}(?:\s*[-–]\s*{NUMBER})?"
-# [2], [1, 2] or [1-3], but not the text of a Markdown link, and not 1,234.
-GROUP = (rf"\[(?![ \t]*\d{{1,3}}(?:,\d{{3}})+[ \t]*\])"
-         rf"[ \t]*{SPAN}(?:[ \t]*,[ \t]*{SPAN})*[ \t]*\](?!\(|\]\()")
+# [2], [1, 2] or [1-3], but not 1,234.
+SINGLE = (rf"\[(?![ \t]*\d{{1,3}}(?:,\d{{3}})+[ \t]*\])"
+          rf"[ \t]*{SPAN}(?:[ \t]*,[ \t]*{SPAN})*[ \t]*\]")
+# Some models write [[2]]. Neither form is the text of a Markdown link.
+GROUP = rf"(?:{SINGLE}|\[[ \t]*{SINGLE}[ \t]*\])(?!\(|\]\()"
+# Any other list of lists is data, and its inner brackets are no sources. It is read three deep, so that [[[1]]] is
+# not taken for a [[1]] in brackets.
+NESTED = re.compile(rf"(?!{GROUP})\[(?=\s*\[)(?:[^\[\]]|\[(?:[^\[\]]|\[[^\[\]]*\])*\])*\]")
 # Numbers side by side are taken together, with the space before them. Each space can be matched in one way only,
 # and the look behind keeps a long run of them from being read again from each of its places.
 FOUND = re.compile(rf"(?<![ \t])[ \t]*{GROUP}(?:[ \t]*(?:,[ \t]*)?{GROUP})*")

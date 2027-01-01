@@ -172,6 +172,35 @@ def test_several_numbers_can_be_written_together(answer):
     assert cited(f"Wet {answer}.", sources(1, 2, 3)) == [1, 2]
 
 
+# The page has the same cases, in chat_ui/src/Sources.test.tsx.
+@pytest.mark.parametrize("answer, numbers", [
+    ("[[2]]", [2]),
+    ("[[1, 2]]", [1, 2]),
+    ("[[1-3]]", [1, 2, 3]),
+    ("[ [2] ]", [2]),
+    ("[[ 1 , 2 ] ]", [1, 2]),
+    ("[[1]][[2]]", [1, 2]),
+    ("[[1]] [[2]]", [1, 2]),
+    ("[[1]], [3]", [1, 3]),
+    ("[3][[1]]", [1, 3]),
+    ("[[1]][3]", [1, 3]),
+    ("[[2, 9]]", [2]),
+    ("[[9]]", []),
+])
+def test_numbers_in_double_brackets_are_sources_and_go_as_a_whole(answer, numbers):
+    assert cited(f"Wet {answer}.", sources(1, 2, 3)) == numbers
+    assert label(f"Wet {answer}.", sources(1, 2, 3)) == ("files" if numbers else "memory")
+    assert without_numbers(f"Wet {answer}.") == "Wet."
+    assert without_numbers(f"{answer} Wet.") == "Wet."
+
+
+def test_double_brackets_count_beside_the_address_of_their_number():
+    answer = "See [[1]][[2]].\n\n[1]: https://a.example\n[2]: https://b.example"
+
+    assert cited(answer, sources(1, 2, 3)) == [1, 2]
+    assert without_numbers(answer) == answer.replace(" [[1]][[2]]", "")
+
+
 def test_a_number_that_was_not_sent_does_not_count():
     assert cited("Wet [9] [0] [2-9].", sources(1, 2, 3)) == [2, 3]
     assert cited("Wet [1].", []) == []
@@ -243,8 +272,17 @@ def test_an_indented_line_that_goes_on_is_not_code(item):
 
 
 @pytest.mark.parametrize("kept", [
-    "[[1]]",
     "[[1], [2]]",
+    "[[1][2]]",
+    "[[1, 2], [3, 1]]",
+    "[[[1]]]",
+    "[ [[1]] ]",
+    "[[[1]], [[2]], [[3]]]",
+    "[[1,234]]",
+    "[[2]](http://a.example)",
+    "[[2] ](http://a.example)",
+    "`[[1]]`",
+    "```\n[[1]]\n```",
     "[[1, 2], [3, 1], [2, 2]]",
     "[\n  [1],\n  [2]\n]",
     "[1,234]",
@@ -284,6 +322,14 @@ def test_a_number_at_the_start_of_a_line_leaves_no_space(answer, expected):
     "[ [a] " * 15_000,
     "\n" * 100_000,
     "[1]" * 30_000,
+    "[[1]]" * 30_000,
+    "[[1]" * 30_000,
+    "[[[1]] " * 20_000,
+    "[" + "[[1]] " * 20_000,
+    "[[" + "[1] " * 30_000,
+    "[[1]" + " " * 100_000,
+    "[" + " " * 100_000 + "[1]",
+    "[[" + "1, " * 30_000,
 ], ids=lambda answer: repr(answer[:8]))
 def test_a_long_odd_answer_is_checked_quickly(answer):
     for check in (without_numbers, lambda text: cited(text, sources(1)), lambda text: label(text, sources(1))):

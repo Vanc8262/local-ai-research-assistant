@@ -1,13 +1,16 @@
-/* Finds the numbers of sources in a model's Markdown: [2], [1, 2], [1-3] and [1][2]. The rule is that of the app (`cited` in
-   assistant/chat/grounding.py), which decides by it whether an answer is from the files. Here the parser says what is code
-   or a formula. */
+/* Finds the numbers of sources in a model's Markdown: [2], [1, 2], [1-3], [1][2] and [[2]]. The rule is that of the app (`cited`
+   in assistant/chat/grounding.py), which decides by it whether an answer is from the files. Here the parser says what is
+   code or a formula. */
 
 const NUMBER = "[1-9]\\d{0,2}"; // not 0, and not a year
 const SPAN = `${NUMBER}(?:\\s*[-–]\\s*${NUMBER})?`;
-// Not 1,234 and not the text of a link.
-const GROUP = new RegExp(`\\[(?![ \\t]*\\d{1,3}(?:,\\d{3})+[ \\t]*\\])[ \\t]*${SPAN}(?:[ \\t]*,[ \\t]*${SPAN})*[ \\t]*\\](?!\\(|\\]\\()`, "g");
+// Not 1,234.
+const SINGLE = `\\[(?![ \\t]*\\d{1,3}(?:,\\d{3})+[ \\t]*\\])[ \\t]*${SPAN}(?:[ \\t]*,[ \\t]*${SPAN})*[ \\t]*\\]`;
+// Also in double brackets, as some models write them. Not the text of a link.
+const GROUP = new RegExp(`(?:${SINGLE}|\\[[ \\t]*${SINGLE}[ \\t]*\\])(?!\\(|\\]\\()`, "g");
 const NUMBERS = new RegExp(`(${NUMBER})(?:\\s*[-–]\\s*(${NUMBER}))?`, "g");
-const NESTED = /\[(?=\s*\[)(?:[^[\]]|\[[^[\]]*\])*\]/g; // a list of lists, as in data
+// Any other list of lists, as in data. It is read three deep, so that [[[1]]] is not taken for a [[1]] in brackets.
+const NESTED = new RegExp(`(?!${GROUP.source})\\[(?=\\s*\\[)(?:[^[\\]]|\\[(?:[^[\\]]|\\[[^[\\]]*\\])*\\])*\\]`, "g");
 const DEFINITION = /^[ \t>]{0,3}\[\d{1,3}\]:(?=[ \t]*<?https?:)/gm;
 
 type Node = {
@@ -55,39 +58,74 @@ function withoutCode(text: string, tree: Node): string {
 }
 
 function mark(parent: Node, text: string, groups: Map<number, string>, sent: Set<number>) {
-  parent.children = parent.children!.flatMap((node) => {
+  // Where the numbers' own brackets open: in [[2]], the parser can make a link of the inner ones alone.
+  const opens = new Set([...groups].flatMap(([at, group]) => [at, at + group.lastIndexOf("[")]));
+  function walk(parent: Node) {
+    parent.children = joined(parent.children!.map((node) => {
+      const [start, end] = placeOf(node);
+      if (node.type !== "linkReference" || start === undefined) return node;
+      const raw = text.slice(start, end); // the model also wrote "[2]: README.md", as in a list of sources
+      return opens.has(start) && raw.replace(GROUP, "") === "" ? { ...node, type: "text", value: raw } : node;
+    })).flatMap((node) => {
+      if (node.type === "link" || node.type === "linkReference") return [node];
+      if (node.type === "text") return split(node, text, groups, sent);
+      if (node.children) walk(node);
+      return [node];
+    });
+  }
+  walk(parent);
+}
+
+/** The nodes, with texts that follow each other made one, so that the outer brackets of [[2]] stand with its inner ones. */
+function joined(nodes: Node[]): Node[] {
+  const out: Node[] = [];
+  for (const node of nodes) {
+    const last = out.at(-1);
     const [start, end] = placeOf(node);
-    if (node.type === "linkReference" && start !== undefined) { // the model also wrote "[2]: README.md", as in a list of sources
-      const raw = text.slice(start, end);
-      if (groups.has(start) && raw.replace(GROUP, "") === "") return split({ ...node, type: "text", value: raw }, text, groups, sent);
-    }
-    if (node.type === "link" || node.type === "linkReference") return [node];
-    if (node.type === "text") return split(node, text, groups, sent);
-    if (node.children) mark(node, text, groups, sent);
-    return [node];
-  });
+    if (last?.type === "text" && node.type === "text" && start !== undefined && placeOf(last)[1] === start) {
+      out[out.length - 1] = { ...last, value: last.value! + node.value!, position: { start: last.position!.start, end: { offset: end } } };
+    } else out.push(node);
+  }
+  return out;
 }
 
 /** The text of a node, cut at its numbers. */
 function split(node: Node, text: string, groups: Map<number, string>, sent: Set<number>): Node[] {
   const value = node.value!;
   const written = brackets(node, text);
+  const known = new Set(groups.values());
   const nodes: Node[] = [];
   let done = 0;
   const add = (to: number) => { if (to > done) nodes.push({ type: "text", value: value.slice(done, to) }); };
-  for (const { 0: group, index } of value.matchAll(GROUP)) {
-    const at = written?.[value.slice(0, index).split("[").length - 1];
-    if (at === undefined ? ![...groups.values()].includes(group) : groups.get(at) !== group) continue; // as in \[2]
+  const next = new RegExp(GROUP);
+  let opened = 0; // how many [ stand before `counted`
+  let counted = 0;
+  for (let found = next.exec(value); found; found = next.exec(value)) {
+    const { 0: group, index } = found;
+    opened += value.slice(counted, index).split("[").length - 1;
+    counted = index;
+    const at = written?.[opened];
+    if (at === undefined ? !known.has(group) : groups.get(at) !== group) { // as in \[2]
+      next.lastIndex = index + 1; // in [\[2]] the inner one counts
+      continue;
+    }
     const numbers = [...group.matchAll(new RegExp(NUMBER, "g"))];
+    if (!numbers.some(([digits]) => sent.has(Number(digits)))) continue;
+    const opens = group.lastIndexOf("["); // the outer brackets of [[2]] are not shown
+    const closes = group.indexOf("]") + 1;
+    add(index);
+    done = index + opens;
     for (const { 0: digits, index: inside } of numbers) {
       if (!sent.has(Number(digits))) continue;
       const alone = numbers.length === 1;
-      const [from, shown] = alone ? [index, group] : [index + inside, digits];
+      const [from, shown] = alone ? [index + opens, group.slice(opens, closes)] : [index + inside, digits];
       add(from);
       nodes.push({ type: "source", data: { hName: "cite", hProperties: { dataSource: Number(digits) },
         hChildren: [{ type: "text", value: shown }] } });
       done = from + shown.length;
     }
+    add(index + closes);
+    done = index + group.length;
   }
   if (nodes.length === 0) return [{ ...node, children: undefined }];
   add(value.length);
