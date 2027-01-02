@@ -143,8 +143,8 @@ class Outside:
         model = CLOUD_MODELS[model_id]
         call: str | None = None         # the row of the request, once it has started
 
-        def log_call(**columns) -> None:
-            self.store.log_call(message_id=message_id, call=call, **columns)
+        def log_call(*, outcome: str, **columns) -> None:
+            self.store.log_call(message_id=message_id, call=call, outcome=_outcome(outcome, call), **columns)
 
         parts = tuple(messages)         # what is scanned is what is sent
 
@@ -281,8 +281,8 @@ class Outside:
             outcome = "blocked"
             raise
         finally:
-            self.store.log_call(destination=GITHUB_HOST, outcome=outcome, seconds=time.perf_counter() - started,
-                                call=call)
+            self.store.log_call(destination=GITHUB_HOST, outcome=_outcome(outcome, call),
+                                seconds=time.perf_counter() - started, call=call)
 
     def _check_github(self, project_id: str) -> None:
         try:
@@ -301,3 +301,9 @@ class Outside:
         project = self.store.project(project_id) if project_id else None
         if project is None or project["privacy"] != "public":
             raise Blocked("private_project")
+
+
+def _outcome(outcome: str, call: str | None) -> str:
+    """What is logged for a request, where `call` is the row that was written right before its first byte. One that was
+    stopped or failed without that row was still connecting, so nothing of it left the PC."""
+    return "not_sent" if call is None and outcome in ("stopped", "error") else outcome

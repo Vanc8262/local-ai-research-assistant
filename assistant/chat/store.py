@@ -26,6 +26,7 @@ VERSION = 5
 DESKTOP, REMOTE = "desktop", "remote"       # a browser on this PC, and a phone or laptop that was paired
 NEW_TITLE = "New chat"
 TITLE_LENGTH = 60
+STAYED = ("blocked", "not_sent")        # the outcomes of a call of which nothing left the PC
 THIS_PC = "this PC"         # the destination that the gateway gives a call to a local model
 SEEN_S = 60         # how old `last_seen` gets before it is written again
 
@@ -615,10 +616,11 @@ class Store:
         return at
 
     def sent_out(self, message_id: str) -> int:
-        """How many requests for this answer left the PC, also those that failed or were stopped: their text was sent.
+        """How many requests for this answer left the PC, also those that failed or were stopped after their first byte.
         One without an end, or that does not say where it went, counts too."""
         return self._db.execute("SELECT COUNT(*) FROM calls WHERE message_id = ? AND destination IS NOT ?"
-                                " AND outcome IS NOT 'blocked'", (message_id, THIS_PC)).fetchone()[0]
+                                " AND COALESCE(outcome, '') NOT IN (?, ?)",
+                                (message_id, THIS_PC, *STAYED)).fetchone()[0]
 
     # What the app remembers about itself
 

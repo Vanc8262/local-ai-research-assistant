@@ -157,11 +157,14 @@ class Google:
     """Stands in for Gemini. Says "so far" and then waits for `go_on`, which is set unless a test clears it."""
 
     def __init__(self):
-        self.asked, self.go_on = [], asyncio.Event()
+        self.asked, self.go_on, self.connected, self.reached = [], asyncio.Event(), asyncio.Event(), asyncio.Event()
         self.go_on.set()
+        self.connected.set()            # a test clears it to stay before the first byte
 
     async def answer(self, request):
-        await request.extensions["trace"]("http11.send_request_headers.started", {})     # as a real connection tells
+        self.reached.set()
+        await self.connected.wait()
+        await fake_model.start(request)
         self.asked.append(json.loads(request.content))
         return httpx.Response(200, content=self.pieces())
 
@@ -1744,6 +1747,23 @@ async def test_stop_counts_the_request_it_ended(chat, browser, public):
     await until(lambda: "so far" in chat.store.path_to(reply["id"])[-1]["content"])
     stopped = (await browser.change("POST", f"/api/messages/{reply['id']}/stop")).json()
     assert (stopped["state"], stopped["sent_out"]) == ("stopped", 1)
+
+
+async def test_an_answer_stopped_while_it_connects_sent_nothing(chat, browser, public):
+    """The stop, the end and every later look say the same."""
+    chat.google.connected.clear()
+    reply = (await ask(browser, public.chat, "beans?", model=LITE))["reply"]
+    async with asyncio.timeout(5):
+        await chat.google.reached.wait()
+    stopped = (await browser.change("POST", f"/api/messages/{reply['id']}/stop")).json()
+    end = (await events_of(browser, reply["id"]))[-1][2]
+    await chat.engine.idle()
+    async with asyncio.timeout(5):
+        while not chat.store._db.execute("SELECT 1 FROM calls WHERE message_id = ?", (reply["id"],)).fetchone():
+            await asyncio.sleep(0.01)
+    shown = (await browser.get(f"/api/chats/{public.chat}")).json()["messages"][-1]
+    assert [(one["state"], one["sent_out"]) for one in (stopped, end, shown)] == [("stopped", 0)] * 3
+    assert chat.google.asked == []
 
 
 async def test_what_leaves_nothing_to_take_back_does_not_stop_gemini(chat, browser, public):

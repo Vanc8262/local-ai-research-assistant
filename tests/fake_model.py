@@ -55,6 +55,13 @@ def answer_for(body: dict) -> dict:
     return {"content": "ready"}
 
 
+async def start(request) -> None:
+    """For a mock transport, which unlike a real connection does not tell when the first byte of a request goes. The
+    chat app writes a request down then, and counts one that fails or is stopped before that as not sent."""
+    if trace := request.extensions.get("trace"):
+        await trace("http11.send_request_headers.started", {})
+
+
 def sse(answer: dict, reasoning: str = "Let me think.") -> bytes:
     """Encode an answer the way a streaming OpenAI-compatible server would."""
     def event(delta: dict, finish: str | None = None) -> str:

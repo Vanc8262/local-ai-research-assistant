@@ -2,6 +2,7 @@
 import asyncio
 import json
 import logging
+import socket
 import sqlite3
 import threading
 from contextlib import asynccontextmanager
@@ -57,6 +58,8 @@ class Site:
     async def answer(self, request):
         self.seen.append(request)
         answer = self.answers.pop(0) if len(self.answers) > 1 else self.answers[0]
+        if not isinstance(answer, (httpx.ConnectError, httpx.ConnectTimeout)):
+            await fake_model.start(request)
         if isinstance(answer, Exception):
             raise answer
         if callable(answer):
@@ -308,8 +311,12 @@ async def test_closing_the_stream_ends_the_request(store, chat):
         async def aclose(self):
             self.closed = True
 
+    async def answer(request):
+        await fake_model.start(request)
+        return httpx.Response(200, stream=body)
+
     body, result = Stalled(), ChatResult()
-    outside = Outside(store, {"GEMINI_API_KEY": KEY}, httpx.MockTransport(lambda r: httpx.Response(200, stream=body)))
+    outside = Outside(store, {"GEMINI_API_KEY": KEY}, httpx.MockTransport(answer))
     deltas = outside.stream(chat, LITE, ASKED, False, 500, result, "m1")
     assert (await anext(deltas)).text == "first"
     await deltas.aclose()
@@ -350,7 +357,8 @@ async def test_what_went_wrong_in_plain_words(store, chat, answer, words):
     result = await ask(outside, chat)
     assert outside.trouble(result, LITE) == words
     assert MARKER not in repr(result) and len(google.seen) == 1
-    assert calls(store) == [(LITE, GEMINI_HOST, "error" if words else "ok")]
+    outcome = "ok" if not words else "not_sent" if words == NO_CONNECTION else "error"
+    assert calls(store) == [(LITE, GEMINI_HOST, outcome)] and store.sent_out("m1") == (outcome != "not_sent")
     await outside.close()
 
 
@@ -528,3 +536,55 @@ async def test_what_cannot_be_counted_is_not_sent(store, project, chat, monkeypa
             await over.wait()
         assert not received
         await outside.close()
+
+
+async def test_a_request_that_never_connected_was_not_sent(store, project, chat, monkeypatch):
+    with socket.socket() as taken:          # bound but not listening, so a connection is refused
+        taken.bind(("127.0.0.1", 0))
+        for name in ("GEMINI_URL", "GITHUB_URL"):
+            monkeypatch.setattr(door, name, f"http://127.0.0.1:{taken.getsockname()[1]}")
+        outside = Outside(store, {"GEMINI_API_KEY": KEY})
+        assert (await ask(outside, chat)).error == "ConnectError"
+        assert await outside.repo_tree(project, "somebody", "repo") is None
+    assert calls(store) == [(LITE, "127.0.0.1", "not_sent"),
+                            (None, GITHUB_HOST, "not_sent")]
+    assert store.sent_out("m1") == 0
+    await outside.close()
+
+
+async def test_a_request_that_is_stopped_while_it_connects_was_not_sent(store, project, chat, monkeypatch):
+    from httpcore._backends.auto import AutoBackend
+
+    connecting = asyncio.Event()
+
+    async def never(*args, **kwargs):
+        connecting.set()
+        await asyncio.Event().wait()
+    monkeypatch.setattr(AutoBackend, "connect_tcp", never)
+    for name in ("GEMINI_URL", "GITHUB_URL"):
+        monkeypatch.setattr(door, name, "http://127.0.0.1:9")
+    outside = Outside(store, {"GEMINI_API_KEY": KEY})
+    for asking in (ask(outside, chat), outside.repo_tree(project, "somebody", "repo")):
+        connecting.clear()
+        task = asyncio.create_task(asking)
+        with anyio.fail_after(5):
+            await connecting.wait()
+        task.cancel()
+        await asyncio.wait({task})
+    assert [outcome for *_, outcome in calls(store)] == ["not_sent"] * 2 and store.sent_out("m1") == 0
+    await outside.close()
+
+
+async def test_a_request_that_fails_once_it_has_started_counts(store, project, chat, monkeypatch):
+    """Google hangs up without a word: the text may have arrived."""
+    async def hang_up(reader, writer):
+        await reader.read(10)
+        writer.close()
+    server = await asyncio.start_server(hang_up, "127.0.0.1", 0)
+    monkeypatch.setattr(door, "GEMINI_URL", f"http://127.0.0.1:{server.sockets[0].getsockname()[1]}")
+    outside = Outside(store, {"GEMINI_API_KEY": KEY})
+    with anyio.fail_after(5):
+        assert (await ask(outside, chat)).error
+    assert [outcome for *_, outcome in calls(store)] == ["error"] and store.sent_out("m1") == 1
+    await outside.close()
+    server.close()

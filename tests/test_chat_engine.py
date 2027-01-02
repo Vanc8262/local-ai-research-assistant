@@ -1657,6 +1657,7 @@ class Model:
     async def answer(self, request):
         self.asked.append(json.loads(request.content))
         await self.connected.wait()
+        await fake_model.start(request)
         if self.status != 200:
             return httpx.Response(self.status, content=self.body)
         return httpx.Response(200, content=self.pieces() if self.streams else fake_model.sse({"content": self.text}))
@@ -1903,7 +1904,7 @@ async def test_stop_outside_while_connecting(public, store, garden, google):
     public.stop_outside(project_id=project["id"])
     assert state_of(public, reply["id"]) == "stopped"
     await public.idle()
-    assert outcomes(store) == [(LITE, "stopped")]
+    assert outcomes(store) == [(LITE, "not_sent")]
 
 
 @pytest.mark.parametrize("goes", ["chat", "project", "moved"])
