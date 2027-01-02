@@ -55,7 +55,7 @@ export type Status = {
   cloud: CloudModel[];
   missing: MissingModel[];
   default_model: string;
-  running: { message_id: string; chat_id: string } | null;
+  running: { message_id: string; chat_id: string; model: string } | null;
   loading: string | null;
   loading_for_s: number | null;
   last_error: Problem | null;
@@ -130,6 +130,23 @@ export type OpenProject = Omit<Project, "chats"> & {
   index: ProjectIndex;
 };
 
+/** A file that is not public on GitHub as it is now. `sha` stands for its content, and is null where a release cannot help. */
+export type HeldFile = {
+  place_id: string;
+  path: string;
+  why: "key" | "partly" | "changed" | "folder" | "not_on_github";
+  released: boolean; // it may leave all the same
+  sha: string | null;
+};
+
+/** Which files of a project may leave the PC. On the desktop only. */
+export type Leaving = {
+  places: { id: string; name: string; kind: ProjectPlace["kind"]; github: "public" | "no" | "unknown"; may_leave: number;
+    held_back: number }[];
+  held: HeldFile[]; // the released ones first, and no more than 500
+  more: number; // how many are not listed
+};
+
 export type ProjectFile = { place_id: string; path: string; place: string };
 
 /** Which files a question may use. "picked" has whole places, and single files as the place's id and the path in it. */
@@ -150,6 +167,7 @@ export type NoteLine = {
   chat_id: string | null; // of the message it was saved from, while that chat is there
   message_id: string | null;
   quote: string;
+  mark: "local" | "cloud"; // whether it may leave the PC while the project is public
 };
 
 export type NoteHeading = "state" | "decisions" | "constraints" | "corrections" | "questions" | "steps" | "files";

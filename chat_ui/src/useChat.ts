@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ApiError, deleteEmptyChat, getChat, isConnection, makeChatPrivate, makeChatPublic, retryMessage, sendMessage, stopMessage, updateChat } from "./api";
-import { isAdding, isIdle, isRunning, type Passing, passing } from "./states";
+import { endedIn, isAdding, isIdle, isRunning, type Passing, passing } from "./states";
 import { newestLeaf } from "./tree";
 import type { Message, OpenChat, Privacy, Scope, Status } from "./types";
 import { useOldEnds, useReply } from "./useReply";
@@ -227,7 +227,7 @@ export function useChat(chatId: string | null, { made, status, offline, tried, .
   /** Makes a chat without a question public or private. */
   const setPrivacy = (privacy: Privacy) => attempt(async () => {
     const { id, messages } = newest.current!;
-    take(await (privacy === "public" ? makeChatPublic(id, messages.length) : makeChatPrivate(id)));
+    take(await (privacy === "public" ? makeChatPublic(id, endedIn(messages)) : makeChatPrivate(id)));
     calls.onChanged();
   });
 

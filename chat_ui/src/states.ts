@@ -7,6 +7,9 @@ const RUNNING: MessageState[] = ["waiting", "searching", "loading", "reading", "
 
 export const isRunning = (message: Message) => RUNNING.includes(message.state);
 
+/** What the app is told when a chat is made public: how many messages the page showed as ended, on all branches. */
+export const endedIn = (messages: Message[]) => messages.filter((message) => !isRunning(message)).length;
+
 /** While Google's servers answer. */
 export const AT_GOOGLE = "Google's servers are answering";
 

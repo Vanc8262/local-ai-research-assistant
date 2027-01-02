@@ -2,7 +2,7 @@ import { type MouseEvent, useCallback, useEffect, useRef, useState } from "react
 import { AddingNotice } from "./AddingNotice";
 import { AddModel } from "./AddModel";
 import { addModel, type AddRequest, ApiError, cancelAdding, changeProject, createChat, createProject, deleteChat, deleteProject,
-  dismissAdding, freeModel, loadModel, type ProjectBody, updateChat } from "./api";
+  dismissAdding, freeModel, loadModel, makeChatPrivate, type ProjectBody, updateChat } from "./api";
 import { ChatList, optionsOf } from "./ChatList";
 import { Conversation } from "./Conversation";
 import { useKeyboardRoom } from "./keyboardRoom";
@@ -15,6 +15,7 @@ import { isOutside } from "./outside";
 import { PairGate } from "./PairGate";
 import { ProjectDialog } from "./ProjectDialog";
 import { Projects } from "./Projects";
+import { ReadChat } from "./ReadChat";
 import { RemoteDialog } from "./Remote";
 import { atWork, isAdding, isIdle, type Passing, passing } from "./states";
 import type { OpenChat, Privacy, Status } from "./types";
@@ -54,6 +55,7 @@ function ChatPage() {
   const remoteButton = useRef<HTMLButtonElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const [editing, setEditing] = useState<Editing | null>(null); // the project's dialog
+  const [reading, setReading] = useState<string | null>(null); // the private chat that Gemini may get to read
   const edited = useRef<Editing | null>(null); // the same, for a save that waited
   const newProject = useRef<string | null>(null); // its start screen comes once the dialog is closed
   const removing = useRef<string | null>(null); // the chat or project that is being deleted here
@@ -275,11 +277,11 @@ function ChatPage() {
   }
 
   /** Null, or why it was refused, as in add(). */
-  async function saveProject(body: ProjectBody): Promise<ApiError | null> {
+  async function saveProject({ privacy, ...body }: ProjectBody & { privacy?: Privacy }): Promise<ApiError | null> {
     const from = edited.current!;
     let saved: { id: string };
     try {
-      saved = await (from.id === null ? createProject(body) : changeProject(from.id, body));
+      saved = await (from.id === null ? createProject(body) : changeProject(from.id, { ...body, privacy: privacy! }));
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       if (edited.current !== from) setNote({ text: error.message, failed: true, passing: passing(error) });
@@ -315,7 +317,8 @@ function ChatPage() {
     : [...new Set([listProblem, projectsProblem, status?.last_error?.message])].filter((text) => text !== null && text !== undefined);
 
   const chatCalls = { onOpen: show, onMove: moveChat, onDelete: removeChat, onRename: (id: string, title: string) =>
-    attempt(async () => { await updateChat(id, { title }); await reloadChats(); }) };
+    attempt(async () => { await updateChat(id, { title }); await reloadChats(); }),
+    onLetRead: outside ? null : setReading, onKeep: (id: string) => attempt(async () => { await makeChatPrivate(id); changed(); }) };
   const list = (
     <div key="chats" className="app-chats">
       <div className="chat-lists">
@@ -383,6 +386,7 @@ function ChatPage() {
       {narrow && list}
       {dialog && <AddModel status={known} onAdd={add} onClosed={() => showDialog(false)} />}
       {editing && <ProjectDialog id={editing.id} onSave={saveProject} onClosed={editClosed} />}
+      {reading && <ReadChat id={reading} onChanged={changed} onClosed={() => setReading(null)} />}
       {remoteDialog && <RemoteDialog onClosed={closeRemote} />}
     </div>
   );

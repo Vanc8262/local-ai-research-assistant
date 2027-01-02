@@ -2,14 +2,14 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
-import { fakeDialogs, openProject } from "./fixtures";
+import { fakeDialogs, held, leaving, noteLine, notePage, openProject } from "./fixtures";
 import { ProjectPrivacy } from "./GoPublic";
 import * as where from "./outside";
 import type { OpenProject } from "./types";
 
 vi.mock("./outside", () => ({ isOutside: vi.fn(() => false) }));
 vi.mock("./api", async (original) => ({ ApiError: (await original<typeof api>()).ApiError, makeProjectPublic: vi.fn(),
-  makeProjectPrivate: vi.fn(), getProject: vi.fn() }));
+  makeProjectPrivate: vi.fn(), getProject: vi.fn(), getLeaving: vi.fn(), getNotes: vi.fn() }));
 
 let now = 0;
 beforeEach(() => {
@@ -17,6 +17,8 @@ beforeEach(() => {
   now = 10_000;
   vi.spyOn(performance, "now").mockImplementation(() => now);
   vi.mocked(where.isOutside).mockReturnValue(false);
+  vi.mocked(api.getLeaving).mockResolvedValue(leaving([held("a.md")]));
+  vi.mocked(api.getNotes).mockResolvedValue(notePage([noteLine("n")]));
   vi.mocked(api.makeProjectPublic).mockResolvedValue(openProject("p", "Garden", { privacy: "public" }));
   vi.mocked(api.makeProjectPrivate).mockResolvedValue(openProject("p", "Garden"));
 });
@@ -140,4 +142,32 @@ test("neither can be pressed while the app cannot be reached", () => {
   const { again } = show();
   again(garden, true);
   expect(button("Make public").disabled).toBe(true);
+});
+
+// -- what was released before
+
+test("files and lines that were released before are named, as they may leave again at once", async () => {
+  vi.mocked(api.getLeaving).mockResolvedValue(leaving([held("a.md", { released: true }), held("b.md")]));
+  vi.mocked(api.getNotes).mockResolvedValue(notePage([noteLine("n", { mark: "cloud", text: "Plant in May" }), noteLine("o")]));
+  show();
+  await press(screen, "Make public");
+  dialog().getByText("From before, 1 file and 1 line of the notes may leave again at once:");
+  expect(within(dialog().getByRole("list", { name: "May leave again" })).getAllByRole("listitem").map(({ textContent }) => textContent)).toEqual(
+    ["notes/a.md", "Plant in May"]);
+});
+
+test("without any it says so", async () => {
+  show();
+  await press(screen, "Make public");
+  dialog().getByText("No file or line from before may leave.");
+});
+
+test("while it looks, and when that fails, it says that there can be some", async () => {
+  let fail = (_: Error) => {};
+  vi.mocked(api.getLeaving).mockReturnValue(new Promise((_, reject) => { fail = reject; }));
+  show();
+  await press(screen, "Make public");
+  expect(dialog().getByText(/Files and lines that you released before may leave again at once/).textContent).toMatch(/Looking for them/);
+  await act(async () => fail(new api.ApiError("failed", "Something went wrong.", 500)));
+  expect(dialog().getByText(/Files and lines that you released before may leave again at once/).textContent).toMatch(/could not look/);
 });

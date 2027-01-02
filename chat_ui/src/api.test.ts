@@ -57,9 +57,10 @@ test("a refused place comes with its number, also when that is 0", async () => {
   const body = { name: "Garden", topic: "", instructions: "", places: [] };
   answer(422, { code: "not_found", message: "This folder was not found.", place: 0 });
   await expect(api.createProject(body)).rejects.toMatchObject({ message: "This folder was not found.", place: 0 });
+  const change = { ...body, privacy: "public" as const };
   const fetch = answer(409, { code: "changed", message: "This project was changed meanwhile. Open it again." });
-  await expect(api.changeProject("a", body)).rejects.toMatchObject({ code: "changed", place: null });
-  expect(fetch.mock.calls[0]).toMatchObject(["/api/projects/a", { method: "PUT", body: JSON.stringify(body) }]);
+  await expect(api.changeProject("a", change)).rejects.toMatchObject({ code: "changed", place: null });
+  expect(fetch.mock.calls[0]).toMatchObject(["/api/projects/a", { method: "PUT", body: JSON.stringify(change) }]);
 });
 
 test("a chat is made in a project, or in none", async () => {
@@ -82,6 +83,19 @@ test("what is public is only asked for when it is meant", async () => {
     ["PUT", "/api/projects/p/privacy", { public: false }],
     ["PUT", "/api/chats/c/privacy", { public: true, seen: 2 }],
     ["PUT", "/api/chats/c/privacy", { public: false }]]);
+});
+
+test("a file is released with its content, and a line with its words", async () => {
+  const fetch = answer(200, {});
+  await api.getLeaving("p");
+  await api.releaseFiles("p", [{ place_id: "f", path: "a.md", sha: "94", why: "folder" } as api.Releasable]);
+  await api.takeBackFile("p", { place_id: "f", path: "a.md" });
+  await api.markNote("p", "l/1", { may_leave: true, old_text: "Plant in May" });
+  expect(fetch.mock.calls.map(([path, options]) => [options!.method, path, options!.body && JSON.parse(options!.body as string)])).toEqual([
+    ["GET", "/api/projects/p/leaving", undefined],
+    ["POST", "/api/projects/p/release", { files: [{ place_id: "f", path: "a.md", sha: "94" }], release: true }],
+    ["POST", "/api/projects/p/release", { files: [{ place_id: "f", path: "a.md" }], release: false }],
+    ["PUT", "/api/projects/p/notes/l%2F1/mark", { may_leave: true, old_text: "Plant in May" }]]);
 });
 
 test("the files of a project are read again on request", async () => {

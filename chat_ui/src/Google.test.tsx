@@ -3,7 +3,7 @@ import { act, cleanup, fireEvent, render, screen, within } from "@testing-librar
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { App } from "./App";
-import { catchUp, chat, choose, fakeDialogs, gemma, helium, lite, message, notePage, openChat, openProject, project, question, qwen, searched,
+import { catchUp, chat, choose, fakeDialogs, gemma, held, helium, leaving, lite, message, noteLine, notePage, openChat, openProject, project, question, qwen, searched,
   status } from "./fixtures";
 import * as where from "./outside";
 import type { Chat, Message, OpenChat, Project, Status } from "./types";
@@ -15,7 +15,7 @@ vi.mock("./api", async (original) => {
   return { ApiError, isConnection, getStatus: vi.fn(), listChats: vi.fn(), createChat: vi.fn(), getChat: vi.fn(), updateChat: vi.fn(),
     sendMessage: vi.fn(), retryMessage: vi.fn(), followMessage: vi.fn(), listProjects: vi.fn(), getProject: vi.fn(), loadModel: vi.fn(),
     deleteEmptyChat: vi.fn(), getNotes: vi.fn(), getCatchUp: vi.fn(), getChanges: vi.fn(), getDraft: vi.fn(), makeChatPrivate: vi.fn(),
-    makeChatPublic: vi.fn(), makeProjectPrivate: vi.fn(), makeProjectPublic: vi.fn() };
+    makeChatPublic: vi.fn(), makeProjectPrivate: vi.fn(), makeProjectPublic: vi.fn(), getLeaving: vi.fn(), markNote: vi.fn() };
 });
 
 const LITE = lite.id;
@@ -64,6 +64,7 @@ beforeEach(() => {
   });
   vi.mocked(api.followMessage).mockImplementation((_id, listener) => { take = listener; return new Promise(() => {}); });
   vi.mocked(api.getNotes).mockImplementation(async () => notePage());
+  vi.mocked(api.getLeaving).mockResolvedValue(leaving([held("a.md")]));
   vi.mocked(api.getDraft).mockResolvedValue(null);
   vi.mocked(api.getChanges).mockResolvedValue({ since: null, places: [] });
   vi.mocked(api.getCatchUp).mockResolvedValue(catchUp({ since: null, chat: null }));
@@ -280,7 +281,7 @@ test("drafts and recaps need a model on the PC", async () => {
 test("while Gemini answers the page says that Google's servers do, and never that it stays", async () => {
   await open("#/chat/open");
   await pick(LITE);
-  now = { ...now, running: { message_id: "a9", chat_id: "open" } };
+  now = { ...now, running: { message_id: "a9", chat_id: "open", model: LITE } };
   await ask("Why?");
   await send("state", { state: "searching" });
   expect(screen.getAllByText("Searching the files").length).toBeGreaterThan(0);
@@ -301,11 +302,15 @@ test("while Gemini answers the page says that Google's servers do, and never tha
   expect(made()).not.toHaveProperty("Loading time");
 });
 
-test("an answer in a chat that is not open here is not put down to the loaded model", async () => {
+test("an answer in a chat that is not open here is put down to the model that writes it", async () => {
+  const state = () => document.getElementById("model-state")!.textContent;
   await open("#/chat/out");
-  now = { ...now, running: { message_id: "x", chat_id: "open" } };
+  now = { ...now, running: { message_id: "x", chat_id: "open", model: LITE } };
   await wait(10_000);
-  expect(document.getElementById("model-state")!.textContent).toBe("An answer is being written. You can switch when it ends");
+  expect(state()).toBe("Gemini 3.5 Flash-Lite is answering on Google's servers. You can switch when it ends");
+  now = { ...now, running: { message_id: "x", chat_id: "open", model: "gone" } };
+  await wait(1_000);
+  expect(state()).toBe("An answer is being written. You can switch when it ends");
 });
 
 test("when nothing may leave it says that no model was asked, and how many files were held back", async () => {
@@ -394,4 +399,85 @@ test("a phone can use a public chat and make the project private, but not public
   button("Make private");
   await go("#/project/q");
   expect(screen.queryByRole("button", { name: "Make public" })).toBeNull();
+});
+
+// -- what may leave
+
+const menu = (name: string) => within(button(`Options for ${name}`).closest("li")!);
+const item = (chat: string, name: string) => menu(chat).queryByRole("button", { name });
+
+test("the start screen of a public project says how many files may leave, on the desktop only", async () => {
+  await open();
+  screen.getByText("May leave this PC: 412 of 430 files.");
+  await go("#/project/q");
+  expect(screen.queryByText(/^May leave/)).toBeNull();
+  cleanup();
+  vi.mocked(api.getLeaving).mockClear();
+  vi.mocked(where.isOutside).mockReturnValue(true);
+  await open("#/project/p");
+  screen.getByText(/^Public: /);
+  expect(screen.queryByText(/may leave this|files are read/i)).toBeNull();
+  expect(api.getLeaving).not.toHaveBeenCalled();
+});
+
+test.each([["not_found", "No model was asked. 3 files were held back"], ["files", "3 files were held back"]])(
+  "an answer labelled %s says how many files were held back, with the list one press away on the desktop", async (source_label, words) => {
+    keep("some", [asked("q1", null), byGemini("a1", "q1", { source_label, settings: { scope: { use: "all" } }, searched: searched({ held_back: 3 }) })]);
+    await open("#/chat/some");
+    expect(screen.getByText(/were held back/).textContent).toBe(`${words}, because they may not leave this PC. Show what is held back`);
+    await press("Show what is held back");
+    within(screen.getByRole("dialog", { name: "What may leave this PC" })).getByRole("checkbox", { name: "notes/a.md" });
+    cleanup();
+    vi.mocked(where.isOutside).mockReturnValue(true);
+    await open("#/chat/some");
+    expect(screen.getByText(/were held back/).textContent).toBe(`${words}, because they may not leave your PC.`);
+  });
+
+test("an answer for which nothing was held back does not speak of it", async () => {
+  keep("all", [asked("q1", null), byGemini("a1", "q1", { source_label: "files", searched: searched({ held_back: 0 }) })]);
+  await open("#/chat/all");
+  expect(screen.queryByText(/held back/)).toBeNull();
+});
+
+test("only a private chat in a public project can be given to Gemini to read, which asks first", async () => {
+  keep("in-q", [], { project_id: "q", privacy: "private" });
+  await open();
+  for (const [name, there] of [["Chat shut", true], ["Chat open", false], ["Chat out", false], ["Chat in-q", false]] as const) {
+    await press(`Options for ${name}`);
+    expect(item(name, "Let Gemini read this chat") !== null, name).toBe(there);
+  }
+  vi.mocked(api.makeChatPublic).mockImplementation(async () => { keep("shut", stored.shut.messages); return stored.shut; });
+  await press("Let Gemini read this chat");
+  const dialog = within(screen.getByRole("dialog", { name: "Let Gemini read this chat?" }));
+  expect(api.makeChatPublic).not.toHaveBeenCalled();
+  await wait(1_000);
+  fireEvent.click(dialog.getByRole("button", { name: "Let Gemini read it" }));
+  await wait();
+  expect(api.makeChatPublic).toHaveBeenCalledWith("shut", 2);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(document.activeElement).toBe(button("Options for Chat shut"));
+  await press("Options for Chat shut");
+  expect(item("Chat shut", "Let Gemini read this chat")).toBeNull();
+});
+
+test("a public chat can be kept on the PC again from its menu, also on the phone, which cannot open one to Gemini", async () => {
+  vi.mocked(where.isOutside).mockReturnValue(true);
+  vi.mocked(api.makeChatPrivate).mockImplementation(async () => { keep("open", stored.open.messages, { privacy: "private" }); return stored.open; });
+  await open();
+  await press("Options for Chat shut");
+  expect(item("Chat shut", "Let Gemini read this chat")).toBeNull();
+  await press("Options for Chat open");
+  await press("Keep this chat on your PC");
+  expect(api.makeChatPrivate).toHaveBeenCalledWith("open");
+  await press("Options for Chat open");
+  expect(item("Chat open", "Keep this chat on your PC")).toBeNull();
+});
+
+test("the notes of a public project say which lines stay, and of a private one nothing", async () => {
+  vi.mocked(api.getNotes).mockImplementation(async () => notePage([noteLine("d", { text: "Use compost" })]));
+  await open();
+  expect(screen.getByText("Use compost").closest("li")!.textContent).toContain("stays on this PC");
+  await go("#/project/q");
+  expect(screen.getByText("Use compost").closest("li")!.textContent).not.toContain("stays on this PC");
+  expect(screen.queryByRole("button", { name: "Let Gemini read this line" })).toBeNull();
 });

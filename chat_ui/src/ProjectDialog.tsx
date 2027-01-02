@@ -1,7 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ApiError, getProject, pickFolder, type ProjectBody } from "./api";
-import { PublicMark } from "./GoPublic";
-import type { OpenProject, ProjectPlace } from "./types";
+import { DOUBLE_CLICK_MS, PublicMark } from "./GoPublic";
+import type { OpenProject, Privacy, ProjectPlace } from "./types";
 
 const MAX_INSTRUCTIONS = 4_000; // characters, and the others as in api.py too
 const MAX_PLACES = 20;
@@ -9,7 +9,7 @@ const MANY_RULES = 10;
 
 type Props = {
   id: string | null; // of the project to edit; null makes a new one
-  onSave: (body: ProjectBody) => Promise<ApiError | null>; // why it was refused, or null
+  onSave: (body: ProjectBody & { privacy?: Privacy }) => Promise<ApiError | null>; // why it was refused, or null
   onClosed: () => void;
 };
 
@@ -40,13 +40,15 @@ function sent({ kind, path, data_files, was }: DraftPlace): ProjectBody["places"
 export function ProjectDialog({ id, onSave, onClosed }: Props) {
   const [draft, setDraft] = useState<Draft | null>(() => (id === null ? NEW() : null)); // null until it has arrived
   const [heading, setHeading] = useState(id === null ? "New project" : "Edit project");
-  const [isPublic, setIsPublic] = useState(false);
+  const [privacy, setPrivacy] = useState<Privacy | null>(null); // as shown here; none for a new one
+  const isPublic = privacy === "public";
   const [trouble, setTrouble] = useState<Trouble | null>(null); // of the last save or load
   const [pickTrouble, setPickTrouble] = useState<Trouble | null>(null); // of the folder window
   const [changed, setChanged] = useState<{ text: string } | null>(null); // meanwhile, until it is loaded again
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [picking, setPicking] = useState<string | null>(null); // the place that the folder window is open for
+  const shownAt = useRef(-Infinity); // when it was said that the project is public or private by now
   const busy = useRef({ saving: false, loading: false, picking: false }); // set at once, so the second press of a double one finds it
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -79,7 +81,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
       const found = await getProject(project);
       setDraft(draftOf(found));
       setHeading(`Edit ${found.name}`);
-      setIsPublic(found.privacy === "public");
+      setPrivacy(found.privacy);
       setPickTrouble(null);
       setChanged(null);
       toFocus.current = () => name.current;
@@ -89,6 +91,21 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
     } finally {
       busy.current.loading = false;
       setLoading(false);
+    }
+  }
+
+  /** After a refusal: what is typed stays, and only what the dialog says of the project's privacy is made new. Gives what
+      to say. If that fails, saving again is refused again. */
+  async function lookAgain(project: string, refusal: string): Promise<string> {
+    try {
+      const found = await getProject(project);
+      if (found.privacy === privacy) return refusal;
+      setPrivacy(found.privacy);
+      shownAt.current = performance.now();
+      return `This project was made ${found.privacy} meanwhile. Nothing was saved.${found.privacy === "public" ? " What you save now may leave this PC." : ""}`;
+    } catch (error) {
+      if (!(error instanceof ApiError)) throw error;
+      return refusal;
     }
   }
 
@@ -134,7 +151,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
   }
 
   async function save(now: Draft) {
-    if (Object.values(busy.current).includes(true) || !form.current!.reportValidity()) return;
+    if (Object.values(busy.current).includes(true) || performance.now() - shownAt.current < DOUBLE_CLICK_MS || !form.current!.reportValidity()) return;
     if (letters(now.instructions) > MAX_INSTRUCTIONS) return instructions.current?.focus();
     const places = now.places.filter(({ path }) => path.trim());
     if (places.length === 0) return setTrouble({ text: "Choose a folder or add a repo." });
@@ -142,13 +159,15 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
     setSaving(true);
     setTrouble(null);
     setPickTrouble(null);
-    const refused = await onSave({ name: now.name.trim(), topic: now.topic.trim(), instructions: now.instructions, places: places.map(sent) });
+    const refused = await onSave({ name: now.name.trim(), topic: now.topic.trim(), instructions: now.instructions, places: places.map(sent),
+      ...(privacy && { privacy }) });
+    const why = refused?.code === "changed" && id !== null ? await lookAgain(id, refused.message) : refused?.message ?? "";
     busy.current.saving = false;
     setSaving(false);
     if (refused === null) return dialog.current?.close(); // which also gives the keyboard's place back
     const key = refused.place === null ? undefined : places[refused.place]?.key;
     if (key) toFocus.current = () => boxes.current.get(key);
-    if (refused.code === "changed") return setChanged({ text: refused.message });
+    if (refused.code === "changed") return setChanged({ text: why });
     setTrouble({ text: refused.message, key });
     if (refused.code !== "unknown_place") return;
     setChanged((old) => old ?? { text: "" }); // the other change took this place away, so saving again adds it as a new one
@@ -228,7 +247,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
         {changed?.text && <p className="problem" role="alert">{changed.text}</p>}
         {changed && (
           <div className="confirm">
-            <p>Loading it again drops what you typed here. Saving again keeps yours and drops the other change.</p>
+            <p>Loading it again drops what you typed here. Saving again keeps yours and drops the other change{privacy && `, but the project stays ${privacy}`}.</p>
             <div className="actions">
               <button type="button" className="button" aria-disabled={saving || loading || undefined} onClick={() => load(id!)}>Load it again</button>
               {loading && <span className="working" role="status">Opening the project.</span>}
@@ -249,7 +268,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
     <dialog className="dialog" ref={dialog} aria-labelledby={headingId} onClose={onClosed}>
       <div className="dialog-inside">
         <div className="dialog-head">
-          <h2 className="dialog-heading" id={headingId}>{heading}<PublicMark privacy={isPublic ? "public" : "private"} /></h2>
+          <h2 className="dialog-heading" id={headingId}>{heading}<PublicMark privacy={privacy ?? undefined} /></h2>
           <button type="button" className="button" onClick={() => dialog.current?.close()}>Close</button>
         </div>
         <div className="dialog-body">

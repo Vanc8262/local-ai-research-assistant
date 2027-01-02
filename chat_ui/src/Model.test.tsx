@@ -36,7 +36,7 @@ const about = () => select().getAttribute("aria-describedby")!.split(" ").map((i
 const off = { models: [gemma, { ...qwen, state: "off" as const }] };
 const loading = (seconds: number | null, estimate_s: number | null = 16.6): Partial<Status> => ({
   models: [gemma, { ...qwen, state: "loading", estimate_s }], loading: "qwen", loading_for_s: seconds });
-const running = { message_id: "m", chat_id: "c" };
+const running = { message_id: "m", chat_id: "c", model: "qwen" };
 
 test("the dropdown lists the installed models by name, after an empty first choice", () => {
   const { onPick } = show(off, null);

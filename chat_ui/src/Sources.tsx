@@ -105,14 +105,14 @@ function nameOf({ place_id, place, path, page, cells, first_line: first, last_li
   return `${place}/${path}, ${where}`;
 }
 
-/** In a public chat, when nothing was found: how many files were not used. The link to their list goes after the text. */
-export function HeldBack({ message: { searched: { held_back = 0 }, sources }, children }: { message: Message; children?: ReactNode }) {
+/** In a public chat: how many files were not used. The link to their list goes after the text. */
+export function HeldBack({ message: { searched: { held_back = 0 }, sources, source_label }, children }: { message: Message; children?: ReactNode }) {
   const parts = [
-    ...(sources.length === 0 ? ["No model was asked."] : []), // the app answers that by itself
+    ...(source_label === "not_found" && sources.length === 0 ? ["No model was asked."] : []), // the app answers that by itself
     ...(held_back > 0 ? [`${number(held_back, "file")} ${held_back === 1 ? "was" : "were"} held back, because ${
       held_back === 1 ? "it" : "they"} may not leave ${thePC()}.`] : []),
   ];
-  return parts.length > 0 && <p className="muted">{parts.join(" ")}{children}</p>;
+  return parts.length > 0 && <p className="muted">{parts.join(" ")}{held_back > 0 && children && <>{" "}{children}</>}</p>;
 }
 
 /** What was searched when nothing was found, and at any answer what could not be. Nothing when there is nothing to say. */

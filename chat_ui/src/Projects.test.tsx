@@ -305,7 +305,7 @@ test("a chat is moved from its options, and the keyboard goes with it", async ()
 
 test("a move that is refused says why and leaves the chat where it is", async () => {
   await open();
-  now = status({ running: { message_id: "m", chat_id: "1" } });
+  now = status({ running: { message_id: "m", chat_id: "1", model: "qwen" } });
   vi.mocked(api.updateChat).mockRejectedValue(new api.ApiError("busy", "This chat is still answering. Wait for it, or stop it.", 409));
   await press("Options for First");
   await press("Move to project");

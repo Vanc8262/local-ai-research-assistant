@@ -2,6 +2,9 @@ import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { CopyButton } from "./AnswerActions";
 import { ApiError, noteVersion, noteVersions } from "./api";
 import { dayOf, number, timeOf } from "./format";
+import { thePC } from "./google";
+import { DOUBLE_CLICK_MS } from "./GoPublic";
+import { isOutside } from "./outside";
 import { LineForm } from "./SaveNote";
 import type { NoteHeading, NoteLine, NotePage, NoteVersion, WaitingDraft } from "./types";
 import { HEADINGS, useNotes } from "./useNotes";
@@ -13,6 +16,7 @@ const whoOf = ({ by, said }: NoteLine) => (by === "you" && said === "model" ? "Y
 type Props = {
   projectId: string;
   name: string; // of the project
+  isPublic: boolean; // it too
   revision: number | undefined; // of the status, undefined while the app cannot be reached
   onChanged: () => void; // the status is out of date
   onOpenMessage: (chatId: string, messageId: string) => void;
@@ -52,17 +56,18 @@ function markdown(name: string, lines: NoteLine[]): string {
 }
 
 /** On a project's start screen: its notes page, and what can be done with it. */
-export function Notes({ projectId, name, revision, onChanged, onOpenMessage, onOpenChat, listDrafts }: Props) {
-  const { page, problem, add, change, remove, restore, forgetProblem } = useNotes(projectId, revision);
+export function Notes({ projectId, name, isPublic, revision, onChanged, onOpenMessage, onOpenChat, listDrafts }: Props) {
+  const { page, problem, add, change, mark, remove, restore, forgetProblem } = useNotes(projectId, revision);
   const [adding, setAdding] = useState<Adding | null>(null);
   const [edit, setEdit] = useState<Edit | null>(null);
   const [versions, setVersions] = useState(false);
   const [saving, setSaving] = useState<number | null>(null); // the form that is being saved
   const [refusedBy, setRefusedBy] = useState<number | null>(null); // and the one that the last refusal is about
-  const [removed, setRemoved] = useState(""); // said to a screen reader
+  const [said, setSaid] = useState(""); // what was done, to a screen reader
   const keys = useRef(0); // of the forms
   const current = useRef(0); // the key of the one on the page, for a save that waited
   const pressed = useRef(0); // the form that a press has just opened
+  const markedAt = useRef(-Infinity);
   const section = useRef<HTMLElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const versionsButton = useRef<HTMLButtonElement>(null);
@@ -132,11 +137,23 @@ export function Notes({ projectId, name, revision, onChanged, onOpenMessage, onO
   };
 
   async function removeLine(id: string) {
-    setRemoved("");
+    setSaid("");
     if (!await remove(id)) return setRefusedBy(null);
     onChanged();
-    setRemoved("Line removed.");
+    setSaid("Line removed.");
     section.current?.focus(); // the button went with the line
+  }
+
+  /** One button for both, so the keyboard keeps its place. */
+  async function markLine(line: NoteLine) {
+    if (performance.now() - markedAt.current < DOUBLE_CLICK_MS) return; // the second click of a double one
+    const mayLeave = line.mark !== "cloud";
+    setSaid("");
+    const done = await mark(line.id, mayLeave, line.text);
+    onChanged(); // also when it was refused: the project may be private by now
+    if (!done) return setRefusedBy(null);
+    markedAt.current = performance.now();
+    setSaid(mayLeave ? "Gemini may read this line now." : `This line stays on ${thePC()} again.`);
   }
 
   async function bringBack(version: number) {
@@ -151,7 +168,10 @@ export function Notes({ projectId, name, revision, onChanged, onOpenMessage, onO
       problem={inForm ? problem : null} takesKeyboard={pressed.current === edit.key}
       gone={page !== null && !now}
       note={page && !now ? <p className="next">This line was removed meanwhile. Copy your text if you still need it.</p>
-        : now && now.text !== edit.line.text && <p className="next plain">It now reads: {now.text}</p>}
+        : now && <>
+          {now.text !== edit.line.text && <p className="next plain">It now reads: {now.text}</p>}
+          {isPublic && now.mark === "cloud" && <p className="next">This line may leave {thePC()}, also with your new words.</p>}
+        </>}
       onText={(text) => { setEdit({ ...edit, text }); forgetProblem(); }}
       onHeading={(heading) => setEdit({ ...edit, heading })} onSave={saveEdit} onCancel={close} />
   );
@@ -182,8 +202,8 @@ export function Notes({ projectId, name, revision, onChanged, onOpenMessage, onO
       {edit && page && !now && editor}
       {versions && page && <Versions projectId={projectId} number={page.number} onRestore={bringBack} />}
       {page?.lines.length === 0 && <p className="muted">No notes yet. Press Save to notes under a message, or add a line here.</p>}
-      <p className="for-screen-readers" role="status">{removed}</p>
-      {page && <Lines page={page} editing={edit?.line.id} editor={editor} textId={textId} actions={(line) => (
+      <p className="for-screen-readers" role="status">{said}</p>
+      {page && <Lines page={page} editing={edit?.line.id} editor={editor} textId={textId} showMarks={isPublic} actions={(line) => (
         <div className="actions">
           {line.chat_id && line.message_id && (
             <button type="button" className="button" aria-describedby={`${textId}${line.id}`}
@@ -191,6 +211,11 @@ export function Notes({ projectId, name, revision, onChanged, onOpenMessage, onO
           )}
           <button type="button" className="button" id={`${editId}${line.id}`} aria-disabled={locked || undefined}
             aria-describedby={locked ? `${textId}${line.id} ${whyId}` : `${textId}${line.id}`} onClick={() => start(line)}>Edit</button>
+          {isPublic && !isOutside() && (
+            <button type="button" className="button" aria-describedby={`${textId}${line.id}`} onClick={() => markLine(line)}>
+              {line.mark === "cloud" ? "Keep this line on this PC" : "Let Gemini read this line"}
+            </button>
+          )}
           <button type="button" className="button" aria-describedby={`${textId}${line.id}`} onClick={() => removeLine(line.id)}>Remove</button>
         </div>
       )} />}
@@ -220,12 +245,13 @@ type LinesProps = {
   page: NotePage;
   editing?: string; // the id of the line that `editor` takes the place of
   editor?: ReactNode;
+  showMarks?: boolean; // whether a line may leave the PC
   textId?: string; // before a line's id: its text, which its buttons are described by
   actions?: (line: NoteLine) => ReactNode;
 };
 
 /** The lines under their headings, as plain text: they can come from a model or a file. */
-function Lines({ page, editing, editor, textId, actions }: LinesProps) {
+function Lines({ page, editing, editor, showMarks, textId, actions }: LinesProps) {
   return grouped(page.lines).map(({ heading, lines }) => (
     <div className="notes-group" key={heading}>
       <h3 className="notes-group-heading">{HEADINGS[heading]}</h3>
@@ -235,7 +261,7 @@ function Lines({ page, editing, editor, textId, actions }: LinesProps) {
             {line.id === editing ? editor : (
               <>
                 <p className="plain" id={textId && `${textId}${line.id}`}>{line.text}</p>
-                <p className="muted note-about">{about(line)}</p>
+                <p className="muted note-about">{about(line)}{showMarks && ` · ${line.mark === "cloud" ? "may leave" : "stays on"} ${thePC()}`}</p>
                 {actions?.(line)}
               </>
             )}

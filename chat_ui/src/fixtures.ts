@@ -1,6 +1,6 @@
 /* Example data and small helpers for the tests. */
 import { fireEvent, screen } from "@testing-library/react";
-import type { Adding, CatchUp, Chat, CloudModel, Device, Draft, DraftLine, Message, Model, NoteLine, NotePage, OpenChat, OpenProject, PlaceChanges, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
+import type { Adding, CatchUp, Chat, CloudModel, Device, Draft, DraftLine, Message, Model, NoteLine, HeldFile, Leaving, NotePage, OpenChat, OpenProject, PlaceChanges, Project, ProjectFile, ProjectIndex, Remote, Searched, Source,
   Status } from "./types";
 
 export function model(id: string, label: string, changes: Partial<Model> = {}): Model {
@@ -109,10 +109,19 @@ export const source = (n: number, changes: Partial<Source> = {}): Source =>
   ({ n, place_id: "r", place: "app", path: "README.md", first_line: 10, last_line: 40, page: null, heading: null, cells: false,
     text: `Passage ${n}`, ...changes });
 
+/** A file that stays on the PC, in the folder of openProject(). */
+export const held = (path: string, changes: Partial<HeldFile> = {}): HeldFile =>
+  ({ place_id: "f", path, why: "folder", released: false, sha: `sha of ${path}`, ...changes });
+
+/** What may leave of that project: 412 of 430 files. */
+export const leaving = (files: HeldFile[] = [], changes: Partial<Leaving> = {}): Leaving => ({ places: [
+  { id: "f", name: "notes", kind: "folder", github: "no", may_leave: 0, held_back: 10 },
+  { id: "r", name: "app 2", kind: "repo", github: "public", may_leave: 412, held_back: 8 }], held: files, more: 0, ...changes });
+
 /** A line of a project's notes. */
 export const noteLine = (id: string, changes: Partial<NoteLine> = {}): NoteLine =>
   ({ id, heading: "decisions", text: `Line ${id}`, by: "you", said: null, at: "2026-12-30T10:00:00+00:00", chat_id: null, message_id: null,
-    quote: "", ...changes });
+    quote: "", mark: "local", ...changes });
 
 export const notePage = (lines: NoteLine[] = [], number = lines.length ? 1 : 0): NotePage =>
   ({ number, at: number ? "2026-12-30T10:00:00+00:00" : null, lines, room: 6_000 });

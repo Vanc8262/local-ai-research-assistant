@@ -116,7 +116,7 @@ test("a send whose answer got lost is not asked twice", async () => {
   await ask("Why?");
   const [request_id] = requestIds();
   stored = openChat([...talk, question("q3", "a2", "Why?"), waiting("a3", "q3", { request_id })]);
-  now = status({ running: { message_id: "a3", chat_id: "1" }, revision: 2 }); // which makes the page ask for the chat again
+  now = status({ running: { message_id: "a3", chat_id: "1", model: "qwen" }, revision: 2 }); // which makes the page ask for the chat again
   await wait(10_000);
   await send(1, "end", message("a3", "q3", { request_id }));
   await press("Send");
@@ -318,7 +318,7 @@ test("a stream that is refused says why, from the chat itself", async () => {
 test("an answer that another tab asked for shows up here", async () => {
   await open();
   stored = openChat([...talk, question("q3", "a2", "From the other tab"), waiting("a3", "q3")]);
-  now = status({ running: { message_id: "a3", chat_id: "1" }, revision: 2 });
+  now = status({ running: { message_id: "a3", chat_id: "1", model: "qwen" }, revision: 2 });
   await wait(10_000);
   screen.getByText("From the other tab");
   button("Stop");
@@ -369,7 +369,7 @@ test("a new revision brings the chat again, once, and leaves a live answer alone
   const streams = FakeStream.all.length;
   stored = { ...openChat([...talk, question("q3", "a2", "Why?"), waiting("a3", "q3", { state: "writing", content: "On" }),
     message("z", "q1", { content: "Elsewhere" })], "a3") };
-  now = status({ running: { message_id: "a3", chat_id: "1" }, revision: 2 });
+  now = status({ running: { message_id: "a3", chat_id: "1", model: "qwen" }, revision: 2 });
   await wait(10_000);
   screen.getByText("Answer 1 of 2"); // the chat was read again
   const asked = vi.mocked(api.getChat).mock.calls.length;
@@ -474,7 +474,7 @@ test("a refusal because of another answer goes away once that has ended, at the 
   await open();
   const busy = 'Qwen3.5 9B is still answering in "Second". Wait for it, or stop it.';
   vi.mocked(api.sendMessage).mockRejectedValue(refusal("busy", busy));
-  now = status({ running: { message_id: "m", chat_id: "2" } });
+  now = status({ running: { message_id: "m", chat_id: "2", model: "qwen" } });
   await ask("Why?");
   await edit(0, "Better");
   await wait(5_000);
@@ -834,7 +834,7 @@ test("an arrived send takes its failure away, and the text only from where it wa
   await edit(1, "Better");
   screen.getByRole("alert");
   stored = openChat([...talk, question("q3", "a1", "Better"), waiting("a3", "q3", { request_id: requestIds()[0] })]);
-  now = status({ running: { message_id: "a3", chat_id: "1" }, revision: 2 });
+  now = status({ running: { message_id: "a3", chat_id: "1", model: "qwen" }, revision: 2 });
   await wait(10_000);
   expect(screen.queryByRole("group", { name: "Edit your question" })).toBeNull();
   expect(screen.queryByRole("alert")).toBeNull();
@@ -866,7 +866,7 @@ test("Retry works again after one whose answer got lost had arrived", async () =
   await retry();
   const { request_id } = vi.mocked(api.retryMessage).mock.calls[0][1];
   stored = openChat([...talk, waiting("r0", "q2", { request_id })]);
-  now = status({ running: { message_id: "r0", chat_id: "1" }, revision: 2 });
+  now = status({ running: { message_id: "r0", chat_id: "1", model: "qwen" }, revision: 2 });
   await wait(10_000);
   await send(1, "end", message("r0", "q2", { request_id }));
   stored = openChat([...talk, message("r0", "q2", { request_id })]);
@@ -940,7 +940,7 @@ test("with no model installed the box says to add one", async () => {
 // -- the dropdown follows the model at work
 
 const dropdown = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Model" });
-const running = { message_id: "r1", chat_id: "1" };
+const running = { message_id: "r1", chat_id: "1", model: "qwen" };
 
 test("Retry on another model puts that model in the dropdown, from its load to after its answer", async () => {
   stored = openChat([talk[0], message("a1", "q1")]);
@@ -965,7 +965,7 @@ test("Retry on another model puts that model in the dropdown, from its load to a
 test("a refused Retry leaves the dropdown as it was", async () => {
   stored = openChat([talk[0], message("a1", "q1")]);
   await open();
-  now = status({ running: { message_id: "m", chat_id: "2" } });
+  now = status({ running: { message_id: "m", chat_id: "2", model: "qwen" } });
   vi.mocked(api.retryMessage).mockRejectedValueOnce(refusal("busy", "Qwen3.5 9B is still answering."));
   await press("Retry on Gemma 4 E4B");
   await wait(2_000);

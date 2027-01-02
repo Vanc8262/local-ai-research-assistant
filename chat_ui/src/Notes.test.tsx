@@ -5,11 +5,13 @@ import * as api from "./api";
 import { noteLine, notePage } from "./fixtures";
 import { dayOf, timeOf } from "./format";
 import { Notes } from "./Notes";
+import * as where from "./outside";
 import type { NotePage } from "./types";
 
+vi.mock("./outside", () => ({ isOutside: vi.fn(() => false) }));
 vi.mock("./api", async (original) => {
   const { ApiError, isConnection } = await original<typeof api>();
-  return { ApiError, isConnection, getNotes: vi.fn(), addNote: vi.fn(), changeNote: vi.fn(), removeNote: vi.fn(),
+  return { ApiError, isConnection, getNotes: vi.fn(), addNote: vi.fn(), changeNote: vi.fn(), removeNote: vi.fn(), markNote: vi.fn(),
     noteVersions: vi.fn(), noteVersion: vi.fn(), restoreNotes: vi.fn() };
 });
 
@@ -35,11 +37,11 @@ afterEach(() => {
 });
 
 const settle = () => act(async () => {});
-const page = (revision: number | undefined = 1) =>
-  <Notes listDrafts projectId="p" name="Garden" revision={revision} onChanged={vi.fn()}
+const page = (revision: number | undefined = 1, isPublic = false) =>
+  <Notes listDrafts isPublic={isPublic} projectId="p" name="Garden" revision={revision} onChanged={vi.fn()}
     onOpenMessage={onOpenMessage} onOpenChat={vi.fn()} />;
-async function open() {
-  const shown = render(page());
+async function open(isPublic = false) {
+  const shown = render(page(1, isPublic));
   await settle();
   return shown;
 }
@@ -399,4 +401,55 @@ test("typing does not push the form down: the sentence has its place from the st
   type("Dig");
   expect(form.previousElementSibling).toBe(above);
   expect(above.classList).not.toContain("is-unseen");
+});
+
+// -- in a public project
+
+const STAYS = "stays on this PC";
+const LET = "Let Gemini read this line";
+const KEEP = "Keep this line on this PC";
+
+test("each line that stays says so, and can be given to Gemini and taken back with the keyboard in the same place", async () => {
+  vi.spyOn(performance, "now").mockReturnValue(10_000);
+  vi.mocked(api.markNote).mockImplementation(async (_p, id, { may_leave }) => {
+    stored = { ...stored, lines: stored.lines.map((line) => (line.id === id ? { ...line, mark: may_leave ? "cloud" : "local" } : line)) };
+    return stored;
+  });
+  await open(true);
+  row("Use compost").getByText(`${DAY} · You · ${STAYS}`);
+  const toggle = button(LET, row("Use compost"));
+  toggle.focus();
+  await press(LET, row("Use compost"));
+  expect(vi.mocked(api.markNote).mock.calls).toEqual([["p", "d", { may_leave: true, old_text: "Use compost" }]]);
+  row("Use compost").getByText(`${DAY} · You · may leave this PC`);
+  row("Water at night").getByText(new RegExp(STAYS));
+  expect(document.activeElement).toBe(button(KEEP, row("Use compost")));
+  await press(KEEP, row("Use compost")); // the second click of a double one
+  expect(api.markNote).toHaveBeenCalledTimes(1);
+  vi.mocked(performance.now).mockReturnValue(11_000);
+  await press(KEEP, row("Use compost"));
+  expect(vi.mocked(api.markNote).mock.lastCall).toEqual(["p", "d", { may_leave: false, old_text: "Use compost" }]);
+  row("Use compost").getByText(new RegExp(STAYS));
+});
+
+test("a line that reads differently by now is not released, and is shown as it is", async () => {
+  await open(true);
+  stored = notePage([noteLine("d", { text: "Use sand" })], 2);
+  vi.mocked(api.markNote).mockRejectedValue(changed());
+  await press(LET, row("Use compost"));
+  expect(screen.getByRole("alert").textContent).toMatch(/changed meanwhile/);
+  row("Use sand").getByText(new RegExp(STAYS));
+});
+
+test("a phone sees which lines stay and cannot change that", async () => {
+  vi.mocked(where.isOutside).mockReturnValue(true);
+  await open(true);
+  row("Use compost").getByText(/stays on your PC/);
+  expect(screen.queryByRole("button", { name: /Gemini/ })).toBeNull();
+});
+
+test("a private project says nothing of it", async () => {
+  await open();
+  expect(screen.queryByText(/stays on|may leave/)).toBeNull();
+  expect(screen.queryByRole("button", { name: LET })).toBeNull();
 });

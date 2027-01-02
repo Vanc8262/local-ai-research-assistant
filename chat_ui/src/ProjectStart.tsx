@@ -3,6 +3,7 @@ import { ApiError, refreshProject } from "./api";
 import { CatchUp, useCatchUp } from "./CatchUp";
 import { readSoFar } from "./format";
 import { ProjectPrivacy } from "./GoPublic";
+import { MayLeave } from "./MayLeave";
 import { Meter } from "./Meter";
 import { Notes } from "./Notes";
 import { isOutside } from "./outside";
@@ -60,12 +61,16 @@ export function ProjectStart({ id, status, offline, model, reason, asking, onCha
     <section className="project-start" aria-label="About this project">
       {topic && <p className="plain">{topic}</p>}
       <ProjectPrivacy key={`${id} privacy`} project={project} offline={revision === undefined} onChanged={() => { reload(); onChanged(); }} />
+      {project.privacy === "public" && !isOutside() && (
+        <MayLeave key={`${id} may leave`} projectId={id} revision={revision} waiting={index.state === "reading" && index.files === 0}
+          onChanged={onChanged} />
+      )}
       {catchUp.found?.chat && (
         <CatchUp key={id} projectId={id} found={{ ...catchUp.found, chat: catchUp.found.chat }} status={status} offline={offline}
           model={model} reason={reason} asking={asking} onChanged={onChanged} onOpenMessage={onOpenMessage} onOpenChat={onOpenChat} />
       )}
       {!catchUp.found && catchUp.problem && revision !== undefined && <p className="problem" role="alert">{catchUp.problem}</p>}
-      <Notes projectId={id} name={project.name} revision={revision} onChanged={onChanged}
+      <Notes projectId={id} name={project.name} isPublic={project.privacy === "public"} revision={revision} onChanged={onChanged}
         onOpenMessage={onOpenMessage} onOpenChat={onOpenChat} listDrafts={catchUp.found ? !catchUp.found.chat : catchUp.problem !== null} />
       <ul className="file-list" aria-label="Folders and repos">
         {places.map((place) => <PlaceCard key={place.id} place={place} index={index} />)}

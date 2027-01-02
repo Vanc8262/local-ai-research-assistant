@@ -3,13 +3,14 @@ import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
 import { fakeDialogs, openProject } from "./fixtures";
 import { ProjectDialog } from "./ProjectDialog";
+import type { Privacy } from "./types";
 
 vi.mock("./api", async (original) => {
   const { ApiError, isConnection } = await original<typeof api>();
   return { ApiError, isConnection, getProject: vi.fn(), pickFolder: vi.fn() };
 });
 
-const onSave = vi.fn<(body: api.ProjectBody) => Promise<api.ApiError | null>>();
+const onSave = vi.fn<(body: api.ProjectBody & { privacy?: Privacy }) => Promise<api.ApiError | null>>();
 const onClosed = vi.fn();
 
 beforeEach(() => {
@@ -19,6 +20,7 @@ beforeEach(() => {
 });
 afterEach(() => {
   cleanup();
+  vi.restoreAllMocks();
   vi.resetAllMocks();
 });
 
@@ -201,6 +203,50 @@ test("a project that could not be opened can be asked for again", async () => {
   expect(field("Name").value).toBe("Garden");
 });
 
+test("what is saved names the privacy that the page showed, and a new project none", async () => {
+  await open("p");
+  await press("Save");
+  expect(sent().privacy).toBe("private");
+  cleanup();
+  await open();
+  type("Name", "Garden");
+  type("Folder (optional)", "C:\\notes");
+  await press("Save");
+  expect(sent()).not.toHaveProperty("privacy");
+});
+
+test("a project that became public meanwhile says so, keeps what was typed, and needs another press", async () => {
+  let time = 10_000;
+  vi.spyOn(performance, "now").mockImplementation(() => time);
+  await open("p");
+  type("Instructions (optional)", "My secret plan");
+  expect(screen.queryByText(/^This project is public/)).toBeNull();
+  onSave.mockResolvedValueOnce(refusal("changed", "This project was changed meanwhile. Open it again."));
+  vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden", { privacy: "public" }));
+  await press("Save");
+  expect(field("Instructions (optional)").value).toBe("My secret plan");
+  screen.getByText(/^This project is public. What you save here may leave/);
+  expect(screen.getByRole("alert").textContent).toBe("This project was made public meanwhile. Nothing was saved. What you save now may leave this PC.");
+  screen.getByText(/but the project stays public/);
+  await press("Save"); // the second click of a double one
+  expect(onSave).toHaveBeenCalledTimes(1);
+  time += 1_000;
+  await press("Save");
+  expect(sent()).toMatchObject({ privacy: "public", instructions: "My secret plan" });
+  expect(onClosed).toHaveBeenCalledTimes(1);
+});
+
+test("when the project cannot be read after that, saving again is refused again and not sent as something else", async () => {
+  await open("p");
+  onSave.mockResolvedValueOnce(refusal("changed", "This project was changed meanwhile. Open it again."));
+  vi.mocked(api.getProject).mockRejectedValueOnce(refusal("offline", "The app is not running."));
+  type("Name", "Mine");
+  await press("Save");
+  expect(field("Name").value).toBe("Mine");
+  await press("Save");
+  expect(sent()).toMatchObject({ name: "Mine", privacy: "private" });
+});
+
 const CHANGED = "This project was changed meanwhile. Open it again.";
 const UNKNOWN = "This folder is no longer part of the project. Open the project again.";
 
@@ -261,7 +307,7 @@ test("while it is loaded again that shows, and nothing can be typed or saved", a
   vi.mocked(api.getProject).mockReturnValueOnce(new Promise((resolve) => { arrive = resolve; }));
   await press("Load it again");
   await press("Load it again");
-  expect(api.getProject).toHaveBeenCalledTimes(2); // the first was at the start
+  expect(api.getProject).toHaveBeenCalledTimes(3); // the first was at the start, the second after the refusal
   screen.getByText("Opening the project.");
   expect(field("Name").closest("[inert]")).not.toBeNull();
   await press("Save");

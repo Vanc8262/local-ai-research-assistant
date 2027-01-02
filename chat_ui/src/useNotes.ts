@@ -85,6 +85,7 @@ export function useNotes(projectId: string | null, revision: number | undefined)
     problem: refused ?? failed,
     add: (line: Parameters<typeof api.addNote>[1]) => act((id) => api.addNote(id, line)),
     change: (line: string, change: Parameters<typeof api.changeNote>[2]) => act((id) => api.changeNote(id, line, change)),
+    mark: (line: string, may_leave: boolean, old_text: string) => act((id) => api.markNote(id, line, { may_leave, old_text })),
     remove: (line: string) => act((id) => api.removeNote(id, line)),
     restore: (number: number) => act((id) => api.restoreNotes(id, number)),
     forgetProblem: () => setRefused(null),

@@ -1,4 +1,5 @@
 import { type FormEvent, type KeyboardEvent, type RefObject, useRef, useState } from "react";
+import { thePC } from "./google";
 import { PublicMark } from "./GoPublic";
 import type { Chat, Privacy, Project } from "./types";
 
@@ -8,6 +9,8 @@ export type ChatCalls = {
   onRename: (id: string, title: string) => void;
   onMove: (id: string, projectId: string | null) => void;
   onDelete: (id: string) => void;
+  onLetRead: ((id: string) => void) | null; // asks whether Gemini may read a private chat; null on a phone
+  onKeep: (id: string) => void; // makes a public one private
 };
 
 type Props = ChatCalls & {
@@ -79,7 +82,7 @@ export const optionsOf = (chatId: string) => `options-${chatId}`;
 
 type RowProps = ChatCalls & { chat: Chat; isCurrent: boolean; projects: Project[] | null };
 
-export function ChatRow({ chat, isCurrent, projects, onOpen, onRename, onMove, onDelete }: RowProps) {
+export function ChatRow({ chat, isCurrent, projects, onOpen, onRename, onMove, onDelete, onLetRead, onKeep }: RowProps) {
   const [panel, setPanel] = useState<"options" | "rename" | "move" | "delete" | null>(null);
   const optionsButton = useRef<HTMLButtonElement>(null);
   const places: { id: string | null; name: string; privacy?: Privacy }[] = [{ id: null, name: "No project" }, ...projects ?? []];
@@ -122,6 +125,11 @@ export function ChatRow({ chat, isCurrent, projects, onOpen, onRename, onMove, o
           {places.length > 1 && (
             <button type="button" className="button" onClick={() => setPanel("move")}>Move to project</button>
           )}
+          {inPlace?.privacy === "public" && (chat.privacy === "public" ? (
+            <button type="button" className="button" onClick={() => { close(); onKeep(chat.id); }}>Keep this chat on {thePC()}</button>
+          ) : onLetRead && (
+            <button type="button" className="button" aria-haspopup="dialog" onClick={() => { close(); onLetRead(chat.id); }}>Let Gemini read this chat</button>
+          ))}
           <button type="button" className="button" onClick={() => setPanel("rename")}>Rename</button>
           <button type="button" className="button" onClick={() => setPanel("delete")}>Delete</button>
         </div>

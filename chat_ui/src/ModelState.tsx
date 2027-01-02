@@ -63,9 +63,9 @@ export function whyOff(status: Status, model: Answerer | undefined, answering: s
     return `${status.working.kind === "recap" ? "Writing a recap" : "Drafting notes"}. You can switch when it ends`;
   }
   if (status.running) {
-    const by = findModel(status, answering);
+    const by = findModel(status, answering ?? status.running.model);
     if (by && isGoogle(by)) return `${by.label} is answering on Google's servers. You can switch when it ends`;
-    // The status does not say which model it is, and the one that is loaded may have nothing to do with it.
+    // A model that is not in the list any more: the one that is loaded may have nothing to do with it.
     if (!by && status.cloud.some(({ ready }) => ready)) return "An answer is being written. You can switch when it ends";
     return `${atWork && atWork !== model ? `${atWork.label} is answering` : "Answering"}. You can switch when it ends`;
   }

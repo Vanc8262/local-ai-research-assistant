@@ -330,7 +330,7 @@ test("it is off with the reason, as Draft notes is", async () => {
   expect(button("Put it into words").disabled).toBe(true);
   expect(describedBy(button("Put it into words"))).toBe("Choose a model first.");
   choose("gemma");
-  await next({ running: { message_id: "x", chat_id: "1" } });
+  await next({ running: { message_id: "x", chat_id: "1", model: "qwen" } });
   expect(describedBy(button("Put it into words"))).toBe("Wait until the answer has ended.");
 });
 
@@ -378,7 +378,7 @@ test("a refusal shows beside the button, and one that passes goes when it has", 
   expect(part().getByRole("alert").textContent).toBe("The model gave no answer.");
   await next(); // it stays: it does not pass by itself
   part().getByRole("alert");
-  now = { ...now, running: { message_id: "x", chat_id: "1" } }; // in another window, which the page has not seen yet
+  now = { ...now, running: { message_id: "x", chat_id: "1", model: "qwen" } }; // in another window, which the page has not seen yet
   await press("Put it into words");
   expect(part().getByRole("alert").textContent).toBe("Qwen3.5 9B is still writing notes.");
   await next({ running: null });

@@ -104,7 +104,7 @@ test("it is off with its reason while no model is chosen", async () => {
 });
 
 test("and while something runs", async () => {
-  now = status({ running: { message_id: "x", chat_id: "2" } });
+  now = status({ running: { message_id: "x", chat_id: "2", model: "qwen" } });
   await open(null);
   expect(describedBy(button("Draft notes"))).toBe("Wait until the answer has ended.");
   await next({ running: null, loading: "gemma" });
@@ -165,7 +165,7 @@ test("Stop throws away the draft that was shown", async () => {
 test("a refused start says why", async () => {
   vi.mocked(api.startDraft).mockRejectedValue(new api.ApiError("busy", "Qwen3.5 9B is still writing notes.", 409));
   await open();
-  now = { ...now, running: { message_id: "x", chat_id: "2" } }; // in another window, which the page has not seen yet
+  now = { ...now, running: { message_id: "x", chat_id: "2", model: "qwen" } }; // in another window, which the page has not seen yet
   await press("Draft notes");
   expect(screen.getByRole("alert").textContent).toBe("Qwen3.5 9B is still writing notes.");
 });
@@ -565,7 +565,7 @@ test("a refusal goes with a tick, an edit or another draft", async () => {
 test("a busy refusal goes once nothing runs", async () => {
   held = two();
   await open();
-  now = { ...now, running: { message_id: "x", chat_id: "2" } };
+  now = { ...now, running: { message_id: "x", chat_id: "2", model: "qwen" } };
   await refused(new api.ApiError("busy", "Busy.", 409));
   screen.getByRole("alert");
   await next({ running: null });

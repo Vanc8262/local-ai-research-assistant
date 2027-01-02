@@ -7,7 +7,7 @@ import type { Chat, Project } from "./types";
 afterEach(cleanup);
 
 function show(chats: Chat[] | null, current: string | null = null, projects: Project[] | null = [], projectsFailed = false) {
-  const calls = { onOpen: vi.fn(), onNew: vi.fn(), onRename: vi.fn(), onDelete: vi.fn(), onMove: vi.fn() };
+  const calls = { onOpen: vi.fn(), onNew: vi.fn(), onRename: vi.fn(), onDelete: vi.fn(), onMove: vi.fn(), onLetRead: vi.fn(), onKeep: vi.fn() };
   render(<ChatList chats={chats} projects={projects} projectsFailed={projectsFailed} current={current} {...calls} />);
   return calls;
 }

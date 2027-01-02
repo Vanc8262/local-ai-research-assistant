@@ -13,12 +13,13 @@ type Props = {
   read?: Read | null; // of the project's files, for the running answer
   busy?: boolean;
   byGoogle?: boolean; // one of Google's models writes it
+  heldBackLink?: ReactNode; // to the files that were held back
   onWithoutFiles?: () => void;
   children?: ReactNode;
 };
 
 /** One answer: what the model said, how far it is or why it ended early, and what it is based on. */
-export function Reply({ message, label, estimate, read, busy, byGoogle = false, onWithoutFiles, children }: Props) {
+export function Reply({ message, label, estimate, read, busy, byGoogle = false, heldBackLink, onWithoutFiles, children }: Props) {
   const running = isRunning(message);
   const note = running ? null : endNote(message);
   const text = usePaced(message.content, running);
@@ -56,7 +57,7 @@ export function Reply({ message, label, estimate, read, busy, byGoogle = false, 
         {(fromFiles || notFound) && <Sources message={message} cited={cited} />}
       </WithSources>
       <SearchedFiles searched={message.searched} notFound={notFound} />
-      {notFound && message.searched.held_back !== undefined && <HeldBack message={message} />}
+      {!running && message.searched.held_back !== undefined && <HeldBack message={message}>{heldBackLink}</HeldBack>}
       {notFound && !running && onWithoutFiles && (
         <div className="actions">
           <button type="button" className="button" disabled={busy} onClick={onWithoutFiles}>

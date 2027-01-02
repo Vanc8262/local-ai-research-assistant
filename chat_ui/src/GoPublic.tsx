@@ -1,11 +1,14 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ApiError, getProject, makeProjectPrivate, makeProjectPublic } from "./api";
+import { ApiError, getLeaving, getNotes, getProject, makeProjectPrivate, makeProjectPublic } from "./api";
+import { number } from "./format";
 import { thePC } from "./google";
 import { isOutside } from "./outside";
 import type { OpenProject, Privacy } from "./types";
 
-const DOUBLE_CLICK_MS = 500;
+export const DOUBLE_CLICK_MS = 500;
+export const AT_GOOGLE_FREE = "On Google's free tier, Google may use what is sent to improve its products, and people may read it. "
+  + "What was sent cannot be called back.";
 
 /** Beside the name of a public project, wherever that stands. */
 export const PublicMark = ({ privacy }: { privacy: Privacy | undefined }) =>
@@ -124,6 +127,7 @@ function GoPublic({ project, onChanged, onClosed }: DialogProps) {
         {/* Long instructions scroll here, also by keyboard. The warning and the buttons stay in view. */}
         <div className="dialog-body dialog-step" tabIndex={0} role="group" aria-label="What becomes public">
           {problem && <p className="problem" role="alert" ref={alert}>{problem}</p>}
+          <FromBefore projectId={read.id} />
           <Part heading="What may leave this PC">
             <li>Files as they are on GitHub now, in a public repo</li>
             <li>What you write in public chats, and the answers there</li>
@@ -137,14 +141,13 @@ function GoPublic({ project, onChanged, onClosed }: DialogProps) {
             <dt className="muted">Instructions</dt><dd className="plain">{read.instructions || "None"}</dd>
           </dl>
           <Part heading="What stays on this PC">
-            <li>Everything from before: the chats and the notes</li>
+            <li>Everything else from before: the chats and the notes</li>
             <li>Files in folders</li>
             <li>Changes and files that are not on GitHub</li>
           </Part>
         </div>
         <div className="dialog-foot actions">
-          <p className="problem" id={warningId}>On Google's free tier, Google may use what is sent to improve its products, and people may
-            read it. What was sent cannot be called back.</p>
+          <p className="problem" id={warningId}>{AT_GOOGLE_FREE}</p>
           <button type="button" className="button is-main" aria-disabled={sending || undefined} onClick={agree}>Make public</button>
           <button type="button" className="button" ref={cancel} aria-disabled={sending || undefined}
             onClick={() => { if (!busy.current) dialog.current?.close(); }}>Cancel</button>
@@ -152,6 +155,44 @@ function GoPublic({ project, onChanged, onClosed }: DialogProps) {
         </div>
       </div>
     </dialog>
+  );
+}
+
+type Before = { files: string[]; lines: string[]; more: boolean };
+
+/** What was released when the project was public before, and may leave again as soon as it is public. */
+function FromBefore({ projectId }: { projectId: string }) {
+  const [before, setBefore] = useState<Before | "failed" | null>(null); // null while it is looked for
+  useEffect(() => {
+    let current = true;
+    Promise.all([getLeaving(projectId), getNotes(projectId)]).then(([{ places, held, more }, { lines }]) => {
+      const released = held.filter((file) => file.released);
+      if (current) setBefore({ files: released.map(({ place_id, path }) => `${places.find(({ id }) => id === place_id)?.name ?? "?"}/${path}`),
+        lines: lines.filter(({ mark }) => mark === "cloud").map(({ text }) => text), more: more > 0 && released.length === held.length });
+    }, (error) => {
+      if (!(error instanceof ApiError)) throw error;
+      if (current) setBefore("failed");
+    });
+    return () => { current = false; };
+  }, [projectId]);
+
+  if (before === null || before === "failed") {
+    return (
+      <p role="status">Files and lines that you released before may leave again at once. {before === null
+        ? <span className="working">Looking for them. This can take half a minute.</span>
+        : <span className="warn">The app could not look whether there are any.</span>}</p>
+    );
+  }
+  const { files, lines, more } = before;
+  if (files.length + lines.length === 0) return <p className="muted" role="status">No file or line from before may leave.</p>;
+  const counts = [files.length > 0 && `${more ? "at least " : ""}${number(files.length, "file")}`,
+    lines.length > 0 && `${number(lines.length, "line")} of the notes`].filter(Boolean).join(" and ");
+  return (
+    <div className="summary">
+      <p role="status">{`From before, ${counts} may leave again at once:`}</p>
+      <ul className="from-before" aria-label="May leave again">{[...files, ...lines].map((text, at) => <li key={at}>{text}</li>)}</ul>
+      <p className="muted">You can take them back once the project is public, before you ask anything.</p>
+    </div>
   );
 }
 

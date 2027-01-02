@@ -253,7 +253,7 @@ test("an older list does not replace a newer one", async () => {
   await open();
   let late = (_chats: Chat[]) => {};
   vi.mocked(api.listChats).mockReturnValueOnce(new Promise((resolve) => { late = resolve; }));
-  now = status({ running: { message_id: "m", chat_id: "1" }, revision: 2 });
+  now = status({ running: { message_id: "m", chat_id: "1", model: "qwen" }, revision: 2 });
   await wait(10_000);
   vi.mocked(api.listChats).mockResolvedValue([chat("1", "Newer")]);
   now = status({ revision: 3 });
@@ -277,7 +277,7 @@ test("a change in another window brings the list again, once", async () => {
 
 test("a refusal because of an answer goes away once that has ended", async () => {
   await open();
-  now = status({ running: { message_id: "m", chat_id: "1" } }); // asked in another window, not known here yet
+  now = status({ running: { message_id: "m", chat_id: "1", model: "qwen" } }); // asked in another window, not known here yet
   const busy = 'Qwen3.5 9B is still answering in "First". Wait for it, or stop it.';
   vi.mocked(api.loadModel).mockRejectedValueOnce(new api.ApiError("busy", busy, 409));
   await pick("gemma");

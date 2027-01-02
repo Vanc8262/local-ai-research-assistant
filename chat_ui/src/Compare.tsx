@@ -35,6 +35,7 @@ type Props = {
   read: Read | null;
   busy: boolean;
   below: RefObject<HTMLElement | null>; // the box, which can cover the end of the page
+  heldBackLink?: ReactNode; // see Reply
   saveOf?: (message: Message) => ReactNode; // the button that saves from an answer to the project's notes
   onContinue: (message: Message) => void;
   onRetry: (message: Message) => void;
@@ -42,7 +43,7 @@ type Props = {
 };
 
 /** Two answers to one question, beside each other, or below each other in a narrow window. */
-export function SideBySide({ answers, labelOf, byGoogle, retryLabel, estimate, read, busy, below, saveOf, onContinue, onRetry, onWithoutFiles }: Props) {
+export function SideBySide({ answers, labelOf, byGoogle, retryLabel, estimate, read, busy, below, heldBackLink, saveOf, onContinue, onRetry, onWithoutFiles }: Props) {
   const sides = useRef<HTMLDivElement>(null);
   const before = useRef<string[]>([]);
   const ids = answers.map(({ id }) => id);
@@ -65,7 +66,7 @@ export function SideBySide({ answers, labelOf, byGoogle, retryLabel, estimate, r
           aria-label={labelOf(message.model)}>
           <h2 className="side-heading">{labelOf(message.model)}</h2>
           <Reply message={message} label={labelOf(message.model)} estimate={estimate} read={read} busy={busy}
-            byGoogle={byGoogle(message)} onWithoutFiles={retryLabel(message) ? () => onWithoutFiles(message) : undefined}>
+            byGoogle={byGoogle(message)} heldBackLink={heldBackLink} onWithoutFiles={retryLabel(message) ? () => onWithoutFiles(message) : undefined}>
             <div className="actions">
               <button type="button" className="button" onClick={() => onContinue(message)}>Continue from this one</button>
               {!isRunning(message) && saveOf?.(message)}

@@ -9,6 +9,7 @@ import { labelOf } from "./format";
 import { type Answerer, isByGoogle, isGoogle, nameOf, thePC, usable } from "./google";
 import { PublicMark } from "./GoPublic";
 import { HowMade } from "./HowMade";
+import { HeldBackLink } from "./MayLeave";
 import { NotesDraft } from "./NotesDraft";
 import { isOutside } from "./outside";
 import { ProjectStart } from "./ProjectStart";
@@ -148,6 +149,8 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   const where = !picked || staysHere || project?.privacy !== "public" ? null
     : isGoogle(picked) ? last ? "Your question and this chat go to Google." : "Your question goes to Google."
       : kind === "public" ? `It answers on ${thePC()}.` : `This chat stays on ${thePC()}.`;
+  const heldBackLink = !isOutside() && project?.privacy === "public"
+    && <HeldBackLink projectId={project.id} revision={offline ? undefined : status?.revision} onChanged={outside.onChanged} />;
   const explained = comparing ?? branch.filter((message) => message.role === "assistant").slice(-1);
 
   useEffect(() => {
@@ -280,7 +283,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
               onEdit={(text, say) => edit(message, text, say)} />
           ) : (
             <Reply key={`${message.parent_id} answer`} message={message} label={label(message.model)} estimate={estimate} read={read}
-              busy={busy} byGoogle={byGoogle(message)} onWithoutFiles={retryLabel(message) ? () => retry(message, undefined, NONE) : undefined}>
+              busy={busy} byGoogle={byGoogle(message)} heldBackLink={heldBackLink} onWithoutFiles={retryLabel(message) ? () => retry(message, undefined, NONE) : undefined}>
               {isRunning(message) ? <Steps kind="Answer" {...place(message)} /> : (
                 <AnswerActions message={message} save={saveOf(message)} others={othersFor(message)} retryLabel={retryLabel(message)} busy={busy}
                   {...place(message)} hasAnswerFrom={(other) => answerFrom(message, other) !== undefined}
@@ -289,7 +292,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
             </Reply>
           )))}
           {comparing && (
-            <SideBySide answers={comparing} labelOf={label} byGoogle={byGoogle} retryLabel={retryLabel} estimate={estimate} read={read} busy={busy} below={frame} saveOf={saveOf}
+            <SideBySide answers={comparing} labelOf={label} byGoogle={byGoogle} retryLabel={retryLabel} estimate={estimate} read={read} busy={busy} below={frame} heldBackLink={heldBackLink} saveOf={saveOf}
               onContinue={continueFrom} onRetry={(message) => retrySide(message)} onWithoutFiles={(message) => retrySide(message, NONE)} />
           )}
           {chat && chat.project_id !== null && (

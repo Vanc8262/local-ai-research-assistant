@@ -2,7 +2,7 @@
 import { isOutside } from "./outside";
 import { forgetKey, keyAccepted, keyRefused, pageKey } from "./pageKey";
 import { type Ending, followStream, type StreamEvent } from "./stream";
-import type { CatchUp, Changes, Chat, Device, Draft, Found, Looked, Message, NoteHeading, NotePage, NoteVersion, OpenChat, OpenProject, PairingCode, Project, ProjectFile, ProjectPlace, Recap, Remote,
+import type { CatchUp, Changes, Chat, Device, Draft, Found, HeldFile, Leaving, Looked, Message, NoteHeading, NotePage, NoteVersion, OpenChat, OpenProject, PairingCode, Privacy, Project, ProjectFile, ProjectPlace, Recap, Remote,
   Scope, Status } from "./types";
 
 export class ApiError extends Error {
@@ -129,8 +129,8 @@ export const getChat = (id: string) => request<OpenChat>("GET", chatPath(id));
 export const updateChat = (id: string, changes: { title?: string; active_leaf?: string; project_id?: string | null }) =>
   request<OpenChat>("PATCH", chatPath(id), changes);
 export const makeChatPrivate = (id: string) => request<OpenChat>("PUT", `${chatPath(id)}/privacy`, { public: false });
-/** On the desktop only. `seen` is how many messages the page knows, on all branches: with another number it is refused as
-    "chat_changed". */
+/** On the desktop only. `seen` is how many messages the page showed as ended, on all branches: with another number it is
+    refused as "chat_changed". */
 export const makeChatPublic = (id: string, seen: number) =>
   request<OpenChat>("PUT", `${chatPath(id)}/privacy`, { public: true, seen });
 /** Says something only when the deleted text is not off the disk yet. */
@@ -151,6 +151,17 @@ export const makeProjectPublic = (id: string, shown: string | undefined) =>
 /** Waits for the first reading of the files, which can take minutes. */
 export const listFiles = (id: string) => request<ProjectFile[]>("GET", `${projectPath(id)}/files`);
 
+/** On the desktop only. The first look can take half a minute. */
+export const getLeaving = (id: string) => request<Leaving>("GET", `${projectPath(id)}/leaving`);
+export type Releasable = Pick<HeldFile, "place_id" | "path" | "sha">;
+/** There too. A file is released with the content that its row stood for. Those that were not are named, as with other
+    content by now. */
+export const releaseFiles = (id: string, files: Releasable[]) =>
+  request<{ not_released: Pick<HeldFile, "place_id" | "path">[] }>("POST", `${projectPath(id)}/release`,
+    { files: files.map(({ place_id, path, sha }) => ({ place_id, path, sha })), release: true });
+export const takeBackFile = (id: string, { place_id, path }: Pick<HeldFile, "place_id" | "path">) =>
+  request<unknown>("POST", `${projectPath(id)}/release`, { files: [{ place_id, path }], release: false });
+
 const notesPath = (id: string) => `${projectPath(id)}/notes`;
 const notePath = (id: string, line: string) => `${notesPath(id)}/${encodeURIComponent(line)}`;
 
@@ -160,6 +171,9 @@ export const addNote = (id: string, line: { heading: NoteHeading; text: string; 
 /** `old_text` is the line as it was shown: one that reads differently by now is refused as "changed". */
 export const changeNote = (id: string, line: string, change: { old_text: string; heading: NoteHeading; text: string }) =>
   request<NotePage>("PATCH", notePath(id, line), change);
+/** On the desktop only: whether the line may leave the PC. `old_text` as above. */
+export const markNote = (id: string, line: string, mark: { may_leave: boolean; old_text: string }) =>
+  request<NotePage>("PUT", `${notePath(id, line)}/mark`, mark);
 export const removeNote = (id: string, line: string) => request<NotePage>("DELETE", notePath(id, line));
 export const noteVersions = (id: string) => request<NoteVersion[]>("GET", `${notesPath(id)}/versions`);
 export const noteVersion = (id: string, number: number) => request<NotePage>("GET", `${notesPath(id)}/versions/${number}`);
@@ -194,7 +208,8 @@ export type ProjectBody = Pick<Project, "name" | "topic"> & {
   places: (Pick<ProjectPlace, "kind" | "data_files"> & { id?: string; name?: string; path: string })[];
 };
 export const createProject = (body: ProjectBody) => request<OpenProject>("POST", "/api/projects", body);
-export const changeProject = (id: string, body: ProjectBody) => request<OpenProject>("PUT", projectPath(id), body);
+/** `privacy` is what the page showed: when it is the other one by now, this is refused as "changed". */
+export const changeProject = (id: string, body: ProjectBody & { privacy: Privacy }) => request<OpenProject>("PUT", projectPath(id), body);
 /** Says something only when the deleted text is not off the disk yet. */
 export const deleteProject = (id: string) => request<{ message: string } | null>("DELETE", projectPath(id));
 /** Also tries files again that gave no text. How far it is, the project itself says. */
