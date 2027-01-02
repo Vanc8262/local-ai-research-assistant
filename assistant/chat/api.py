@@ -161,8 +161,13 @@ class ProjectBody(_Body):
         return self
 
 
-class ProjectChange(ProjectBody):
-    privacy: Literal["private", "public"]       # what the page showed: in a public project these words may leave
+class AsShown(_Body):
+    """What writes words into a project. In a public one they may leave, so the page says what it showed."""
+    privacy: Literal["private", "public"]
+
+
+class ProjectChange(ProjectBody, AsShown):
+    pass
 
 
 class ProjectPrivacy(_Body):
@@ -191,13 +196,13 @@ class NoteMark(_Body):
     old_text: str               # what the person saw: other words are not released by it
 
 
-class NoteChange(_Body):
+class NoteChange(AsShown):
     heading: Literal[*HEADINGS]
     text: str                   # the store tidies it and says what is wrong with it
     old_text: str               # what the person saw
 
 
-class NewNote(_Body):
+class NewNote(AsShown):
     """Who wrote or said it is not for the page to say, so a "by" or "said" is refused like any other extra."""
     heading: Literal[*HEADINGS]
     text: str
@@ -217,7 +222,7 @@ class DraftedLine(_Body):
     text: str
 
 
-class PickedLines(_Body):
+class PickedLines(AsShown):
     lines: list[DraftedLine] = Field(min_length=1, max_length=MAX_DRAFT)
 
     @model_validator(mode="after")
@@ -392,6 +397,12 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
             raise HTTPException(404)
         return project
 
+    def open_as_shown(project_id: str, body: AsShown) -> dict:
+        project = open_project(project_id)
+        if body.privacy != project["privacy"]:
+            raise Refused("changed", CHANGED)
+        return project
+
     def shown_project(project_id: str, at_desktop: bool) -> dict:
         """Named one by one, so that nothing the store adds later is shown outside by itself."""
         project = open_project(project_id)
@@ -440,9 +451,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
 
     @app.put("/api/projects/{project_id}")
     async def change_project(project_id: str, body: ProjectChange) -> Response:
-        before = open_project(project_id)
-        if body.privacy != before["privacy"]:
-            raise Refused("changed", CHANGED)
+        before = open_as_shown(project_id, body)
         places = await checked_places(body.places, before["places"])
         now = open_project(project_id)      # it can change while its folders are checked
         if any(now[name] != before[name] for name in ("name", "topic", "instructions", "privacy", "places")):
@@ -543,7 +552,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
 
     @app.post("/api/projects/{project_id}/notes")
     async def add_note(project_id: str, note: NewNote) -> Response:
-        public = open_project(project_id)["privacy"] == "public"
+        public = open_as_shown(project_id, note)["privacy"] == "public"
         chat_id = None if note.message_id is None else chat_of(note.message_id, project_id)
         if chat_id:         # as far as the message may leave, and like a drafted line only while its chat is public
             public = store.chat_row(chat_id)["privacy"] == "public" and store.may_all_leave([note.message_id])
@@ -556,7 +565,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
 
     @app.patch("/api/projects/{project_id}/notes/{line_id}")
     async def change_note(project_id: str, line_id: str, change: NoteChange) -> Response:
-        open_project(project_id)
+        open_as_shown(project_id, change)
         page = store.change_note(project_id, line_id, old_text=change.old_text, heading=change.heading,
                                  text=change.text)
         engine.stop_outside(project_id=project_id)
@@ -590,8 +599,9 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
         return JSONResponse(shown_notes(store.note_version(project_id, number)))
 
     @app.post("/api/projects/{project_id}/notes/versions/{number}/restore")
-    async def restore_notes(project_id: str, number: int) -> Response:
+    async def restore_notes(project_id: str, number: int, body: AsShown) -> Response:
         refuse_unknown_version(project_id, number)
+        open_as_shown(project_id, body)
         page = store.restore_notes(project_id, number)
         engine.stop_outside(project_id=project_id)
         return JSONResponse(shown_notes(page))
@@ -750,10 +760,12 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
 
     @app.post("/api/chats/{chat_id}/draft/save")
     async def save_draft(chat_id: str, body: PickedLines) -> Response:
+        if project_id := open_chat(chat_id)["project_id"]:
+            open_as_shown(project_id, body)
         with _missing_is_404(KeyError):
             saved, removed = drafter.save(chat_id, [line.model_dump() for line in body.lines])
         if removed:
-            engine.stop_outside(project_id=store.chat_row(chat_id)["project_id"])
+            engine.stop_outside(project_id=project_id)
         return JSONResponse({"saved": saved, "removed": removed})
 
     # Messages

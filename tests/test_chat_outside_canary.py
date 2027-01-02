@@ -266,7 +266,7 @@ async def use(day, desk, phone, parts, places, app, brief):
     """A day with the app, or the first part of it. Nothing here expects anything, so that it goes on whatever the app
     allows."""
     secret = day.secret
-    line = {"heading": "decisions", "message_id": None, "quote": ""}
+    line = {"heading": "decisions", "message_id": None, "quote": "", "privacy": "private"}
 
     async def new_chat(project_id=None, public=False, who=desk):
         return (await who.do("POST", "/api/chats", {"project_id": project_id, "public": public})).get("id")
@@ -306,7 +306,8 @@ async def use(day, desk, phone, parts, places, app, brief):
     await parts.engine.idle()
     lines = (await desk.do("GET", f"/api/chats/{old_chat}/draft"))["lines"]
     picked = [{name: one[name] for name in ("id", "heading", "text")} for one in lines]
-    day.said["draft"] = (await desk.do("POST", f"/api/chats/{old_chat}/draft/save", {"lines": picked}))["saved"]
+    day.said["draft"] = (await desk.do("POST", f"/api/chats/{old_chat}/draft/save", {
+        "lines": picked, "privacy": "private"}))["saved"]
 
     async def go(public, step):
         shown = (await desk.do("GET", garden))["shown"]
@@ -323,6 +324,7 @@ async def use(day, desk, phone, parts, places, app, brief):
     write(places.folder, {places.changed: f"Beans {secret('file edited since it was released')}"})
 
     # Lines: one is typed now, one is let go and taken back.
+    line["privacy"] = "public"
     await desk.do("POST", notes, {**line, "text": TYPED})
     text = secret("line taken back")
     page = await desk.do("POST", notes, {**line, "text": text})

@@ -30,7 +30,7 @@ from .store import Store
 
 PROGRESS_S = 0.5        # how often progress is told: the engine saves each step
 END_S = 2.0             # how long deleting a project, or closing, waits for a thread to end
-MAX_HELD = 500          # how many files that stay here are listed. The rest is counted
+MAX_HELD = 500          # how many files that stay here are listed, and how many released ones. The rest is counted
 THREAD = "project files"
 BESIDE = ("-journal", "-wal", "-shm")       # what SQLite may leave beside a database
 INDEX_FILE = re.compile(rf"([0-9a-f]{{32}})\.db(?:{'|'.join(BESIDE)})?")
@@ -371,7 +371,8 @@ class Projects:
 
     async def leaving(self, project_id: str) -> dict:
         """What the page shows of that: each place with how many files may leave, and the files that GitHub does not
-        have. Of those a release lets some leave, and they stand first, so that it can always be taken back."""
+        have: those that are held back, and those that were released. Each list has its own end, so releasing some or
+        taking them back brings up the next. Held files that a release cannot help stand last."""
         project = await self._refreshed(project_id)
         seen = await self._see(project_id, project, _files(project), every_repo=True)
         allowed, released = self._allowed(project_id, seen), {}
@@ -387,8 +388,10 @@ class Projects:
                            "may_leave": count, "held_back": len(files) - count})
             held += [{"place_id": place_id, "path": file[1], **about} for file in sorted(files)
                      if (about := _why_held(file, place["kind"], seen.looks[file], tree, released))]
-        held.sort(key=lambda row: not row["released"])
-        return {"places": places, "held": held[:MAX_HELD], "more": max(0, len(held) - MAX_HELD)}
+        let_go = [row for row in held if row["released"]]
+        held = sorted((row for row in held if not row["released"]), key=lambda row: row["sha"] is None)
+        return {"places": places, "held": held[:MAX_HELD], "more": max(0, len(held) - MAX_HELD),
+                "released": let_go[:MAX_HELD], "more_released": max(0, len(let_go) - MAX_HELD)}
 
     async def release(self, project_id: str, files: Iterable[dict]) -> list[File]:
         """Lets these files leave the PC with the content the person saw, and no later one: each has the place_id, path

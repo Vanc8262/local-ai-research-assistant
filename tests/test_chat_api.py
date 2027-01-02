@@ -1139,7 +1139,7 @@ async def garden(chat, browser, files):
 
 
 def new_line(text="Use SQLite", **changes):
-    return {"heading": "decisions", "text": text, "message_id": None, "quote": "", **changes}
+    return {"heading": "decisions", "text": text, "message_id": None, "quote": "", "privacy": "private", **changes}
 
 
 async def add_line(browser, garden, *args, **changes):
@@ -1177,7 +1177,7 @@ async def test_a_quote_without_its_message_is_not_kept(browser, garden):
 async def test_a_line_can_be_changed_unless_it_changed_meanwhile(browser, garden):
     saved = (await add_line(browser, garden))["lines"][0]
     address = f"{garden.notes}/{saved['id']}"
-    body = {"old_text": "Use SQLite", "heading": "steps", "text": "Use a file"}
+    body = {"old_text": "Use SQLite", "heading": "steps", "text": "Use a file", "privacy": "private"}
     changed = await browser.change("PATCH", address, body)
     assert changed.status_code == 200 and changed.json()["number"] == 2 and changed.json()["room"] == 5990
     [line] = changed.json()["lines"]
@@ -1203,11 +1203,12 @@ async def test_old_versions_can_be_seen_and_brought_back(browser, garden):
     assert (await browser.get(versions)).json() == [{"number": page["number"], "at": page["at"], "count": count}
                                                     for page, count in ((second, 2), (first, 1))]
     assert (await browser.get(f"{versions}/1")).json() == first
-    back = await browser.change("POST", f"{versions}/1/restore")
+    back = await browser.change("POST", f"{versions}/1/restore", {"privacy": "private"})
     assert (back.status_code, back.json()["number"], back.json()["lines"]) == (200, 3, first["lines"])
     for number in (0, -1, 4, 10**30):
         assert problem(await browser.get(f"{versions}/{number}")) == (404, "not_found")
-        assert problem(await browser.change("POST", f"{versions}/{number}/restore")) == (404, "not_found")
+        again = await browser.change("POST", f"{versions}/{number}/restore", {"privacy": "private"})
+        assert problem(again) == (404, "not_found")
     assert problem(await browser.get(f"{versions}/x")) == (422, "bad_request")
     assert (await browser.get(garden.notes)).json() == {**back.json(), "drafts": []}
 
@@ -1220,10 +1221,10 @@ async def test_the_notes_name_the_drafts_that_wait(chat, browser, garden):
 
 
 async def test_notes_of_an_unknown_project_are_404(browser):
-    change = {"old_text": "a", "heading": "steps", "text": "b"}
+    change = {"old_text": "a", "heading": "steps", "text": "b", "privacy": "private"}
     for method, path, body in [("GET", "", None), ("POST", "", new_line()), ("PATCH", "/x", change),
                                ("DELETE", "/x", None), ("GET", "/versions", None), ("GET", "/versions/1", None),
-                               ("POST", "/versions/1/restore", None)]:
+                               ("POST", "/versions/1/restore", {"privacy": "private"})]:
         assert problem(await browser.change(method, f"/api/projects/x/notes{path}", body)) == (404, "not_found"), path
 
 
@@ -1235,7 +1236,7 @@ async def test_who_wrote_a_line_cannot_be_sent(chat, browser, garden, changes):
     saved = (await add_line(browser, garden))["lines"][0]
     assert problem(await browser.change("POST", garden.notes, new_line(**changes))) == (422, "bad_request")
     if changes.keys() & {"by", "said"}:
-        body = {"old_text": "Use SQLite", "heading": "steps", "text": "b", **changes}
+        body = {"old_text": "Use SQLite", "heading": "steps", "text": "b", "privacy": "private", **changes}
         assert problem(await browser.change("PATCH", f"{garden.notes}/{saved['id']}", body)) == (422, "bad_request")
     assert chat.store.notes(garden.id)["lines"] == [saved]
 
@@ -1255,7 +1256,8 @@ async def test_lines_that_do_not_fit_are_refused(chat, browser, garden):
         saved = (await add_line(browser, garden, "kept"))["lines"][0]["id"]
         for method, address, body in (
                 ("POST", garden.notes, new_line(text)),
-                ("PATCH", f"{garden.notes}/{saved}", {"old_text": "kept", "heading": "decisions", "text": text})):
+                ("PATCH", f"{garden.notes}/{saved}", {"old_text": "kept", "heading": "decisions", "text": text,
+                                                     "privacy": "private"})):
             reply = await browser.change(method, address, body)
             assert problem(reply) == (422, code) and reply.json()["message"] == MESSAGES[code]
     await browser.change("DELETE", f"{garden.notes}/{saved}")
@@ -1274,7 +1276,8 @@ async def test_notes_never_reach_the_log(chat, browser, garden, caplog, capfd, m
             ("POST", garden.notes, new_line(SECRET * 100), 422),
             ("POST", garden.notes, new_line(SECRET, by=SECRET), 422),
             ("POST", garden.notes, new_line(SECRET, heading=SECRET), 422),
-            ("PATCH", address, {"old_text": SECRET + "x", "heading": "steps", "text": SECRET}, 409)):
+            ("PATCH", address, {"old_text": SECRET + "x", "heading": "steps", "text": SECRET, "privacy": "private"},
+             409)):
         reply = await browser.change(method, where, body)
         assert reply.status_code == status and SECRET not in reply.text
     asked = await ask(browser, garden.chat, request="with notes")
@@ -1325,12 +1328,13 @@ async def test_a_draft_is_made_and_saved(chat, browser, garden, says):
     assert draft["lines"][0]["message_id"] == garden.message
     assert (await browser.get(garden.notes)).json()["lines"] == []
     line = {name: draft["lines"][0][name] for name in ("id", "heading", "text")}
-    saved = await browser.change("POST", f"{address}/save", {"lines": [line]})
+    saved = await browser.change("POST", f"{address}/save", {"lines": [line], "privacy": "private"})
     assert (saved.status_code, saved.json()) == (200, {"saved": 1, "removed": 0})
     [note] = (await browser.get(garden.notes)).json()["lines"]
     assert (note["text"], note["by"], note["quote"]) == ("It says hello", "model", "Hello you")
     assert (await browser.get(address)).json() is None
-    assert problem(await browser.change("POST", f"{address}/save", {"lines": [line]})) == (404, "not_found")
+    again = await browser.change("POST", f"{address}/save", {"lines": [line], "privacy": "private"})
+    assert problem(again) == (404, "not_found")
 
 
 async def test_a_running_draft_is_stopped_by_deleting_it(chat, browser, garden):
@@ -1389,7 +1393,8 @@ async def test_drafts_that_are_refused(chat, browser, garden):
     assert problem(await browser.change("POST", f"/api/chats/{garden.chat}/draft", {"model": "x"})) == (
         409, "unknown_model")
     for method, path, body in (("POST", "", {"model": GEMMA}), ("GET", "", None), ("DELETE", "", None),
-                               ("POST", "/save", {"lines": [{"id": "a", "heading": "steps", "text": "b"}]})):
+                               ("POST", "/save", {"lines": [{"id": "a", "heading": "steps", "text": "b"}],
+                                                  "privacy": "private"})):
         assert problem(await browser.change(method, f"/api/chats/x/draft{path}", body)) == (404, "not_found")
 
 
@@ -1401,7 +1406,7 @@ async def test_only_the_heading_and_words_of_a_drafted_line_can_be_sent(chat, br
     draft = await drafted(chat, browser, garden)
     line = {name: draft["lines"][0][name] for name in ("id", "heading", "text")}
     for body in ({"lines": [{**line, **changes}]}, {"lines": [line, line]}, {"lines": []}, {"lines": [line] * 25}):
-        reply = await browser.change("POST", f"/api/chats/{garden.chat}/draft/save", body)
+        reply = await browser.change("POST", f"/api/chats/{garden.chat}/draft/save", {**body, "privacy": "private"})
         assert problem(reply) == (422, "bad_request")
     assert chat.store.notes(garden.id)["number"] == 0
     assert (await browser.get(f"/api/chats/{garden.chat}/draft")).json() == draft
@@ -1507,7 +1512,7 @@ async def public(chat, browser, files):
     assert (await release(browser, made["id"], "a.md")).json() == {"not_released": []}
     address = f"/api/projects/{made['id']}"
     garden = SimpleNamespace(notes=f"{address}/notes")
-    line = (await add_line(browser, garden, "Plant beans in May"))["lines"][0]
+    line = (await add_line(browser, garden, "Plant beans in May", privacy="public"))["lines"][0]
     opened = await browser.change("POST", "/api/chats", {"project_id": made["id"], "public": True})
     assert opened.status_code == 201 and opened.json()["privacy"] == "public"
     return SimpleNamespace(id=made["id"], places=made["places"], address=address, notes=garden.notes, line=line,
@@ -1600,7 +1605,7 @@ async def test_which_lines_may_leave(chat, browser, garden):
     for body, mark in ((let, "cloud"), (keep, "local")):
         reply = await browser.change("PUT", of_line, body)
         assert reply.status_code == 200 and reply.json()["lines"][0]["mark"] == mark and "room" in reply.json()
-    typed = (await add_line(browser, garden, "Typed now", heading="steps"))["lines"]
+    typed = (await add_line(browser, garden, "Typed now", heading="steps", privacy="public"))["lines"]
     assert [line["mark"] for line in typed if line["heading"] == "steps"] == ["cloud"]
 
 
@@ -1610,7 +1615,8 @@ async def test_a_line_from_a_message_may_leave_as_far_as_the_message(chat, brows
     assert private["privacy"] == "private"
 
     async def saved(chat_id, message, text):
-        page = await add_line(browser, public, text, message_id=message["id"], heading="steps")
+        page = await add_line(browser, public, text, message_id=message["id"], heading="steps",
+                              privacy="public")
         return next(line["mark"] for line in page["lines"] if line["text"] == text)
     for chat_id, mark in ((public.chat, "cloud"), (private["id"], "local")):
         sent = await ask(browser, chat_id, request=chat_id)
@@ -1670,6 +1676,27 @@ async def test_gemini_answers_and_says_what_was_sent(chat, browser, public):
         ("cloud", 0), ("cloud", 1), ("cloud", 0)]
 
 
+async def test_notes_are_written_for_the_privacy_that_the_page_showed(chat, browser, public):
+    """A page that still shows "private" would let words leave that were typed for this PC only. And the other way the
+    person would count on Gemini reading them."""
+    lines = {"lines": [{"id": "x", "heading": "steps", "text": SECRET}]}
+    asks = [("POST", public.notes, {name: value for name, value in new_line(SECRET).items() if name != "privacy"}),
+            ("PATCH", f"{public.notes}/{public.line['id']}",
+             {"old_text": public.line["text"], "heading": "steps", "text": SECRET}),
+            ("POST", f"{public.notes}/versions/1/restore", {}),
+            ("POST", f"/api/chats/{public.chat}/draft/save", lines)]
+    before = chat.store.notes(public.id)
+    for now, shown in (("public", "private"), ("private", "public")):
+        if now == "private":
+            await browser.change("PUT", f"{public.address}/privacy", {"public": False})
+        for method, address, body in asks:
+            stale = await browser.change(method, address, {**body, "privacy": shown})
+            assert (stale.status_code, stale.json()) == (409, {"code": "changed", "message": api.CHANGED}), address
+            for wrong in (body, {**body, "privacy": None}, {**body, "privacy": "other"}):
+                assert problem(await browser.change(method, address, wrong)) == (422, "bad_request"), address
+    assert chat.store.notes(public.id) == before
+
+
 @pytest.mark.parametrize("what", [
     "project private", "chat private", "chat deleted", "project deleted", "file", "line taken back", "line changed",
     "line removed", "notes restored", "project changed", "place replaced", "data files", "draft saved"])
@@ -1685,14 +1712,14 @@ async def test_gemini_stops_when_something_is_taken_back(chat, browser, public, 
         "project deleted": ("DELETE", public.address, None),
         "file": ("POST", f"{public.address}/release", {"files": [public.file], "release": False}),
         "line taken back": ("PUT", f"{line}/mark", {"may_leave": False, "old_text": its}),
-        "line changed": ("PATCH", line, {"old_text": its, "heading": "steps", "text": "Other"}),
+        "line changed": ("PATCH", line, {"old_text": its, "heading": "steps", "text": "Other", "privacy": "public"}),
         "line removed": ("DELETE", line, None),
-        "notes restored": ("POST", f"{public.address}/notes/versions/1/restore", None),
+        "notes restored": ("POST", f"{public.address}/notes/versions/1/restore", {"privacy": "public"}),
         "project changed": ("PUT", public.address, edited(*public.places, topic="Peas", privacy="public")),
         "place replaced": ("PUT", public.address, edited({**public.places[0], "id": None}, privacy="public")),
         "data files": ("PUT", public.address, edited({**public.places[0], "data_files": True}, privacy="public")),
         "draft saved": ("POST", f"/api/chats/{public.chat}/draft/save",
-                        {"lines": [{"id": "x", "heading": "steps", "text": "x"}]})}[what]
+                        {"lines": [{"id": "x", "heading": "steps", "text": "x"}], "privacy": "public"})}[what]
     chat.google.go_on.clear()
     reply = (await ask(browser, public.chat, "beans?", model=LITE))["reply"]
     await until(lambda: "so far" in chat.store.path_to(reply["id"])[-1]["content"])
@@ -1723,7 +1750,7 @@ async def test_what_leaves_nothing_to_take_back_does_not_stop_gemini(chat, brows
     chat.google.go_on.clear()
     reply = (await ask(browser, public.chat, "beans?", model=LITE))["reply"]
     await until(lambda: "so far" in chat.store.path_to(reply["id"])[-1]["content"])
-    await add_line(browser, public, "One more", heading="steps")
+    await add_line(browser, public, "One more", heading="steps", privacy="public")
     assert (await release(browser, public.id, "b.md")).json() == {"not_released": []}
     busy = await browser.change("PATCH", f"/api/chats/{public.chat}", {"project_id": None})
     assert problem(busy) == (409, "busy")           # an answer that runs keeps its chat where it is

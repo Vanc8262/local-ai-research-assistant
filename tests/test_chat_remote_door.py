@@ -410,7 +410,7 @@ async def test_a_phone_can_only_take_back(chat, away, browser, files):
     assert problem(await phone.change("PUT", f"{address}/privacy", public)) == desktop_only
     assert problem(await phone.change("POST", "/api/chats", {**opened, "public": True})) == (409, "private_project")
     assert (await browser.change("PUT", f"{address}/privacy", public)).status_code == 200
-    line = {"heading": "steps", "text": "Buy seeds", "message_id": None, "quote": ""}
+    line = {"heading": "steps", "text": "Buy seeds", "message_id": None, "quote": "", "privacy": "public"}
     [typed] = (await phone.change("POST", f"{address}/notes", line)).json()["lines"]
     assert typed["mark"] == "cloud"
     of_file = {"files": [{"place_id": made["places"][0]["id"], "path": "a.md", "sha": None}], "release": False}
@@ -438,14 +438,15 @@ async def test_a_phone_can_only_take_back(chat, away, browser, files):
 async def test_a_paired_phone_can_use_the_notes(chat, away, browser, files):
     made = await make_project(browser, place(files("notes", a_md="one")), instructions=SECRET)
     phone, notes = await away.paired(), f"/api/projects/{made['id']}/notes"
-    line = {"heading": "steps", "text": "Buy seeds", "message_id": None, "quote": ""}
+    line = {"heading": "steps", "text": "Buy seeds", "message_id": None, "quote": "", "privacy": "private"}
     first = await phone.change("POST", notes, line)
     assert first.status_code == 201
     address = f"{notes}/{first.json()['lines'][0]['id']}"
-    change = {"old_text": "Buy seeds", "heading": "steps", "text": "Buy beans"}
+    change = {"old_text": "Buy seeds", "heading": "steps", "text": "Buy beans", "privacy": "private"}
     replies = [first, await phone.change("PATCH", address, change), await phone.change("DELETE", address),
                await phone.get(f"{notes}/versions"), await phone.get(f"{notes}/versions/1"),
-               await phone.change("POST", f"{notes}/versions/1/restore"), await phone.get(notes)]
+               await phone.change("POST", f"{notes}/versions/1/restore", {"privacy": "private"}),
+               await phone.get(notes)]
     assert [reply.status_code for reply in replies[1:]] == [200] * 6
     assert replies[-1].json() == (await browser.get(notes)).json()
     assert [saved["text"] for saved in replies[-1].json()["lines"]] == ["Buy seeds"]
@@ -464,7 +465,8 @@ async def test_a_paired_phone_can_draft_notes(chat, away, browser, files):
     shown = await phone.get(address)
     assert shown.json()["state"] == "ready" and shown.json() == (await browser.get(address)).json()
     assert SECRET not in shown.text and made["places"][0]["path"] not in shown.text
-    assert problem(await phone.change("POST", f"{address}/save", {"lines": [line]})) == (409, "changed")
+    again = await phone.change("POST", f"{address}/save", {"lines": [line], "privacy": "private"})
+    assert problem(again) == (409, "changed")
     assert (await phone.change("DELETE", address)).status_code == 204
 
 

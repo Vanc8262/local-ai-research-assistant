@@ -145,16 +145,23 @@ async def ask(projects, project, *texts, scope=ALL):
     return [source["text"] for source in sources], searched
 
 
+async def rows_of(projects, project):
+    """Of both lists."""
+    found = await projects.leaving(project)
+    assert not any(row["released"] for row in found["held"]) and all(row["released"] for row in found["released"])
+    return found["held"] + found["released"]
+
+
 async def release(projects, project, *files):
     """As the page does, with the hash it was given for each."""
-    shas = {(row["place_id"], row["path"]): row["sha"] for row in (await projects.leaving(project))["held"]}
+    shas = {(row["place_id"], row["path"]): row["sha"] for row in await rows_of(projects, project)}
     return await projects.release(project, [
         {"place_id": place_id, "path": path, "sha": shas.get((place_id, path))} for place_id, path in files])
 
 
 async def held(projects, project):
     """Why each file is held back, and whether it is released."""
-    return {row["path"]: (row["why"], row["released"]) for row in (await projects.leaving(project))["held"]}
+    return {row["path"]: (row["why"], row["released"]) for row in await rows_of(projects, project)}
 
 
 def put_aside(folder, name, text):
@@ -281,7 +288,7 @@ async def test_a_repo_that_is_not_surely_public_stays(projects, store, tmp_path,
     assert found == {
         "places": [{"id": place, "name": "app", "kind": "repo", "github": state, "may_leave": 0, "held_back": 1}],
         "held": [{"place_id": place, "path": "a.md", "why": "not_on_github", "released": False,
-                  "sha": blob_shas(b"apples\n").pop()}], "more": 0}
+                  "sha": blob_shas(b"apples\n").pop()}], "more": 0, "released": [], "more_released": 0}
     assert bool(github.asked) == (state == "unknown")
 
 
@@ -806,15 +813,24 @@ async def test_only_picked_files_count(projects, store, tmp_path, github):
     assert (texts, searched["files"], searched["held_back"]) == ([], 0, 1)
 
 
-async def test_the_list_has_an_end_and_starts_with_what_is_released(projects, store, tmp_path, monkeypatch):
-    folder = write(tmp_path / "notes", {f"{name}.md": name for name in "abcde"})
+async def test_held_files_move_up_when_others_are_released(projects, store, tmp_path, monkeypatch):
+    """Each list has its own end, so every file can be released in the end, and taken back."""
+    folder = write(tmp_path / "notes", {f"{name}.md": name for name in "cdefg"} | {"a.md": KEY, "b.md": KEY})
     project = make(store, folder)
+    monkeypatch.setattr(chat_projects, "MAX_HELD", 2)
+
+    async def shown():
+        found = await projects.leaving(project)
+        assert json.loads(json.dumps(found)) == found
+        return [row["path"][0] for row in found["held"]], found["more"], [
+            row["path"][0] for row in found["released"]], found["more_released"]
+    assert await shown() == (["c", "d"], 5, [], 0)      # those that hold a key cannot be released, so they wait
+    for after in ((["e", "f"], 3, ["c", "d"], 0), (["g", "a"], 1, ["c", "d"], 2), (["a", "b"], 0, ["c", "d"], 3)):
+        await projects.release(project, (await projects.leaving(project))["held"])
+        assert await shown() == after
     place = ids(store, project)["notes"]
-    await release(projects, project, (place, "e.md"))
-    monkeypatch.setattr(chat_projects, "MAX_HELD", 3)
-    found = await projects.leaving(project)
-    assert [row["path"] for row in found["held"]] == ["e.md", "a.md", "b.md"]
-    assert found["more"] == 2 and json.loads(json.dumps(found)) == found
+    projects.unrelease(project, [(place, "c.md"), (place, "d.md")])
+    assert await shown() == (["c", "d"], 2, ["e", "f"], 1)
 
 
 async def test_no_folder_path_is_in_what_the_page_gets(projects, store, tmp_path, github):
