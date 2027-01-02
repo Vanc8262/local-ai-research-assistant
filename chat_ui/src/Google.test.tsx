@@ -84,6 +84,8 @@ const pick = async (id: string) => { choose(id); await wait(); };
 const select = () => screen.getByRole<HTMLSelectElement>("combobox", { name: "Model" });
 const box = () => document.getElementById("question-box") as HTMLTextAreaElement;
 const label = () => document.querySelector('label[for="question-box"]')!.textContent;
+const said = () => document.getElementById("where-it-goes")!.textContent; // to a screen reader
+const title = () => document.querySelector(".app-title")!.textContent;
 const ask = async (text: string) => { fireEvent.change(box(), { target: { value: text } }); await press("Send"); };
 const google = () => screen.queryByRole("group", { name: "Google, free" });
 const PUBLIC = "Public chat: Gemini can be used, and only what may leave the PC is read";
@@ -109,7 +111,6 @@ test("a public project says so wherever its name stands", async () => {
 
 test("an open chat says which it is, and a private one never claims that nothing was sent when something was", async () => {
   await open("#/chat/open");
-  const title = () => document.querySelector(".app-title")!.textContent;
   expect(title()).toContain("Public chat");
   expect(title()).not.toContain("stays on");
   await go("#/chat/shut");
@@ -168,6 +169,53 @@ test("a chat that is still empty can be changed, and on a phone only to private"
   fireEvent.click(radio("Private chat: reads everything, on your PC only"));
   await wait();
   expect(screen.queryByRole("radio")).toBeNull();
+});
+
+test("the choice cannot be changed from Send until the question has arrived or failed, also from another screen", async () => {
+  let fail = (_: Error) => {};
+  vi.mocked(api.sendMessage).mockReturnValueOnce(new Promise((_, reject) => { fail = reject; }));
+  vi.mocked(api.deleteEmptyChat).mockResolvedValue(null);
+  await open();
+  await pick(LITE);
+  await ask("Why?");
+  const locked = () => radio(PRIVATE).getAttribute("aria-disabled");
+  for (const at of ["#/chat/open", "#/project/p"]) {
+    fireEvent.click(radio(PRIVATE));
+    expect([radio(PUBLIC).checked, locked()]).toEqual([true, "true"]);
+    await go(at);
+    if (at === "#/chat/open") await go("#/project/p");
+  }
+  await act(async () => fail(new api.ApiError("cloud_key_found", "There is a key in it.", 409)));
+  await wait();
+  expect(locked()).toBeNull();
+  fireEvent.click(radio(PRIVATE));
+  expect(radio(PRIVATE).checked).toBe(true);
+});
+
+test("nothing is sent while an empty chat is being changed, and the choice waits too", async () => {
+  keep("empty", []);
+  let done = () => {};
+  vi.mocked(api.makeChatPrivate).mockImplementation(() => new Promise((resolve) => { done = () => {
+    keep("empty", [], { privacy: "private" });
+    resolve(stored.empty);
+  }; }));
+  await open("#/chat/empty");
+  await pick(LITE);
+  fireEvent.change(box(), { target: { value: "Secret" } });
+  fireEvent.click(radio(PRIVATE));
+  await wait();
+  expect(label()).toBe("Making this chat private.");
+  expect(radio(PUBLIC).getAttribute("aria-disabled")).toBe("true");
+  fireEvent.click(radio(PUBLIC));
+  fireEvent.click(radio(PRIVATE));
+  await press("Send");
+  fireEvent.keyDown(box(), { key: "Enter" });
+  await wait();
+  expect([vi.mocked(api.makeChatPrivate).mock.calls.length, vi.mocked(api.makeChatPublic).mock.calls.length,
+    vi.mocked(api.sendMessage).mock.calls.length]).toEqual([1, 0, 0]);
+  await act(async () => done());
+  await wait();
+  expect(label()).toBe("Pick a model on your PC for this chat.");
 });
 
 // -- the dropdown
@@ -257,7 +305,9 @@ test("a chat with messages that stay cannot be asked about by Gemini, which is s
   keep("mixed", [asked("q1", null), message("a1", "q1", { state: "interrupted" })]);
   await open("#/chat/mixed");
   await pick(LITE);
-  screen.getByText("This chat holds messages that stay on this PC. Start a new public chat to ask Gemini 3.5 Flash-Lite.");
+  const why = "This chat holds messages that stay on this PC. Start a new public chat to ask Gemini 3.5 Flash-Lite.";
+  expect(screen.getByText(why, { selector: ".next" })).not.toBeNull();
+  expect(said()).toBe(why);
   fireEvent.change(box(), { target: { value: "And?" } });
   expect(button("Send").disabled).toBe(true);
   expect(screen.queryByRole("button", { name: /Flash-Lite/ })).toBeNull();
@@ -278,6 +328,26 @@ test("drafts and recaps need a model on the PC", async () => {
 
 // -- its answers
 
+test("a private chat that partly went to Google is not said to stay, also while the answer runs", async () => {
+  keep("was", [asked("q1", null), byGemini("a1", "q1")], { privacy: "private" });
+  keep("runs", [asked("q1", null), byGemini("a1", "q1", { state: "writing", content: "", mark: "local", sent_out: 0 })], { privacy: "private" });
+  await open("#/chat/was");
+  expect(label()).toBe("Ask Qwen3.5 9B. It answers on this PC.");
+  await go("#/chat/runs");
+  expect(title()).toContain("Private now. Earlier parts went to Google");
+  expect(label()).toBe("Ask Qwen3.5 9B. It answers on this PC.");
+  await go("#/chat/shut");
+  expect(label()).toBe("Ask Qwen3.5 9B. This chat stays on this PC.");
+});
+
+test("before the page knows the models it does not say where a running answer is written", async () => {
+  vi.mocked(api.getStatus).mockReturnValue(new Promise(() => {}));
+  keep("runs", [asked("q1", null), byGemini("a1", "q1", { state: "writing", content: "", mark: "local", sent_out: 0 })], { privacy: "private" });
+  await open("#/chat/runs");
+  expect(title()).toMatch(/Private$/);
+  expect(made()).toMatchObject({ "Ran on": "Not known yet" });
+});
+
 test("while Gemini answers the page says that Google's servers do, and never that it stays", async () => {
   await open("#/chat/open");
   await pick(LITE);
@@ -294,11 +364,11 @@ test("while Gemini answers the page says that Google's servers do, and never tha
   await send("state", { state: "writing" });
   await send("text", { text: "Because" });
   expect(answer().textContent).toMatch(/Because.*Google's servers are answering/);
-  expect(made()).toMatchObject({ "Ran on": "Google's servers", "Requests sent out": "Not finished yet" });
+  expect(made()).toMatchObject({ "Ran on": "Google's servers", "Requests to Google": "Not finished yet" });
   expect(document.querySelector(".app-main")!.textContent).not.toMatch(/stays on/);
   await send("end", byGemini("a9", "q9", { content: "Because so.", sent_out: 2 }));
   expect(answer().textContent).toContain("Answered by Gemini 3.5 Flash-Lite on Google's servers");
-  expect(made()).toMatchObject({ "Ran on": "Google's servers", "Requests sent out": "2" });
+  expect(made()).toMatchObject({ "Ran on": "Google's servers", "Requests to Google": "2" });
   expect(made()).not.toHaveProperty("Loading time");
 });
 
@@ -319,7 +389,7 @@ test("when nothing may leave it says that no model was asked, and how many files
   await open("#/chat/none");
   screen.getByText("No model was asked. 1,204 files were held back, because they may not leave this PC.");
   expect(screen.queryByText(/Answered by/)).toBeNull();
-  expect(made()).toMatchObject({ "Ran on": "Nothing was sent", "Requests sent out": "0" });
+  expect(made()).toMatchObject({ "Ran on": "No model was asked", "Requests to Google": "0" });
   vi.mocked(api.retryMessage).mockResolvedValue(byGemini("a2", "q1", { state: "waiting", content: "", sent_out: 0 }));
   await press("Ask Google without the files");
   expect(vi.mocked(api.retryMessage).mock.lastCall![1]).toMatchObject({ model: LITE, scope: { use: "none" } });
@@ -329,7 +399,8 @@ test("a limit that is reached is said, and the question can be asked again on an
   keep("limit", [asked("q1", null), byGemini("a1", "q1", { state: "error", content: "", error: "The free limit is used up." })]);
   await open("#/chat/limit");
   screen.getByText("The free limit is used up.");
-  screen.getByText("Sent to Google's servers");
+  screen.getByText("Google's servers were asked", { selector: ".muted" });
+  expect(made()).toMatchObject({ "Ran on": "Google's servers were asked" }); // it may not have got there
   await press("Retry on another model");
   expect(within(screen.getByRole("group", { name: "Retry on" })).getAllByRole("button").map(({ textContent }) => textContent)).toEqual(
     ["Gemma 4 E4B", "Qwen3.5 9B", "Gemini Helium (Google)"]);
@@ -357,7 +428,74 @@ test("an edit says where it goes too", async () => {
   await pick(LITE);
   await press("Edit");
   within(screen.getByRole("group", { name: "Edit your question" })).getByText(
-    "Ask Gemini 3.5 Flash-Lite. Your question and this chat go to Google.");
+    "Ask Gemini 3.5 Flash-Lite. Your question goes to Google."); // nothing of the chat is before it
+});
+
+const edit = () => within(screen.getByRole("group", { name: "Edit your question" }));
+
+test("each edit goes by what comes before its own question, whatever the end of the chat is", async () => {
+  keep("mixed", [asked("q1", null), message("a1", "q1", { state: "interrupted" }), asked("q2", "a1"), message("a2", "q2")]);
+  await open("#/chat/mixed");
+  await pick(LITE);
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[1]);
+  edit().getByText("The chat before this question holds messages that stay on this PC. Start a new public chat to ask Gemini 3.5 Flash-Lite.");
+  fireEvent.change(edit().getByRole("textbox"), { target: { value: "Changed" } });
+  expect(edit().getByRole<HTMLButtonElement>("button", { name: "Send" }).disabled).toBe(true);
+  fireEvent.click(edit().getByRole("button", { name: "Cancel" }));
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[0]);
+  expect(edit().getByRole("status").textContent).toBe("Ask Gemini 3.5 Flash-Lite. Your question goes to Google.");
+  fireEvent.change(edit().getByRole("textbox"), { target: { value: "Changed" } });
+  fireEvent.click(edit().getByRole("button", { name: "Send" }));
+  await wait();
+  expect(vi.mocked(api.sendMessage).mock.lastCall![1]).toMatchObject({ model: LITE, parent_id: null, text: "Changed" });
+});
+
+test("an edit further down says that the chat before it goes too, also where the end of the chat stays", async () => {
+  keep("long", [asked("q1", null), byGemini("a1", "q1"), asked("q2", "a1"), message("a2", "q2")]);
+  await open("#/chat/long");
+  await pick(LITE);
+  fireEvent.click(screen.getAllByRole("button", { name: "Edit" })[1]);
+  edit().getByText("Ask Gemini 3.5 Flash-Lite. Your question and the chat before it go to Google.");
+});
+
+test("a retry or comparison with Gemini does not pick it for the next question", async () => {
+  await open("#/chat/open");
+  expect(select().value).toBe("qwen");
+  vi.mocked(api.retryMessage).mockResolvedValueOnce(byGemini("a2", "q1"));
+  await press("Retry on Gemini 3.5 Flash-Lite (Google)");
+  expect([select().value, label()]).toEqual(["qwen", "Ask Qwen3.5 9B. It answers on this PC."]);
+  vi.mocked(api.retryMessage).mockResolvedValueOnce(byGemini("a3", "q1", { model: helium.id }));
+  await press("Compare both answers");
+  await press("Gemini Helium (Google)");
+  await press("Run it");
+  expect(api.retryMessage).toHaveBeenCalledTimes(2);
+  expect(select().value).toBe("qwen");
+});
+
+test("where a question goes is said to a screen reader when it changes", async () => {
+  await open();
+  expect(said()).toBe("Ask Qwen3.5 9B. It answers on this PC.");
+  await pick(LITE);
+  expect(said()).toBe("Ask Gemini 3.5 Flash-Lite. Your question goes to Google.");
+  fireEvent.click(radio(PRIVATE));
+  expect(said()).toBe("Pick a model on your PC for this chat.");
+  await go("#/project/q");
+  await pick("qwen");
+  expect(said()).toBe("");
+});
+
+test("the question whether to compare goes when its model cannot be asked here any more", async () => {
+  await open("#/chat/open");
+  await press("Compare both answers");
+  await press("Gemini Helium (Google)");
+  const there = () => screen.queryByRole("group", { name: "Compare both answers" });
+  expect(there()).not.toBeNull();
+  for (const privacy of ["private", "public"] as const) {
+    keep("open", stored.open.messages, { privacy });
+    now = { ...now, revision: now.revision + 1 };
+    await wait(10_000);
+    expect(there()).toBeNull();
+  }
 });
 
 test("a refusal because something turned private asks the app what is public now", async () => {

@@ -105,7 +105,7 @@ test("a short message is the line, and saving says so for 2 seconds", async () =
   expect(document.activeElement).toBe(field());
   expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Heading" }).value).toBe("decisions");
   await save();
-  expect(api.addNote).toHaveBeenCalledWith("p", { heading: "decisions", text: "When do I dig?", message_id: "q1", quote: "" });
+  expect(api.addNote).toHaveBeenCalledWith("p", { heading: "decisions", text: "When do I dig?", message_id: "q1", quote: "", privacy: "private" });
   expect(screen.queryByRole("textbox", { name: "Line" })).toBeNull();
   expect(saveOf("q1").textContent).toBe("Saved to notes");
   expect(saveOf("q1").querySelector("[aria-live]")!.textContent).toBe("Saved to notes");
@@ -136,7 +136,7 @@ test("the words selected in the message are the line and the quote, also when th
   expect(field().value).toBe("Dig the beds in March.");
   await save();
   expect(api.addNote).toHaveBeenCalledWith("p",
-    { heading: "decisions", text: "Dig the beds in March.", message_id: "a1", quote: "Dig the beds in March." });
+    { heading: "decisions", text: "Dig the beds in March.", message_id: "a1", quote: "Dig the beds in March.", privacy: "private" });
 });
 
 test("the keyboard takes the selection as it is then", async () => {
@@ -210,7 +210,7 @@ test("a selection across a source mark leaves it out of the line and the quote",
   expect(field().value).toBe("runs for 20 seconds, then stops.");
   await save();
   expect(api.addNote).toHaveBeenCalledWith("p", { heading: "decisions", text: "runs for 20 seconds, then stops.",
-    message_id: "a1", quote: "runs for 20 seconds, then stops." });
+    message_id: "a1", quote: "runs for 20 seconds, then stops.", privacy: "private" });
 });
 
 test("so does one that ends inside a mark, and one inside a formula takes the whole of it", async () => {
@@ -264,7 +264,7 @@ test("an unsent form keeps its text through another chat, without taking the key
   expect(screen.getByRole<HTMLSelectElement>("combobox", { name: "Heading" }).value).toBe("steps");
   expect(document.activeElement).not.toBe(field());
   await save();
-  expect(api.addNote).toHaveBeenCalledWith("p", { heading: "steps", text: "Dig late", message_id: "q1", quote: "" });
+  expect(api.addNote).toHaveBeenCalledWith("p", { heading: "steps", text: "Dig late", message_id: "q1", quote: "", privacy: "private" });
   await toChat("Other");
   await toChat("First");
   expect(line()).toBeNull();
@@ -428,4 +428,17 @@ test("Escape drops an edit from inside the box, not when the box itself has the 
   fireEvent.keyDown(typed, { key: "Escape" });
   await wait();
   expect(within(article("q1")).queryByRole("textbox")).toBeNull();
+});
+
+test("a line is saved for the project as it was shown when the form was opened", async () => {
+  await open();
+  await press(saveOf("q1"));
+  vi.mocked(api.addNote).mockRejectedValueOnce(new api.ApiError("changed", "This project was changed meanwhile. Open it again.", 409));
+  vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden", { privacy: "public" }));
+  await save();
+  expect(screen.getByRole("alert").textContent).toBe(
+    "This project was made public meanwhile. Nothing was saved. What you save now may leave this PC.");
+  expect(field().value).toBe("When do I dig?");
+  await save();
+  expect(vi.mocked(api.addNote).mock.calls.map(([, { privacy }]) => privacy)).toEqual(["private", "public"]);
 });

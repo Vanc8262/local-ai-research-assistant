@@ -50,7 +50,7 @@ export function Reply({ message, label, estimate, read, busy, byGoogle = false, 
         {running && text && byGoogle && <p className="reply-state" aria-hidden="true">{AT_GOOGLE}</p>}
         {note && <p className="reply-note">{note}</p>}
         {!running && message.sent_out > 0 && (
-          <p className="muted">{text ? `Answered by ${label} on Google's servers` : "Sent to Google's servers"}</p>
+          <p className="muted">{text ? `Answered by ${label} on Google's servers` : "Google's servers were asked"}</p>
         )}
         {named.length > 0 ? <p className="muted">{originOf(named)}</p>
           : text && !notFound && !notKnownYet && <p className="muted">From the model's memory, unchecked</p>}

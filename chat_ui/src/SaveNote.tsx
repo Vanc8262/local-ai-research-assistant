@@ -1,6 +1,6 @@
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { wordsOf } from "./answerWords";
-import type { Message, NoteHeading } from "./types";
+import type { Message, NoteHeading, Privacy } from "./types";
 import { useDraft } from "./useDraft";
 import { HEADINGS, useNotes } from "./useNotes";
 import { type NoteDraft, placeOf, type Unsent } from "./useUnsent";
@@ -78,10 +78,10 @@ function selectedIn(element: Element | null): string {
 
 export const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
-type SaveProps = { projectId: string; message: Message; unsent: Unsent };
+type SaveProps = { projectId: string; privacy: Privacy; message: Message; unsent: Unsent }; // privacy: of the project;
 
 /** In a message's actions: the button that saves a line from it to the project's notes, and the form under them. */
-export function SaveNote({ projectId, message, unsent }: SaveProps) {
+export function SaveNote({ projectId, privacy, message, unsent }: SaveProps) {
   const place = placeOf(message.chat_id, message.id);
   const draft = unsent.noteOf(place); // kept outside, so another chat or branch does not lose it
   const [saved, setSaved] = useState(false);
@@ -108,7 +108,7 @@ export function SaveNote({ projectId, message, unsent }: SaveProps) {
     const answer = message.role === "assistant" ? shown() : null;
     const whole = oneLine(answer ? wordsOf(answer) : message.content);
     opening.current = true;
-    unsent.writeNote(place, { id: crypto.randomUUID(), heading: "decisions", quote: words,
+    unsent.writeNote(place, { id: crypto.randomUUID(), heading: "decisions", quote: words, privacy,
       text: words || (Array.from(whole).length <= MAX_LINE ? whole : "") });
   }
 
@@ -122,9 +122,10 @@ export function SaveNote({ projectId, message, unsent }: SaveProps) {
     const { id, text, heading, quote } = sent;
     asked.current = id;
     unsent.markSending(id, true);
-    const done = await add({ heading, text, message_id: message.id, quote });
+    const result = await add({ heading, text, message_id: message.id, quote, privacy: sent.privacy });
     unsent.markSending(id, false);
-    if (!done) return;
+    if (result.privacy && latest.current === sent) unsent.writeNote(place, { ...sent, privacy: result.privacy }); // it says so now
+    if (!result.done) return;
     // Another form can be open here by now, and it stays. So does the keyboard, if this one is not on the page.
     if (latest.current === sent) button.current?.focus();
     unsent.dropNote(place, sent);

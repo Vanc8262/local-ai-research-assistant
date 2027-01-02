@@ -30,6 +30,7 @@ export function AnswerActions({ message, others, retryLabel, at, of, busy, save,
     setPicking(null);
     setAsking(null);
   }
+  if (asking && !others.some(({ id }) => id === asking.id)) setAsking(null); // it cannot be asked here any more
   const retryButton = useRef<HTMLButtonElement>(null); // on another model
   const compareButton = useRef<HTMLButtonElement>(null);
   const whole = message.state === "done";

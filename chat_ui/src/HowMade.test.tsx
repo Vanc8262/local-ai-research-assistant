@@ -8,7 +8,7 @@ import type { Message } from "./types";
 vi.mock("./outside", () => ({ isOutside: vi.fn(() => false) }));
 afterEach(cleanup);
 
-function rows(changes: Partial<Message> = {}, byGoogle = false) {
+function rows(changes: Partial<Message> = {}, byGoogle: boolean | null = false) {
   render(<HowMade message={message("a", "q", changes)} label="Qwen3.5 9B" byGoogle={byGoogle} />);
   return Object.fromEntries([...document.querySelectorAll("dl > div")].map((row) =>
     [row.querySelector("dt")!.textContent, row.querySelector("dd")!.textContent]));
@@ -17,7 +17,7 @@ function rows(changes: Partial<Message> = {}, byGoogle = false) {
 test("every line of a measured answer", () => {
   expect(rows({ thinking: true })).toEqual({
     Model: "Qwen3.5 9B", "Ran on": "This PC", Thinking: "On", "Loading time": "16.6 seconds", "Reading time": "0.3 seconds",
-    "Total time": "24.3 seconds", Tokens: "1,204 read, 356 written", "Requests sent out": "0",
+    "Total time": "24.3 seconds", Tokens: "1,204 read, 356 written", "Requests to Google": "0",
   });
 });
 
@@ -50,10 +50,16 @@ test("in a project it says how many files were searched", () => {
 test("an answer by Google says where it ran and how many requests went out, and only what is true of it", () => {
   expect(rows({ load_s: null, sent_out: 2 }, true)).toEqual({
     Model: "Qwen3.5 9B", "Ran on": "Google's servers", Thinking: "Off", "Reading time": "0.3 seconds",
-    "Total time": "24.3 seconds", Tokens: "1,204 read, 356 written", "Requests sent out": "2",
+    "Total time": "24.3 seconds", Tokens: "1,204 read, 356 written", "Requests to Google": "2",
   });
   cleanup();
-  expect(rows({ state: "writing" }, true)).toMatchObject({ "Ran on": "Google's servers", "Requests sent out": "Not finished yet" });
+  expect(rows({ state: "writing" }, true)).toMatchObject({ "Ran on": "Google's servers", "Requests to Google": "Not finished yet" });
   cleanup();
-  expect(rows({ sent_out: 0 }, true)).toMatchObject({ "Ran on": "Nothing was sent", "Requests sent out": "0" });
+  expect(rows({ sent_out: 1, content: "", state: "error" }, true)).toMatchObject({ "Ran on": "Google's servers were asked" });
+  cleanup();
+  expect(rows({ sent_out: 0 }, true)).toMatchObject({ "Ran on": "No model was asked", "Requests to Google": "0" });
+});
+
+test("while it is not known whether Google is asked, that is what it says", () => {
+  expect(rows({}, null)).toMatchObject({ "Ran on": "Not known yet" });
 });

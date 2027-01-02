@@ -133,8 +133,8 @@ function List({ projectId, state, onChanged, onClosed }: ListProps) {
 
   const names = new Map(leaving?.places.map(({ id, name }) => [id, name]));
   const nameOf = (file: HeldFile) => `${names.get(file.place_id) ?? "?"}/${file.path}`;
-  const released = leaving?.held.filter((file) => file.released) ?? [];
-  const stay = leaving?.held.filter((file) => !file.released) ?? [];
+  const released = leaving?.released ?? [];
+  const stay = leaving?.held ?? [];
   const chosen = stay.filter((file) => canRelease(file) && ticked.get(nameKey(file))?.sha === file.sha);
   const changed = (file: HeldFile) => refused.has(nameKey(file)) || (ticked.has(nameKey(file)) && ticked.get(nameKey(file))!.sha !== file.sha);
 
@@ -220,6 +220,7 @@ function List({ projectId, state, onChanged, onClosed }: ListProps) {
                     )}
                   </Part>
                 )}
+                <More count={leaving.more_released} what="released" listed={released.length} help="take some back" />
                 {stay.length === 0 ? leaving.more === 0 && <p className="muted">No file is held back.</p> : (
                   <Part heading="Held back" text={stay.some(canRelease) ? "Tick the files that Gemini may read, then press Release. That counts for a "
                     + "file as it is now: once it changes, it is held back again." : "None of these can be released."} />
@@ -228,10 +229,7 @@ function List({ projectId, state, onChanged, onClosed }: ListProps) {
                   <Held key={reason} reason={REASONS[reason]} files={stay.filter((file) => reasonOf(file) === reason)} nameOf={nameOf}
                     isTicked={(file) => chosen.includes(file)} isChanged={changed} onTick={tick} />
                 ))}
-                {leaving.more > 0 && (
-                  <p className="muted">{`${number(leaving.more, "more file")} ${leaving.more === 1 ? "is" : "are"} not listed here. The list ends at `
-                    + `${leaving.held.length.toLocaleString("en-US")} files, with the released ones first.`}</p>
-                )}
+                <More count={leaving.more} what="held back" listed={stay.length} help={stay.some(canRelease) && "release some"} />
                 {!looking && !state.problem && !offline && (
                   <div className="actions"><button type="button" className="button" onClick={look}>Look again</button></div>
                 )}
@@ -256,6 +254,12 @@ function List({ projectId, state, onChanged, onClosed }: ListProps) {
       </div>
     </dialog>, document.body);
 }
+
+/** How many files are beyond the end of a list, and what brings them up. */
+const More = ({ count, what, listed, help }: { count: number; what: string; listed: number; help: string | false }) => count > 0 && (
+  <p className="muted">{`${number(count, "more file")} ${count === 1 ? "is" : "are"} ${what}. This list shows the first `
+    + `${listed.toLocaleString("en-US")}${help ? `: when you ${help}, the next ones move up` : ""}.`}</p>
+);
 
 const Done = ({ text, place }: { text: string; place: RefObject<HTMLParagraphElement | null> }) =>
   <p className="leaving-done" tabIndex={-1} ref={place}>{text}</p>;

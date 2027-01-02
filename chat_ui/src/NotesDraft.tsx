@@ -4,7 +4,7 @@ import { labelOf, number } from "./format";
 import { Meter } from "./Meter";
 import { LineForm, MAX_LINE, oneLine } from "./SaveNote";
 import { isAdding, isIdle, type Passing, passing } from "./states";
-import type { Draft, DraftLine, Status } from "./types";
+import type { Draft, DraftLine, Privacy, Status } from "./types";
 import { HEADINGS } from "./useNotes";
 import { useNotesDraft } from "./useNotesDraft";
 import type { Pick, Unsent } from "./useUnsent";
@@ -26,6 +26,7 @@ const CHECK = "Check your notes: the lines may have been saved.";
 
 type Props = {
   chatId: string; // of a project's chat
+  privacy: Privacy; // of the project
   status: Status | null; // the last one known
   offline: boolean;
   answered: boolean; // there is a finished answer to draft from
@@ -45,7 +46,7 @@ function savedText({ saved, removed }: Saved): string {
 
 /** Under the last message: the button that drafts notes from the chat, and the draft to approve line by line. The text
     of its lines is a model's, so it is shown as plain text. */
-export function NotesDraft({ chatId, status, offline, answered, model, reason, unsent, onChanged, onOpenMessage, onRest }: Props) {
+export function NotesDraft({ chatId, privacy, status, offline, answered, model, reason, unsent, onChanged, onOpenMessage, onRest }: Props) {
   const outcome = unsent.outcomeOf(chatId);
   const { draft, problem, sending, isBusy, start, drop, save } = useNotesDraft(chatId, offline ? undefined : status?.revision, {
     onRead: (found) => unsent.changeOutcome(chatId, (old) => {
@@ -95,7 +96,7 @@ export function NotesDraft({ chatId, status, offline, answered, model, reason, u
   const refused = (at: string | null, saving: boolean) => (error: ApiError) => {
     const lost = saving && error.code === "offline";
     unsent.changeOutcome(chatId, () => ({ at, text: error.message, failed: true, passing: passing(error), lost, unread: !lost }));
-    if (passing(error)) onChanged();
+    if (passing(error) || error.code === "changed") onChanged(); // the project can have become public or private
   };
 
   async function begin() {
@@ -133,7 +134,7 @@ export function NotesDraft({ chatId, status, offline, answered, model, reason, u
   const saveLines = (lines: Parameters<typeof save>[0]) => end(async () => {
     const { at } = draft!;
     unsent.changeOutcome(chatId, () => null);
-    const saved = await save(lines, refused(at, true));
+    const saved = await save(lines, privacy, refused(at, true));
     if (saved === null) return false;
     unsent.changeOutcome(chatId, () => ({ at: null, text: savedText(saved), failed: false, passing: null }));
     return true;

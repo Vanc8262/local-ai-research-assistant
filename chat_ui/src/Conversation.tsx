@@ -6,7 +6,7 @@ import { ChatKind } from "./ChatKind";
 import { Composer, type Places } from "./Composer";
 import { FilePicker } from "./FilePicker";
 import { labelOf } from "./format";
-import { type Answerer, isByGoogle, isGoogle, nameOf, thePC, usable } from "./google";
+import { type Answerer, findModel, isByGoogle, isGoogle, nameOf, thePC, usable } from "./google";
 import { PublicMark } from "./GoPublic";
 import { HowMade } from "./HowMade";
 import { HeldBackLink } from "./MayLeave";
@@ -27,6 +27,7 @@ import { placeOf, startOf, type Unsent } from "./useUnsent";
 
 const ALL: Scope = { use: "all" };
 const NONE: Scope = { use: "none" };
+const PICK_ON_PC = "Pick a model on your PC for this chat.";
 const ON_THE_PC = "Pick a model on your PC for this."; // what only such a model does
 
 type Props = {
@@ -109,10 +110,14 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   const models: Answerer[] = [...status?.models ?? [], ...(isPublic ? status?.cloud.filter(({ ready }) => ready) ?? [] : [])];
   const picked = usable(status, model, isPublic);
   const job = jobText(status);
-  const blocked = job !== null ? `${job}.` : !picked ? model !== null ? "Pick a model on your PC for this chat." : (status && models.length === 0 ? isOutside() ? "Add a model on your desktop first." : "Add a model first." : "Choose a model first.")
+  const kindPlace = `kind of ${chatId ?? startOf(startIn)}`; // kept outside, so another screen does not free the choice
+  const changing = (["private", "public"] as const).find((next) => unsent.isSending(`${kindPlace} ${next}`));
+  const blocked = changing ? `Making this chat ${changing}.` : job !== null ? `${job}.` : !picked ? model !== null ? PICK_ON_PC : (status && models.length === 0 ? isOutside() ? "Add a model on your desktop first." : "Add a model first." : "Choose a model first.")
     : isRestarting(status?.adding) ? `Wait until ${status!.adding!.label} is in the list.` : null;
   const label = (id: string | null) => labelOf(id, status);
   const byGoogle = (message: Message) => isByGoogle(message, status);
+  const wentOut = messages.some((message) => message.sent_out > 0 || (isRunning(message) && byGoogle(message)));
+  const mayGoOut = messages.some((message) => isRunning(message) && byGoogle(message) === null);
   const start = startOf(startIn);
   const projectId = chatId === null ? startIn : chat?.project_id ?? null;
   const project = projects?.find(({ id }) => id === projectId);
@@ -140,15 +145,26 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
     && (!isGoogle(other) || mayGo(message.parent_id)));
   /** What the button says that asks the answer's own model again, or null when that cannot be done here. */
   const retryLabel = (message: Message) => {
+    if (byGoogle(message) === null) return null;
     if (!byGoogle(message)) return "Retry";
     const own = models.find(({ id }) => id === message.model);
     return own && mayGo(message.parent_id) ? `Retry on ${nameOf(own)}` : null;
   };
-  const staysHere = !busy && picked && isGoogle(picked) && last && !mayGo(last.id)
-    ? `This chat holds messages that stay on ${thePC()}. Start a new public chat to ask ${picked.label}.` : null;
-  const where = !picked || staysHere || project?.privacy !== "public" ? null
-    : isGoogle(picked) ? last ? "Your question and this chat go to Google." : "Your question goes to Google."
-      : kind === "public" ? `It answers on ${thePC()}.` : `This chat stays on ${thePC()}.`;
+  /** In a public project: who answers a question that follows this message and where, or why it cannot be asked there.
+      An edit asks with what is before it, a new question with the whole chat. */
+  function goesTo(parentId: string | null, edit = false): { where: string | null; staysHere: string | null } {
+    if (!picked || project?.privacy !== "public") return { where: null, staysHere: null };
+    if (!isGoogle(picked)) {
+      return { where: kind === "public" || wentOut || mayGoOut ? `It answers on ${thePC()}.` : `This chat stays on ${thePC()}.`, staysHere: null };
+    }
+    if (mayGo(parentId)) return { where: parentId === null ? "Your question goes to Google." : `Your question and ${edit ? "the chat before it" : "this chat"} go to Google.`, staysHere: null };
+    return { where: null,
+      staysHere: `${edit ? "The chat before this question" : "This chat"} holds messages that stay on ${thePC()}. Start a new public chat to ask ${picked.label}.` };
+  }
+  // What may go of a running answer is known once it has ended, and nothing is sent before that.
+  const { where, staysHere } = goesTo((last && isRunning(last) ? last.parent_id : last?.id) ?? null);
+  const toGoogle = picked !== undefined && isGoogle(picked);
+  const said = staysHere ?? (where ? `Ask ${picked!.label}. ${where}` : !picked && model !== null ? PICK_ON_PC : "");
   const heldBackLink = !isOutside() && project?.privacy === "public"
     && <HeldBackLink projectId={project.id} revision={offline ? undefined : status?.revision} onChanged={outside.onChanged} />;
   const explained = comparing ?? branch.filter((message) => message.role === "assistant").slice(-1);
@@ -170,7 +186,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
 
   // The message's id alone is the key of the Copy button beside it.
   const saveOf = (message: Message) => projectId !== null && (
-    <SaveNote key={`${message.id} save`} projectId={projectId} message={message} unsent={unsent} />
+    <SaveNote key={`${message.id} save`} projectId={projectId} privacy={project?.privacy ?? "private"} message={message} unsent={unsent} />
   );
 
   /** Shows the end of the branch that has just changed. A comparison would hide it. */
@@ -184,7 +200,9 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
     && (chatId === null || (chat?.messages.length === 0 && (kind === "public" || !isOutside())));
 
   async function changeKind(next: Privacy) {
-    if (await open.setPrivacy(next) !== null && isOutside()) box.current?.focus(); // the choice goes
+    unsent.markSending(`${kindPlace} ${next}`, true);
+    const done = await open.setPrivacy(next).finally(() => unsent.markSending(`${kindPlace} ${next}`, false));
+    if (done !== null && isOutside()) box.current?.focus(); // the choice goes
   }
 
   async function ask(text: string, parentId: string | null, edited?: Message, say?: Say): Promise<Message | null> {
@@ -196,7 +214,8 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   }
 
   async function send(text: string) {
-    const reply = await ask(text, last?.id ?? null);
+    unsent.markSending(kindPlace, true); // what the chat is was decided with Send
+    const reply = await ask(text, last?.id ?? null).finally(() => unsent.markSending(kindPlace, false));
     if (reply) unsent.drop(reply.chat_id, text);
   }
 
@@ -210,7 +229,8 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   /** With the Think setting and the files the answer had, so the two can be compared. Files that are gone would fail again. */
   async function answerAgain(message: Message, on?: Answerer, from = picksGone(message) ? ALL : undefined) {
     const reply = await open.retry(message, on?.id ?? message.model ?? "", message.thinking && (on?.can_think ?? true), from);
-    if (reply?.model) onModel(reply.model);
+    const model = reply && findModel(status, reply.model);
+    if (model && !isGoogle(model)) onModel(model.id); // what goes to Google is picked by hand
     return reply;
   }
 
@@ -256,9 +276,9 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
           {chatId === null && <PublicMark privacy={project?.privacy} />}
         </h1>
         {kind === "public" ? <span className="private is-public"><Globe /> Public chat</span>
-          : kind === "private" && (messages.some((message) => message.sent_out > 0)
+          : kind === "private" && (wentOut
             ? <span className="private is-public"><Lock /> Private now. Earlier parts went to Google</span>
-            : <span className="private"><Lock /> Private, stays on {thePC()}</span>)}
+            : <span className="private"><Lock /> {mayGoOut ? "Private" : `Private, stays on ${thePC()}`}</span>)}
       </div>
       <div className="log" ref={log}>
         <div className="log-inside">
@@ -274,39 +294,43 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
             </div>
           )}
           {chat?.messages.length === 0 && <p className="muted">No messages yet.</p>}
-          {branch.map((message) => (message.role === "user" ? (
-            // The key is the place in the tree, so moving to another version keeps the keyboard's place.
-            <Question key={`${message.parent_id} question`} id={message.id} save={saveOf(message)} text={message.content} busy={busy} {...place(message)}
-              blocked={blocked} where={where && `Ask ${picked!.label}. ${where}`} draft={unsent.of(placeOf(message.chat_id, message.id))}
-              onDraft={(text) => unsent.write(placeOf(message.chat_id, message.id), text)}
-              onCancel={() => unsent.drop(placeOf(message.chat_id, message.id))}
-              onEdit={(text, say) => edit(message, text, say)} />
-          ) : (
-            <Reply key={`${message.parent_id} answer`} message={message} label={label(message.model)} estimate={estimate} read={read}
-              busy={busy} byGoogle={byGoogle(message)} heldBackLink={heldBackLink} onWithoutFiles={retryLabel(message) ? () => retry(message, undefined, NONE) : undefined}>
-              {isRunning(message) ? <Steps kind="Answer" {...place(message)} /> : (
-                <AnswerActions message={message} save={saveOf(message)} others={othersFor(message)} retryLabel={retryLabel(message)} busy={busy}
-                  {...place(message)} hasAnswerFrom={(other) => answerFrom(message, other) !== undefined}
-                  onRetry={(other) => retry(message, other)} onCompare={(other) => compare(message, other)} />
-              )}
-            </Reply>
-          )))}
+          {branch.map((message) => {
+            const { where, staysHere } = goesTo(message.parent_id, true);
+            return message.role === "user" ? (
+              // The key is the place in the tree, so moving to another version keeps the keyboard's place.
+              <Question key={`${message.parent_id} question`} id={message.id} save={saveOf(message)} text={message.content} busy={busy} {...place(message)}
+                blocked={blocked ?? staysHere} where={where && `Ask ${picked!.label}. ${where}`} toGoogle={toGoogle} draft={unsent.of(placeOf(message.chat_id, message.id))}
+                onDraft={(text) => unsent.write(placeOf(message.chat_id, message.id), text)}
+                onCancel={() => unsent.drop(placeOf(message.chat_id, message.id))}
+                onEdit={(text, say) => edit(message, text, say)} />
+            ) : (
+              <Reply key={`${message.parent_id} answer`} message={message} label={label(message.model)} estimate={estimate} read={read}
+                busy={busy} byGoogle={byGoogle(message) === true} heldBackLink={heldBackLink} onWithoutFiles={retryLabel(message) ? () => retry(message, undefined, NONE) : undefined}>
+                {isRunning(message) ? <Steps kind="Answer" {...place(message)} /> : (
+                  <AnswerActions message={message} save={saveOf(message)} others={othersFor(message)} retryLabel={retryLabel(message)} busy={busy}
+                    {...place(message)} hasAnswerFrom={(other) => answerFrom(message, other) !== undefined}
+                    onRetry={(other) => retry(message, other)} onCompare={(other) => compare(message, other)} />
+                )}
+              </Reply>
+            );
+          })}
           {comparing && (
-            <SideBySide answers={comparing} labelOf={label} byGoogle={byGoogle} retryLabel={retryLabel} estimate={estimate} read={read} busy={busy} below={frame} heldBackLink={heldBackLink} saveOf={saveOf}
+            <SideBySide answers={comparing} labelOf={label} byGoogle={(message) => byGoogle(message) === true} retryLabel={retryLabel} estimate={estimate} read={read} busy={busy} below={frame} heldBackLink={heldBackLink} saveOf={saveOf}
               onContinue={continueFrom} onRetry={(message) => retrySide(message)} onWithoutFiles={(message) => retrySide(message, NONE)} />
           )}
           {chat && chat.project_id !== null && (
-            <NotesDraft key={chat.id} chatId={chat.id} status={status} offline={offline} answered={answered}
+            <NotesDraft key={chat.id} chatId={chat.id} privacy={project?.privacy ?? "private"} status={status} offline={offline} answered={answered}
               model={picked?.id ?? null} reason={noDraft} unsent={unsent} onChanged={outside.onChanged}
               onOpenMessage={onOpenMessage} onRest={rest} />
           )}
           <p className="for-screen-readers" role="status">
-            {answering ? stateText(answering, label(answering.model), estimate, byGoogle(answering)) : ended && (endNote(ended) ?? "The answer is ready")}
+            {answering ? stateText(answering, label(answering.model), estimate, byGoogle(answering) === true) : ended && (endNote(ended) ?? "The answer is ready")}
           </p>
         </div>
       </div>
+      <p className="for-screen-readers" id="where-it-goes" aria-live="polite">{said}</p>
       {(chat || chatId === null) && (
-        <Composer {...places} box={box} draft={unsent.of(chatId ?? start) ?? ""} label={picked?.label ?? null} where={where} toGoogle={where !== null && picked !== undefined && isGoogle(picked)} blocked={blocked}
+        <Composer {...places} box={box} draft={unsent.of(chatId ?? start) ?? ""} label={picked?.label ?? null} where={where} toGoogle={where !== null && toGoogle} blocked={blocked}
           think={picked?.can_think ? think : null}
           files={projectId !== null && (
             <FilePicker key={projectId} projectId={projectId} revision={offline ? undefined : status?.revision} scope={scope} onScope={setScope} />
@@ -315,7 +339,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
           focusFirst={chat?.messages.length === 0} onThink={onThink} onSend={send} onStop={open.stop}
           onDraft={(text) => { unsent.write(chatId ?? start, text); open.forgetProblem(); }} />
       )}
-      {places.above && asksKind && createPortal(<ChatKind kind={kind} onKind={chatId === null ? onKind : changeKind} />, places.above)}
+      {places.above && asksKind && createPortal(<ChatKind kind={kind} locked={changing !== undefined || unsent.isSending(kindPlace)} onKind={chatId === null ? onKind : changeKind} />, places.above)}
       {places.howMade && createPortal(
         <aside className="app-side-part" aria-labelledby="how-made">
           <h2 id="how-made" className="app-side-heading">

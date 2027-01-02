@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from "react";
 import { ApiError, getProject, pickFolder, type ProjectBody } from "./api";
 import { DOUBLE_CLICK_MS, PublicMark } from "./GoPublic";
+import { madeMeanwhile } from "./google";
 import type { OpenProject, Privacy, ProjectPlace } from "./types";
 
 const MAX_INSTRUCTIONS = 4_000; // characters, and the others as in api.py too
@@ -102,7 +103,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
       if (found.privacy === privacy) return refusal;
       setPrivacy(found.privacy);
       shownAt.current = performance.now();
-      return `This project was made ${found.privacy} meanwhile. Nothing was saved.${found.privacy === "public" ? " What you save now may leave this PC." : ""}`;
+      return madeMeanwhile(found.privacy);
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       return refusal;

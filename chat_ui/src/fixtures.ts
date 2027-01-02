@@ -116,7 +116,8 @@ export const held = (path: string, changes: Partial<HeldFile> = {}): HeldFile =>
 /** What may leave of that project: 412 of 430 files. */
 export const leaving = (files: HeldFile[] = [], changes: Partial<Leaving> = {}): Leaving => ({ places: [
   { id: "f", name: "notes", kind: "folder", github: "no", may_leave: 0, held_back: 10 },
-  { id: "r", name: "app 2", kind: "repo", github: "public", may_leave: 412, held_back: 8 }], held: files, more: 0, ...changes });
+  { id: "r", name: "app 2", kind: "repo", github: "public", may_leave: 412, held_back: 8 }],
+  held: files.filter(({ released }) => !released), more: 0, released: files.filter(({ released }) => released), more_released: 0, ...changes });
 
 /** A line of a project's notes. */
 export const noteLine = (id: string, changes: Partial<NoteLine> = {}): NoteLine =>

@@ -277,7 +277,7 @@ test("only the ticked lines are saved, and it says how many", async () => {
   await open();
   await tick("Buy seeds");
   await press("Save checked lines");
-  expect(api.saveDraft).toHaveBeenCalledWith("1", [{ id: "b", heading: "steps", text: "Buy seeds" }]);
+  expect(api.saveDraft).toHaveBeenCalledWith("1", [{ id: "b", heading: "steps", text: "Buy seeds" }], "private");
   screen.getByText("1 line saved to notes.");
   expect(screen.queryByRole("region", { name: "Draft notes" })).toBeNull();
   expect(button("Draft notes")).toBeTruthy();
@@ -310,6 +310,19 @@ test("a refused save says why and keeps the ticks", async () => {
   expect(box("Buy seeds").checked).toBe(true);
 });
 
+test("a draft is saved for the project as it was shown, and after a refusal as it is then", async () => {
+  held = two();
+  vi.mocked(api.saveDraft).mockRejectedValueOnce(new api.ApiError("changed", "This project was changed meanwhile. Open it again.", 409));
+  await open();
+  await tick("Buy seeds");
+  vi.mocked(api.listProjects).mockResolvedValue([project("p", "Garden", { privacy: "public" })]);
+  await press("Save checked lines");
+  expect(screen.getByRole("alert").textContent).toBe("This project was changed meanwhile. Open it again.");
+  expect(box("Buy seeds").checked).toBe(true);
+  await press("Save checked lines");
+  expect(vi.mocked(api.saveDraft).mock.calls.map(([, , privacy]) => privacy)).toEqual(["private", "public"]);
+});
+
 test("an edited line is sent with its new words and heading", async () => {
   held = two();
   await open();
@@ -322,7 +335,7 @@ test("an edited line is sent with its new words and heading", async () => {
   expect(document.activeElement).toBe(row("Buy bean seeds").getByRole("button", { name: "Edit" }));
   await tick("Buy bean seeds");
   await press("Save checked lines");
-  expect(api.saveDraft).toHaveBeenCalledWith("1", [{ id: "b", heading: "questions", text: "Buy bean seeds" }]);
+  expect(api.saveDraft).toHaveBeenCalledWith("1", [{ id: "b", heading: "questions", text: "Buy bean seeds" }], "private");
 });
 
 test("saving waits while a ticked line is being edited", async () => {

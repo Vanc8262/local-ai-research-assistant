@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import * as api from "./api";
-import type { Draft } from "./types";
+import type { Draft, Privacy } from "./types";
 import { onWake } from "./wake";
 
 const FAILED_MS = 10_000;
@@ -83,10 +83,10 @@ export function useNotesDraft(chatId: string, revision: number | undefined, call
       await api.dropDraft(chatId, at);
       setDraft(null);
     }, refused),
-    save: async (lines: Parameters<typeof api.saveDraft>[1], refused: Refused): Promise<api.Saved | null> => {
+    save: async (lines: Parameters<typeof api.saveDraft>[1], privacy: Privacy, refused: Refused): Promise<api.Saved | null> => {
       let saved: api.Saved | null = null;
       await act(async () => {
-        saved = await api.saveDraft(chatId, lines);
+        saved = await api.saveDraft(chatId, lines, privacy);
         setDraft(null);
       }, refused);
       return saved;

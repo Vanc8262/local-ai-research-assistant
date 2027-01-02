@@ -143,8 +143,10 @@ export type HeldFile = {
 export type Leaving = {
   places: { id: string; name: string; kind: ProjectPlace["kind"]; github: "public" | "no" | "unknown"; may_leave: number;
     held_back: number }[];
-  held: HeldFile[]; // the released ones first, and no more than 500
-  more: number; // how many are not listed
+  held: HeldFile[]; // no more than 500, those that can be released first
+  more: number; // how many more are held back
+  released: HeldFile[]; // as they are now, and no more than 500
+  more_released: number;
 };
 
 export type ProjectFile = { place_id: string; path: string; place: string };

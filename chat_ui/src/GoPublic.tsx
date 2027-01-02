@@ -1,6 +1,6 @@
 import { type ReactNode, useEffect, useId, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { ApiError, getLeaving, getNotes, getProject, makeProjectPrivate, makeProjectPublic } from "./api";
+import { ApiError, isConnection, getLeaving, getNotes, getProject, makeProjectPrivate, makeProjectPublic } from "./api";
 import { number } from "./format";
 import { thePC } from "./google";
 import { isOutside } from "./outside";
@@ -42,7 +42,7 @@ export function ProjectPrivacy({ project, offline, onChanged }: Props) {
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
       setProblem(error.message);
-      if (error.status === 404) onChanged();
+      if (error.status === 404 || isConnection(error)) onChanged(); // after a lost answer it may be private by now
     } finally {
       setSending(false);
     }
@@ -55,6 +55,7 @@ export function ProjectPrivacy({ project, offline, onChanged }: Props) {
         <button type="button" className="button" ref={button} disabled={offline} aria-disabled={sending || undefined}
           aria-haspopup={isPublic ? undefined : "dialog"} onClick={press}>{isPublic ? "Make private" : "Make public"}</button>
       )}
+      {sending && <span className="working" role="status">Making it private.</span>}
       {problem && <p className="problem" role="alert">{problem}</p>}
       {/* Outside the page's parts: they are moved when the window becomes narrow, and a dialog that is moved keeps nothing in. */}
       {asking && createPortal(<GoPublic project={asking} onChanged={onChanged} onClosed={() => setAsking(null)} />, document.body)}
@@ -74,7 +75,7 @@ function GoPublic({ project, onChanged, onClosed }: DialogProps) {
   const [problem, setProblem] = useState<string | null>(null);
   const [sending, setSending] = useState(false);
   const busy = useRef(false); // set at once, so the second press of a double one finds it
-  const shownAt = useRef(-Infinity); // when other words took the place of those that were read
+  const shownAt = useRef(-Infinity); // when the words to read came, the first ones or others in their place
   const dialog = useRef<HTMLDialogElement>(null);
   const cancel = useRef<HTMLButtonElement>(null);
   const alert = useRef<HTMLParagraphElement>(null);
@@ -83,6 +84,7 @@ function GoPublic({ project, onChanged, onClosed }: DialogProps) {
 
   useEffect(() => {
     if (!dialog.current!.open) dialog.current!.showModal();
+    shownAt.current = performance.now();
     cancel.current?.focus({ preventScroll: true });
   }, []);
   useEffect(() => { if (problem) alert.current?.scrollIntoView?.({ block: "nearest" }); }, [problem]);
@@ -98,6 +100,7 @@ function GoPublic({ project, onChanged, onClosed }: DialogProps) {
       dialog.current?.close();
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
+      if (isConnection(error)) onChanged(); // it may be public by now
       await showAgain(error);
     } finally {
       busy.current = false;
@@ -141,9 +144,9 @@ function GoPublic({ project, onChanged, onClosed }: DialogProps) {
             <dt className="muted">Instructions</dt><dd className="plain">{read.instructions || "None"}</dd>
           </dl>
           <Part heading="What stays on this PC">
-            <li>Everything else from before: the chats and the notes</li>
-            <li>Files in folders</li>
-            <li>Changes and files that are not on GitHub</li>
+            <li>The chats from before</li>
+            <li>The lines of the notes from before, unless you released them or wrote them while it was public</li>
+            <li>Files in folders, and changes and files that are not on GitHub, unless you released them</li>
           </Part>
         </div>
         <div className="dialog-foot actions">
@@ -165,10 +168,9 @@ function FromBefore({ projectId }: { projectId: string }) {
   const [before, setBefore] = useState<Before | "failed" | null>(null); // null while it is looked for
   useEffect(() => {
     let current = true;
-    Promise.all([getLeaving(projectId), getNotes(projectId)]).then(([{ places, held, more }, { lines }]) => {
-      const released = held.filter((file) => file.released);
+    Promise.all([getLeaving(projectId), getNotes(projectId)]).then(([{ places, released, more_released }, { lines }]) => {
       if (current) setBefore({ files: released.map(({ place_id, path }) => `${places.find(({ id }) => id === place_id)?.name ?? "?"}/${path}`),
-        lines: lines.filter(({ mark }) => mark === "cloud").map(({ text }) => text), more: more > 0 && released.length === held.length });
+        lines: lines.filter(({ mark }) => mark === "cloud").map(({ text }) => text), more: more_released > 0 });
     }, (error) => {
       if (!(error instanceof ApiError)) throw error;
       if (current) setBefore("failed");
@@ -178,13 +180,13 @@ function FromBefore({ projectId }: { projectId: string }) {
 
   if (before === null || before === "failed") {
     return (
-      <p role="status">Files and lines that you released before may leave again at once. {before === null
+      <p role="status">Files and lines that could leave before may leave again at once. {before === null
         ? <span className="working">Looking for them. This can take half a minute.</span>
         : <span className="warn">The app could not look whether there are any.</span>}</p>
     );
   }
   const { files, lines, more } = before;
-  if (files.length + lines.length === 0) return <p className="muted" role="status">No file or line from before may leave.</p>;
+  if (files.length + lines.length === 0) return <p className="muted" role="status">No file was released before, and no line of the notes may leave yet.</p>;
   const counts = [files.length > 0 && `${more ? "at least " : ""}${number(files.length, "file")}`,
     lines.length > 0 && `${number(lines.length, "line")} of the notes`].filter(Boolean).join(" and ");
   return (

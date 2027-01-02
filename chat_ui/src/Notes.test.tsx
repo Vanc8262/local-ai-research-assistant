@@ -2,7 +2,7 @@
 import { act, cleanup, fireEvent, render, screen, within } from "@testing-library/react";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import * as api from "./api";
-import { noteLine, notePage } from "./fixtures";
+import { noteLine, notePage, openProject } from "./fixtures";
 import { dayOf, timeOf } from "./format";
 import { Notes } from "./Notes";
 import * as where from "./outside";
@@ -12,7 +12,7 @@ vi.mock("./outside", () => ({ isOutside: vi.fn(() => false) }));
 vi.mock("./api", async (original) => {
   const { ApiError, isConnection } = await original<typeof api>();
   return { ApiError, isConnection, getNotes: vi.fn(), addNote: vi.fn(), changeNote: vi.fn(), removeNote: vi.fn(), markNote: vi.fn(),
-    noteVersions: vi.fn(), noteVersion: vi.fn(), restoreNotes: vi.fn() };
+    noteVersions: vi.fn(), noteVersion: vi.fn(), restoreNotes: vi.fn(), getProject: vi.fn() };
 });
 
 const onOpenMessage = vi.fn();
@@ -29,6 +29,7 @@ beforeEach(() => {
     noteLine("d", { text: "Use compost", by: "you" }),
     noteLine("e", { text: "Water at night", by: "both" })]);
   vi.mocked(api.getNotes).mockImplementation(async () => stored);
+  vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden"));
 });
 afterEach(() => {
   cleanup();
@@ -102,7 +103,7 @@ test("a line can be added by keyboard", async () => {
   pick("steps");
   fireEvent.keyDown(field(), { key: "Enter" });
   await settle();
-  expect(api.addNote).toHaveBeenCalledWith("p", { heading: "steps", text: "Buy seeds", message_id: null, quote: "" });
+  expect(api.addNote).toHaveBeenCalledWith("p", { heading: "steps", text: "Buy seeds", message_id: null, quote: "", privacy: "private" });
   screen.getByText("Buy seeds");
   expect(screen.queryByRole("textbox")).toBeNull();
   expect(document.activeElement).toBe(button("Add a line"));
@@ -131,7 +132,7 @@ test("a line is edited in place", async () => {
   type("Use more compost");
   pick("steps");
   await press("Save");
-  expect(api.changeNote).toHaveBeenCalledWith("p", "d", { old_text: "Use compost", heading: "steps", text: "Use more compost" });
+  expect(api.changeNote).toHaveBeenCalledWith("p", "d", { old_text: "Use compost", heading: "steps", text: "Use more compost", privacy: "private" });
   expect(headings()).toEqual(["Next steps"]);
   expect(document.activeElement).toBe(button("Edit", row("Use more compost")));
 });
@@ -151,7 +152,7 @@ test("a line changed on the phone is refused and then shown as it is now", async
   vi.mocked(api.changeNote).mockResolvedValue(notePage([noteLine("d", { text: "Use more compost" })], 3));
   await press("Save"); // now with both texts in view
   expect(api.changeNote).toHaveBeenLastCalledWith("p", "d",
-    { old_text: "Use peat", heading: "constraints", text: "Use more compost" });
+    { old_text: "Use peat", heading: "constraints", text: "Use more compost", privacy: "private" });
 });
 
 test("a line that comes anew while it is edited is said, and not overwritten unseen", async () => {
@@ -233,7 +234,7 @@ test("an earlier version can be read and brought back", async () => {
   expect(api.noteVersion).toHaveBeenCalledWith("p", 1);
   screen.getByText("Use manure");
   await press("Bring this version back");
-  expect(api.restoreNotes).toHaveBeenCalledWith("p", 1);
+  expect(api.restoreNotes).toHaveBeenCalledWith("p", 1, "private");
   expect(screen.queryByText("Use compost")).toBeNull();
   expect(screen.queryByText("Removed lines stay in earlier versions.")).toBeNull();
   expect(document.activeElement).toBe(button("Earlier versions"));
@@ -452,4 +453,53 @@ test("a private project says nothing of it", async () => {
   await open();
   expect(screen.queryByText(/stays on|may leave/)).toBeNull();
   expect(screen.queryByRole("button", { name: LET })).toBeNull();
+});
+
+// -- the project turns public while a line is written
+
+const turned = () => new api.ApiError("changed", "This project was changed meanwhile. Open it again.", 409);
+const NOW_PUBLIC = "This project was made public meanwhile. Nothing was saved. What you save now may leave this PC.";
+
+test.each(["Add a line", "Edit"])("%s: words typed for a private project are not saved in a public one before that is said", async (what) => {
+  const call = what === "Edit" ? vi.mocked(api.changeNote) : vi.mocked(api.addNote);
+  const sent = () => (call.mock.lastCall!.at(-1) as { privacy: string }).privacy;
+  const { rerender } = await open();
+  if (what === "Edit") await press(what, row("Use compost"));
+  else await press(what);
+  type("Secret");
+  rerender(page(2, true)); // the page knows before the save, and the form was opened before that
+  await settle();
+  call.mockRejectedValueOnce(turned());
+  vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden", { privacy: "public" }));
+  await press("Save");
+  expect(sent()).toBe("private");
+  expect(screen.getByRole("alert").textContent).toBe(NOW_PUBLIC);
+  expect(field().value).toBe("Secret");
+  call.mockResolvedValueOnce(stored);
+  await press("Save");
+  expect(sent()).toBe("public");
+  expect(screen.queryByRole("textbox")).toBeNull();
+});
+
+test("when the project cannot be asked for, the next save is refused again", async () => {
+  await open();
+  await press("Add a line");
+  type("Secret");
+  vi.mocked(api.addNote).mockRejectedValue(turned());
+  vi.mocked(api.getProject).mockRejectedValue(new api.ApiError("offline", "The app is not running.", 0));
+  await press("Save");
+  expect(screen.getByRole("alert").textContent).toBe("This project was changed meanwhile. Open it again.");
+  await press("Save");
+  expect(vi.mocked(api.addNote).mock.calls.map(([, { privacy }]) => privacy)).toEqual(["private", "private"]);
+});
+
+test("a new line of a public project says that it may leave", async () => {
+  await open(true);
+  await press("Add a line");
+  within(screen.getByRole("group", { name: "Add a line" })).getByText("This line may leave this PC.");
+  await press("Cancel");
+  cleanup();
+  await open();
+  await press("Add a line");
+  expect(screen.queryByText("This line may leave this PC.")).toBeNull();
 });

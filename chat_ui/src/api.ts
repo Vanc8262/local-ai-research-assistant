@@ -166,10 +166,12 @@ const notesPath = (id: string) => `${projectPath(id)}/notes`;
 const notePath = (id: string, line: string) => `${notesPath(id)}/${encodeURIComponent(line)}`;
 
 export const getNotes = (id: string, signal?: AbortSignal) => request<NotePage>("GET", notesPath(id), undefined, signal);
-export const addNote = (id: string, line: { heading: NoteHeading; text: string; message_id: string | null; quote: string }) =>
+/** `privacy` is what the page showed of the project, here and below: when it is the other one by now, nothing is saved and
+    this is refused as "changed". */
+export const addNote = (id: string, line: { heading: NoteHeading; text: string; message_id: string | null; quote: string; privacy: Privacy }) =>
   request<NotePage>("POST", notesPath(id), line);
 /** `old_text` is the line as it was shown: one that reads differently by now is refused as "changed". */
-export const changeNote = (id: string, line: string, change: { old_text: string; heading: NoteHeading; text: string }) =>
+export const changeNote = (id: string, line: string, change: { old_text: string; heading: NoteHeading; text: string; privacy: Privacy }) =>
   request<NotePage>("PATCH", notePath(id, line), change);
 /** On the desktop only: whether the line may leave the PC. `old_text` as above. */
 export const markNote = (id: string, line: string, mark: { may_leave: boolean; old_text: string }) =>
@@ -177,7 +179,8 @@ export const markNote = (id: string, line: string, mark: { may_leave: boolean; o
 export const removeNote = (id: string, line: string) => request<NotePage>("DELETE", notePath(id, line));
 export const noteVersions = (id: string) => request<NoteVersion[]>("GET", `${notesPath(id)}/versions`);
 export const noteVersion = (id: string, number: number) => request<NotePage>("GET", `${notesPath(id)}/versions/${number}`);
-export const restoreNotes = (id: string, number: number) => request<NotePage>("POST", `${notesPath(id)}/versions/${number}/restore`);
+export const restoreNotes = (id: string, number: number, privacy: Privacy) =>
+  request<NotePage>("POST", `${notesPath(id)}/versions/${number}/restore`, { privacy });
 
 const draftPath = (chatId: string) => `${chatPath(chatId)}/draft`;
 
@@ -188,8 +191,8 @@ export const dropDraft = (chatId: string, at: string) =>
   request<null>("DELETE", `${draftPath(chatId)}?at=${encodeURIComponent(at)}`);
 /** How many lines came to the notes page, and how many went. */
 export type Saved = { saved: number; removed: number };
-export const saveDraft = (chatId: string, lines: { id: string; heading: NoteHeading; text: string }[]) =>
-  request<Saved>("POST", `${draftPath(chatId)}/save`, { lines });
+export const saveDraft = (chatId: string, lines: { id: string; heading: NoteHeading; text: string }[], privacy: Privacy) =>
+  request<Saved>("POST", `${draftPath(chatId)}/save`, { lines, privacy });
 
 export const getCatchUp = (id: string, signal?: AbortSignal) =>
   request<CatchUp>("GET", `${projectPath(id)}/catch-up`, undefined, signal);

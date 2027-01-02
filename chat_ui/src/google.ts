@@ -1,6 +1,7 @@
 /* Google's models beside those on the PC: which can be used here, and the words that say where a question goes. */
 import { isOutside } from "./outside";
-import type { CloudModel, Message, Model, Status } from "./types";
+import { isRunning } from "./states";
+import type { CloudModel, Message, Model, Privacy, Status } from "./types";
 
 /** One that can answer. */
 export type Answerer = Model | CloudModel;
@@ -24,12 +25,21 @@ export function usable(status: Status | null, id: string | null, isPublic: boole
   return model && whyNotHere(model, isPublic) === null ? model : undefined;
 }
 
-/** Whether an answer is one that Google is asked for. Sent requests say so also when the app does not offer its model any more. */
-export const isByGoogle = (message: Message, status: Status | null) => message.sent_out > 0
-  || (!status?.models.some(({ id }) => id === message.model) && (status?.cloud.some(({ id }) => id === message.model) ?? false));
+/** Whether an answer is one that Google is asked for. Sent requests say so also when the app does not offer its model any more.
+    Null while the models are not known, and for a running answer of one that is in no list. */
+export function isByGoogle(message: Message, status: Status | null): boolean | null {
+  if (message.sent_out > 0) return true;
+  if (!status) return null;
+  const isIts = ({ id }: Answerer) => id === message.model;
+  return status.models.some(isIts) ? false : status.cloud.some(isIts) ? true : isRunning(message) ? null : false;
+}
 
 /** On a button that asks it. */
 export const nameOf = (model: Answerer) => (isGoogle(model) ? `${model.label} (Google)` : model.label);
 
 /** The PC, as this device calls it. */
 export const thePC = () => (isOutside() ? "your PC" : "this PC");
+
+/** In place of a refusal because the project has the other privacy by now. What was typed is still there. */
+export const madeMeanwhile = (privacy: Privacy) =>
+  `This project was made ${privacy} meanwhile. Nothing was saved.${privacy === "public" ? ` What you save now may leave ${thePC()}.` : ""}`;

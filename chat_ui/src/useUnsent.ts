@@ -1,6 +1,6 @@
 import { useCallback, useState } from "react";
 import type { Passing } from "./states";
-import type { Changes, NoteHeading } from "./types";
+import type { Changes, NoteHeading, Privacy } from "./types";
 
 const START = ""; // the start screen, where no chat is open
 
@@ -8,8 +8,9 @@ const START = ""; // the start screen, where no chat is open
  * The same text on another setting is another request, and any of them may have arrived. No text for a retry. */
 export type Tried = { text: string | null; ids: Record<string, string> };
 
-/** A "Save to notes" form under a message. `id` is another one each time it is opened. */
-export type NoteDraft = { id: string; text: string; heading: NoteHeading; quote: string };
+/** A "Save to notes" form under a message. `id` is another one each time it is opened, and `privacy` what
+ * the page showed of the project then. */
+export type NoteDraft = { id: string; text: string; heading: NoteHeading; quote: string; privacy: Privacy };
 
 /** What was ticked or changed in one line of a draft of notes. `editing` is its form while that is open. */
 export type Pick = { checked?: boolean; text?: string; heading?: NoteHeading; editing?: { text: string; heading: NoteHeading } };
@@ -32,7 +33,7 @@ export function useUnsent() {
   // Not typed, but also kept while another screen is shown: what changed in a project, while it is asked for.
   const [asking] = useState(() => new Map<string, Promise<Changes>>());
   const [notes, setNotes] = useState<Record<string, NoteDraft>>({}); // by the place of the message
-  const [sending, setSending] = useState<string[]>([]); // the ids of the forms that are on their way to the app
+  const [sending, setSending] = useState<string[]>([]); // the forms and choices that are on their way to the app
 
   const [picks, setPicks] = useState<Record<string, Record<string, Pick>>>({}); // by chat, then by line of its draft
 

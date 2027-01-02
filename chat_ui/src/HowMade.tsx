@@ -4,7 +4,7 @@ import type { Message } from "./types";
 
 const MISSING = "not measured";
 
-type Props = { message: Message; label: string; byGoogle?: boolean };
+type Props = { message: Message; label: string; byGoogle?: boolean | null }; // null while that is not known
 
 /** Where an answer came from and what it took. */
 export function HowMade({ message, label, byGoogle = false }: Props) {
@@ -13,15 +13,16 @@ export function HowMade({ message, label, byGoogle = false }: Props) {
   const sent = message.sent_out.toLocaleString("en-US");
   const rows: [string, string][] = [
     ["Model", label],
-    ["Ran on", !byGoogle ? isOutside() ? "Your desktop" : "This PC"
-      : isRunning(message) || message.sent_out > 0 ? "Google's servers" : "Nothing was sent"],
+    ["Ran on", byGoogle === null ? "Not known yet" : !byGoogle ? isOutside() ? "Your desktop" : "This PC"
+      : isRunning(message) ? "Google's servers" : message.sent_out === 0 ? "No model was asked"
+        : message.content ? "Google's servers" : "Google's servers were asked"],
     ["Thinking", message.thinking ? "On" : "Off"],
     ...(byGoogle ? [] : [["Loading time", measured(message.load_s === 0 ? "Already loaded" : seconds(message.load_s))] as [string, string]]),
     ["Reading time", measured(seconds(message.read_s))],
     ["Total time", measured(seconds(message.total_s))],
     ["Tokens", measured(tokens(message.prompt_tokens, message.completion_tokens))],
     ...(files === undefined ? [] : [["Files searched", files.toLocaleString("en-US")] as [string, string]]),
-    ["Requests sent out", byGoogle ? measured(sent) : sent],
+    ["Requests to Google", byGoogle !== false ? measured(sent) : sent],
   ];
   return (
     <dl className="how-made">

@@ -3,14 +3,16 @@ import type { Privacy } from "./types";
 
 type Props = {
   kind: Privacy;
+  locked: boolean; // while the first question is on its way, or the chat is being changed
   onKind: (kind: Privacy) => void;
 };
 
 /** Above the message box, until the first question of a chat in a public project: what the chat will be. */
-export function ChatKind({ kind, onKind }: Props) {
+export function ChatKind({ kind, locked, onKind }: Props) {
   const choice = (value: Privacy, text: string) => (
     <label className="check">
-      <input type="radio" name="chat-kind" checked={kind === value} onChange={() => onKind(value)} />
+      <input type="radio" name="chat-kind" checked={kind === value} aria-disabled={locked || undefined}
+        onChange={() => { if (!locked) onKind(value); }} />
       <span>{text}</span>
     </label>
   );

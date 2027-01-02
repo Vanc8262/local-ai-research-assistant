@@ -62,7 +62,13 @@ export function useLeaving(projectId: string, revision: number | undefined, wait
   function mark(files: FileName[], released: boolean) {
     const names = new Set(files.map(nameKey));
     acted.current += 1;
-    setLeaving((old) => old && { ...old, held: old.held.map((file) => (names.has(nameKey(file)) ? { ...file, released } : file)) });
+    setLeaving((old) => {
+      if (!old) return old;
+      const [from, to] = released ? [old.held, old.released] : [old.released, old.held];
+      const rest = from.filter((file) => !names.has(nameKey(file)));
+      const moved = [...from.filter((file) => names.has(nameKey(file))).map((file) => ({ ...file, released })), ...to];
+      return { ...old, ...(released ? { held: rest, released: moved } : { held: moved, released: rest }) };
+    });
     look();
   }
 

@@ -6,7 +6,7 @@ import { thePC } from "./google";
 import { DOUBLE_CLICK_MS } from "./GoPublic";
 import { isOutside } from "./outside";
 import { LineForm } from "./SaveNote";
-import type { NoteHeading, NoteLine, NotePage, NoteVersion, WaitingDraft } from "./types";
+import type { NoteHeading, NoteLine, NotePage, NoteVersion, Privacy, WaitingDraft } from "./types";
 import { HEADINGS, useNotes } from "./useNotes";
 
 const WHO: Record<NoteLine["by"], string> = { you: "You", model: "Model", both: "Model, changed by you" };
@@ -24,8 +24,9 @@ type Props = {
   listDrafts: boolean; // "Catch me up" lists the drafts that wait, when it is shown
 };
 
-/** A line being written for the page. `key` is another one for each form. */
-type Adding = { key: number; text: string; heading: NoteHeading };
+/** A line being written for the page. `key` is another one for each form, and `privacy` what the page showed of the project
+    when it was opened, or said after a refusal. */
+type Adding = { key: number; text: string; heading: NoteHeading; privacy: Privacy };
 
 /** The line being edited. `heading` is null until one is picked here. */
 type Edit = {
@@ -35,6 +36,7 @@ type Edit = {
   heading: NoteHeading | null;
   was: string; // the text that saving may overwrite
   refused: boolean;
+  privacy: Privacy; // as above
 };
 
 const ended = (title: string) => (title.endsWith("…") ? title : `${title}.`); // a long title was cut
@@ -72,6 +74,7 @@ export function Notes({ projectId, name, isPublic, revision, onChanged, onOpenMe
   const addButton = useRef<HTMLButtonElement>(null);
   const versionsButton = useRef<HTMLButtonElement>(null);
   const toFocus = useRef<(() => HTMLElement | null) | null>(null); // once it is on the page
+  const privacy: Privacy = isPublic ? "public" : "private";
   const headingId = useId();
   const editId = useId();
   const textId = useId();
@@ -102,8 +105,8 @@ export function Notes({ projectId, name, isPublic, revision, onChanged, onOpenMe
     forgetProblem();
     const key = ++keys.current;
     current.current = pressed.current = key;
-    setAdding(line ? null : { key, text: "", heading: "decisions" });
-    setEdit(line && { key, line, text: line.text, heading: null, was: line.text, refused: false });
+    setAdding(line ? null : { key, text: "", heading: "decisions", privacy });
+    setEdit(line && { key, line, text: line.text, heading: null, was: line.text, refused: false, privacy });
   }
 
   function close() {
@@ -116,29 +119,32 @@ export function Notes({ projectId, name, isPublic, revision, onChanged, onOpenMe
   }
 
   /** Closes or marks only the form that was sent: another can have taken its place meanwhile. */
-  async function save(key: number, work: () => Promise<boolean>) {
+  async function save(key: number, work: () => ReturnType<typeof add>) {
     setSaving(key);
-    const done = await work();
+    const { done, privacy: now } = await work();
     setSaving((old) => (old === key ? null : old));
     if (!done) {
       setRefusedBy(key);
-      setEdit((old) => (old?.key === key ? { ...old, refused: true } : old));
+      setEdit((old) => (old?.key === key ? { ...old, refused: true, privacy: now ?? old.privacy } : old));
+      setAdding((old) => (old?.key === key ? { ...old, privacy: now ?? old.privacy } : old));
+      if (now) onChanged(); // the page did not know that yet
       return;
     }
     onChanged();
     if (current.current === key) close();
   }
 
-  const saveNew = () => save(adding!.key, () => add({ heading: adding!.heading, text: adding!.text, message_id: null, quote: "" }));
+  const saveNew = () => save(adding!.key, () => add({ heading: adding!.heading, text: adding!.text, message_id: null, quote: "",
+    privacy: adding!.privacy }));
 
   const saveEdit = () => {
-    const { key, line, text, heading, was } = edit!;
-    return save(key, () => change(line.id, { old_text: was, heading: heading ?? now?.heading ?? line.heading, text }));
+    const { key, line, text, heading, was, privacy } = edit!;
+    return save(key, () => change(line.id, { old_text: was, heading: heading ?? now?.heading ?? line.heading, text, privacy }));
   };
 
   async function removeLine(id: string) {
     setSaid("");
-    if (!await remove(id)) return setRefusedBy(null);
+    if (!(await remove(id)).done) return setRefusedBy(null);
     onChanged();
     setSaid("Line removed.");
     section.current?.focus(); // the button went with the line
@@ -149,7 +155,7 @@ export function Notes({ projectId, name, isPublic, revision, onChanged, onOpenMe
     if (performance.now() - markedAt.current < DOUBLE_CLICK_MS) return; // the second click of a double one
     const mayLeave = line.mark !== "cloud";
     setSaid("");
-    const done = await mark(line.id, mayLeave, line.text);
+    const { done } = await mark(line.id, mayLeave, line.text);
     onChanged(); // also when it was refused: the project may be private by now
     if (!done) return setRefusedBy(null);
     markedAt.current = performance.now();
@@ -157,8 +163,9 @@ export function Notes({ projectId, name, isPublic, revision, onChanged, onOpenMe
   }
 
   async function bringBack(version: number) {
-    if (!await restore(version)) return setRefusedBy(null);
-    onChanged();
+    const { done } = await restore(version, privacy);
+    onChanged(); // also when it was refused: the project can be another by now
+    if (!done) return setRefusedBy(null);
     setVersions(false);
     toFocus.current = () => versionsButton.current;
   }
@@ -195,7 +202,8 @@ export function Notes({ projectId, name, isPublic, revision, onChanged, onOpenMe
       {form && <p className={locked ? "muted" : "muted is-unseen"} id={whyId}>Save or cancel the line you are writing first.</p>}
       {adding && (
         <LineForm key={adding.key} label="Add a line" text={adding.text} heading={adding.heading} problem={inForm ? problem : null}
-          takesKeyboard={pressed.current === adding.key} onText={(text) => { setAdding({ ...adding, text }); forgetProblem(); }}
+          takesKeyboard={pressed.current === adding.key}
+          note={isPublic && <p className="next">This line may leave {thePC()}.</p>} onText={(text) => { setAdding({ ...adding, text }); forgetProblem(); }}
           onHeading={(heading) => setAdding({ ...adding, heading })} onSave={saveNew} onCancel={close} />
       )}
       {problem && !inForm && <p className="problem" role="alert">{problem}</p>}

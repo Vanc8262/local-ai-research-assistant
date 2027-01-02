@@ -1,10 +1,15 @@
 import { useEffect, useRef, useState } from "react";
 import * as api from "./api";
-import type { NoteHeading, NotePage } from "./types";
+import { madeMeanwhile } from "./google";
+import type { NoteHeading, NotePage, Privacy } from "./types";
 import { onWake } from "./wake";
 
 const FAILED_MS = 10_000;
 const TIMEOUT_MS = 10_000;
+
+/** What came of an action. `privacy`: that of the project, when it was refused because the page had shown the other one. */
+type Result = { done: boolean; privacy?: Privacy };
+const REFUSED: Result = { done: false };
 
 /** As in assistant/chat/notes.py, in the order on the page. */
 export const HEADINGS: Record<NoteHeading, string> = { state: "Current state", decisions: "Decisions", constraints: "Constraints",
@@ -57,37 +62,41 @@ export function useNotes(projectId: string | null, revision: number | undefined)
     };
   }, [projectId, revision, round]);
 
-  function act(work: (project: string) => Promise<NotePage>): Promise<boolean> {
-    if (projectId === null) return Promise.resolve(false);
+  /** `shown` is what the page showed of the project, for words that may leave the PC if it is public. */
+  function act(work: (project: string) => Promise<NotePage>, shown?: Privacy): Promise<Result> {
+    if (projectId === null) return Promise.resolve(REFUSED);
     setRefused(null);
-    const done = queue.current.then(() => run(projectId, work));
+    const done = queue.current.then(() => run(projectId, work, shown));
     queue.current = done.catch(() => {});
     return done;
   }
 
-  async function run(project: string, work: (project: string) => Promise<NotePage>): Promise<boolean> {
+  async function run(project: string, work: (project: string) => Promise<NotePage>, shown?: Privacy): Promise<Result> {
     try {
       keep(project, await work(project));
-      return true;
+      return { done: true };
     } catch (error) {
       if (!(error instanceof api.ApiError)) throw error;
       // The refusal comes without the page as it is now.
+      let now: Privacy | undefined;
       if (error.code === "changed") {
-        await read(project).catch((again) => { if (!(again instanceof api.ApiError)) throw again; });
+        const failed = (again: unknown) => { if (!(again instanceof api.ApiError)) throw again; };
+        const [, found] = await Promise.all([read(project).catch(failed), shown && api.getProject(project).catch(failed)]);
+        if (found && found.privacy !== shown) now = found.privacy;
       }
-      setRefused(error.message);
-      return false;
+      setRefused(now ? madeMeanwhile(now) : error.message);
+      return { done: false, privacy: now };
     }
   }
 
   return {
     page: held?.project === projectId ? held.page : null,
     problem: refused ?? failed,
-    add: (line: Parameters<typeof api.addNote>[1]) => act((id) => api.addNote(id, line)),
-    change: (line: string, change: Parameters<typeof api.changeNote>[2]) => act((id) => api.changeNote(id, line, change)),
+    add: (line: Parameters<typeof api.addNote>[1]) => act((id) => api.addNote(id, line), line.privacy),
+    change: (line: string, change: Parameters<typeof api.changeNote>[2]) => act((id) => api.changeNote(id, line, change), change.privacy),
     mark: (line: string, may_leave: boolean, old_text: string) => act((id) => api.markNote(id, line, { may_leave, old_text })),
     remove: (line: string) => act((id) => api.removeNote(id, line)),
-    restore: (number: number) => act((id) => api.restoreNotes(id, number)),
+    restore: (number: number, privacy: Privacy) => act((id) => api.restoreNotes(id, number, privacy), privacy),
     forgetProblem: () => setRefused(null),
     reload: () => setRound((n) => n + 1),
   };

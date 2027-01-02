@@ -236,9 +236,27 @@ test("a refused release keeps the ticks and says why, and two presses ask once",
 });
 
 test("how many are not listed is said", async () => {
-  now = leaving([held("a.md")], { more: 1_204 });
+  now = leaving([held("a.md"), held("b.md", { released: true })], { more: 1_204, more_released: 1 });
   await open();
-  dialog().getByText(/^1,204 more files are not listed here/);
+  dialog().getByText("1,204 more files are held back. This list shows the first 1: when you release some, the next ones move up.");
+  dialog().getByText("1 more file is released. This list shows the first 1: when you take some back, the next ones move up.");
+});
+
+test("where none of those listed can be released, the next ones are not promised", async () => {
+  now = leaving([held("keys.md", { why: "key", sha: null })], { more: 3 });
+  await open();
+  dialog().getByText("3 more files are held back. This list shows the first 1.");
+});
+
+test("files from beyond the end move up once others are released", async () => {
+  now = leaving([held("a.md")], { more: 1 });
+  await open();
+  tick("notes/a.md");
+  now = leaving([held("b.md"), held("a.md", { released: true })]);
+  await press("Release 1 file as it is now", dialog());
+  expect(box("notes/b.md").checked).toBe(false);
+  dialog().getByRole("button", { name: "Take back notes/a.md" });
+  expect(dialog().queryByText(/more file/)).toBeNull();
 });
 
 test("without files held back it says so", async () => {

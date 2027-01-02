@@ -98,6 +98,20 @@ test("a file is released with its content, and a line with its words", async () 
     ["PUT", "/api/projects/p/notes/l%2F1/mark", { may_leave: true, old_text: "Plant in May" }]]);
 });
 
+test("words for the notes go with what the page showed of the project", async () => {
+  const fetch = answer(200, {});
+  const line = { heading: "steps" as const, text: "Dig" };
+  await api.addNote("p", { ...line, message_id: null, quote: "", privacy: "private" });
+  await api.changeNote("p", "l", { ...line, old_text: "Di", privacy: "public" });
+  await api.restoreNotes("p", 2, "public");
+  await api.saveDraft("c", [{ id: "a", ...line }], "private");
+  expect(fetch.mock.calls.map(([path, options]) => [options!.method, path, JSON.parse(options!.body as string)])).toEqual([
+    ["POST", "/api/projects/p/notes", { ...line, message_id: null, quote: "", privacy: "private" }],
+    ["PATCH", "/api/projects/p/notes/l", { ...line, old_text: "Di", privacy: "public" }],
+    ["POST", "/api/projects/p/notes/versions/2/restore", { privacy: "public" }],
+    ["POST", "/api/chats/c/draft/save", { lines: [{ id: "a", ...line }], privacy: "private" }]]);
+});
+
 test("the files of a project are read again on request", async () => {
   const fetch = answer(202);
   await api.refreshProject("a");
