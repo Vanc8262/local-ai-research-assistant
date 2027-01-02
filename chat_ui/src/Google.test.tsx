@@ -109,6 +109,22 @@ test("a public project says so wherever its name stands", async () => {
   within(screen.getByRole("group", { name: "Move Chat out to" })).getByRole("button", { name: "Garden Public" });
 });
 
+test("a private chat that is not there yet says only that it is private, as parts of it may have gone to Google", async () => {
+  let give = (_chat: OpenChat) => {};
+  vi.mocked(api.getChat).mockRejectedValue(new api.ApiError("broken", "That did not work.", 500));
+  await open("#/project/q");
+  await pick("qwen");
+  await go("#/chat/shut");
+  screen.getByText("That did not work.");
+  expect([title(), said()]).toEqual(["Chat shut Private", ""]);
+  vi.mocked(api.getChat).mockImplementation(() => new Promise((resolve) => { give = resolve; }));
+  await press("Try again");
+  expect([title(), said()]).toEqual(["Chat shut Private", ""]);
+  await act(async () => give(stored.shut));
+  expect(title()).toMatch(/Private, stays on this PC$/);
+  expect(said()).toBe("Ask Qwen3.5 9B. This chat stays on this PC.");
+});
+
 test("an open chat says which it is, and a private one never claims that nothing was sent when something was", async () => {
   await open("#/chat/open");
   expect(title()).toContain("Public chat");

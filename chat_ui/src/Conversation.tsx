@@ -118,6 +118,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
   const byGoogle = (message: Message) => isByGoogle(message, status);
   const wentOut = messages.some((message) => message.sent_out > 0 || (isRunning(message) && byGoogle(message)));
   const mayGoOut = messages.some((message) => isRunning(message) && byGoogle(message) === null);
+  const notThere = chatId !== null && !chat; // what was sent of it is not known yet
   const start = startOf(startIn);
   const projectId = chatId === null ? startIn : chat?.project_id ?? null;
   const project = projects?.find(({ id }) => id === projectId);
@@ -278,7 +279,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
         {kind === "public" ? <span className="private is-public"><Globe /> Public chat</span>
           : kind === "private" && (wentOut
             ? <span className="private is-public"><Lock /> Private now. Earlier parts went to Google</span>
-            : <span className="private"><Lock /> {mayGoOut ? "Private" : `Private, stays on ${thePC()}`}</span>)}
+            : <span className="private"><Lock /> {mayGoOut || notThere ? "Private" : `Private, stays on ${thePC()}`}</span>)}
       </div>
       <div className="log" ref={log}>
         <div className="log-inside">
