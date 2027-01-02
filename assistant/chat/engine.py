@@ -419,7 +419,8 @@ class Engine:
             "missing": [{"id": card_id, "label": self.catalog.labels.get(card_id, card_id), "reason": reason}
                         for card_id, reason in self.catalog.missing.items()],
             "default_model": self.chat.default_model,
-            "running": {"message_id": self._reply.id, "chat_id": self._reply.chat_id} if self._reply else None,
+            "running": {"message_id": self._reply.id, "chat_id": self._reply.chat_id,
+                        "model": self._reply.model.id} if self._reply else None,
             "working": {"kind": self._job.kind, "project_id": self._job.project_id, "chat_id": self._job.chat_id,
                         "model": self._job.model.id} if self._job else None,
             "loading": loading,
@@ -853,8 +854,9 @@ class Engine:
         if (before := reply.project) is None:
             return True
         now = self.store.project(before["id"])
-        if now is None or any(now[name] != before[name] for name in ("name", "topic", "instructions", "privacy",
-                                                                     "places")):
+        # Not its places: another name for one, or one more, changes nothing of what was read, and still_leave()
+        # refuses a file whose place is gone.
+        if now is None or any(now[name] != before[name] for name in ("name", "topic", "instructions", "privacy")):
             return False
         lines = self._notes(before["id"], public=True)
         files = {(source["place_id"], source["path"]) for source in reply.sources if source["place_id"] != NOTES_PLACE}

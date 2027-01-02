@@ -460,7 +460,8 @@ async def test_what_is_deleted_while_git_runs(chat, browser, files, pulled, aske
     if what == "project":
         assert (await browser.change("DELETE", address)).status_code == 204
     elif what == "place":
-        body = {"name": "Garden", "topic": "", "instructions": "", "places": [{**made["places"][0], "name": "New"}]}
+        body = {"name": "Garden", "topic": "", "instructions": "", "privacy": "private",
+                "places": [{**made["places"][0], "name": "New"}]}
         assert (await browser.change("PUT", address, body)).status_code == 200
     else:
         await chat.projects.close()
@@ -479,7 +480,7 @@ async def test_a_place_with_another_folder_by_now_is_left_out(browser, files, pu
     looking = asyncio.create_task(get(browser, made["id"], "changes"))
     await until(held.reached.is_set)
     folder, app = made["places"]
-    body = {"name": "Garden", "topic": "", "instructions": "",
+    body = {"name": "Garden", "topic": "", "instructions": "", "privacy": "private",
             "places": [folder, {**app, "path": str(repo(tmp_path / "other", "not seen"))}]}
     assert (await browser.change("PUT", f"/api/projects/{made['id']}", body)).status_code == 200
     held.go_on.set()

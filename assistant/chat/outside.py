@@ -15,7 +15,6 @@ from collections import defaultdict
 from collections.abc import AsyncIterator, Callable, Mapping, Sequence
 from contextlib import aclosing
 from dataclasses import dataclass, field
-from functools import partial
 from types import MappingProxyType
 from urllib.parse import quote
 
@@ -142,13 +141,23 @@ class Outside:
         asked after the scan for keys and once connected, so it must be quick. The caller ends the reply when the
         project or the chat becomes private meanwhile."""
         model = CLOUD_MODELS[model_id]
-        log_call = partial(self.store.log_call, message_id=message_id)
+        call: str | None = None         # the row of the request, once it has started
+
+        def log_call(**columns) -> None:
+            self.store.log_call(message_id=message_id, call=call, **columns)
+
         parts = tuple(messages)         # what is scanned is what is sent
 
         def check_again() -> None:
             self._check_open(chat_id, parts)
             if still and not still():
                 raise Blocked("changed")
+
+        def start() -> None:
+            """Right before the first byte. What cannot be written down is not sent."""
+            nonlocal call
+            check_again()
+            call = self.store.start_call(message_id=message_id, model=model.id, destination=GEMINI_HOST)
 
         try:
             self._check_open(chat_id, parts)
@@ -165,7 +174,7 @@ class Outside:
                                        marks=[part.mark for part in parts], max_tokens=max_tokens,
                                        extra_body=model.think if think else model.plain, result=result,
                                        log_call=log_call,
-                                       before_send=check_again)) as deltas:
+                                       before_send=start)) as deltas:
                 async for delta in deltas:
                     yield delta
         except Blocked:                 # while it was connecting
@@ -252,12 +261,17 @@ class Outside:
     async def _ask_github(self, project_id: str, address: str) -> dict:
         """GitHub's answer, or {} for anything but a plain yes. Each request is checked and logged by itself: the
         project can become private between two."""
-        outcome, started = "stopped", time.perf_counter()
-        check = partial(self._check_project, project_id)
+        outcome, started, call = "stopped", time.perf_counter(), None
+
+        def start() -> None:
+            nonlocal call
+            self._check_project(project_id)
+            call = self.store.start_call(destination=GITHUB_HOST)
+
         try:
-            check()
+            self._check_project(project_id)
             try:
-                answer = await self._github.get(address, extensions=once_connected(check))
+                answer = await self._github.get(address, extensions=once_connected(start))
                 data = answer.json() if answer.status_code == 200 else None
             except (httpx.HTTPError, ValueError, RecursionError):
                 data = None
@@ -267,7 +281,8 @@ class Outside:
             outcome = "blocked"
             raise
         finally:
-            self.store.log_call(destination=GITHUB_HOST, outcome=outcome, seconds=time.perf_counter() - started)
+            self.store.log_call(destination=GITHUB_HOST, outcome=outcome, seconds=time.perf_counter() - started,
+                                call=call)
 
     def _check_github(self, project_id: str) -> None:
         try:

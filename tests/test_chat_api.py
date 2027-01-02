@@ -38,10 +38,11 @@ from assistant.chat.models import find_models
 from assistant.chat.notes import MESSAGES
 from assistant.chat.outside import Outside
 from assistant.chat.pick_folder import FolderWindow
+from assistant.chat import projects as chat_projects
 from assistant.chat.projects import Projects
 from assistant.chat.remote import Remote
 from assistant.chat.server import ModelServer, ServerError
-from assistant.chat.store import Store, StoreError
+from assistant.chat.store import RUNNING, Store, StoreError
 from assistant.client import AsyncChatClient
 from assistant.config import ChatSettings
 
@@ -160,6 +161,7 @@ class Google:
         self.go_on.set()
 
     async def answer(self, request):
+        await request.extensions["trace"]("http11.send_request_headers.started", {})     # as a real connection tells
         self.asked.append(json.loads(request.content))
         return httpx.Response(200, content=self.pieces())
 
@@ -772,6 +774,11 @@ def project(*places, **changes):
     return {"name": "Garden", "topic": "", "instructions": "", "places": list(places), **changes}
 
 
+def edited(*places, privacy="private", **changes):
+    """The same for a project that is there, with what the page showed of it."""
+    return {**project(*places, **changes), "privacy": privacy}
+
+
 async def make_project(browser, *places, **changes):
     reply = await browser.change("POST", "/api/projects", project(*places, **changes))
     assert reply.status_code == 201, reply.text
@@ -800,7 +807,7 @@ async def test_a_project_from_start_to_end(chat, browser, files):
     [row] = (await browser.get("/api/projects")).json()
     assert set(row) == {"id", "name", "topic", "created_at", "updated_at", "chats", "privacy"} and row["chats"] == 0
 
-    changed = await browser.change("PUT", address, project({**kept, "name": "Notes", "data_files": True}, name="Yard"))
+    changed = await browser.change("PUT", address, edited({**kept, "name": "Notes", "data_files": True}, name="Yard"))
     assert changed.status_code == 200
     assert (changed.json()["name"], changed.json()["topic"], changed.json()["instructions"]) == ("Yard", "", "")
     assert changed.json()["places"] == [{**kept, "name": "Notes", "data_files": True}]
@@ -826,7 +833,7 @@ async def test_unknown_projects_are_404(chat, browser, files):
     chat_id, path = await new_chat(browser), files("notes")
     for method, address, body in [
         ("GET", "/api/projects/x", None), ("GET", "/api/projects/x/files", None), ("DELETE", "/api/projects/x", None),
-        ("PUT", "/api/projects/x", project(place(path))), ("POST", "/api/projects/x/refresh", None),
+        ("PUT", "/api/projects/x", edited(place(path))), ("POST", "/api/projects/x/refresh", None),
         ("POST", "/api/chats", {"project_id": "x"}),
         ("PATCH", f"/api/chats/{chat_id}", {"title": "t", "project_id": "x"}),
         ("PATCH", "/api/chats/x", {"project_id": None}),
@@ -905,10 +912,10 @@ async def test_two_repos_with_one_name_get_two_names(chat, browser, files, tmp_p
     made = await make_project(browser, place(first, "repo"), place(second, "repo", name=" "))
     assert [one["name"] for one in made["places"]] == ["app", "app 2"]
     # A name that is there, or typed, is not changed for one that comes from a folder.
-    body = project(place(third, "repo"), *made["places"])
+    body = edited(place(third, "repo"), *made["places"])
     changed = (await browser.change("PUT", f"/api/projects/{made['id']}", body)).json()
     assert [one["name"] for one in changed["places"]] == ["app 3", "app", "app 2"]
-    body = project(place(first, "repo", name="x" * 80), place(second, "repo", name="X" * 80))
+    body = edited(place(first, "repo", name="x" * 80), place(second, "repo", name="X" * 80))
     changed = (await browser.change("PUT", f"/api/projects/{made['id']}", body)).json()
     assert [one["name"] for one in changed["places"]] == ["x" * 80, "X" * 78 + " 2"]
 
@@ -919,10 +926,10 @@ async def test_editing_keeps_the_ids_of_a_projects_own_places(chat, browser, fil
     other = await make_project(browser, place(a))
     first, second = made["places"]
     address = f"/api/projects/{made['id']}"
-    changed = (await browser.change("PUT", address, project(second, place(a)))).json()["places"]
+    changed = (await browser.change("PUT", address, edited(second, place(a)))).json()["places"]
     assert changed[0] == second and changed[1]["id"] not in (first["id"], second["id"])
     foreign = other["places"][0]["id"]
-    for body in (project(second, place(a, id=foreign)), project(second, place(a, id=second["id"]))):
+    for body in (edited(second, place(a, id=foreign)), edited(second, place(a, id=second["id"]))):
         reply = await browser.change("PUT", address, body)
         assert (reply.status_code, reply.json()["code"], reply.json()["place"]) == (422, "unknown_place", 1)
     reply = await browser.change("POST", "/api/projects", project(place(a, id=foreign)))
@@ -940,7 +947,7 @@ async def test_the_app_answers_while_folders_are_checked(chat, browser, files, m
         return Path(path)
     monkeypatch.setattr(api, "check_place", slow)
     address = f"/api/projects/{made['id']}"
-    change = asyncio.create_task(browser.change("PUT", address, project(place(made["places"][0]["path"]))))
+    change = asyncio.create_task(browser.change("PUT", address, edited(place(made["places"][0]["path"]))))
     await until(checking.is_set)
     assert (await browser.change("DELETE", address)).status_code == 204
     go_on.set()
@@ -958,10 +965,10 @@ async def test_an_edit_does_not_undo_another_that_was_saved_meanwhile(chat, brow
         assert go_on.wait(10)
         return Path(path)
     monkeypatch.setattr(api, "check_place", slow)
-    first = asyncio.create_task(browser.change("PUT", address, project({**places[0], "path": new}, name="First")))
+    first = asyncio.create_task(browser.change("PUT", address, edited({**places[0], "path": new}, name="First")))
     await until(checking.is_set)
     if change:
-        body = project(*places, **({change: "Second"} if change != "places" else {}))
+        body = edited(*places, **({change: "Second"} if change != "places" else {}))
         if change == "places":
             body["places"] = [{**places[0], "name": "Second"}]
         assert (await browser.change("PUT", address, body)).status_code == 200
@@ -984,14 +991,14 @@ async def test_a_place_that_is_gone_does_not_block_an_edit(chat, browser, files)
     address, (folder, repo) = f"/api/projects/{made['id']}", made["places"]
     for one in (folder, repo):
         Path(one["path"]).rename(one["path"] + "-away")
-    changed = await browser.change("PUT", address, project(
+    changed = await browser.change("PUT", address, edited(
         {**folder, "name": None}, {**repo, "data_files": True}, name="Yard"))
     assert changed.status_code == 200, changed.text
     assert (changed.json()["name"], changed.json()["places"]) == ("Yard", [folder, {**repo, "data_files": True}])
     await is_read(chat, made["id"])
     assert [one["why"] for one in (await browser.get(address)).json()["index"]["problems"]] == ["was not found"] * 2
     for other in ({**repo, "id": None}, {**repo, "path": repo["path"] + "x"}, {**repo, "kind": "folder"}):
-        reply = await browser.change("PUT", address, project(other))
+        reply = await browser.change("PUT", address, edited(other))
         assert (reply.status_code, reply.json()["code"], reply.json()["place"]) == (422, "not_found", 0)
 
 
@@ -1106,8 +1113,8 @@ async def test_nothing_of_a_project_is_logged(chat, browser, files, caplog, capf
     path = files(SECRET, a_md=SECRET)
     texts = {"name": SECRET, "topic": SECRET, "instructions": SECRET}
     made = await make_project(browser, place(path, name=SECRET), **texts)
-    for body in (project(place(path), **{**texts, "instructions": SECRET * 1000}), project(place(path + "x"), **texts),
-                 project({**place(path), SECRET: SECRET}, **texts)):
+    for body in (edited(place(path), **{**texts, "instructions": SECRET * 1000}), edited(place(path + "x"), **texts),
+                 edited({**place(path), SECRET: SECRET}, **texts)):
         reply = await browser.change("PUT", f"/api/projects/{made['id']}", body)
         assert reply.status_code == 422 and SECRET not in reply.text
     monkeypatch.setattr(api, "check_place", lambda kind, path, data_dir: 1 / 0 if path else None)
@@ -1513,7 +1520,7 @@ async def test_a_project_goes_public_with_the_words_that_were_shown(chat, browse
     assert made["privacy"] == "private" and len(made["shown"]) == 64
     assert (await browser.get(address)).json()["shown"] == made["shown"]
     for other in ({"name": "Yard"}, {"topic": "Beans"}, {"instructions": "Be long."}):
-        changed = (await browser.change("PUT", address, project(*made["places"], **{"instructions": "Be brief.",
+        changed = (await browser.change("PUT", address, edited(*made["places"], **{"instructions": "Be brief.",
                                                                                     **other}))).json()
         assert changed["shown"] != made["shown"]
         for shown in (made["shown"], None, ""):
@@ -1665,7 +1672,7 @@ async def test_gemini_answers_and_says_what_was_sent(chat, browser, public):
 
 @pytest.mark.parametrize("what", [
     "project private", "chat private", "chat deleted", "project deleted", "file", "line taken back", "line changed",
-    "line removed", "notes restored", "project changed", "draft saved"])
+    "line removed", "notes restored", "project changed", "place replaced", "data files", "draft saved"])
 async def test_gemini_stops_when_something_is_taken_back(chat, browser, public, monkeypatch, what):
     """Each as it is asked for over the routes, while the answer is being written."""
     line, its = f"{public.address}/notes/{public.line['id']}", public.line["text"]
@@ -1681,7 +1688,9 @@ async def test_gemini_stops_when_something_is_taken_back(chat, browser, public, 
         "line changed": ("PATCH", line, {"old_text": its, "heading": "steps", "text": "Other"}),
         "line removed": ("DELETE", line, None),
         "notes restored": ("POST", f"{public.address}/notes/versions/1/restore", None),
-        "project changed": ("PUT", public.address, project(*public.places, topic="Peas")),
+        "project changed": ("PUT", public.address, edited(*public.places, topic="Peas", privacy="public")),
+        "place replaced": ("PUT", public.address, edited({**public.places[0], "id": None}, privacy="public")),
+        "data files": ("PUT", public.address, edited({**public.places[0], "data_files": True}, privacy="public")),
         "draft saved": ("POST", f"/api/chats/{public.chat}/draft/save",
                         {"lines": [{"id": "x", "heading": "steps", "text": "x"}]})}[what]
     chat.google.go_on.clear()
@@ -1731,6 +1740,89 @@ async def test_a_moved_chat_is_private(chat, browser, public, files):
     assert problem(await browser.change("POST", f"/api/chats/{public.chat}/messages", question(model=LITE))) == (
         409, "cloud_private")
     assert chat.google.asked == []
+
+
+async def test_an_edit_does_not_release_words_while_the_project_goes_public(chat, browser, files, monkeypatch):
+    """Its folders are checked first, and meanwhile the switch is pressed for the words of before."""
+    made = await make_project(browser, place(files("notes")))
+    checking, go_on, address = threading.Event(), threading.Event(), f"/api/projects/{made['id']}"
+
+    def slow(kind, path, data_dir):
+        checking.set()
+        assert go_on.wait(10)
+        return Path(path)
+    monkeypatch.setattr(api, "check_place", slow)
+    edit = edited(*made["places"], place(files("app", repo=True), "repo"), instructions=SECRET)
+    first = asyncio.create_task(browser.change("PUT", address, edit))
+    await until(checking.is_set)
+    await make_public(browser, made["id"])
+    go_on.set()
+    assert problem(await first) == (409, "changed")
+    assert chat.store.project(made["id"])["instructions"] == ""
+
+
+async def test_an_edit_says_what_the_page_showed(chat, browser, files):
+    made = await make_project(browser, place(files("notes")))
+    address, edit = f"/api/projects/{made['id']}", project(*made["places"], instructions=SECRET)
+    await make_public(browser, made["id"])
+    stale = await browser.change("PUT", address, {**edit, "privacy": "private"})
+    assert stale.status_code == 409 and stale.json() == {"code": "changed", "message": api.CHANGED}
+    for body in (edit, {**edit, "privacy": "other"}, {**edit, "privacy": None}):
+        assert problem(await browser.change("PUT", address, body)) == (422, "bad_request")
+    assert chat.store.project(made["id"])["instructions"] == ""
+    assert (await browser.change("PUT", address, {**edit, "privacy": "public"})).json()["instructions"] == SECRET
+    for privacy in ("private", "public"):       # a new one is private, and nothing else can be asked for
+        assert problem(await browser.change("POST", "/api/projects", {**edit, "privacy": privacy})) == (
+            422, "bad_request")
+
+
+async def test_an_edit_stops_gemini_only_for_what_it_reads(chat, browser, public, files):
+    chat.google.go_on.clear()
+    reply = (await ask(browser, public.chat, "beans?", model=LITE))["reply"]
+    await until(lambda: "so far" in chat.store.path_to(reply["id"])[-1]["content"])
+    edit = edited({**public.places[0], "name": "Attic"}, place(files("app", repo=True), "repo"),
+                  privacy="public")
+    assert (await browser.change("PUT", public.address, edit)).status_code == 200
+    chat.google.go_on.set()
+    end = (await events_of(browser, reply["id"]))[-1][2]
+    assert (end["state"], end["mark"]) == ("done", "cloud")
+
+
+async def test_an_answer_that_ran_when_it_was_shown_is_not_released(chat, browser, public):
+    address = f"/api/chats/{(await browser.change('POST', '/api/chats', {'project_id': public.id})).json()['id']}"
+    chat.hold.clear()
+    sent = await ask(browser, address.rpartition("/")[2])
+    shown = (await browser.get(address)).json()["messages"]
+    seen = sum(message["state"] not in RUNNING for message in shown)
+    assert (seen, len(shown)) == (1, 2)
+    chat.hold.set()
+    await events_of(browser, sent["reply"]["id"])
+    for body, answer in (({"public": True, "seen": seen}, 409), ({"public": True, "seen": 2}, 200)):
+        assert (await browser.change("PUT", f"{address}/privacy", body)).status_code == answer
+
+
+@pytest.mark.parametrize("method, path, body", [
+    ("GET", "leaving", None), ("GET", "changes", None),
+    ("POST", "release", {"files": [{"place_id": "p", "path": "a.md", "sha": "1"}], "release": True})])
+async def test_a_project_deleted_while_its_files_are_read_is_404(chat, browser, public, monkeypatch, method, path,
+                                                                 body):
+    await ask(browser, public.chat, model=GEMMA)        # changes are since a question
+    await chat.engine.idle()
+    reading, go_on, refresh = threading.Event(), threading.Event(), chat_projects._Worker.refresh
+
+    def slow(*args):
+        reading.set()
+        assert go_on.wait(10)
+        return refresh(*args)
+    monkeypatch.setattr(chat_projects._Worker, "refresh", slow)
+    asked = asyncio.create_task(browser.change(method, f"{public.address}/{path}", body))
+    await until(reading.is_set)
+    gone = asyncio.create_task(browser.change("DELETE", public.address))
+    try:
+        assert problem(await asked) == (404, "not_found")
+    finally:
+        go_on.set()
+    assert (await gone).status_code == 204
 
 
 # -- the page ----------------------------------------------------------------------------
@@ -1821,6 +1913,19 @@ async def test_ctrl_c_ends_an_open_stream_and_everything_else(started, capfd):
     store.close()
     out, err = capfd.readouterr()
     assert out == f"Chat is running. Press Ctrl+C to stop it.\n{home}\n" and err == ""
+
+
+async def test_answers_are_sent_at_once(started):
+    """Without TCP_NODELAY the system holds the end of an answer back for a moment, 40 ms on Linux."""
+    async with started() as app:
+        connections = []
+        for _ in range(3):
+            await app.client.get("/")
+        for one in psutil.Process().net_connections("tcp"):
+            if one.laddr.port == app.settings.port and one.raddr:
+                with socket.socket(fileno=os.dup(one.fd)) as sock:
+                    connections.append(sock.getsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY))
+        assert connections and all(connections)
 
 
 async def test_ctrl_c_ends_the_folder_window(started, monkeypatch):

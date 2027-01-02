@@ -99,6 +99,7 @@ TO_VERSION_5 = (
     "ALTER TABLE projects ADD COLUMN privacy TEXT NOT NULL DEFAULT 'private'",
     "CREATE TABLE released (project_id TEXT NOT NULL REFERENCES projects(id) ON DELETE CASCADE,"
     " place_id TEXT NOT NULL, path TEXT NOT NULL, sha TEXT NOT NULL, PRIMARY KEY (project_id, place_id, path, sha))",
+    "CREATE INDEX calls_by_message ON calls(message_id)",       # a chat asks for each of its answers
     "PRAGMA user_version = 5",
 )
 DRAFT_CUT_SHORT = "The app was closed before the draft was ready."
@@ -256,7 +257,8 @@ class Store:
         return self._save_notes(project_id, page, kept + added, now)
 
     def change_note(self, project_id: str, line_id: str, *, old_text: str, heading: str, text: str) -> dict:
-        """`old_text` is what the person saw: a line that reads differently by now is not overwritten."""
+        """`old_text` is what the person saw: a line that reads differently by now is not overwritten. New words typed
+        while the project is private stay on this PC, also when it is public again later."""
         text = line_text(text)
         page, now = self.notes(project_id), self._now()
         old = next((line for line in page["lines"] if line["id"] == line_id), None)
@@ -265,6 +267,8 @@ class Store:
         new = {**old, "heading": heading}
         if text != old["text"]:
             new.update(text=text, at=now, by="both" if old["by"] == "model" else old["by"])
+            if not self._is_public(project_id):
+                new["mark"] = "local"
         if heading == old["heading"]:
             lines = [new if line is old else line for line in page["lines"]]
         else:                   # it is the newest under its new heading
@@ -369,8 +373,8 @@ class Store:
 
     def release_chat(self, chat_id: str, *, seen: int) -> None:
         """Makes it public with all that was said in it so far, also in the branches it does not show. `seen` is how
-        many messages the person saw: a turn that came from the phone meanwhile is not released with them. Nor is an
-        answer that is still being written: ChatBusy."""
+        many messages the person saw that had ended: a turn that came from the phone meanwhile is not released with
+        them, nor the end of an answer that was still being written. While one is being written: ChatBusy."""
         chat = self.chat_row(chat_id)
         if chat is None:
             raise ValueError("there is no such chat")
@@ -404,11 +408,14 @@ class Store:
         self.revision += 1
 
     def list_chats(self) -> list[dict]:
+        """Without their messages. As in chat_row(), a chat is public only while its project is too."""
         marks = ", ".join("?" * len(RUNNING))
         rows = self._db.execute(
             "SELECT id, title, project_id, created_at, updated_at,"
             " EXISTS (SELECT 1 FROM messages m WHERE m.chat_id = c.id"
-            f" AND m.state IN ({marks})) AS running FROM chats c ORDER BY updated_at DESC", RUNNING)
+            f" AND m.state IN ({marks})) AS running, CASE WHEN c.privacy = 'public' AND EXISTS"
+            " (SELECT 1 FROM projects p WHERE p.id = c.project_id AND p.privacy = 'public')"
+            " THEN 'public' ELSE 'private' END AS privacy FROM chats c ORDER BY updated_at DESC", RUNNING)
         return [{**dict(row), "running": bool(row["running"])} for row in rows]
 
     def chat_row(self, chat_id: str) -> dict | None:
@@ -586,15 +593,30 @@ class Store:
 
     def log_call(self, *, message_id: str | None = None, model: str | None = None,
                  destination: str | None = None, outcome: str | None = None, prompt_tokens: int | None = None,
-                 completion_tokens: int | None = None, seconds: float | None = None) -> None:
-        """One model call, without its text: there is no argument or column that could hold it."""
+                 completion_tokens: int | None = None, seconds: float | None = None, call: str | None = None) -> None:
+        """One model call, without its text: there is no argument or column that could hold it. `call` is what
+        start_call() gave for it, if its start was written down."""
+        if call is not None:
+            self._db.execute("UPDATE calls SET outcome = ?, prompt_tokens = ?, completion_tokens = ?, seconds = ?"
+                             " WHERE at = ? AND message_id IS ? AND outcome IS NULL",
+                             (outcome, prompt_tokens, completion_tokens, seconds, call, message_id))
+            return
         self._db.execute("INSERT INTO calls VALUES (?, ?, ?, ?, ?, ?, ?, ?)",
                          (self._now(), message_id, model, destination, outcome, prompt_tokens,
                           completion_tokens, seconds))
 
+    def start_call(self, *, message_id: str | None = None, model: str | None = None,
+                   destination: str | None = None) -> str:
+        """Written down before the first byte goes, so that it counts as sent even if the app is killed right after.
+        Gives what log_call() takes as `call` to complete it."""
+        at = self._now()                # each is another one, and VACUUM, which can renumber rows, keeps it
+        self._db.execute("INSERT INTO calls (at, message_id, model, destination) VALUES (?, ?, ?, ?)",
+                         (at, message_id, model, destination))
+        return at
+
     def sent_out(self, message_id: str) -> int:
         """How many requests for this answer left the PC, also those that failed or were stopped: their text was sent.
-        One that does not say where it went counts too."""
+        One without an end, or that does not say where it went, counts too."""
         return self._db.execute("SELECT COUNT(*) FROM calls WHERE message_id = ? AND destination IS NOT ?"
                                 " AND outcome IS NOT 'blocked'", (message_id, THIS_PC)).fetchone()[0]
 

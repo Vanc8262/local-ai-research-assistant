@@ -303,7 +303,8 @@ async def _unless(stop: asyncio.Event, work: Coroutine) -> None:
 
 def _listen(port: int) -> socket.socket:
     """Takes the port now, so two starts at the same moment cannot both go on."""
-    sock = socket.socket()
+    # asyncio sends answers at once (TCP_NODELAY) only when a socket says that it is TCP.
+    sock = socket.socket(socket.AF_INET, socket.SOCK_STREAM, socket.IPPROTO_TCP)
     try:
         # On Windows SO_REUSEADDR lets another program take the port over, and this option forbids that.
         exclusive = getattr(socket, "SO_EXCLUSIVEADDRUSE", None)

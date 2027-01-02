@@ -2,6 +2,7 @@
 import asyncio
 import json
 import logging
+import sqlite3
 import threading
 from contextlib import asynccontextmanager
 
@@ -490,3 +491,40 @@ async def test_without_a_mock_no_test_reaches_the_internet(store, project, chat)
     with pytest.raises(pytest.fail.Exception):
         await outside.repo_tree(project, "somebody", "repo")
     await outside.close()
+
+
+async def test_a_request_is_counted_before_its_first_byte(store, project, chat, monkeypatch):
+    """So that it is also counted when the app is killed while Google answers."""
+    async with real_server(monkeypatch, fake_model.sse({"content": "ok"}), lambda: seen.append(store.sent_out("m1"))
+                           ) as (received, over):
+        seen, outside = [], Outside(store, {"GEMINI_API_KEY": KEY})
+        start_call = store.start_call
+
+        def start(**call):
+            assert not received
+            number = start_call(**call)
+            seen.append(store.sent_out(call["message_id"]))
+            return number
+        monkeypatch.setattr(store, "start_call", start)
+        with anyio.fail_after(5):
+            await ask(outside, chat)
+        assert seen == [0, 1] and store.sent_out("m1") == 1
+        assert [outcome for *_, outcome in calls(store)] == ["ok"]      # one row, completed
+        await outside.close()
+
+
+async def test_what_cannot_be_counted_is_not_sent(store, project, chat, monkeypatch):
+    def full(**call):
+        raise sqlite3.OperationalError("database or disk is full")
+
+    async with real_server(monkeypatch, fake_model.sse({"content": "ok"}), lambda: None) as (received, over):
+        monkeypatch.setattr(store, "start_call", full)
+        outside = Outside(store, {"GEMINI_API_KEY": KEY})
+        with anyio.fail_after(5):
+            with pytest.raises(sqlite3.OperationalError):
+                await ask(outside, chat)
+            with pytest.raises(sqlite3.OperationalError):
+                await outside.repo_tree(project, "somebody", "repo")
+            await over.wait()
+        assert not received
+        await outside.close()

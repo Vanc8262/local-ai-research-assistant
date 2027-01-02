@@ -142,7 +142,8 @@ def test_only_the_words_that_were_seen_are_released(store, project):
     assert store.notes(project) == page and marks(page) == {"phone": "local"}
 
 
-def test_editing_a_line_keeps_its_mark(store, project):
+def test_editing_a_line_of_a_public_project_keeps_its_mark(store, project):
+    store.set_project_privacy(project, True)
     saved = store.add_notes(project, [line("one", mark="cloud"), line("two")])["lines"]
     store.change_note(project, saved[0]["id"], old_text="one", heading="steps", text="uno")
     page = store.change_note(project, saved[1]["id"], old_text="two", heading="steps", text="due")

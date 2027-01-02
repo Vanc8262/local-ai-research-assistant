@@ -43,7 +43,6 @@ MAX_PLACES = 20             # in one project
 MAX_PATH, MAX_ID = 1000, 64
 MAX_SHA = 64
 MAX_TEXT = 400_000          # characters in one message
-ENDING_S = 1.0              # how long an answer that was stopped may take to hang up
 BEAT_S = 15.0               # a quiet stream says something this often, so a dead connection is noticed
 DEVICE_NAME = "Browser on this PC"
 BUILD = r"powershell -ExecutionPolicy Bypass -File scripts\build_chat_ui.ps1"
@@ -55,6 +54,7 @@ TWICE = "This folder is already in the project."
 CHANGED = "This project was changed meanwhile. Open it again."
 SHOWN_CHANGED = "The project's name, topic or instructions were changed meanwhile. Read them again first."
 CHAT_CHANGED = "This chat was changed meanwhile. Read it again first."
+GONE = "That is not here any more."
 NOT_PUBLIC = "Make the project public first."
 UNKNOWN_PLACE = "This folder is no longer part of the project. Open the project again."
 # Named here because Windows takes them from the registry, where other programs change them.
@@ -161,6 +161,10 @@ class ProjectBody(_Body):
         return self
 
 
+class ProjectChange(ProjectBody):
+    privacy: Literal["private", "public"]       # what the page showed: in a public project these words may leave
+
+
 class ProjectPrivacy(_Body):
     public: bool
     shown: str | None = None    # the project's own `shown`, as the page got it. Going private needs none
@@ -168,7 +172,7 @@ class ProjectPrivacy(_Body):
 
 class ChatPrivacy(_Body):
     public: bool
-    seen: int | None = None     # how many messages the page showed. Going private needs none
+    seen: int | None = None     # how many messages that had ended the page showed. Going private needs none
 
 
 class HeldFile(_Body):
@@ -261,7 +265,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
     app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None, redirect_slashes=False,
                   telemetry={"tracing": False, "metrics": False, "logs": False, "auto_configure": False})
     app.add_middleware(Lock, locks=locks)
-    _add_error_replies(app)
+    _add_error_replies(app, store)
     page = _page_files(page_dir)
 
     # Signing in
@@ -435,15 +439,18 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
         return JSONResponse(shown_project(project_id, _at_desktop(request)))
 
     @app.put("/api/projects/{project_id}")
-    async def change_project(project_id: str, body: ProjectBody) -> Response:
+    async def change_project(project_id: str, body: ProjectChange) -> Response:
         before = open_project(project_id)
+        if body.privacy != before["privacy"]:
+            raise Refused("changed", CHANGED)
         places = await checked_places(body.places, before["places"])
         now = open_project(project_id)      # it can change while its folders are checked
-        if any(now[name] != before[name] for name in ("name", "topic", "instructions", "places")):
+        if any(now[name] != before[name] for name in ("name", "topic", "instructions", "privacy", "places")):
             raise Refused("changed", CHANGED)
         store.change_project(project_id, name=body.name, topic=body.topic.strip(),
                              instructions=body.instructions.strip(), places=places)
-        engine.stop_outside(project_id=project_id)
+        if _took_back(before, store.project(project_id)):
+            engine.stop_outside(project_id=project_id)
         projects.refresh_soon(project_id)
         return JSONResponse(shown_project(project_id, at_desktop=True))
 
@@ -632,26 +639,19 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
     def shown_message(message: dict) -> dict:
         return {**message, "sent_out": store.sent_out(message["id"]) if message["role"] == "assistant" else 0}
 
-    async def sending_ended() -> None:
-        """An answer that is stopped ends at once, but its request is only counted once it has hung up."""
-        if ending := {task for task in engine.busy if task.cancelling()}:
-            await asyncio.wait(ending, timeout=ENDING_S)
-
-    async def shown_chat(chat_id: str) -> dict:
-        await sending_ended()
+    def shown_chat(chat_id: str) -> dict:
         chat = open_chat(chat_id)
         return {**chat, "messages": [shown_message(message) for message in chat["messages"]]}
 
     async def shown_events(events: AsyncIterator[dict]) -> AsyncIterator[dict]:
         async for event in events:
             if event["kind"] == "end":
-                await sending_ended()
                 event = {**event, "data": shown_message(event["data"])}
             yield event
 
     @app.get("/api/chats")
     async def list_chats() -> Response:
-        return JSONResponse([{**chat, "privacy": store.chat_row(chat["id"])["privacy"]} for chat in store.list_chats()])
+        return JSONResponse(store.list_chats())
 
     @app.post("/api/chats")
     async def create_chat(body: NewChat | None = None) -> Response:
@@ -660,11 +660,11 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
             open_project(body.project_id)
         if body.public:
             refuse_if_private(body.project_id)
-        return JSONResponse(await shown_chat(store.create_chat(body.project_id, body.public)["id"]), 201)
+        return JSONResponse(shown_chat(store.create_chat(body.project_id, body.public)["id"]), 201)
 
     @app.get("/api/chats/{chat_id}")
     async def get_chat(chat_id: str) -> Response:
-        return JSONResponse(await shown_chat(chat_id))
+        return JSONResponse(shown_chat(chat_id))
 
     @app.patch("/api/chats/{chat_id}")
     async def change_chat(chat_id: str, changes: Changes) -> Response:
@@ -684,7 +684,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
             await drafter.stop_if_gone()
         if changes.title is not None:
             store.rename_chat(chat_id, changes.title.strip())
-        return JSONResponse(await shown_chat(chat_id))
+        return JSONResponse(shown_chat(chat_id))
 
     @app.put("/api/chats/{chat_id}/privacy")
     async def set_chat_privacy(chat_id: str, body: ChatPrivacy, request: Request) -> Response:
@@ -704,7 +704,7 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
                 raise Refused("busy", STILL_ANSWERING) from None
             except ChatChanged:
                 raise Refused("chat_changed", CHAT_CHANGED) from None
-        return JSONResponse(await shown_chat(chat_id))
+        return JSONResponse(shown_chat(chat_id))
 
     @app.delete("/api/chats/{chat_id}")
     async def delete_chat(chat_id: str, if_empty: bool = False) -> Response:
@@ -779,7 +779,6 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
     async def stop(message_id: str) -> Response:
         with _missing_is_404(KeyError):
             message = await engine.stop(message_id)
-        await sending_ended()
         return JSONResponse(shown_message(message))
 
     @app.get("/api/messages/{message_id}/events")
@@ -808,13 +807,13 @@ def create_app(engine: Engine, store: Store, locks: Locks, adder: Adder, remote:
     return app
 
 
-def _add_error_replies(app: FastAPI) -> None:
+def _add_error_replies(app: FastAPI, store: Store) -> None:
     """In our shape, and never with the input, which FastAPI's own reply to a bad body quotes."""
 
     @app.exception_handler(HTTPException)
     async def refused_by_the_framework(request: Request, exc: HTTPException) -> Response:
         if exc.status_code == 404:
-            return problem(404, "not_found", "That is not here any more.")
+            return problem(404, "not_found", GONE)
         if exc.status_code >= 500:
             return problem(exc.status_code, "failed", WENT_WRONG)
         return problem(exc.status_code, "bad_request", "The app could not read that request.")
@@ -841,6 +840,10 @@ def _add_error_replies(app: FastAPI) -> None:
 
     @app.exception_handler(Ended)
     async def closing(request: Request, exc: Ended) -> Response:
+        """Reading the files of a project also ends when it is deleted."""
+        project_id = request.path_params.get("project_id")
+        if project_id is not None and store.project(project_id) is None:
+            return problem(404, "not_found", GONE)
         return problem(503, "closing", CLOSING)
 
     @app.exception_handler(ServerError)
@@ -886,6 +889,15 @@ def _shown(project: dict) -> str:
     they are still the ones the person read."""
     words = json.dumps([project[name] for name in ("name", "topic", "instructions")])
     return hashlib.sha256(words.encode()).hexdigest()
+
+
+def _took_back(before: dict, now: dict) -> bool:
+    """Whether something an answer may have been made from is no longer in the project. Another name for a place, or
+    one more, takes nothing back."""
+    def read(project: dict) -> set[tuple]:
+        return {tuple(place[name] for name in ("id", "kind", "path", "data_files")) for place in project["places"]}
+
+    return any(now[name] != before[name] for name in ("name", "topic", "instructions")) or not read(before) <= read(now)
 
 
 def _tidy(name: str, most: int) -> str:

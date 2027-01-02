@@ -804,7 +804,8 @@ async def test_the_page_can_ask_for_status_while_a_large_project_is_read(double,
     await until(lambda: projects.state(project["id"])["of"] == 300)
     with anyio.fail_after(1):
         status = await double.status()
-    assert status["running"] == {"message_id": reply["id"], "chat_id": chat} and status["loading"] is None
+    assert status["running"] == {"message_id": reply["id"], "chat_id": chat, "model": GEMMA}
+    assert status["loading"] is None
     await double.stop(reply["id"])
 
 
@@ -1563,7 +1564,7 @@ async def test_status_shows_what_runs(double, store, catalog):
     reply = send(double)["reply"]
     await until(lambda: state_of(double, reply["id"]) == "loading")
     status = await double.status()
-    assert status["running"] == {"message_id": reply["id"], "chat_id": reply["chat_id"]}
+    assert status["running"] == {"message_id": reply["id"], "chat_id": reply["chat_id"], "model": GEMMA}
     assert status["loading"] == GEMMA and 0 <= status["loading_for_s"] < 5
     assert status["models"][0]["state"] == "loading"
     assert status["models"][0]["last_used"] == reply["created_at"]
@@ -2139,3 +2140,29 @@ async def test_a_chat_near_the_limit_of_gemini_does_not_hold_up_the_app(public, 
     with anyio.fail_after(60):
         await public.idle()
     assert store.path_to(reply["id"])[-1]["state"] == "done" and len(str(google.asked)) > 2_000_000
+
+
+@pytest.mark.parametrize("what", ["renamed", "added"])
+async def test_a_place_that_is_renamed_or_added_holds_nothing_back(public, store, garden, google, tmp_path, what):
+    project, chat = garden
+    google.streams = True
+    reply = send(public, "beans?", chat=chat, model=LITE)["reply"]
+    await until_text(public, reply["id"], "so far")
+    [place] = project["places"]
+    new = {"id": None, "kind": "folder", "name": "New", "path": str(tmp_path), "data_files": False}
+    store.change_project(project["id"], name="Garden", topic="Beans", instructions="Be brief.",
+                         places=[{**place, "name": "Attic"}] if what == "renamed" else [place, new])
+    google.go_on.set()
+    message = await end_of(public, reply)
+    assert (message["state"], message["mark"]) == ("done", "cloud")
+
+
+async def test_status_says_which_model_is_answering(public, store, garden, google):
+    _, chat = garden
+    google.streams = True
+    reply = send(public, "beans?", chat=chat, model=LITE)["reply"]
+    await until_text(public, reply["id"], "so far")
+    assert (await public.status())["running"] == {"message_id": reply["id"], "chat_id": chat, "model": LITE}
+    google.go_on.set()
+    await end_of(public, reply)
+    assert (await public.status())["running"] is None

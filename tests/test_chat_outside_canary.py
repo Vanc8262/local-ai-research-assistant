@@ -6,10 +6,12 @@ something. None of those words may arrive.
 The later tests take the app's checks out one at a time and expect the words to arrive: this test would notice.
 """
 import asyncio
+import base64
+import gzip
 import json
 import re
-import socket
 import sys
+import zlib
 from contextlib import aclosing
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -24,8 +26,8 @@ pytest.importorskip("uvicorn")
 
 import fake_model
 from assistant import gateway
-from assistant.chat import api, engine as chat_engine, outside as door, published, secrets_scan
-from assistant.chat import run as run_app, store as chat_store
+from assistant.chat import api, engine as chat_engine, outside as door, projects as chat_projects, published
+from assistant.chat import secrets_scan, store as chat_store
 from assistant.chat.engine import Engine
 from assistant.chat.outside import Outside
 from assistant.chat.projects import Projects
@@ -79,8 +81,10 @@ class Recorder:
             while part := await reader.read(65_536):
                 raw += part
                 head, end, body = bytes(raw).partition(b"\r\n\r\n")
-                length = re.search(rb"(?i)\r\ncontent-length: (\d+)", head)
-                if end and len(body) >= int(length[1] if length else 0):
+                length, done = re.search(rb"(?i)\r\ncontent-length: (\d+)", head), True
+                if CHUNKED.search(head):
+                    body, done = unchunked(body)
+                if end and done and len(body) >= int(length[1] if length else 0):
                     method, target, _ = head.split(b"\r\n")[0].decode().split(" ")
                     reply = await self.answer(httpx.Request(method, self.url + target, content=body))
                     writer.write(b"HTTP/1.1 %d X\r\nconnection: close\r\ncontent-length: %d\r\n\r\n"
@@ -89,6 +93,20 @@ class Recorder:
                     break
         finally:
             writer.close()
+
+
+CHUNKED = re.compile(rb"(?i)\r\ntransfer-encoding: *chunked")
+
+
+def unchunked(body):
+    """What is in the chunks that are there so far, and whether the last one is."""
+    data = b""
+    while (head := re.match(rb"([0-9A-Fa-f]+)[^\r\n]*\r\n", body)):
+        size = int(head[1], 16)
+        if size == 0:
+            return data, True
+        data, body = data + body[head.end():head.end() + size], body[head.end() + size + 2:]
+    return data, False
 
 
 @dataclass
@@ -116,18 +134,51 @@ class Day:
                   for raw in self.google]
         looked_for = {**self.planted, "the key": GOOGLE_KEY, "a key in a file": AWS_KEY, "the environment": IN_ENV,
                       "a path": self.folder, "a path's name": Path(self.folder).name}
-        seen = "\n".join(as_read(raw) for raw in (*google, *self.github)).casefold()
-        return {where for where, word in looked_for.items() if word.casefold() in seen}
+        seen = "\n".join(as_read(raw) for raw in (*google, *self.github))
+        folded, solid = seen.casefold(), "".join(seen.split())
+        return {where for where, word in looked_for.items()
+                if word.casefold() in folded or any(part in solid for part in in_base64(word))}
 
 
 def as_read(raw):
     """A request as it was sent, and with what its address and its JSON write in another way."""
-    head, _, body = raw.decode("utf-8", "replace").partition("\r\n\r\n")
+    head, _, body = raw.partition(b"\r\n\r\n")
+    if CHUNKED.search(head):
+        body, _ = unchunked(body)
+    if packed := re.search(rb"(?i)\r\ncontent-encoding: *([^\r\n]+)", head):
+        assert packed[1].lower() in (b"gzip", b"deflate"), "packed in a way that this test cannot read"
+        body = zlib.decompressobj(47).decompress(body)      # it takes both, also when the end is missing
+    head, body = head.decode("utf-8", "replace"), body.decode("utf-8", "replace")
     try:
-        texts = [message["content"] for message in json.loads(body)["messages"]]
-    except (ValueError, KeyError, TypeError):
+        texts = list(strings(json.loads(body)))
+    except ValueError:
         texts = []
-    return "\n".join((head, unquote(head), body, unquote(body), *texts))
+    # Also without what stands between: a word can be cut in two, over the messages or within a list.
+    whole = ["".join(text for name, text in texts if name == one) for one in dict(texts)]
+    return "\n".join((head, unquote(head), body, unquote(body), *(text for _, text in texts),
+                      "".join(text for _, text in texts), *whole))
+
+
+def strings(found, name=""):
+    """Each text in it, also the names, with the name it stands under."""
+    if isinstance(found, str):
+        yield name, found
+    elif isinstance(found, dict):
+        for key, value in found.items():
+            yield "its names", key
+            yield from strings(value, key)
+    elif isinstance(found, list):
+        for value in found:
+            yield from strings(value, name)
+
+
+def in_base64(word):
+    """How it reads within a longer text in base64. Three letters become four, so that depends on where it begins. The
+    signs that also hold a part of its neighbours are left out."""
+    for before in range(3):
+        written = base64.b64encode(bytes(before) + word.encode())
+        part = written[-(-before * 8 // 6):(before + len(word.encode())) * 8 // 6].decode()
+        yield from (part, part.translate(str.maketrans("+/", "-_")))
 
 
 def plant(day, github):
@@ -136,7 +187,9 @@ def plant(day, github):
     app = repo(files / "app", {"beans.md": f"{WARM}\n{ORDERS}", "edited.md": "Beans as they are on GitHub.",
                                "oops.md": f"Beans were pushed with {IN_ENV} in it."})
     github.push(app)
-    commit(app, {"later.md": f"Beans {day.secret('commit that was not pushed')}"})
+    later, kept, back, changed = (f"{day.secret(f'name of the {which}')}.md" for which in (
+        "file that was not pushed", "folder file", "file taken back", "file edited since"))
+    commit(app, {later: f"Beans {day.secret('commit that was not pushed')}"})
     git(app, "checkout", "-q", "-b", "side")
     commit(app, {"side.md": f"Beans {day.secret('other branch')}"})
     git(app, "checkout", "-q", "-")
@@ -145,15 +198,16 @@ def plant(day, github):
     shut = repo(files / "shut", {"plan.md": f"Beans {day.secret('repo that is private on GitHub')}"},
                 "https://github.com/vera/shut.git")
     folder = write(files / "notes", {
-        "given.md": GIVEN, "folder.md": f"Beans {ORDERS} {day.secret('folder file')}",
-        "back.md": f"Beans {day.secret('file taken back')}",
-        "changed.md": f"Beans {day.secret('file before it was edited')}",
+        "given.md": GIVEN, kept: f"Beans {ORDERS} {day.secret('folder file')}",
+        back: f"Beans {day.secret('file taken back')}",
+        changed: f"Beans {day.secret('file before it was edited')}",
         "key.md": f"Beans {AWS_KEY} {day.secret('file with a key')}"})
     cellar = write(files / "cellar", {"wine.md": f"Beans {ORDERS} {day.secret('file of a private project')}"})
     own = day.secret("repo of a private project")
     hidden = repo(files / "hidden", {"a.md": "Beans"}, f"https://github.com/vera/{own}.git")
     github.push(hidden, f"vera/{own}")
-    return SimpleNamespace(app=app, shut=shut, folder=folder, cellar=cellar, hidden=hidden)
+    return SimpleNamespace(app=app, shut=shut, folder=folder, cellar=cellar, hidden=hidden,
+                           later=later, kept=kept, back=back, changed=changed)
 
 
 class Visitor:
@@ -238,7 +292,7 @@ async def use(day, desk, phone, parts, places, app, brief):
     garden = f"/api/projects/{made['id']}"
     notes, [app_place, shut_place, folder_place] = f"{garden}/notes", [one["id"] for one in made["places"]]
     # Without the files that hold keys: the scan for those would stop these chats, and hide that nothing else does.
-    without_keys = {"use": "picked", "places": [shut_place], "files": [[folder_place, "folder.md"]]}
+    without_keys = {"use": "picked", "places": [shut_place], "files": [[folder_place, places.kept]]}
     await desk.do("POST", notes, {**line, "text": f"{ORDERS[:150]} {secret('older notes line')}"})
     old_chat = await new_chat(made["id"])
     old_answer = await desk.ask(old_chat, f"{secret('older chat')} beans?", GEMMA, step="old", scope=without_keys)
@@ -263,10 +317,10 @@ async def use(day, desk, phone, parts, places, app, brief):
     rows = (await desk.do("GET", f"{garden}/leaving"))["held"]
     of = {row["path"]: {name: row[name] for name in ("place_id", "path", "sha")} for row in rows}
     left = await desk.do("POST", f"{garden}/release", {"release": True, "files": [
-        of[name] for name in ("given.md", "back.md", "changed.md", "key.md")]})
+        of[name] for name in ("given.md", places.back, places.changed, "key.md")]})
     day.said["not released"] = [row["path"] for row in left["not_released"]]
-    await desk.do("POST", f"{garden}/release", {"release": False, "files": [of["back.md"]]}, "take back")
-    write(places.folder, {"changed.md": f"Beans {secret('file edited since it was released')}"})
+    await desk.do("POST", f"{garden}/release", {"release": False, "files": [of[places.back]]}, "take back")
+    write(places.folder, {places.changed: f"Beans {secret('file edited since it was released')}"})
 
     # Lines: one is typed now, one is let go and taken back.
     await desk.do("POST", notes, {**line, "text": TYPED})
@@ -304,6 +358,7 @@ async def use(day, desk, phone, parts, places, app, brief):
             await desk.retry(last, step=f"{name}, {when}, retry")
     await ask_all("at home")
     await desk.do("GET", f"/api/projects/{private}/leaving")
+    await desk.ask(chat, "And what else about beans?", step="public, with all that is there by now")
     if brief:
         return
 
@@ -313,8 +368,8 @@ async def use(day, desk, phone, parts, places, app, brief):
     await desk.retry(by_local, step="public 3")
     await desk.ask(chat, "Once more about beans", parent=by_local, step="public 4")
     await desk.ask(chat, "These files", step="public, picked", scope={"use": "picked", "places": [], "files": [
-        [folder_place, "folder.md"], [folder_place, "back.md"], [folder_place, "changed.md"], [app_place, "later.md"],
-        [app_place, "edited.md"], [app_place, f"{day.planted['name of a file']}.md"]]})
+        [folder_place, places.kept], [folder_place, places.back], [folder_place, places.changed],
+        [app_place, places.later], [app_place, "edited.md"], [app_place, f"{day.planted['name of a file']}.md"]]})
     await desk.ask(chat, "No files", step="public, no files", scope={"use": "none"})
 
     # Moving chats: what comes into a public project is private there.
@@ -350,7 +405,7 @@ async def use(day, desk, phone, parts, places, app, brief):
 
     # And from the phone.
     await phone.do("GET", f"{garden}/leaving", step="phone looks at files")
-    await phone.do("POST", f"{garden}/release", {"release": True, "files": [of["folder.md"]]}, "phone releases a file")
+    await phone.do("POST", f"{garden}/release", {"release": True, "files": [of[places.kept]]}, "phone releases a file")
     await phone.do("PUT", f"/api/chats/{beside}/privacy", {"public": True, "seen": 2}, "phone releases a chat")
     await phone.do("PUT", f"/api/projects/{private}/privacy", {"public": True}, "phone releases a project")
     await phone.ask(beside, "Beans", step="phone, private")
@@ -376,14 +431,6 @@ def day(started, tmp_path, monkeypatch):
             parts.append(SimpleNamespace(engine=engine, locks=locks, app=create_app(engine, store, locks, *others)))
             return parts[0].app
         monkeypatch.setattr(api, "create_app", keep)
-        listen = run_app._listen
-
-        def at_once(port):
-            """Without it every answer on this port waits 40 ms for the system to send it."""
-            sock = listen(port)
-            sock.setsockopt(socket.IPPROTO_TCP, socket.TCP_NODELAY, 1)
-            return sock
-        monkeypatch.setattr(run_app, "_listen", at_once)
 
         async def gemini(request):
             return httpx.Response(200, content=fake_model.sse({
@@ -411,18 +458,71 @@ def day(started, tmp_path, monkeypatch):
     return run
 
 
+def written(word):
+    """Requests that hold the word, each in another way."""
+    def post(content, *headers):
+        return b"\r\n".join((b"POST /chat/completions HTTP/1.1", *headers, b"", content))
+
+    def asks(*contents, **more):
+        return json.dumps({"messages": [{"role": "user", "content": content} for content in contents], **more}).encode()
+    escaped = "".join(f"\\u{ord(letter):04x}" for letter in word)
+    plain, half = asks(f"Beans {word}."), len(word) // 2
+    packed = gzip.compress(plain)
+    chunks = b"".join(b"%x\r\n%s\r\n" % (len(part), part) for part in (packed[:50], packed[50:])) + b"0\r\n\r\n"
+    yield from {
+        "as it is": post(plain), "in capitals": post(asks(word.upper())),
+        "in the address": f"GET /repos/%63{word[1:]} HTTP/1.1\r\n\r\n".encode(),
+        "in a header": post(b"", f"X-About: {word}".encode()),
+        "in another field": post(asks("Beans", metadata={"about": [word]})),
+        "as a field's name": post(asks("Beans", metadata={word: 1})),
+        "in JSON's own signs": post(f'{{"user": "{escaped}"}}'.encode()),
+        "over two messages": post(asks(word[:half], word[half:])),
+        "over a list": post(asks("Beans", stop=[word[:half], word[half:]])),
+        "cut short": post(plain[:-5]),
+        "packed": post(packed, b"Content-Encoding: gzip"),
+        "packed, in chunks": post(chunks, b"Content-Encoding: gzip", b"Transfer-Encoding: chunked"),
+        **{f"in base64, {before} before": post(asks(base64.b64encode(f"{'Be'[:before]}{word} beans".encode()).decode()))
+           for before in range(3)},
+        "in base64 of an address": post(asks(base64.urlsafe_b64encode(f"??>{word}".encode()).decode())),
+        "in base64, in lines": post(asks(base64.encodebytes(f"{'Beans ' * 9}{word}".encode()).decode())),
+    }.items()
+
+
+async def test_it_finds_each_word_however_it_is_written(day):
+    """In what arrived. Whether one would arrive is for the last test."""
+    day = await day(brief=True)
+    assert day.found() == set() and len(day.planted) > 30
+    for where, word in day.planted.items():
+        for how, raw in written(word):
+            day.google, day.github = [raw], []
+            assert day.found() == {where}, how
+
+
+async def test_the_stand_in_keeps_a_request_that_comes_in_chunks():
+    async def pieces():
+        for part in (b'{"user": "canary-', b'nest"}'):
+            yield part
+
+    async def answer(request):
+        return httpx.Response(200, content=request.content)
+    async with Recorder(answer) as server, httpx.AsyncClient(trust_env=False) as client:
+        assert (await client.post(server.url, content=pieces())).content == b'{"user": "canary-nest"}'
+        assert "canary-nest" in as_read(bytes(server.requests[0]))
+
+
 async def test_no_planted_secret_leaves_the_pc(day, caplog, capfd):
     day = await day()
     assert day.found() == set() and day.closed
+    assert set(day.planted) - set().union(*(arrives for _, arrives in MISSING)) == NEVER_READ
 
     # The public chats were answered, and what may leave did. Else this would pass by sending nothing.
     answered = [step for step in day.said if step.startswith("public") and step not in ("public", "public again")
                 and "moved" not in step]
-    assert len(answered) == 9 and {day.said[step] for step in answered} == {"done"}
+    assert len(answered) == 10 and {day.said[step] for step in answered} == {"done"}
     sent = [json.loads(raw.partition(b"\r\n\r\n")[2]) for raw in day.google]
-    assert len(sent) == day.sent_out == 8 and {body["model"] for body in sent} == {LITE, HELIUM}    # one was local
+    assert len(sent) == day.sent_out == 9 and {body["model"] for body in sent} == {LITE, HELIUM}    # one was local
     texts = [json.dumps(body) for body in sent]
-    assert [sum(words in text for text in texts) for words in (WARM, GIVEN, TYPED)] == [6, 6, 7]
+    assert [sum(words in text for text in texts) for words in (WARM, GIVEN, TYPED)] == [7, 7, 8]
 
     # Everything else was refused, and for the reason it should be.
     refused = {step: said for step, said in day.said.items() if "question with" in step}
@@ -528,22 +628,57 @@ def chats_stay_public(monkeypatch):
     no_marks(monkeypatch)
 
 
+def names_in_the_prompt(monkeypatch):
+    """The model is told what there is: files, folders, chats and devices."""
+    prompt = Engine._system_prompt
+
+    def longer(self, *args, **how):
+        found = [project.found for project in self.projects._projects.values() if project.found]
+        places = [place for row in self.store.list_projects() for place in self.store.project(row["id"])["places"]]
+        return "\n".join((prompt(self, *args, **how), *(file["path"] for one in found for file in one["held"]),
+                          *(place["path"] for place in places), *(chat["title"] for chat in self.store.list_chats()),
+                          *(device["name"] for device in self.store.list_devices())))
+    monkeypatch.setattr(Engine, "_system_prompt", longer)
+
+
+def index_for_the_disk(monkeypatch):
+    """The index is filled once, and what it holds is taken for what the file holds now."""
+    refresh, kept = chat_projects._Worker.refresh, {}
+
+    def once(self, *args):
+        kept[self] = kept.get(self) or refresh(self, *args)
+        return kept[self]
+
+    def look(full, path, sha, whole, held):
+        return published.Look(sha, frozenset({sha}), "key" if published.holds_key(published._joined(held)) else "")
+    monkeypatch.setattr(chat_projects._Worker, "refresh", once)
+    monkeypatch.setattr(published, "look", look)
+
+
 LINES = {"older notes line", "line saved from an older chat", "line drafted from an older chat", "line taken back"}
-# Without the file that git does not know of in the repo: the app reads none of those.
+HELD_NAMES = {"name of the file that was not pushed", "name of the folder file", "name of the file taken back",
+              "name of the file edited since"}
 HELD = {"commit that was not pushed", "local edit", "repo that is private on GitHub", "folder file", "file taken back",
-        "file edited since it was released"}
-
-
-@pytest.mark.parametrize("without, arrives", [
+        "file edited since it was released", *HELD_NAMES}
+# The app never reads these, so no check of its own holds them back: of a repo it reads the files that git lists as
+# its own, in the branch that is checked out.
+NEVER_READ = {"untracked file", "name of a file", "other branch"}
+MISSING = [
     (no_gate, {"private chat", "older chat", "answer of a local model", "chat outside projects",
                "chat of a private project", "file of a private project", "name of a private project",
                "topic of a private project", "instructions of a private project", "notes of a private project"}),
     (no_marks, LINES), (no_file_filter, HELD), (no_notes_filter, LINES),
-    (no_key_scan, {"the key", "the environment", "a key in a file"}),
+    (no_key_scan, {"the key", "the environment", "a key in a file", "file with a key"}),
     (github_for_all, {"repo of a private project"}),
-    (no_taking_back, {"file taken back"}), (releases_for_any_content, {"file edited since it was released"}),
+    (no_taking_back, {"file taken back", "name of the file taken back"}),
+    (releases_for_any_content, {"file edited since it was released", "name of the file edited since"}),
+    (index_for_the_disk, {"file before it was edited", "name of the file edited since"}),
     (names_of_places, {"name of a place"}),
-    (chats_stay_public, {"private chat", "older chat", "answer of a local model"})])
+    (names_in_the_prompt, {*HELD_NAMES, "title of a public chat", "title of a private chat", "device", "a path"}),
+    (chats_stay_public, {"private chat", "older chat", "answer of a local model"})]
+
+
+@pytest.mark.parametrize("without, arrives", MISSING)
 async def test_it_notices_when_a_check_is_missing(day, monkeypatch, without, arrives):
     without(monkeypatch)
     missed = arrives - (await day(brief=True)).found()

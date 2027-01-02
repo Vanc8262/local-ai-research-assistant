@@ -264,7 +264,7 @@ def test_chats_are_listed_by_latest_activity(store):
     _, reply = turn(store, older["id"])
     rows = store.list_chats()
     assert [c["id"] for c in rows] == [older["id"], newer["id"]]
-    assert set(rows[0]) == {"id", "title", "project_id", "created_at", "updated_at", "running"}
+    assert set(rows[0]) == {"id", "title", "project_id", "created_at", "updated_at", "running", "privacy"}
     assert [c["running"] for c in rows] == [True, False]
     store.finish(reply["id"], "done")
     assert [c["running"] for c in store.list_chats()] == [False, False]
@@ -1299,3 +1299,53 @@ def test_sent_out_counts_what_left_the_pc(store):
     assert store.sent_out("m") == 3 and store.sent_out("other") == 1 and store.sent_out("missing") == 0
     store.log_call(message_id="m")              # it does not say where it went
     assert store.sent_out("m") == 4
+
+
+def test_a_call_is_counted_from_its_start(store, path):
+    """Also when nothing ever tells of its end, and when the file is written anew meanwhile."""
+    google = {"message_id": "m", "model": "g", "destination": "generativelanguage.googleapis.com"}
+    first, second = store.start_call(**google), store.start_call(**google)
+    assert store.sent_out("m") == 2
+    store.delete_chat(store.create_chat()["id"])        # which does VACUUM
+    store.log_call(**google, call=first, outcome="ok", prompt_tokens=3, completion_tokens=4, seconds=1.5)
+    assert rows_of(path, "calls", "outcome, prompt_tokens, completion_tokens, seconds") == [
+        ("ok", 3, 4, 1.5), (None, None, None, None)]
+    again = Store(path)                                 # the app was killed during the second
+    assert again.sent_out("m") == 2
+    again.close()
+    store.log_call(**google, call=second, outcome="stopped")
+    assert store.sent_out("m") == 2
+
+
+def test_counting_does_not_read_every_call(store):
+    plan = store._db.execute("EXPLAIN QUERY PLAN SELECT COUNT(*) FROM calls WHERE message_id = 'm'").fetchall()
+    assert "calls_by_message" in plan[0]["detail"]
+
+
+def test_the_list_says_which_chats_are_public(store, public):
+    made = [store.create_chat(public["id"], public=True)["id"], store.create_chat(public["id"])["id"],
+            store.create_chat()["id"]]
+    def shown():
+        return [{row["id"]: row["privacy"] for row in store.list_chats()}[chat] for chat in made]
+    assert shown() == ["public", "private", "private"]
+    store._db.execute("UPDATE projects SET privacy = 'private'")        # a chat is public only while its project is
+    assert shown() == ["private"] * 3
+    store._db.execute("UPDATE projects SET privacy = 'public'")
+    store._db.execute("UPDATE chats SET privacy = NULL")
+    assert shown() == ["private"] * 3
+
+
+def test_new_words_of_a_line_stay_here_while_the_project_is_private(store, public):
+    """Or they would leave when it is public again, without anyone having let them."""
+    line = {"heading": "steps", "text": "one", "by": "you", "said": None, "chat_id": None, "message_id": None,
+            "quote": "", "mark": "cloud"}
+    [saved] = store.add_notes(public["id"], [line])["lines"]
+
+    def change(old, new, heading="steps"):
+        return store.change_note(public["id"], saved["id"], old_text=old, heading=heading, text=new)["lines"][0]["mark"]
+    assert change("one", "two") == "cloud"
+    store.set_project_privacy(public["id"], False)
+    assert change("two", "two", "state") == "cloud"     # the words are the ones that were let go
+    assert change("two", "three") == "local"
+    store.set_project_privacy(public["id"], True)
+    assert store.notes(public["id"])["lines"][0]["mark"] == change("three", "four") == "local"
