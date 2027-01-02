@@ -55,9 +55,9 @@ export function ReadChat({ id, onChanged, onClosed }: Props) {
       dialog.current?.close();
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
+      onChanged(); // what the page shows may not be so any more
       if (error.code === "chat_changed") await read(error.message);
-      else setProblem(error.message);
-      if (error.status === 404 || error.code === "private_project") onChanged(); // the page did not know that yet
+      else setProblem(error.code === "offline" ? `${error.message} Gemini may be able to read the chat all the same.` : error.message);
     } finally {
       busy.current = false;
       setSending(false);
@@ -71,14 +71,17 @@ export function ReadChat({ id, onChanged, onClosed }: Props) {
         <div className="dialog-head"><h2 className="dialog-heading" id={headingId}>Let Gemini read this chat?</h2></div>
         <div className="dialog-body dialog-step" id={textId}>
           {problem && <p className="problem" role="alert">{problem}</p>}
-          {chat ? (
+          {/* Always the same one, so that a screen reader says what comes once the chat is there. */}
+          <div className="dialog-step" role="status">
+            {chat ? (
             <>
               <p className="summary plain">{chat.title}</p>
               <p>{`The whole chat may then be sent to Google: ${number(chat.messages, "message")}, with every version of a question or an answer.`}</p>
               <p>A private chat reads everything. So its answers can hold text from files and notes that stay on this PC, and that text goes with them.</p>
             </>
-          ) : problem ? <div className="actions"><button type="button" className="button" onClick={() => read(null)}>Look again</button></div>
-            : <p className="muted" role="status">Opening the chat.</p>}
+            ) : !problem && <p className="muted">Opening the chat.</p>}
+          </div>
+          {!chat && problem && <div className="actions"><button type="button" className="button" onClick={() => read(null)}>Look again</button></div>}
           <p>{AT_GOOGLE_FREE}</p>
         </div>
         <div className="dialog-foot actions">

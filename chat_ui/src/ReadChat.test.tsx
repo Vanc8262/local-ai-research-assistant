@@ -82,3 +82,26 @@ test("another refusal is shown and the dialog stays", async () => {
   expect(screen.getByRole("alert").textContent).toMatch(/still answering/);
   expect(onClosed).not.toHaveBeenCalled();
 });
+
+test("after a lost answer it says that the chat may be public, and the page asks how it is", async () => {
+  await show();
+  vi.mocked(api.makeChatPublic).mockRejectedValueOnce(new api.ApiError("offline", "The app is not running.", 0));
+  await press("Let Gemini read it");
+  expect(screen.getByRole("alert").textContent).toBe("The app is not running. Gemini may be able to read the chat all the same.");
+  expect(onChanged).toHaveBeenCalledTimes(1);
+  vi.mocked(api.makeChatPublic).mockRejectedValueOnce(new api.ApiError("failed", "Something went wrong.", 500));
+  await press("Let Gemini read it");
+  expect(screen.getByRole("alert").textContent).toBe("Something went wrong.");
+  expect(onChanged).toHaveBeenCalledTimes(2);
+});
+
+test("that the whole chat may be sent is said to a screen reader once it is known", async () => {
+  let arrive = (_: ReturnType<typeof openChat>) => {};
+  vi.mocked(api.getChat).mockReturnValueOnce(new Promise((resolve) => { arrive = resolve; }));
+  await show();
+  const status = screen.getByRole("status");
+  expect(status.textContent).toBe("Opening the chat.");
+  await act(async () => arrive(openChat(messages)));
+  expect(screen.getByRole("status")).toBe(status); // the same one, or nothing is read out
+  expect(status.textContent).toMatch(/The whole chat may then be sent to Google: 3 messages.*files and notes that stay/);
+});

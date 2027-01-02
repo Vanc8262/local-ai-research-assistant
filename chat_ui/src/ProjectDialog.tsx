@@ -29,6 +29,22 @@ function draftOf({ name, topic, instructions = "", places }: OpenProject): Draft
   return { name, topic, instructions, places: known.some(({ kind }) => kind === "folder") ? known : [emptyPlace("folder"), ...known] };
 }
 
+const MOST_SHOWN = 200; // characters of a text that was changed meanwhile
+
+/** What is not as it was loaded, and not as it is typed here either: saving would put what is typed in its place. */
+function othersChanges(loaded: OpenProject, found: OpenProject, typed: Draft): string[] {
+  const placesOf = (places: { path?: string; data_files: boolean }[]) =>
+    places.filter(({ path }) => path?.trim()).map(({ path, data_files }) => `${path!.trim()}${data_files ? " with data files" : ""}`).join(", ");
+  const fields: [string, string, string, string][] = [
+    ["Name", loaded.name, found.name, typed.name.trim()],
+    ["Topic", loaded.topic, found.topic, typed.topic.trim()],
+    ["Instructions", loaded.instructions ?? "", found.instructions ?? "", typed.instructions.trim()],
+    ["Folders and repos", placesOf(loaded.places), placesOf(found.places), placesOf(typed.places)],
+  ];
+  return fields.filter(([, before, now, mine]) => now !== before && now !== mine)
+    .map(([name, , now]) => (now === "" ? `${name}, now empty` : letters(now) > MOST_SHOWN ? `${name}, too long to show here` : `${name}, now: ${now}`));
+}
+
 /** An unchanged place goes back exactly as it came, so one that is gone now does not stop the rest from being saved.
     With another path it is a new place. */
 function sent({ kind, path, data_files, was }: DraftPlace): ProjectBody["places"][number] {
@@ -45,11 +61,12 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
   const isPublic = privacy === "public";
   const [trouble, setTrouble] = useState<Trouble | null>(null); // of the last save or load
   const [pickTrouble, setPickTrouble] = useState<Trouble | null>(null); // of the folder window
-  const [changed, setChanged] = useState<{ text: string } | null>(null); // meanwhile, until it is loaded again
+  const [changed, setChanged] = useState<{ text: string; others?: string[] } | null>(null); // meanwhile, until it is loaded again
   const [saving, setSaving] = useState(false);
   const [loading, setLoading] = useState(false);
   const [picking, setPicking] = useState<string | null>(null); // the place that the folder window is open for
-  const shownAt = useRef(-Infinity); // when it was said that the project is public or private by now
+  const shownAt = useRef(-Infinity); // when it was said what is different by now
+  const loaded = useRef<OpenProject | null>(null); // what the typing began with
   const busy = useRef({ saving: false, loading: false, picking: false }); // set at once, so the second press of a double one finds it
   const dialog = useRef<HTMLDialogElement>(null);
   const form = useRef<HTMLFormElement>(null);
@@ -80,6 +97,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
     setTrouble(null);
     try {
       const found = await getProject(project);
+      loaded.current = found;
       setDraft(draftOf(found));
       setHeading(`Edit ${found.name}`);
       setPrivacy(found.privacy);
@@ -96,17 +114,18 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
   }
 
   /** After a refusal: what is typed stays, and only what the dialog says of the project's privacy is made new. Gives what
-      to say. If that fails, saving again is refused again. */
-  async function lookAgain(project: string, refusal: string): Promise<string> {
+      to say, and what else was changed: saving again would undo that. */
+  async function lookAgain(project: string, refusal: string, typed: Draft): Promise<{ text: string; others?: string[] }> {
     try {
       const found = await getProject(project);
-      if (found.privacy === privacy) return refusal;
+      const others = othersChanges(loaded.current!, found, typed);
+      if (others.length > 0 || found.privacy !== privacy) shownAt.current = performance.now();
+      if (found.privacy === privacy) return { text: refusal, others };
       setPrivacy(found.privacy);
-      shownAt.current = performance.now();
-      return madeMeanwhile(found.privacy);
+      return { text: madeMeanwhile(found.privacy), others };
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      return refusal;
+      return { text: refusal };
     }
   }
 
@@ -162,13 +181,13 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
     setPickTrouble(null);
     const refused = await onSave({ name: now.name.trim(), topic: now.topic.trim(), instructions: now.instructions, places: places.map(sent),
       ...(privacy && { privacy }) });
-    const why = refused?.code === "changed" && id !== null ? await lookAgain(id, refused.message) : refused?.message ?? "";
+    const news = refused?.code === "changed" && id !== null ? await lookAgain(id, refused.message, now) : null;
     busy.current.saving = false;
     setSaving(false);
     if (refused === null) return dialog.current?.close(); // which also gives the keyboard's place back
     const key = refused.place === null ? undefined : places[refused.place]?.key;
     if (key) toFocus.current = () => boxes.current.get(key);
-    if (refused.code === "changed") return setChanged({ text: why });
+    if (news) return setChanged(news);
     setTrouble({ text: refused.message, key });
     if (refused.code !== "unknown_place") return;
     setChanged((old) => old ?? { text: "" }); // the other change took this place away, so saving again adds it as a new one
@@ -248,6 +267,13 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
         {changed?.text && <p className="problem" role="alert">{changed.text}</p>}
         {changed && (
           <div className="confirm">
+            {changed.text && !changed.others && <p className="warn">The app could not read what was changed.</p>}
+            {changed.others && changed.others.length > 0 && (
+              <div className="public-part" id="project-others">
+                <p>Also changed meanwhile:</p>
+                <ul aria-label="Changed meanwhile">{changed.others.map((text) => <li key={text} className="plain">{text}</li>)}</ul>
+              </div>
+            )}
             <p>Loading it again drops what you typed here. Saving again keeps yours and drops the other change{privacy && `, but the project stays ${privacy}`}.</p>
             <div className="actions">
               <button type="button" className="button" aria-disabled={saving || loading || undefined} onClick={() => load(id!)}>Load it again</button>
@@ -259,7 +285,7 @@ export function ProjectDialog({ id, onSave, onClosed }: Props) {
         <div className="actions">
           {/* Not a submit button, as in AddDetails: Enter in a field must not save yet. */}
           <button type="button" className="button is-main" aria-disabled={saving || loading || picking !== null || undefined}
-            aria-describedby={picking ? "project-wait" : undefined} onClick={() => save(now)}>Save</button>
+            aria-describedby={picking ? "project-wait" : changed?.others?.length ? "project-others" : undefined} onClick={() => save(now)}>Save</button>
           {picking && <span className="next" id="project-wait">Close the folder window first.</span>}
         </div>
       </form>

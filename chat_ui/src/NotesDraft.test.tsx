@@ -316,8 +316,9 @@ test("a draft is saved for the project as it was shown, and after a refusal as i
   await open();
   await tick("Buy seeds");
   vi.mocked(api.listProjects).mockResolvedValue([project("p", "Garden", { privacy: "public" })]);
+  vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden", { privacy: "public" }));
   await press("Save checked lines");
-  expect(screen.getByRole("alert").textContent).toBe("This project was changed meanwhile. Open it again.");
+  expect(screen.getByRole("alert").textContent).toBe("This project was made public meanwhile. Nothing was saved.");
   expect(box("Buy seeds").checked).toBe(true);
   await press("Save checked lines");
   expect(vi.mocked(api.saveDraft).mock.calls.map(([, , privacy]) => privacy)).toEqual(["private", "public"]);

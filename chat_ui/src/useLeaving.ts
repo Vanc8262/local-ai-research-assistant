@@ -58,15 +58,16 @@ export function useLeaving(projectId: string, revision: number | undefined, wait
     return onWake(look);
   }, [projectId, revision, waiting]);
 
-  /** These were released, or taken back. */
-  function mark(files: FileName[], released: boolean) {
-    const names = new Set(files.map(nameKey));
+  /** These were released, or taken back. A release is for the content of its row only. Taking back is for any. */
+  function mark(files: HeldFile[], released: boolean) {
+    const keyOf = (file: HeldFile) => (released ? `${nameKey(file)} ${file.sha}` : nameKey(file));
+    const names = new Set(files.map(keyOf));
     acted.current += 1;
     setLeaving((old) => {
       if (!old) return old;
       const [from, to] = released ? [old.held, old.released] : [old.released, old.held];
-      const rest = from.filter((file) => !names.has(nameKey(file)));
-      const moved = [...from.filter((file) => names.has(nameKey(file))).map((file) => ({ ...file, released })), ...to];
+      const rest = from.filter((file) => !names.has(keyOf(file)));
+      const moved = [...from.filter((file) => names.has(keyOf(file))).map((file) => ({ ...file, released })), ...to];
       return { ...old, ...(released ? { held: rest, released: moved } : { held: moved, released: rest }) };
     });
     look();

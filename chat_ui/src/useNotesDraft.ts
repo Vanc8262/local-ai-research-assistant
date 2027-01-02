@@ -10,7 +10,7 @@ type Calls = {
   onRead: (draft: Draft | null) => void;
 };
 
-type Refused = (error: api.ApiError) => void; // an action did nothing, or got no answer
+type Refused = (error: api.ApiError) => void | Promise<void>; // an action did nothing, or got no answer
 
 /** A chat's draft of notes, asked for again when anything has changed, which each part of a draft does. `draft` is
     undefined until it is known, and null when there is none. */
@@ -63,7 +63,7 @@ export function useNotesDraft(chatId: string, revision: number | undefined, call
       return true;
     } catch (error) {
       if (!(error instanceof api.ApiError)) throw error;
-      refused(error);
+      await refused(error);
       return false;
     } finally {
       busy.current = false;

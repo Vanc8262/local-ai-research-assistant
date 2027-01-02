@@ -437,8 +437,23 @@ test("a line is saved for the project as it was shown when the form was opened",
   vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Garden", { privacy: "public" }));
   await save();
   expect(screen.getByRole("alert").textContent).toBe(
-    "This project was made public meanwhile. Nothing was saved. What you save now may leave this PC.");
+    "This project was made public meanwhile. Nothing was saved."); // its chats are private then, and so is a line from them
   expect(field().value).toBe("When do I dig?");
   await save();
   expect(vi.mocked(api.addNote).mock.calls.map(([, { privacy }]) => privacy)).toEqual(["private", "public"]);
+});
+
+test.each([
+  ["a public chat, from a message that may leave", "public", "public", "cloud", "This line may leave this PC."],
+  ["a public chat, from a message that stays", "public", "public", "local", "This line stays on this PC."],
+  ["a private chat of a public project", "public", "private", "cloud", "This line stays on this PC."],
+  ["a private project", "private", "private", "cloud", null],
+] as const)("the form in %s says where the line may go", async (_name, project_privacy, privacy, mark, words) => {
+  vi.mocked(api.listProjects).mockResolvedValue([project("p", "Garden", { privacy: project_privacy })]);
+  vi.mocked(api.listChats).mockResolvedValue([chat("1", "First", { project_id: "p", privacy })]);
+  stored = { ...stored, privacy, messages: stored.messages.map((one) => ({ ...one, mark })) };
+  await open();
+  await press(saveOf("a1"));
+  const form = screen.getByRole("group", { name: "Save to notes" });
+  expect(/This line [^.]*\./.exec(form.textContent!)?.[0] ?? null).toBe(words);
 });

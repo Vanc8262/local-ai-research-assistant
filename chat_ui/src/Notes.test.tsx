@@ -503,3 +503,14 @@ test("a new line of a public project says that it may leave", async () => {
   await press("Add a line");
   expect(screen.queryByText("This line may leave this PC.")).toBeNull();
 });
+
+test("the second click of a double one is only ignored on the same line", async () => {
+  vi.spyOn(performance, "now").mockReturnValue(10_000);
+  vi.mocked(api.markNote).mockImplementation(async () => stored);
+  await open(true);
+  await press(LET, row("Use compost"));
+  await press(LET, row("Use compost"));
+  expect(api.markNote).toHaveBeenCalledTimes(1);
+  await press(LET, row("Water at night"));
+  expect(vi.mocked(api.markNote).mock.lastCall![1]).toBe("e");
+});

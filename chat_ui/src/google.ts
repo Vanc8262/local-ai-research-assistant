@@ -40,6 +40,7 @@ export const nameOf = (model: Answerer) => (isGoogle(model) ? `${model.label} (G
 /** The PC, as this device calls it. */
 export const thePC = () => (isOutside() ? "your PC" : "this PC");
 
-/** In place of a refusal because the project has the other privacy by now. What was typed is still there. */
-export const madeMeanwhile = (privacy: Privacy) =>
-  `This project was made ${privacy} meanwhile. Nothing was saved.${privacy === "public" ? ` What you save now may leave ${thePC()}.` : ""}`;
+/** In place of a refusal because the project has the other privacy by now. What was typed is still there.
+    `fromChat`: lines from a chat, which stay all the same, as the chats of a project that becomes public are private. */
+export const madeMeanwhile = (privacy: Privacy, fromChat = false) =>
+  `This project was made ${privacy} meanwhile. Nothing was saved.${privacy === "public" && !fromChat ? ` What you save now may leave ${thePC()}.` : ""}`;

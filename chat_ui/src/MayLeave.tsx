@@ -2,6 +2,7 @@ import { type ReactNode, type RefObject, useEffect, useId, useRef, useState } fr
 import { createPortal } from "react-dom";
 import { ApiError, releaseFiles, takeBackFile } from "./api";
 import { number } from "./format";
+import { DOUBLE_CLICK_MS } from "./GoPublic";
 import type { HeldFile, Leaving } from "./types";
 import { nameKey, useLeaving } from "./useLeaving";
 
@@ -125,11 +126,21 @@ function List({ projectId, state, onChanged, onClosed }: ListProps) {
   const [done, setDone] = useState<string | null>(null);
   const [problem, setProblem] = useState<string | null>(null);
   const busy = useRef(false); // set at once, so the second press of a double one finds it
+  const tookBackAt = useRef(-Infinity);
+  const old = useRef<Set<string>>(new Set()); // said to have changed when the person asked for another look
   const dialog = useRef<HTMLDialogElement>(null);
   const result = useRef<HTMLParagraphElement>(null);
   const headingId = useId();
   useEffect(() => { if (!dialog.current!.open) dialog.current!.showModal(); }, []);
   useEffect(() => { if (done) result.current?.focus(); }, [done]); // the pressed button goes, or is off
+
+  useEffect(() => { // another look has come
+    const seen = old.current;
+    old.current = new Set();
+    const isOver = (key: string) => seen.has(key) || (leaving?.released.some((file) => nameKey(file) === key) ?? false);
+    setTicked((before) => new Map([...before].filter(([key]) => !isOver(key))));
+    setRefused((before) => new Set([...before].filter((key) => !isOver(key))));
+  }, [leaving]);
 
   const names = new Map(leaving?.places.map(({ id, name }) => [id, name]));
   const nameOf = (file: HeldFile) => `${names.get(file.place_id) ?? "?"}/${file.path}`;
@@ -138,14 +149,20 @@ function List({ projectId, state, onChanged, onClosed }: ListProps) {
   const chosen = stay.filter((file) => canRelease(file) && ticked.get(nameKey(file))?.sha === file.sha);
   const changed = (file: HeldFile) => refused.has(nameKey(file)) || (ticked.has(nameKey(file)) && ticked.get(nameKey(file))!.sha !== file.sha);
 
+  function lookAgain() {
+    old.current = new Set(stay.filter(changed).map(nameKey));
+    look();
+  }
+
   function tick(file: HeldFile, on: boolean) {
     const key = nameKey(file);
+    old.current.delete(key);
     setTicked((old) => new Map([...old].filter(([other]) => other !== key).concat(on ? [[key, file]] : [])));
     setRefused((old) => new Set([...old].filter((other) => other !== key)));
   }
 
-  /** Does one thing, and says how it went. */
-  async function act(what: string, work: () => Promise<string>) {
+  /** Does one thing, and says how it went. `perhaps` is what may have happened when no answer came. */
+  async function act(what: string, perhaps: string, work: () => Promise<string>) {
     if (busy.current || offline) return;
     busy.current = true;
     setSending(what);
@@ -156,44 +173,48 @@ function List({ projectId, state, onChanged, onClosed }: ListProps) {
       onChanged();
     } catch (error) {
       if (!(error instanceof ApiError)) throw error;
-      setProblem(error.message);
-      if (error.status === 404 || error.code === "private_project") onChanged(); // the page did not know that yet
+      setProblem(error.code === "offline" ? `${error.message} ${perhaps}` : error.message);
+      look(); // what is shown may not be so any more
+      onChanged();
     } finally {
       busy.current = false;
       setSending(null);
     }
   }
 
-  const release = (files: HeldFile[]) => act("Releasing.", async () => {
+  const release = (files: HeldFile[]) => act("Releasing.", `The ${files.length === 1 ? "file" : "files"} may have been released all the same.`, async () => {
     const { not_released } = await releaseFiles(projectId, files);
     const not = new Set(not_released.map(nameKey));
     const good = files.filter((file) => !not.has(nameKey(file)));
     setTicked((old) => new Map([...old].filter(([key]) => !files.some((file) => nameKey(file) === key))));
     setRefused(not);
     mark(good, true);
-    return [good.length > 0 && `${number(good.length, "file")} released. ${good.length === 1 ? "It" : "They"} may leave this PC now.`,
+    return [good.length > 0 && `${number(good.length, "file")} ${good.length === 1 ? "was" : "were"} released.`,
       not.size > 0 && `${number(not.size, "file")} ${not.size === 1 ? "was" : "were"} not released.`].filter(Boolean).join(" ");
   });
 
-  const takeBack = (file: HeldFile) => act("Taking it back.", async () => {
+  const takeBack = (file: HeldFile) => act("Taking it back.", "The file may have been taken back all the same.", async () => {
     await takeBackFile(projectId, file);
+    tookBackAt.current = performance.now();
     mark([file], false);
-    return `${nameOf(file)} stays on this PC again.`;
+    return `${nameOf(file)} was taken back.`;
   });
 
   const off = sending !== null || offline || undefined;
   return createPortal( // see GoPublic
-    <dialog className="dialog" ref={dialog} aria-labelledby={headingId} onClose={onClosed}>
+    <dialog className="dialog" ref={dialog} aria-labelledby={headingId} onClose={onClosed}
+      onCancel={(event) => { if (busy.current) event.preventDefault(); }}>
       <div className="dialog-inside">
         <div className="dialog-head">
           <h2 className="dialog-heading" id={headingId}>What may leave this PC</h2>
-          <button type="button" className="button" onClick={() => dialog.current?.close()}>Close</button>
+          <button type="button" className="button" aria-disabled={sending !== null || undefined}
+            onClick={() => { if (!busy.current) dialog.current?.close(); }}>Close</button>
         </div>
         <div className="dialog-body">
           <div className="dialog-step leaving">
             <Count state={state} />
             {offline && <p className="problem" role="alert">The app cannot be reached.</p>}
-            <Trouble state={state} />
+            <Trouble state={{ ...state, look: lookAgain }} />
             {leaving && (
               <>
                 <ul className="file-list" aria-label="Folders and repos">
@@ -213,7 +234,9 @@ function List({ projectId, state, onChanged, onClosed }: ListProps) {
                           <li key={nameKey(file)} className="leaving-released">
                             <span>{nameOf(file)}</span>
                             <button type="button" className="button" aria-label={`Take back ${nameOf(file)}`} aria-disabled={off}
-                              onClick={() => takeBack(file)}>Take back</button>
+                              onClick={() => { // not at the second click of a double one: the next file is there by then
+                                if (performance.now() - tookBackAt.current >= DOUBLE_CLICK_MS) takeBack(file);
+                              }}>Take back</button>
                           </li>
                         ))}
                       </ul>
@@ -231,7 +254,7 @@ function List({ projectId, state, onChanged, onClosed }: ListProps) {
                 ))}
                 <More count={leaving.more} what="held back" listed={stay.length} help={stay.some(canRelease) && "release some"} />
                 {!looking && !state.problem && !offline && (
-                  <div className="actions"><button type="button" className="button" onClick={look}>Look again</button></div>
+                  <div className="actions"><button type="button" className="button" onClick={lookAgain}>Look again</button></div>
                 )}
               </>
             )}
@@ -293,10 +316,10 @@ function Held({ reason, files, nameOf, isTicked, isChanged, onTick }: HeldProps)
       <h4 id={`${id}heading`}>{reason.heading}</h4>
       <p className="muted" id={`${id}text`}>{reason.text}</p>
       <ul className="leaving-files">
-        {files.map((file) => {
+        {files.map((file, at) => {
           const key = nameKey(file);
           if (!canRelease(file)) return <li key={key}>{nameOf(file)}</li>;
-          const why = isChanged(file) ? `${id}${key}` : undefined;
+          const why = isChanged(file) ? `${id}${at}` : undefined;
           return (
             <li key={key}>
               <label className="check">
@@ -304,7 +327,7 @@ function Held({ reason, files, nameOf, isTicked, isChanged, onTick }: HeldProps)
                   onChange={(event) => onTick(file, event.target.checked)} />
                 <span>{nameOf(file)}</span>
               </label>
-              {why && <p className="warn" id={why}>Changed meanwhile. Look again.</p>}
+              {why && <p className="warn" id={why}>Changed or taken back meanwhile. Look at it again, then tick it.</p>}
             </li>
           );
         })}

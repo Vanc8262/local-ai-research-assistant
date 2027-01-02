@@ -186,7 +186,7 @@ export function Conversation({ chatId, title, startIn, projects, status, offline
 
   // The message's id alone is the key of the Copy button beside it.
   const saveOf = (message: Message) => projectId !== null && (
-    <SaveNote key={`${message.id} save`} projectId={projectId} privacy={project?.privacy ?? "private"} message={message} unsent={unsent} />
+    <SaveNote key={`${message.id} save`} projectId={projectId} privacy={project?.privacy ?? "private"} isPublic={isPublic} message={message} unsent={unsent} />
   );
 
   /** Shows the end of the branch that has just changed. A comparison would hide it. */

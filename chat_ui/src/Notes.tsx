@@ -69,7 +69,7 @@ export function Notes({ projectId, name, isPublic, revision, onChanged, onOpenMe
   const keys = useRef(0); // of the forms
   const current = useRef(0); // the key of the one on the page, for a save that waited
   const pressed = useRef(0); // the form that a press has just opened
-  const markedAt = useRef(-Infinity);
+  const marked = useRef({ line: "", at: -Infinity }); // the last one
   const section = useRef<HTMLElement>(null);
   const addButton = useRef<HTMLButtonElement>(null);
   const versionsButton = useRef<HTMLButtonElement>(null);
@@ -152,13 +152,13 @@ export function Notes({ projectId, name, isPublic, revision, onChanged, onOpenMe
 
   /** One button for both, so the keyboard keeps its place. */
   async function markLine(line: NoteLine) {
-    if (performance.now() - markedAt.current < DOUBLE_CLICK_MS) return; // the second click of a double one
+    if (marked.current.line === line.id && performance.now() - marked.current.at < DOUBLE_CLICK_MS) return; // the second click of a double one
     const mayLeave = line.mark !== "cloud";
     setSaid("");
     const { done } = await mark(line.id, mayLeave, line.text);
     onChanged(); // also when it was refused: the project may be private by now
     if (!done) return setRefusedBy(null);
-    markedAt.current = performance.now();
+    marked.current = { line: line.id, at: performance.now() };
     setSaid(mayLeave ? "Gemini may read this line now." : `This line stays on ${thePC()} again.`);
   }
 

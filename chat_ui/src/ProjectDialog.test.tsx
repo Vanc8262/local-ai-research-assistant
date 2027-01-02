@@ -243,8 +243,45 @@ test("when the project cannot be read after that, saving again is refused again 
   type("Name", "Mine");
   await press("Save");
   expect(field("Name").value).toBe("Mine");
+  screen.getByText("The app could not read what was changed.");
   await press("Save");
   expect(sent()).toMatchObject({ name: "Mine", privacy: "private" });
+});
+
+test("what was changed meanwhile is named before it is overwritten", async () => {
+  let time = 10_000;
+  vi.spyOn(performance, "now").mockImplementation(() => time);
+  await open("p");
+  type("Name", "Mine");
+  onSave.mockResolvedValueOnce(refusal("changed", "This project was changed meanwhile. Open it again."));
+  const old = openProject("p", "Garden");
+  const theirs = { ...old, name: "Theirs", topic: "", instructions: "Long. ".repeat(50), places: [old.places[1], { ...old.places[0], id: "n", path: "C:\\new" }] };
+  vi.mocked(api.getProject).mockResolvedValue(theirs);
+  await press("Save");
+  const list = () => within(screen.getByRole("list", { name: "Changed meanwhile" })).getAllByRole("listitem").map(({ textContent }) => textContent);
+  expect(list()).toEqual(["Name, now: Theirs", "Topic, now empty", "Instructions, too long to show here", "Folders and repos, now: D:\\code\\app with data files, C:\\new"]);
+  expect(field("Name").value).toBe("Mine");
+  screen.getByRole("button", { name: "Save", description: /Topic, now empty/ });
+  await press("Save"); // the second click of a double one
+  expect(onSave).toHaveBeenCalledTimes(1);
+  time += 1_000;
+  onSave.mockResolvedValueOnce(refusal("changed", "This project was changed meanwhile. Open it again."));
+  vi.mocked(api.getProject).mockResolvedValue({ ...theirs, topic: "Beans" });
+  await press("Save");
+  expect(list()).toContain("Name, now: Theirs"); // still not what was loaded here
+  expect(list()).toContain("Topic, now: Beans");
+  await press("Load it again");
+  expect(screen.queryByRole("list", { name: "Changed meanwhile" })).toBeNull();
+  expect(field("Topic (optional)").value).toBe("Beans");
+});
+
+test("a change that is the same as what is typed here is not named, and nothing is when nothing differs", async () => {
+  await open("p");
+  type("Name", "Theirs");
+  onSave.mockResolvedValueOnce(refusal("changed", "This project was changed meanwhile. Open it again."));
+  vi.mocked(api.getProject).mockResolvedValue(openProject("p", "Theirs"));
+  await press("Save");
+  expect(screen.queryByRole("list", { name: "Changed meanwhile" })).toBeNull();
 });
 
 const CHANGED = "This project was changed meanwhile. Open it again.";

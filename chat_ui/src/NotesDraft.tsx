@@ -1,11 +1,12 @@
 import { type ReactNode, useEffect, useId, useLayoutEffect, useRef, useState } from "react";
 import type { ApiError, Saved } from "./api";
 import { labelOf, number } from "./format";
+import { madeMeanwhile } from "./google";
 import { Meter } from "./Meter";
 import { LineForm, MAX_LINE, oneLine } from "./SaveNote";
 import { isAdding, isIdle, type Passing, passing } from "./states";
 import type { Draft, DraftLine, Privacy, Status } from "./types";
-import { HEADINGS } from "./useNotes";
+import { HEADINGS, otherPrivacy } from "./useNotes";
 import { useNotesDraft } from "./useNotesDraft";
 import type { Pick, Unsent } from "./useUnsent";
 
@@ -93,9 +94,10 @@ export function NotesDraft({ chatId, privacy, status, offline, answered, model, 
 
   if (draft === undefined && !problem && !outcome) return null;
 
-  const refused = (at: string | null, saving: boolean) => (error: ApiError) => {
+  const refused = (at: string | null, saving: boolean) => async (error: ApiError) => {
+    const now = saving && error.code === "changed" && await otherPrivacy(draft!.project_id, privacy);
     const lost = saving && error.code === "offline";
-    unsent.changeOutcome(chatId, () => ({ at, text: error.message, failed: true, passing: passing(error), lost, unread: !lost }));
+    unsent.changeOutcome(chatId, () => ({ at, text: now ? madeMeanwhile(now, true) : error.message, failed: true, passing: passing(error), lost, unread: !lost }));
     if (passing(error) || error.code === "changed") onChanged(); // the project can have become public or private
   };
 

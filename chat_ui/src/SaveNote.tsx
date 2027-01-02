@@ -1,5 +1,6 @@
 import { type MouseEvent, type ReactNode, useEffect, useRef, useState } from "react";
 import { wordsOf } from "./answerWords";
+import { thePC } from "./google";
 import type { Message, NoteHeading, Privacy } from "./types";
 import { useDraft } from "./useDraft";
 import { HEADINGS, useNotes } from "./useNotes";
@@ -78,10 +79,16 @@ function selectedIn(element: Element | null): string {
 
 export const oneLine = (text: string) => text.replace(/\s+/g, " ").trim();
 
-type SaveProps = { projectId: string; privacy: Privacy; message: Message; unsent: Unsent }; // privacy: of the project;
+type SaveProps = {
+  projectId: string;
+  privacy: Privacy; // of the project
+  isPublic: boolean; // the chat, in a public project
+  message: Message;
+  unsent: Unsent;
+};
 
 /** In a message's actions: the button that saves a line from it to the project's notes, and the form under them. */
-export function SaveNote({ projectId, privacy, message, unsent }: SaveProps) {
+export function SaveNote({ projectId, privacy, isPublic, message, unsent }: SaveProps) {
   const place = placeOf(message.chat_id, message.id);
   const draft = unsent.noteOf(place); // kept outside, so another chat or branch does not lose it
   const [saved, setSaved] = useState(false);
@@ -142,6 +149,8 @@ export function SaveNote({ projectId, privacy, message, unsent }: SaveProps) {
       </button>
       {draft && (
         <LineForm key={draft.id} label="Save to notes" text={draft.text} heading={draft.heading} takesKeyboard={opening.current}
+          note={privacy === "public" && ( // as the app decides it
+            <p className="next">This line {isPublic && message.mark === "cloud" ? "may leave" : "stays on"} {thePC()}.</p>)}
           sending={unsent.isSending(draft.id)}
           problem={asked.current === draft.id ? problem : null}
           onText={(text) => { unsent.writeNote(place, { ...draft, text }); forgetProblem(); }}
