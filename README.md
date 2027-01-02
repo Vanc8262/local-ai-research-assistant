@@ -388,7 +388,7 @@ Since 2026-12-23 the chat models and referees start with `-lm none` instead of `
 
 ## Local chat
 
-A chat page for the models on this PC. It runs a llama-swap of its own on `127.0.0.1:1235`, apart from the bench's. Chat text stays on the PC, except on your own [phone or laptop](#use-the-chat-from-your-phone-or-laptop) once you pair it, while that shows a chat. It uses the models that have a card in [`model_cards/`](model_cards/) and a file in the vault or under `D:\models`.
+A chat page for the models on this PC. It runs a llama-swap of its own on `127.0.0.1:1235`, apart from the bench's. Chat text stays on the PC, except on your own [phone or laptop](#use-the-chat-from-your-phone-or-laptop) once you pair it, while that shows a chat, and except for what you ask Google's Gemini in a project that you [made public](#public-projects-and-gemini). It uses the models that have a card in [`model_cards/`](model_cards/) and a file in the vault or under `D:\models`.
 
 **Once:** set up the [model server](#model-server), then install the chat's packages and build the page (needs [Node](https://nodejs.org) 22.22.2 or newer, or 24.15 or newer):
 
@@ -397,7 +397,7 @@ pip install -e ".[app]"
 powershell -ExecutionPolicy Bypass -File scripts\build_chat_ui.ps1     # again after a change to chat_ui
 ```
 
-**After an update:** stop the chat, then run both lines above again. This version needs new packages, to read PDFs. Without them the app does not start and says that packages are missing. The page changed too, so it has to be built again. Read [the copy from before an update](#the-copy-from-before-an-update) first if you may want to go back.
+**After an update:** stop the chat, then run both lines above again. If packages are missing, the app does not start and says so. The page changed too, so it has to be built again. Each project then reads all its files again at its first use, which can take minutes if it has many PDFs. Read [the copy from before an update](#the-copy-from-before-an-update) first if you may want to go back.
 
 **Each time:**
 
@@ -421,7 +421,7 @@ The page turns off the browser's spell checker and writing suggestions, because 
 
 **Add a model:** press "Add model" and choose a GGUF that is already under `D:\models`, or paste a model's name or address from [huggingface.co](https://huggingface.co). The page shows the file, its size and its license first, and "Add to vault" is your yes. It then stores the file in the [vault](#model-vault) with the vault's own checks, writes a card in `model_cards/` and the pick in `vault.toml`, and starts the model server again with the new model. A copy leaves the original where it is. An add that you cancel or that fails is taken back. The new name, "untested" label and sampling are a starting point: edit the card to change them, then start the chat again.
 
-- The app contacts Hugging Face only when you look a model up or add one from there, and sends the model's name, never chat text. Chat text goes to no one else either: only your paired devices show it.
+- The app contacts Hugging Face only when you look a model up or add one from there, and sends the model's name, never chat text. Only your paired devices show chat text, and only [public chats](#public-projects-and-gemini) can send any to Google.
 - One model at a time, in one file: split models, embedding models, vision parts and draft models are left out or refused. The vault keeps one version of each model.
 - It needs the file's size plus 5 GB free on the vault's disk. The restart waits for an answer or a load to finish, and takes the loaded model off the graphics card. If you close the app while an add only waits for that, the model is in the vault already and stays: the next start offers it.
 - Do not add a model during a benchmark. Copying, hashing and downloading take disk, processor and memory that the bench measures.
@@ -443,7 +443,7 @@ It needs at least one folder or repo, and can have up to 20 in all.
 
 A project is made, changed and deleted on the desktop only. Its instructions and full paths are shown there only. On a paired phone or laptop you can open a project, ask questions in it, pick files, move chats, and read and change the notes. There you see file names, paths inside a folder or repo, and the passages an answer used.
 
-**Chats.** Press a project's name to see its start screen: its folders and repos, how many files are read, and what was skipped and why. A question asked there starts a chat in that project. To move a chat in or out, open its options and press "Move to project", then pick a project or "No project". A chat cannot be moved while it is answering. A moved chat keeps its old answers, and the model reads them again with your next question, also in the new project. Deleting a project keeps its chats and your files, but deletes its notes.
+**Chats.** Press a project's name to see its start screen: its folders and repos, how many files are read, and what was skipped and why. A question asked there starts a chat in that project. To move a chat in or out, open its options and press "Move to project", then pick a project or "No project". A chat cannot be moved while it is answering. A public chat becomes private when it is moved. A moved chat keeps its old answers, and the model reads them again with your next question, also in the new project. Deleting a project keeps its chats and your files, but deletes its notes.
 
 **Picking files.** The button in the message box says what the next question uses, such as "All files". Press it to tick folders, repos or single files, or choose "No files or notes" for an ordinary answer. The choice lasts while the chat is open. A retry uses the same files as the first answer. An answer made without files is retried without files. If an answer used "All files" and its chat has since moved to another project, a retry uses the new project's files.
 
@@ -486,6 +486,81 @@ The start screen of a project in which you have asked something begins with "Cat
 - Git's own record of when a commit reached your PC ends after about 90 days, and starts anew with a fresh clone. Without it the app goes by the date of each commit, so an older commit that you pulled only now is not shown.
 - Files go by their time on disk. A file that was copied in with an old date is not shown.
 - A place that cannot be read says so, and the others are still shown.
+
+#### Public projects and Gemini
+
+Every project starts private, and then nothing in it leaves the PC. You can make a project public. Its public chats can then ask two free models of Google, Gemini 3.5 Flash-Lite and Gemini Helium. The app never picks one of them for you, and never goes from a model on your PC to one of Google's by itself.
+
+This part has not run against the real Google yet, only against a stand-in for it.
+
+**Get a key, once:**
+
+1. Open the page [API keys](https://aistudio.google.com/apikey) in Google AI Studio, sign in and press "Create API key". Copy the key.
+2. Open PowerShell and run this, with your key in place of the words:
+
+   ```powershell
+   setx GEMINI_API_KEY "the key you copied"
+   ```
+
+3. Stop the chat. Close that PowerShell window and start the chat again from a new one, because a window that was open before does not know the key.
+
+Without a key the Google models are in the list but off, and say what to do. Never put the key in a file of a repo. The app does not show it, save it or log it.
+
+**Make a project public** on the desktop: open its start screen and press "Make public". The app shows first what may leave. The chats in the project stay private. For each new chat you then choose:
+
+- **Public chat:** you can ask Gemini or a model on your PC, and change between them. Both read only what may leave the PC, so the chat stays fit for Gemini.
+- **Private chat:** reads all files and notes, and only models on your PC can answer.
+
+The line above the message box says where your next question goes.
+
+**What may leave,** with a question to Gemini:
+
+- the question, and the public chat so far, also the answers of models on your PC
+- the project's name, topic and instructions, as they are now
+- passages from files that are on GitHub in a public repo exactly as they are on your PC, on the repo's default branch, with their path inside the repo
+- passages from files that you released
+- notes lines that you released, or that you wrote while the project was public. A line saved from a chat may leave only if its message may, and that chat is still public
+
+The app also asks GitHub which files of the project's repos are public. It sends the name of the repo for that, and no sign-in.
+
+**What never leaves:**
+
+- anything of a private project or a private chat
+- files in folders, local edits, and files that are not on GitHub, unless you release them
+- chats and notes lines from before the project was public, unless you release them
+- a file in which the app finds a key or password, or that it could read only in part. You cannot release those
+- the full paths on your PC, and the names you gave to folders and repos. If such a name is also in a text that may leave, it leaves with that text
+
+Drafts of notes and "Catch me up" always run on your PC.
+
+**Release something,** on the desktop:
+
+- **A file:** press "Show the files" on the start screen, or "Show what is held back" under an answer. Tick the file and press "Release". "Take back" undoes it.
+- **A notes line:** press "Let Gemini read this line". "Keep this line on this PC" undoes it.
+- **A chat:** open its options and press "Let Gemini read this chat". That releases the whole chat. Read it first: the answers of a private chat can hold text from private files. "Keep this chat on this PC" makes it private again.
+
+A released file may leave only as it was when you released it. Once it changes, it is held back again. A released line that you edit while the project is public may leave with its new words; edited while the project is private, it stays.
+
+**Make private** works at once, also from a paired phone or laptop. It stops an answer that Gemini is writing and makes all chats in the project private. What was sent before cannot be called back. Released files and lines are remembered: if you make the project public again, they may leave again at once. The app lists them before you agree.
+
+**The check for keys is a net with holes.** Before anything is sent, the app looks for keys and passwords in it, and sends nothing if it finds one. It finds many common forms, but not all. Some that it misses:
+
+- a value without any digit
+- a password made of plain words, such as a passphrase with spaces
+- a key that is split over two places
+- a key that is encoded, or in a table whose heading alone says what it is
+
+So do not rely on it. Look at a file, line or chat yourself before you release it, and keep keys out of public repos.
+
+**A repo that turns private on GitHub** can count as public for up to 5 minutes more, because the app keeps GitHub's answer that long. To stop at once, press "Make private".
+
+**Limits and what Google does with the text** (read in January 2027; the page about limits was a copy from November 2026):
+
+- Google does not publish exact free limits for each model. [Google AI Studio](https://aistudio.google.com) shows yours. They count for a Google project, not for a key, so a second key in the same project does not help.
+- At a limit, the page says whether it is the one for a minute or for the day, if Google tells. The day's limit starts again at midnight Pacific time. Your question stays in the chat, so you can ask it again later or press "Retry on another model". The app does not do that by itself.
+- On the free tier Google may use what is sent to improve its products, and people may read it. [Google's terms](https://ai.google.dev/gemini-api/terms) have other rules for some countries.
+
+"How this answer was made" says where an answer ran and how many requests went to Google for it.
 
 #### What a project reads
 
@@ -574,13 +649,13 @@ The desktop runs the models and keeps the chats. Your phone and laptop open the 
 - **Remove a device** in the list on the desktop, for example a lost phone. It is out at once and needs a new code to come back.
 - **Another account or name:** if the desktop's Tailscale signs in to another account, access stops until you turn it off and on again. If its name changes, so does the address, and your devices have to pair again.
 
-**What is and isn't exposed:** the app still listens on `127.0.0.1` only, and no port is opened on your router. While the switch is on, it runs `tailscale serve` on port 443, which passes on requests from your Tailscale network. Only devices signed in with the desktop's own Tailscale account get as far as the pairing page, and only paired ones see chats. A paired device can read, write and delete all chats and load models. It can also ask about the files of your [projects](#projects) and read passages from them, and read and change their notes. Pairing, removing devices, the switch, adding models and making or changing projects work on the desktop only. Tailscale Funnel, which makes a page public, is never used, and access stays off while Funnel is on for this PC. Your other Serve settings are not changed, but port 443 has to be free. The chat text is encrypted from device to device. The HTTPS certificate puts the PC's Tailscale name, such as `desk.example.ts.net`, in a public list of certificates, so do not give the PC a name that you want to keep private.
+**What is and isn't exposed:** the app still listens on `127.0.0.1` only, and no port is opened on your router. While the switch is on, it runs `tailscale serve` on port 443, which passes on requests from your Tailscale network. Only devices signed in with the desktop's own Tailscale account get as far as the pairing page, and only paired ones see chats. A paired device can read, write and delete all chats and load models. It can also ask about the files of your [projects](#projects) and read passages from them, and read and change their notes. In a public project it can ask Gemini in public chats, and make the project or a chat private. Pairing, removing devices, the switch, adding models, making or changing projects, making one public and releasing anything work on the desktop only. Tailscale Funnel, which makes a page public, is never used, and access stays off while Funnel is on for this PC. Your other Serve settings are not changed, but port 443 has to be free. The chat text is encrypted from device to device. The HTTPS certificate puts the PC's Tailscale name, such as `desk.example.ts.net`, in a public list of certificates, so do not give the PC a name that you want to keep private.
 
 **Your chats** are in `chat.db` in `~\.local-ai-assistant`. Paired devices show them but keep no copy. Delete one chat in the page, or everything by stopping the app and deleting that folder. The file is not encrypted. To keep it in an encrypted folder, make a VeraCrypt volume, open it before you start the app, and set `data_dir` under `[chat]` in `assistant.toml` to a folder in it. Deleting a chat clears its text from `chat.db`, but not from backups you made, nor from old blocks that an SSD has not yet erased.
 
 #### The copy from before an update
 
-The first start of a new version may change `chat.db`, and an older version of the app cannot open it afterwards. So it first puts a copy beside it. The copy is named after what you had before: `chat.db.v3-backup` if that was the version with projects but without notes, `chat.db.v2-backup` if it had phone and laptop access but no projects, and `chat.db.v1-backup` if it was the first version, before phone and laptop access. The copy still holds chats that you delete after that, so the app deletes it at the first start after 7 days; you can delete it yourself sooner. To go back within that time, stop the app, delete `chat.db` (and `chat.db-wal` and `chat.db-shm` if they are there), rename the copy to `chat.db` and start the older version. Chats from after the change are then gone, and so are your notes. With a `v2` or `v1` copy your projects are gone too. Delete the `projects` folder beside `chat.db` as well then, because it holds the text of their files.
+The first start of a new version may change `chat.db`, and an older version of the app cannot open it afterwards. So it first puts a copy beside it. The copy is named after what you had before. This version brings `chat.db` to version 5, so the copy is `chat.db.v4-backup` if you had projects with notes but no public projects. It is `chat.db.v3-backup` if that was the version with projects but without notes, `chat.db.v2-backup` if it had phone and laptop access but no projects, and `chat.db.v1-backup` if it was the first version, before phone and laptop access. The copy still holds chats that you delete after that, so the app deletes it at the first start after 7 days; you can delete it yourself sooner. To go back within that time, stop the app, delete `chat.db` (and `chat.db-wal` and `chat.db-shm` if they are there), rename the copy to `chat.db` and start the older version. Chats and notes from after the change are then gone. With a `v3` copy all your notes are gone. With a `v2` or `v1` copy your projects are gone as well. Delete the `projects` folder beside `chat.db` as well then, because it holds the text of their files.
 
 **Checks:** `npm test` in `chat_ui` tests the page (after `build_chat_ui.ps1` has installed its packages), and `pytest` tests the rest.
 

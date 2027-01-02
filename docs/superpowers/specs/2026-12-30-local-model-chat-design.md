@@ -350,3 +350,38 @@ Known limits:
 - The prompts and sizes for drafts and recaps have not been tuned on real models yet. The script is there for that.
 
 **Left for part 3:** Gemini in public projects, with the public setting and the checks that go with it. Pinned files and codex areas are not built either.
+
+## Part 3 as built (January 2027)
+
+This is part 3 of 3 of projects: public projects and Gemini. Where it differs from the text above or from the plan, this section says what the app does. Its automated tests use no model and no network. It also ran in a browser with stand-ins for Google, GitHub and the local model. It has not run against the real Google yet. The README describes how to use it.
+
+| Earlier text | As built |
+| --- | --- |
+| A project is private or public | In a public project each chat is private or public too. Going public leaves all older chats private. Going private, moving a chat or deleting its project makes chats private |
+| A reply takes the strictest mark of what the model read | A public chat is given only what may leave, whichever model answers, so it stays usable for Gemini. Marks are kept for each message and notes line |
+| Repo files may go as they are on the pushed main branch | The file's content must have the hash that GitHub shows on the default branch of a public repo. CRLF counts as LF. Otherwise it must be released |
+| Files are released by a tick | A release is for the exact content that was listed. A change holds the file back again |
+| Notes are released line by line | Also, a line written while the project is public may leave at once, and a line changed while it is private stays. A line saved from a message follows the message and its chat |
+| Check at each start and before a chat's first request whether the repo is public | Checked when files are searched or listed. A "public" is kept for 5 minutes, anything else for 1 |
+| Making public needs a confirmation and a check that GitHub shows the repo as public | The confirmation shows the project's words, and is refused if they changed meanwhile. There is no check of the repo then: one that is not public just has its files held back |
+| One gate for cloud models, searches and page fetches | `assistant/chat/outside.py`, for Gemini and for the question to GitHub. Web searches and page fetches are not built |
+| A cloud model for public projects | Two, Gemini 3.5 Flash-Lite and Gemini Helium, to choose between per chat. Neither is ever a fallback |
+
+Also built, and not in the earlier text:
+
+- The gate looks again once the connection is up, right before the first byte: project, chat, marks, files, notes lines and the project's words. Going private or taking something back stops a running answer.
+- Each request is written down when it starts, without its text, so the page can say how many went to Google for an answer. One that never connected does not count.
+- The names of places and the dates and authors of notes lines are left out of what a public chat is given.
+- Requests that change a project, its notes or its privacy carry what the page showed. If that is out of date, the app refuses.
+- The index of each project keeps the hash of every file it read. It has a new version, so all files are read once more.
+- The planted-secret test of phase 2 runs the whole app against stand-ins and looks for planted words in every request. It also takes each protection out and checks that the words then arrive.
+
+Known limits:
+
+- The scan for keys misses some forms, such as values without a digit, passphrases and split keys. It is a second net, after the marks.
+- A repo that turns private can count as public for up to 5 minutes.
+- Marks and releases survive going private and public again. The dialog lists them first.
+- Two windows that edit one project with the same privacy: the last save wins without a word.
+- What was sent cannot be called back.
+
+**Not built:** research with web search in public projects, pinned files and codex areas.
